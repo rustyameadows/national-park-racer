@@ -31,7 +31,11 @@ struct ExploreStop: Sendable {
         .init(code:"WACA",title:"Walnut Canyon",park:"Walnut Canyon National Monument",note:"Ponderosa forest and a walk along the rim"),
         .init(code:"BONI",title:"Sunset Crater Volcano",park:"Sunset Crater Volcano National Monument",note:"Bonito Lava Flow, Cinder Hills and the road to Wupatki"),
         .init(code:"WUPA",title:"Wupatki",park:"Wupatki National Monument",note:"Painted Desert views and the long climb to Doney Mountain"),
-        .init(code:"GRCA",title:"Grand Canyon South Rim",park:"Grand Canyon National Park",note:"Desert View Drive, Grandview Point and the watchtower")
+        .init(code:"GRCA",title:"Grand Canyon South Rim",park:"Grand Canyon National Park",note:"Desert View Drive, Grandview Point and the watchtower"),
+        .init(code:"BALD",title:"Bald Hills and the Grove",park:"Redwood National and State Parks",note:"Bald Hills Road, the old growth and Redwood Creek"),
+        .init(code:"MEND",title:"Mendocino Headlands",park:"Mendocino Headlands State Park",note:"Heeser Drive, Main Street and the sea arch"),
+        .init(code:"PSUR",title:"Point Sur, Big Sur",park:"Point Sur State Historic Park",note:"Highway 1, Bixby Creek and the lightstation walk"),
+        .init(code:"LEOC",title:"Leo Carrillo",park:"Leo Carrillo State Park",note:"Mulholland Highway, the sycamores and both beaches")
     ]
 }
 
@@ -269,6 +273,10 @@ struct FieldJournal: Codable, Equatable {
         case "CHIS": "Chisos Basin"
         case "ROSS": "Sotol Vista"
         case "ELEN": "Santa Elena trailhead"
+        case "BALD": "Creek parking"
+        case "MEND": "Headlands turn"
+        case "PSUR": "Hurricane Point"
+        case "LEOC": "Day lot"
         case "WACA": "Visitor loop"
         case "BONI": "Lava Flow turn"
         case "WUPA": "High return"
@@ -309,6 +317,10 @@ struct FieldJournal: Codable, Equatable {
         case "CHIS": first=[0,2,8]; patches=["Casa Grande","Panther Pass","Window"]
         case "ROSS": first=[9,7,3]; patches=["Sotol","Tule Mountain","Mule Ears"]
         case "ELEN": first=[5,11,1]; patches=["Canyon shade","Creek","Cottonwood"]
+        case "BALD": first=[7,2,3]; patches=["Timber","Grove light","Prairie Creek"]
+        case "MEND": first=[3,0,7]; patches=["Goat Island","Coast wind","Little Lake"]
+        case "PSUR": first=[2,1,9]; patches=["Bixby Creek","Sea bend","Hurricane Point"]
+        case "LEOC": first=[0,4,8]; patches=["Sequit Canyon","Coast road","Camp light"]
         case "WACA": first=[0,6,7]; patches=["Ponderosa","Rim Trail","Pale ledges"]
         case "BONI": first=[1,3,9]; patches=["Bonito","Cinder Hills","Lava flow"]
         case "WUPA": first=[5,6,8]; patches=["Grassland","Doney","Juniper"]
@@ -852,7 +864,13 @@ extension ExploreSession {
     }
 
     private func roadGuide() -> (route:ParkAtlas.Guide, station:Double)? {
-        atlas?.roadGuide(at:absolute,heading:driver?.pose.heading ?? heading,resuming:lastDrive)
+        let pose = driver?.pose
+        if atlas?.code=="LEOC", let surface=ground.ridge, let pose {
+            return atlas?.roadGuide(at:absolute,heading:pose.heading,resuming:lastDrive) { p,along in
+                abs(surface.sample(p,drive:along).h+46-pose.floorY)<1.25
+            }
+        }
+        return atlas?.roadGuide(at:absolute,heading:pose?.heading ?? heading,resuming:lastDrive)
     }
 
     /// Return false only when the caller should open Places for a new drive.
@@ -901,7 +919,8 @@ extension ExploreSession {
             }
         }
         if atLookout, let view = tourView { facing = Double(atan2(view.direction.x,-view.direction.z)) }
-        if let p = ground.safeSpot(position,walking:walking), move(p,facing,remember:false,carrying:movingKart) { return true }
+        let cap = ground.ridge == nil ? Double.infinity:pose.floorY-46+0.52
+        if let p = ground.safeSpot(position,walking:walking,below:cap), move(p,facing,remember:false,carrying:movingKart) { return true }
         let bookmark = previous
         if let g = regionalGuide {
             for shift in 1...36 {
@@ -925,8 +944,11 @@ extension ExploreSession {
         }
         let d = face(station,1.8,guided:true)
         var pose = tourPose ?? driver?.pose ?? PBPose()
-        let delta = (height(guidedPoint(station+1.2))-height(guidedPoint(station-1.2)))/2.4
-        let h = height(p)
+        func roadHeight(_ q: Point) -> Double {
+            ground.ridge?.sample(q,drive:d).h ?? height(q)
+        }
+        let delta = (roadHeight(guidedPoint(station+1.2))-roadHeight(guidedPoint(station-1.2)))/2.4
+        let h = roadHeight(p)
         guard h.isFinite else { return }
         let y = h+46
         pose.x = p.x+10320; pose.z = p.y+1800; pose.y = y; pose.floorY = y
@@ -1844,6 +1866,114 @@ extension ExploreSession {
 // format as the original fieldbook. Each search is tied to a named stop.
 extension ExploreSession {
     static let mountainLetters:[String:[RangerCase]] = [
+        "BALD":[
+            RangerCase(site:0,kind:7,place:"Lady Bird Johnson Grove",icon:"book.closed.fill",
+                title:"The long way round",visitor:"Robin Bell",
+                letter:"I sketched the footbridge twice, once from each side. When I sat down by the car I set the book on the bumper.",
+                clue:"Check the pavement in the Lady Bird Johnson Grove lot near the start of the walk.",
+                thanks:"Look at that. I even drew the car with the book on it.",patch:"Bridge study"),
+            RangerCase(site:1,kind:2,place:"The timber bridge",icon:"camera.fill",
+                title:"Last frame",visitor:"June Han",
+                letter:"Dad said the redwoods were too tall for a picture. I lay on the ground under the wooden bridge and tried anyway.",
+                clue:"Stay on Bald Hills Road. Look directly below the timber crossing.",
+                thanks:"All bark and one tiny patch of sky. He was right.",patch:"One patch of sky"),
+            RangerCase(site:2,kind:3,place:"Prairie Creek",icon:"binoculars.fill",
+                title:"On the gravel bar",visitor:"Dale Ng",
+                letter:"I saw a white bird hunting in Prairie Creek. I put down my binoculars to count the fish it caught.",
+                clue:"Look along Bald Hills Road just up from Prairie Creek bridge.",
+                thanks:"A second bird flew in this morning. I brought a strap this time.",patch:"Creek watcher"),
+            RangerCase(site:3,kind:1,place:"Redwood Creek",icon:"drop.fill",
+                title:"A cold drink",visitor:"Lou Torres",
+                letter:"My blue canteen has a dent in the bottom. It rocks on a flat surface, which explains how it got away from me.",
+                clue:"Turn down Redwood Creek Road and check the dry side of the bend at Redwood Creek.",
+                thanks:"Still wobbles. Still cold.",patch:"Blue enamel"),
+            RangerCase(site:4,kind:9,place:"Ridge forest",icon:"snowflake",
+                title:"One more row",visitor:"Fran Wu",
+                letter:"I finished knitting a cap on the climb. We stopped in the ridge forest so I could try it on and the whole thing vanished.",
+                clue:"Check the edge of the pavement at Ridge forest, higher up Bald Hills Road.",
+                thanks:"It fits. I left the last stitch loose for luck.",patch:"Redwood wool"),
+        ],
+        "MEND":[
+            RangerCase(site:0,kind:3,place:"Goat Island",icon:"binoculars.fill",
+                title:"A moving island",visitor:"Jess Costa",
+                letter:"A dark patch on Goat Island got up and walked away. I lent my binoculars to a kid who wanted a better look.",
+                clue:"Look along Heeser Drive at the Goat Island road stop. Stay by the car.",
+                thanks:"The kid wrote down every bird we saw on the back of my map.",patch:"Goat Island"),
+            RangerCase(site:1,kind:0,place:"The bluff path",icon:"sun.max.fill",
+                title:"First gust",visitor:"Perry Cole",
+                letter:"My wide hat made it about six steps toward the bluffs. The last time I saw it, it was rolling up the lane like a wheel.",
+                clue:"Look a short way north of The bluff path parking spot, still on the spur.",
+                thanks:"Found a wildflower petal tucked in the band.",patch:"Hat in flight"),
+            RangerCase(site:2,kind:7,place:"Little Lake Street",icon:"book.closed.fill",
+                title:"A crooked street",visitor:"Nico Liu",
+                letter:"I was drawing the slant where Heeser turns toward Little Lake Street. I closed the sketchbook to help someone unfold a stroller.",
+                clue:"Look on the paved turn at Little Lake Street.",
+                thanks:"There’s room on the last page for the sea arch.",patch:"Street sketch"),
+            RangerCase(site:3,kind:5,place:"Main Street",icon:"cup.and.saucer.fill",
+                title:"The chipped cup",visitor:"Ren Davis",
+                letter:"I traded coffee for a drawing of a water tower on Main Street. My mug has a chip exactly the shape of that roof.",
+                clue:"Check the street outside the first row of houses at Main Street.",
+                thanks:"They drew the chip into the picture, too.",patch:"Tower cup"),
+            RangerCase(site:4,kind:10,place:"Lansing Street",icon:"takeoutbag.and.cup.and.straw.fill",
+                title:"Lunch for two",visitor:"Alex Ortiz",
+                letter:"We split an apple at the Lansing turn. The empty tin is green and has both of our names scratched into the lid.",
+                clue:"Look beside the lane at the Lansing Street start.",
+                thanks:"My sister left a biscuit in the bottom. Saved it for me.",patch:"Lansing picnic"),
+        ],
+        "PSUR":[
+            RangerCase(site:0,kind:2,place:"Bixby Creek Bridge",icon:"camera.fill",
+                title:"Two arches",visitor:"Ruth Park",
+                letter:"I took the same picture of the bridge every five minutes. The shadow filled the arch on the last one.",
+                clue:"Look on the Bixby Creek Bridge turnout where the short walk begins.",
+                thanks:"Sixteen pictures and every shadow different.",patch:"Bixby in shade"),
+            RangerCase(site:1,kind:1,place:"The climbing bend",icon:"drop.fill",
+                title:"After the bend",visitor:"Sol Vega",
+                letter:"My canteen rolled out as soon as we stopped climbing. It has a little painted whale on the lid.",
+                clue:"Check the paved edge at The climbing bend south of Bixby.",
+                thanks:"The whale still has both fins.",patch:"Little whale"),
+            RangerCase(site:2,kind:9,place:"Hurricane Point",icon:"snowflake",
+                title:"Wind from the west",visitor:"Avery Kim",
+                letter:"The fog came in while we were looking back up the coast. Somehow my knit cap stayed at Hurricane Point.",
+                clue:"Check Highway 1 at the Hurricane Point road stop before taking the walk.",
+                thanks:"You can see the whole bridge from the bend today.",patch:"Hurricane knit"),
+            RangerCase(site:3,kind:7,place:"The sand spit",icon:"book.closed.fill",
+                title:"Lines in the sand",visitor:"Paz Silva",
+                letter:"I drew the bend in the river, then the next wave rubbed out half the sand spit. My sketchbook has the old shape.",
+                clue:"Search the turnout at The sand spit. Stay on the lane above the water.",
+                thanks:"I’ll put today’s shape on the facing page.",patch:"River mouth"),
+            RangerCase(site:4,kind:3,place:"Point Sur",icon:"binoculars.fill",
+                title:"Which roof?",visitor:"Vic Brown",
+                letter:"We were trying to tell the lighthouse from the water tower. I lowered the binoculars to ask for directions.",
+                clue:"Look at the Point Sur stop along the highway. The binoculars are outside the gate.",
+                thanks:"I can see the little railing around the lamp now.",patch:"Lantern glass"),
+        ],
+        "LEOC":[
+            RangerCase(site:0,kind:0,place:"Sequit Canyon",icon:"sun.max.fill",
+                title:"Down the canyon",visitor:"Indy Ramos",
+                letter:"My hat came off when we leaned into the first big turn. There’s a stitched orange sun on the brim.",
+                clue:"Look along Mulholland at the Sequit Canyon start.",
+                thanks:"You got the dust off it and everything.",patch:"Canyon sun"),
+            RangerCase(site:1,kind:4,place:"Pacific Coast Highway",icon:"backpack.fill",
+                title:"Dry clothes",visitor:"Sam Patel",
+                letter:"I packed for rain even though my brother said the sun would hold. I think I left the pack where we stopped by the highway.",
+                clue:"Check the Pacific Coast Highway road stop west of the park turn.",
+                thanks:"Two dry sweaters and just enough room for a towel.",patch:"Coast shower"),
+            RangerCase(site:2,kind:8,place:"Campground",icon:"lantern.fill",
+                title:"Tent light",visitor:"Mira Cole",
+                letter:"Our little lantern got us through a whole night of shadow puppets. I set it down on the way to the car.",
+                clue:"Stay on the campground road near the Campground stop under the sycamores.",
+                thanks:"The first puppet tonight is going to be a ranger.",patch:"Camp light"),
+            RangerCase(site:3,kind:2,place:"Arroyo Sequit",icon:"camera.fill",
+                title:"Two levels",visitor:"Danny Rey",
+                letter:"I took a picture of the highway from below and wanted another from the top. I never put the camera back in the bag.",
+                clue:"Check the lower road at Arroyo Sequit just before the underpass.",
+                thanks:"The two shots line up exactly.",patch:"Under the road"),
+            RangerCase(site:4,kind:11,place:"North Beach",icon:"teddybear.fill",
+                title:"Sand in his ears",visitor:"Ray Wu",
+                letter:"My bear likes to watch the waves from the back seat. We were halfway home before I noticed how quiet he was.",
+                clue:"Look along the North Beach road beside the walking start.",
+                thanks:"He says he was saving my spot.",patch:"Bear on the beach"),
+        ],
         "WACA":[
             RangerCase(site:0,kind:0,place:"North forest",icon:"sun.max.fill",
                 title:"Borrowed shade",visitor:"Mae Foster",

@@ -247,6 +247,58 @@ struct PhotoAssignment: Identifiable, Sendable {
                 add("wupa-stars","Strawberry sky","Visit Northern grasslands after dark. Stay within 59 m and point south at least 12° above the horizon.","moon.stars.fill",9,radius:59) {
                     $0.time==2 && (160...206).contains($0.bearing) && $0.direction.y>0.2079
                 }
+            case "BALD":
+                add("bald-crown","At the crowns","Within 38 m of the Lady Bird Johnson Grove walk, tilt up at least 35° for the redwood crowns.","tree.fill",1,radius:38) {
+                    $0.direction.y>0.5735
+                }
+                add("bald-timber","One road above another","From the timber bridge walk, tilt down at least 29° over the rail. Stay within 21 m of the start.","arrow.down.right",2,radius:21) {
+                    $0.direction.y < -0.484
+                }
+                add("bald-mist","Depth in the grove","In Grove mist, look north or northwest within 56 m of Berry Glen’s walking start.","cloud.fog.fill",3,radius:56) {
+                    $0.weather==1 && ($0.bearing>=291 || $0.bearing<=13) && abs($0.direction.y)<0.26
+                }
+                add("bald-creek","Bend in the creek","Near By the water, look southwest from the walk. Tilt down a little and stay within 88 m.","water.waves",7,radius:88) {
+                    (191...230).contains($0.bearing) && (-0.38 ... -0.018).contains($0.direction.y)
+                }
+            case "MEND":
+                add("mend-island","Island at dusk","At golden hour face west-southwest within 53 m of the Goat Island walk. Keep the horizon level.","sunset.fill",1,radius:53) {
+                    $0.time==1 && (235...275).contains($0.bearing) && abs($0.direction.y)<0.16
+                }
+                add("mend-window","A hole in the bluff","At The sea arch walking start, face northwest and tilt down 4° to 19°. Zoom below 32° within 25 m.","camera.aperture",3,radius:25) {
+                    (298...325).contains($0.bearing) && (-0.326 ... -0.069).contains($0.direction.y) && $0.fov < 32 * .pi/180
+                }
+                add("mend-roofs","Above Main Street","From the Main Street walk, face east-northeast toward the village. Zoom below 34° within 48 m.","house.fill",5,radius:48) {
+                    (51...86).contains($0.bearing) && $0.fov < 34 * .pi/180
+                }
+                add("mend-bay","Low cloud","Set Sea fog and look east across the inlet from the Mendocino Bay walk. Use a wide lens within 60 m.","cloud.fog.fill",10,radius:60) {
+                    $0.weather==1 && (62...109).contains($0.bearing) && $0.fov>0.78
+                }
+            case "PSUR":
+                add("psur-arch","Between the ribs","From the Bixby Creek walking start, look southeast and tilt down 3° to 24° to frame the arch within 40 m.","camera.fill",1,radius:40) {
+                    (124...153).contains($0.bearing) && (-0.407 ... -0.052).contains($0.direction.y)
+                }
+                add("psur-return","The road behind","Look north from the Hurricane Point walk. Stay within 54 m and zoom below 21° toward Bixby Creek.","binoculars.fill",4,radius:54) {
+                    ($0.bearing>=346 || $0.bearing<=11) && $0.fov < 21 * .pi/180
+                }
+                add("psur-spit","Little Sur at sunset","Face north at golden hour. Stay within 64 m of The sand spit walk and tilt down over the river mouth.","sunset.fill",7,radius:64) {
+                    $0.time==1 && ($0.bearing>=332 || $0.bearing<=14) && $0.direction.y < -0.033
+                }
+                add("psur-light","Night watch","At night frame the lamp to the west-northwest from the Lantern room walk. Zoom below 41° within 42 m.","flashlight.on.fill",11,radius:42) {
+                    $0.time==2 && (276...314).contains($0.bearing) && $0.fov < 41 * .pi/180
+                }
+            case "LEOC":
+                add("leoc-camp","Under the sycamores","From the Campground walk, switch to Sun shower and look up at least 15°. Stay within 70 m.","cloud.sun.rain.fill",5,radius:70) {
+                    $0.weather==1 && $0.direction.y>0.2588
+                }
+                add("leoc-below","Two levels","From Arroyo Sequit, look southeast and tilt up at the concrete deck. Stay within 32 m on the lower road.","arrow.up.right",8,radius:32) {
+                    (126...165).contains($0.bearing) && $0.direction.y>0.034 && $0.eye.y<6.0
+                }
+                add("leoc-rock","Double window","Within 14 m of the South cove walk, face west-southwest through the rock. Keep the lens close to level.","circle.grid.2x1.fill",10,radius:14) {
+                    (227...262).contains($0.bearing) && abs($0.direction.y)<0.17
+                }
+                add("leoc-beach","Last light on the sand","At golden hour, face southwest from South Beach. Use a wide lens within 70 m of the walk.","sunset.fill",11,radius:70) {
+                    $0.time==1 && (220...266).contains($0.bearing) && $0.fov>0.79
+                }
             case "GRCA":
                 add("grca-duck","Duck or stone?","Zoom below 20° from the Duck on a Rock pullout. Aim northeast, close to level, within 28 m of the stop.","binoculars.fill",1,radius:28) {
                     (33...49).contains($0.bearing) && $0.fov<20 * .pi/180 && abs($0.direction.y)<0.1046

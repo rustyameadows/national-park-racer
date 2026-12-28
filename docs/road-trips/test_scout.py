@@ -32,6 +32,20 @@ class LookupTest(unittest.TestCase):
                 self.assertEqual([(s['race'],s['explore']) for s in stops], [(race,explore)])
                 self.assertIn(race, [r.get('code') for r in result['archive']])
 
+    def test_california(self):
+        runs = [('REDW','BALD'),('MEND','MEND'),('PSUR','PSUR'),('LEOC','LEOC')]
+        for trip in ('California Dreamin’','California Dreaming'):
+            stops = [r for r in scout.lookup(trip)['tasks'] if 'order' in r]
+            self.assertEqual([(r['race'],r['explore']) for r in stops],runs)
+            self.assertTrue(all(r['saved'] and r['study']=='geography/fieldwork/california-dreamin/README.md'
+                                for r in stops))
+        for name,pair in zip(['Bald Hills Road','Heeser Drive','Bixby Creek Bridge','Arroyo Sequit'],runs):
+            with self.subTest(name=name):
+                found = scout.lookup(name)
+                rows = [r for r in found['tasks'] if 'order' in r]
+                self.assertEqual([(r['race'],r['explore']) for r in rows],[pair])
+                self.assertIn(pair[0], [r.get('code') for r in found['archive']])
+
     def test_grand_canyon_country(self):
         runs = [('WACA','WACA'),('SUCR','BONI'),('WUPA','WUPA'),('GRCA','GRCA')]
         stops = [r for r in scout.lookup('Grand Canyon Country')['tasks'] if 'order' in r]

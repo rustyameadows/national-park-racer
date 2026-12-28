@@ -32,19 +32,26 @@
         {
           "id": "redwood",
           "name": "Redwood National and State Parks",
-          "race": "REDW"
+          "race": "REDW",
+          "explore": "BALD"
         },
         {
           "id": "mendocino-headlands",
-          "name": "Mendocino Headlands"
+          "name": "Mendocino Headlands",
+          "race": "MEND",
+          "explore": "MEND"
         },
         {
           "id": "point-sur",
-          "name": "Point Sur, Big Sur"
+          "name": "Point Sur, Big Sur",
+          "race": "PSUR",
+          "explore": "PSUR"
         },
         {
           "id": "leo-carrillo",
-          "name": "Leo Carrillo State Park, Malibu"
+          "name": "Leo Carrillo State Park, Malibu",
+          "race": "LEOC",
+          "explore": "LEOC"
         }
       ]
     },

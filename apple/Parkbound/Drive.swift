@@ -279,6 +279,22 @@ extension Chase {
         let seconds = max(0,race.raceTime-end+extra)
         let ease = Float(1-exp(-seconds*1.4))
         var v = Chase.racing(race.karts[seat])
+        if race.route.code == "LEOC" {
+            // Arrive from the canyon. Stay on the approach side of the
+            // bunting as the camera rises and looks down North Beach.
+            let kart=race.karts[seat]
+            let start=v.raceView(kart).0
+            let a=min(1,Float(seconds/2.32))
+            let t=a*a*(3-2*a)
+            let scale=Float(race.route.scale)
+            let end=V3(-1241,46,2087)*scale
+            var eye=start+(end-start)*t
+            eye.y+=14*scale*t*(1-t)
+            let heading=V3(sin(kart.heading),-0.206,-cos(kart.heading))
+            let ray=heading+(V3(-0.993,-0.265,-0.112)-heading)*t
+            v.finishShot=RaceScenic(eye:eye,target:eye+ray*200,fov:52-10*t)
+            return v
+        }
         if race.route.code == "GRCA" {
             // Grandview. Clear the line with the kart, then rise above
             // the turn and settle on Vishnu Temple, 25° from grid north.

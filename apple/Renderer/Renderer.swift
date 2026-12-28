@@ -338,7 +338,7 @@ final class Renderer {
                 }
                 habitat = try pattern(assets.content.load(cover), code+" • Land cover", size: Int(district.bounds.z)/16, rows: Int(district.bounds.w)/16)
                 canopy = try pattern(assets.content.load(desert), code+" • Scrub and grasses", size: 512)
-                if district.isArizona {
+                if district.isArizona || district.isCalifornia {
                     guard let light = $0.manifest.geometry["flanks"] else {
                         throw ParkContentError.invalid("Missing wall light for "+code)
                     }
@@ -459,8 +459,9 @@ final class Renderer {
         let (eye,view) = camera.view(pose,ground:ground)
         let fov = camera.sight?.fov ?? (0.82+Float(abs(pose.speed))*0.0035)
         let projection = camera.sight?.orthoWidth.map {
-            // The rim and the riverbed must both fit inside the plan view.
-            studioProjection(width:$0,aspect:aspect,far:ground.code == "GRCA" ? 3600 : 1000)
+            // Fit the entire relief between the near and far planes, from
+            // rim to riverbed or from the Coast Ranges to the Pacific.
+            studioProjection(width:$0,aspect:aspect,far:["GRCA","PSUR","LEOC"].contains(ground.code) ? 3600 : 1000)
         } ?? perspective(aspect:aspect,fov:fov)
         let clip = projection*view
         let sun = conditions.light(simd_length_squared(courseSun) > 0.2 ? normalize(courseSun) : normalize(V3(-0.87751,0.43048,0.21134)))

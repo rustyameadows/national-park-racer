@@ -20,6 +20,11 @@ elif [[ ${1:-} == --grand-canyon ]]; then
   series=--grand-canyon
   park=grand_canyon
   districts=(WACA BONI WUPA GRCA)
+elif [[ ${1:-} == --california ]]; then
+  shift
+  series=--california
+  park=california
+  districts=(BALD MEND PSUR LEOC)
 fi
 if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && ${3:-} != --live && ${3:-} != --display-only ) ]]; then
   echo "Usage: $0 Parkbound.app new-output-folder [--live | --display-only]" >&2
@@ -40,7 +45,7 @@ display_pass() {
   pacing() {
     local log="$output/$1-pacing.log"
     shift
-    if [[ $series == --grand-canyon ]]; then
+    if [[ $series == --grand-canyon || $series == --california ]]; then
       # Keep every presentation for the timing strips. Show only summaries here.
       "$game" --pacing-smoke "$@" --4k --frame-times | tee "$log" | awk '!/^[0-9]+[.][0-9]+,/'
     else
@@ -81,7 +86,7 @@ for code in "${districts[@]}"; do
   /usr/bin/python3 -B apple/Tests/test-stability.py "$output/$code/stability.json" --district "$code" --4k
   "$game" --region-smoke "$output/$code-ranger" --district "$code" --4k --ranger
   "$review" "$output/$code-ranger" --frames Letter Search Found Station Returned
-  if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon ]]; then
+  if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon || $series == --california ]]; then
     angles=bible/measurements/island-views.json
     if [[ $series != --island-time ]]; then angles=web/gpu/parks/$park/cameras.json; fi
     target="$output/Angles/$code"

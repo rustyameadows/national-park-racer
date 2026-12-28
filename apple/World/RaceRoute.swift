@@ -7,7 +7,7 @@ struct RaceRoute: Sendable {
     static let codes = ["JOTR", "BRCA", "YOSE", "OLYM", "ROMO", "WHSA", "GRSM",
                         "YELL", "ACAD", "REDW", "MORA", "LAVO", "SUCR"]
     static let stages = DesertDistrict.districts.filter(\.hasStage).map(\.code)
-    static let ridgeCircuits = ["ABBT","AKAK","HILO"]
+    static let ridgeCircuits = DesertDistrict.districts.filter { $0.isRidge && !$0.hasStage && $0.courseCode == $0.code }.map(\.code)
     struct Stage: Decodable, Sendable {
         let name: String, stage: Bool
         let origin: SIMD2<Double>

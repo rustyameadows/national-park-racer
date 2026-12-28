@@ -65,6 +65,10 @@ private final class RidgeMemory: UserDefaults {
             "waca-ceiling":(0,1,215,37,54), "waca-island":(0,0,181,-13,42), "waca-bands":(0,0,166,-12,29), "waca-path":(1,0,83,-41,55),
             "boni-cone":(1,0,238,4,32), "boni-lava":(0,0,240,-33,42), "boni-oleary":(0,0,352,4,39), "boni-back":(0,1,256,0,45),
             "wupa-plain":(0,0,37,-3,57), "wupa-peaks":(0,0,229,1,21), "wupa-doney":(0,1,281,2,41), "wupa-stars":(2,0,183,17,49),
+            "bald-crown":(0,0,0,43,56), "bald-timber":(0,0,116,-39,55), "bald-mist":(0,1,322,4,43), "bald-creek":(0,0,209,-6,41),
+            "mend-island":(1,0,258,-5,55), "mend-window":(0,0,312,-9,23), "mend-roofs":(0,0,71,0,25), "mend-bay":(0,1,86,0,54),
+            "psur-arch":(0,0,138,-13,47), "psur-return":(0,0,359,-3,13), "psur-spit":(1,0,355,-9,46), "psur-light":(2,0,295,0,28),
+            "leoc-camp":(0,1,87,32,48), "leoc-below":(0,0,147,7,52), "leoc-rock":(0,0,246,-6,53), "leoc-beach":(1,0,240,-4,56),
             "grca-duck":(0,0,41,-2,14), "grca-temple":(1,0,25,-8,37), "grca-river":(0,0,325,-13,34), "grca-tower":(0,1,338,13,50),
             "boqu-gap":(0,0,51,0,35), "boqu-bank":(0,0,151,2,45), "boqu-bore":(0,0,87,2,49), "boqu-dusk":(1,0,169,-7,44),
             "chis-window":(0,0,292,1,37), "chis-massif":(0,0,190,10,42), "chis-bends":(0,0,256,-38,40), "chis-oak":(0,1,199,8,50),
@@ -105,6 +109,36 @@ private final class RidgeMemory: UserDefaults {
             issues.append(atlas.code+" photo "+job.id)
         }
         return issues
+    }
+    // Follow the free-camera line inside each opening, then pass over
+    // its roof at the same coordinates. Neither level is a landing pad.
+    static func rockWindows(_ g:RidgeGround) -> [String] {
+        let men=g.manifest.code=="MEND"
+        let paths:[[SIMD2<Double>]]
+        if men {
+            paths=[stride(from:-17.0,through:9.5,by:0.125).map { z in
+                let x = -555.0 + z * (0.192 + z * 0.015)
+                return SIMD2(x,231.0+z)
+            }]
+        } else {
+            paths=[2291.0,2286.57].map { z in
+                stride(from:-591.13,through:-587.47,by:0.064).map { x in SIMD2(x,z) }
+            }
+        }
+        var count=0
+        for line in paths {
+            for point in line {
+                let inside=g.flightSpace(point,eye:2.21)
+                let over=g.flightSpace(point,eye:41)
+                guard !inside.land,!over.land,inside.roof.isFinite,inside.roof>2.23,
+                      inside.base<0.798,over.roof == .infinity,over.base>inside.roof else {
+                    return ["\(g.manifest.code) rock opening at \(point) • \(inside) / \(over)"]
+                }
+                count+=1
+            }
+        }
+        print(g.manifest.code,"•",paths.count,"coastal openings •",count,"paired flight probes")
+        return []
     }
     // Exercise both levels at the same map coordinate, including a live
     // walk under the span and a return to a five-contact kart.
@@ -153,7 +187,9 @@ private final class RidgeMemory: UserDefaults {
         let title=g.code+" "+route.title
         guard s.visitStop(route.stop,guided:true),s.isRegionalDrive else {return [title+" failed to start"]}
         var tookOver=false, count=0, distance=0.0, steering=0.0, low=0.0, high=0.0
-        var previous=s.absolute
+        var previous=s.absolute, previousY=driver.pose.floorY
+        let twoLevels=g.code=="LEOC" && route.stop==15
+        var crossed=false
         while !s.completed && count<90_000 {
             let pose=driver.step(0.1,PBInput())
             let step=simd_distance(previous,s.absolute)
@@ -170,26 +206,34 @@ private final class RidgeMemory: UserDefaults {
                                              (-0.748,-0.70,pose.wheelRL),(-0.748,0.70,pose.wheelRR)] {
                     let x=pose.x+(along*t+across*c)*(0.62/1.62)
                     let z=pose.z+(across*t-along*c)*(0.62/1.62)
-                    if abs(g.floor(x:x,z:z)-tire)>0.0001 { return [title+" floating wheel at \(distance)"] }
+                    let y = g.ridge == nil ? g.floor(x:x,z:z):g.wheelFloor(x:x,z:z,cap:pose.floorY+0.52)
+                    if !y.isFinite || abs(y-tire)>0.0001 { return [title+" floating wheel at \(distance)"] }
                 }
             }
-            previous=s.absolute; distance+=step; count+=1
-            if !tookOver && s.tourMetres>0.48*route.span {
+            if twoLevels && count>0 && abs(pose.floorY-previousY)>0.29 {
+                return [title+" changed level at \(s.tourMetres)"]
+            }
+            previous=s.absolute; previousY=pose.floorY; distance+=step; count+=1
+            let passBelow=twoLevels && !crossed && s.tourMetres>7500 &&
+                              (g.ridge?.sample(s.absolute).h ?? 0)+46>pose.floorY+2
+            if passBelow || (!tookOver && s.tourMetres>0.48*route.span) {
                 let at=s.tourMetres
                 var input=PBInput()
                 input.steer=0.4
                 let free=driver.step(1/60,input)
                 guard !s.touring, free.speed>0, abs(free.speed-pose.speed)<0.5,
-                      abs(free.roll-pose.roll)<0.05, simd_distance(s.absolute,previous)<0.4,
+                      abs(free.roll-pose.roll)<0.05, abs(free.floorY-pose.floorY)<0.23,
+                      simd_distance(s.absolute,previous)<0.4,
                       s.toggleTour(), s.isRegionalDrive, s.regionalGuide?.stop==route.stop,
                       abs(s.tourMetres-at)<0.55 else {return [title+" failed handoff/resume at \(at)"]}
                 previous=s.absolute; tookOver=true
+                if passBelow { crossed=true; print("PASS • below PCH at",at,"m • takeover and resume") }
             }
         }
-        guard s.completed, !s.touring, !s.walking, tookOver, driver.pose.speed>0,
+        guard s.completed, !s.touring, !s.walking, tookOver, (!twoLevels || crossed), driver.pose.speed>0,
               abs(distance-route.span)<1.2, simd_distance(s.absolute,route.point(route.span))<0.3,
               steering>0.001 else {return [title+" did not complete \(distance) m of \(route.span) m"]}
-        if DesertDistrict.find(g.code)?.isArizona == true {
+        if DesertDistrict.find(g.code)?.hasWalkingStarts == true {
             guard let card = s.atlas?.driveCard(route.stop), !card.direction.isEmpty,
                   card.direction != route.title, abs(card.miles*1609.344-route.span)<0.01,
                   abs(Double(card.minutes)*60 - Double(count)*0.1) <= 60 else {
@@ -457,9 +501,10 @@ private final class RidgeMemory: UserDefaults {
         // Texas is 73.4 km east to west but only 32.4 km north to south.
         // Fit the entire sheet to the width, retaining both canyon rims.
         let canyon=ground.ridge?.roadAndTrail==true
+        let inherited = atlas.code=="BONI"
         let fit = canyon
-            ? (abs(atlas.extent.height*scale-size.y/1.114)<0.01 && rows==cols &&
-               atlas.lines.filter{$0.kind==6}.count==(atlas.code=="BONI" ? 0:1) &&
+            ? (abs(atlas.extent.height*scale-size.y/1.114)<0.01 && (atlas.code=="PSUR" ? rows*4==cols*5:rows==cols) &&
+               atlas.lines.filter{$0.kind==6}.count==(inherited ? 0:1) &&
                atlas.backdrop?.frame.contains(atlas.openingBounds)==true)
             : texas
             ? (abs(atlas.extent.width*scale-size.x/1.114)<0.01 && cols==4608 && rows==2048 &&
@@ -467,7 +512,7 @@ private final class RidgeMemory: UserDefaults {
             : (atlas.extent.width*scale>=size.x*0.78 && atlas.extent.height*scale>=size.y*0.51)
         guard atlas.reliefStep<=(texas || canyon ? 16:8), cols*atlas.reliefStep==atlas.bounds.z,rows*atlas.reliefStep==atlas.bounds.w,
               atlas.lines.allSatisfy({ $0.kind==0 || (canyon && $0.kind==2) || (4...6).contains($0.kind) }),
-              atlas.lines.contains(where:{ $0.kind==(atlas.code=="BONI" ? 5:6) }),
+              atlas.lines.contains(where:{ $0.kind==(inherited ? 5:6) }),
               fit
         else { return [atlas.code+" regional atlas scale or routes"] }
         var failures=[String]()
@@ -562,7 +607,8 @@ private final class RidgeMemory: UserDefaults {
         let island=CommandLine.arguments.contains("--island-time")
         let bend=CommandLine.arguments.contains("--big-bend")
         let canyon=CommandLine.arguments.contains("--grand-canyon")
-        let visits=canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
+        let california=CommandLine.arguments.contains("--california")
+        let visits=california ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
         for d in visits {
             let atlas=try ParkAtlas(content:content,code:d.code)
             let g=try SkullRockGround(content:content,code:d.code)
@@ -629,6 +675,8 @@ private final class RidgeMemory: UserDefaults {
                     "wupa-red-hill":160,"grca-double-take":168,"grca-horseshoe-turn":310,
                     "grca-moran-arc":242,"grca-river-bend":174,"grca-tower-road":28,
                     "waca-last-left":244,"boni-cone-to-cone":114,"wupa-valley-wind":30,
+                    "bald-gravel-shift":100,"psur-headland-flip":180,"psur-signal-light":145,
+                    "leoc-overlook-shift":245,"leoc-long-afternoon":90,
                 ]
                 let heading=turn[goal.id].map { $0 * .pi/180 } ?? stop.heading
                 guard let move=goal.move,goal.point==stop.point,driver.relocate(stop.point,heading:heading) else {
@@ -653,7 +701,8 @@ private final class RidgeMemory: UserDefaults {
                 var obstacles=0
                 for p in guide.samples {
                     let q=SIMD2(p.x,p.y)
-                    let h=g.elevation(q)
+                    let a=guide.bearing(p.z)
+                    let h=terrain.sample(q,drive:[sin(a),-cos(a)]).h
                     guard g.ready(q), h.isFinite, !g.deep(q) else {
                         issues.append("Invalid \(guide.title) at \(p.z)"); break
                     }
@@ -669,6 +718,7 @@ private final class RidgeMemory: UserDefaults {
                 print(text)
                 if maximum>0.23 || obstacles>0 {issues.append(text)}
             }
+            if d.code=="LEOC" || d.code=="MEND" { issues+=rockWindows(terrain) }
             if d.code=="ABBT" {
                 let checks:[(SIMD2<Double>,UInt8)]=[([40.56,-170.43],3),([86.64,-71.48],2),
                                                      ([230.53,174.77],6),([-66.43,-175.74],2)]
@@ -689,22 +739,24 @@ private final class RidgeMemory: UserDefaults {
                 }
                 continue
             }
-            if d.isArizona {
+            if d.hasWalkingStarts {
                 if d.code=="BONI" || d.code=="WUPA" { issues+=try cinderShade(terrain,content) }
                 var walks=0
                 for stop in atlas.stops where stop.walk != nil {
                     walks+=1
                     driver.explore.walking=true
+                    let shared=(d.code=="PSUR" && [1,4,7].contains(stop.i)) || (d.code=="LEOC" && stop.i==5)
                     if !driver.explore.visitStop(stop.i) || simd_distance(driver.explore.absolute,stop.subject)>0.05 ||
-                        g.safe(stop.subject,walking:false) || !g.safe(stop.subject,walking:true) ||
-                        g.wheelFloor(x:stop.subject.x+10320,z:stop.subject.y+1800,cap:.infinity).isFinite {
+                        g.safe(stop.subject,walking:false) != shared ||
+                        !g.safe(stop.subject,walking:true) ||
+                        g.wheelFloor(x:stop.subject.x+10320,z:stop.subject.y+1800,cap:.infinity).isFinite != shared {
                         issues.append(d.code+" path access "+stop.name+" "+driver.explore.mapError)
                     }
                     driver.explore.walking=false
                     if !driver.explore.visitStop(stop.i) || simd_distance(driver.explore.absolute,stop.point)>0.05 ||
                        driver.explore.pin != stop.subject {issues.append(d.code+" turnout "+stop.name)}
                 }
-                if walks != ["WACA":3,"BONI":2,"WUPA":0,"GRCA":4][d.code] { issues.append(d.code+" missing paired arrivals") }
+                if walks != ["WACA":3,"BONI":2,"WUPA":0,"GRCA":4,"BALD":5,"MEND":6,"PSUR":6,"LEOC":7][d.code] { issues.append(d.code+" missing paired arrivals") }
                 let away=SIMD2<Double>(3045,342)
                 if g.safe(away,walking:false) || g.safe(away,walking:true) { issues.append(d.code+" off-network landing") }
                 if d.code=="GRCA" {
@@ -714,6 +766,12 @@ private final class RidgeMemory: UserDefaults {
                     if !(rim.wind>both.wind && both.wind>wood.wind && rim.leaves<both.leaves &&
                          both.leaves<wood.leaves && both.rain==1) {issues.append(d.code+" rim ambience")}
                 }
+            }
+            if d.code=="BALD" {
+                if d.courseCode != "REDW" || d.hasStage || !atlas.lines.contains(where:{$0.kind==6 && $0.name=="Grove circuit"}) {
+                    issues.append("Use the original Lady Bird Johnson Grove lap")
+                }
+                continue
             }
             if d.code=="BONI" {
                 if d.courseCode != "SUCR" || d.hasStage || atlas.lines.contains(where:{$0.kind==6}) {
@@ -727,7 +785,7 @@ private final class RidgeMemory: UserDefaults {
                 let station=route.length*Double(i)/2048
                 for lane in [-3.75,0,3.75] {
                     let p=SIMD3<Double>(route.point(station,lane:lane))/route.scale
-                    let diff=abs(terrain.sample([p.x,p.z]).h-p.y)
+                    let diff=abs(terrain.sample([p.x,p.z],cap:p.y+0.20).h-p.y)
                     if diff>maximum { maximum=diff; at=station/route.scale }
                 }
             }
@@ -786,7 +844,7 @@ private final class RidgeMemory: UserDefaults {
         }
         if !issues.isEmpty {print(issues.joined(separator:"\n")); exit(1)}
         let total=visits.reduce(0) { $0+$1.stops }
-        print("PASS •",canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
-              "freestyle stamps,",island || bend || canyon ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
+        print("PASS •",california ? "California Dreamin’":canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
+              "freestyle stamps,",island || bend || canyon || california ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
     }
 }

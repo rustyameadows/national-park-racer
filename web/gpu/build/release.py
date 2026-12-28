@@ -16,7 +16,7 @@ import sys
 from native import PARKS, WALKS, HERE
 
 sys.path.insert(0,str(HERE.parent))
-from assetio import STAGES, RIDGE, MOUNTAINS, ISLANDS, BIG_BEND, ARIZONA
+from assetio import STAGES, RIDGE, MOUNTAINS, ISLANDS, BIG_BEND, ARIZONA, CALIFORNIA
 
 def run(name, *args):
     subprocess.run([sys.executable, HERE/(name+'.py'), *args],check=True)
@@ -140,7 +140,7 @@ def deliver(src,out,*,ridge_root=None):
     # A bake replaces a complete trip, preserving other measured districts.
     # Never mask a missing member of a partially generated trip.
     sources={}
-    for trip in (MOUNTAINS, ISLANDS, BIG_BEND, ARIZONA):
+    for trip in (MOUNTAINS, ISLANDS, BIG_BEND, ARIZONA, CALIFORNIA):
         for root in (ridge_root,src,HERE.parent/'bundles'):
             if root is not None and any((root/(t+'.json')).exists() for t in trip):
                 if not all((root/(t+'.json')).is_file() for t in trip):
@@ -154,7 +154,7 @@ def deliver(src,out,*,ridge_root=None):
         if tag in RIDGE:
             assert data['code']==tag[:4] and data['version']==1 and data['areas']
             assert data['atlas']['stops'] and data['geometry']['rows'] and data['guides']
-            assert bool(data['race'])==(tag not in ('SMKY-ridge','BONI-ridge'))
+            assert bool(data['race'])==(tag not in ('SMKY-ridge','BONI-ridge','BALD-ridge'))
         elif tag in regional:
             if tag in STAGES:
                 assert data['stage'] and data['regionOnly'] and data['openJournal']

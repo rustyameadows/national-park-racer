@@ -180,9 +180,17 @@ extension VisitCamera {
         let point = SIMD2(eye.x,eye.z)
         var place = s.homeStop.title
         if let atlas = s.atlas {
-            let closest = atlas.stops[atlas.nearestStop(point)]
-            let distance = simd_distance(closest.point,point)
-            place = distance<800 ? closest.name : "Near "+closest.name
+            var closest = atlas.stops[atlas.nearestStop(point)]
+            let distance2 = closest.squaredDistance(to:point)
+            // Shared trailheads can be the departure for two visits.
+            // Break ties with the actual visit, never the map cursor.
+            let title = s.regionalGuide?.title ?? s.regionalTitle
+            if !title.isEmpty, closest.name != title,
+               let start = atlas.stops.first(where: { $0.name == title }),
+               start.squaredDistance(to:point) == distance2 {
+                closest = start
+            }
+            place = distance2 < 800*800 ? closest.name : "Near "+closest.name
             if let camp = atlas.camps.min(by: { simd_distance_squared($0.label,point)<simd_distance_squared($1.label,point) }),
                simd_distance(point,camp.label)<38, let stop = atlas.stops.first(where: { $0.camp==camp.camp }) {
                 place = stop.name+" · "+camp.title

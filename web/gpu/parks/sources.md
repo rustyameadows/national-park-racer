@@ -2,6 +2,12 @@
 
 [Terrain workflow](../../../docs/park-terrain.md) · [Field records](../../../geography/fieldwork/README.md) · [Versioned maps](../../../geography/regions/README.md)
 
+## California Dreamin’
+
+[Field archive](../../../geography/fieldwork/california-dreamin/README.md) · [Editable generator](california/README.md) · [Redwood](../bundles/BALD-ridge.json) · [Mendocino](../bundles/MEND-ridge.json) · [Point Sur](../bundles/PSUR-ridge.json) · [Leo Carrillo](../bundles/LEOC-ridge.json)
+
+The existing REDW timing chart stays with its own race. Four independently anchored terrain exports feed the Mac. Keep the public-source and photo credits with the study. Imagery informs the route, vegetation, stream banks and architectural studies. The game generates its own meshes and paint.
+
 ## Grand Canyon Country
 
 Start with [the field archive](../../../geography/fieldwork/grand-canyon-country/README.md) for the road and height records, imagery, photo credits and reproducible coordinates. The [release guide](grand_canyon/README.md) links the survey frames to the four Explore maps, three timed stages and original Lava Flow Trail lap. Preserve the distinction between the two camera targets at a park-and-walk stop. The parking point is for the kart. The overlook is reached on foot.

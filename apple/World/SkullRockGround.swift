@@ -773,7 +773,7 @@ extension SkullRockGround {
     func safe(_ p: SIMD2<Double>, walking: Bool, below:Double = .infinity) -> Bool {
         let r = walking ? 0.27:0.42
         guard p.x.isFinite, p.y.isFinite, ready(p,margin:regional ? 1:r),
-              ridge?.permits(p,walking:walking) != false, !deep(p,below:below), normal(p,below:below).y>0.79,
+              ridge?.permits(p,walking:walking,surface:ridge?.sample(p,cap:below).kind) != false, !deep(p,below:below), normal(p,below:below).y>0.79,
               normal(p,span:0.43,below:below).y>0.735 else { return false }
         let x = p.x+10320, z = p.y+1800
         let h = (ridge?.sample(p,cap:below).h ?? elevation(p))+46

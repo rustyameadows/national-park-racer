@@ -1,6 +1,6 @@
 # California Dreamin’ · the Pacific coast
 
-[Park archive](../README.md) · [Source register](study.json) · [Photo credits](plates/README.md) · [Itinerary in the local book](http://127.0.0.1:4178/world/trips/california-dreamin/)
+[Park archive](../README.md) · [Source register](study.json) · [Photo credits](plates/README.md) · [Playable export](../../../web/gpu/parks/california/README.md) · [Itinerary in the local book](http://127.0.0.1:4178/world/trips/california-dreamin/)
 
 Each park introduces a local race and its own area to explore. Travel cuts across the gaps. Even the two stops beside State Route 1 are in separate survey frames.
 
@@ -20,6 +20,7 @@ Research date 28 December 2026. Vehicle routes, walking sequences and overlooks 
 - [Elevation](data/elevation.json) records each USGS 3DEP tile used in [the field grids](terrain/grids.json). Use NAD83 / UTM zone 10N for the first three sites and 11N for Malibu. Easting minus origin gives x, origin northing minus northing gives z. Heights are NAVD88 metres. The 16 m regional and 32 m horizon rasters use 1/3 arc-second relief. The 3,182 local 128 m tiles store samples on a 2 m lattice from 1 m DEMs. A measured value of zero is distinct from the missing-data sentinel. The SoCal Wildfires survey fills a missing strip just west of the Los Angeles County data. Ocean voids survive in the field record.
 - [Aerial index](imagery/register.json) includes each acquisition date, tile ID, flight footprint, native scale, window, resampling and checksum for the twenty sheets. USDA FSA National Agriculture Imagery Program, California 2024, 60 cm originals via Microsoft Planetary Computer. Four georeferenced GeoTIFFs include near infrared, with the larger-scale RGB views in WebP. The far corners of three wide sheets extend past the flight selection. Masked cells do not imply water.
 - [Landsat context](imagery/orbits.json) keeps two 2024 Collection 2 scenes per stop, including the exact retrieval windows. [Landsat preprocessing](landsat.py) selects the first clear, unsaturated observation in the listed order using [USGS quality bands](https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands). The local cover model uses reflectance and the [USGS scale factors](https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products). Small masked regions use nearest observations in the game only.
+- [Map layers](maps/layers.json) keep each image in its own projected frame. [Build the layers](layers.py) with `python -B geography/fieldwork/california-dreamin/layers.py` from the checkout. A 30 m Landsat scene supports each Explore map outside the aerial windows. Grey cells mark a gap in both Landsat acquisitions. The shaded relief uses the 16 m grid. The Point Sur race uses a single 4 m NAIP window across the two bridge studies and the river.
 - [Sections](data/sections.json) index 26,024 cuts with [height, colour and image index](data/sections.npz). The 65 observations on each cut run from 32 m left to 32 m right at one-metre steps. NIR comes from the regional sheet. The centre and both edges have elevation and imagery throughout.
 - [Photograph register](data/photos.json) preserves author, original file, work, licence, source link, size, reported coordinates where provided and digest. The [individual licences](plates/README.md) apply to the photographs and their WebP copies. They are study references. No photographs are pasted onto the game landscape. The US federal surveys are public data. Credit the agencies and original contributors without implying endorsement.
 
@@ -43,6 +44,14 @@ The [timber footbridge](plates/red10.webp) at Lady Bird Johnson Grove is separat
 The [building survey](data/roofs.json) records 512 rectangles extracted from classified Mendocino returns. They describe roof masses, sometimes multiple rectangles for one building. The four tall and narrow returns are candidates for the [village tower form](https://www.kelleyhousemuseum.org/whats-with-all-the-water-towers/). [Point Sur roof groups](imagery/sur-light.webp) use aerial controls and separate high returns. Roof colour, gables, openings, tanks and small details are interpretations. After a laser refresh run [settlement.py](settlement.py).
 
 Each camera target is an annotation. Sightline sweeps sample bare earth and, where recorded, local high surfaces. Their margins do not account for every wall, leaf or vehicle. The camera layer attaches a source photo identifier when available for comparison. A camera position derived from a game road is distinct from the photographer's own reported coordinates.
+
+## From study to game
+
+Match REDW to the original [Grove chart](../../tour/charts/REDW-line.csv) and BALD to the separate Bald Hills visit. MEND, PSUR and LEOC use the same code for race and visit. [Measured route profiles](../../../bible/measurements/california-lines.json) come from the packed data.
+
+At Little Sur the [water outline](data/lagoon.json) follows the [aerial](imagery/sur-river.webp) across the spit. The 23,988 m² area covers water visible on that flight plus an interpreted link below the trees. [Water placement](../../../web/gpu/parks/california/lagoon.py) uses the low flat at 2.3125 m on the terrain grid and grades the outlet toward the game tide. The tidal state and bank widths can change.
+
+[Coastal openings](../../../web/gpu/parks/california/windows.py) retain the measured shoulders. The [Mendocino bluff](plates/men23.webp) and [South cove](plates/leo21.webp) photographs guide the openings below the upper surface. The arches, rock thicknesses, pools, planting and camp details are artistic reconstructions. Inspect the lip and the passage separately with the free camera.
 
 ## Reuse and audit
 

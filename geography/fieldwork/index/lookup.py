@@ -110,8 +110,8 @@ def files(code, topic=None):
 
 def layers(code, pages=False):
     """Return only the place-specific packs. Shared textures, drivers and gauge belong to the full game."""
-    # Fighting Creek keeps its original race pack. The three untimed
-    # Smokies study areas share a second catalogue and a different origin.
+    # Redwood, Sunset Crater and Fighting Creek keep their race packs.
+    # Their visits have separate catalogues and survey origins.
     keys = {code, PARKS[code].get("district", code)}
     tags = [tag for tag in LOCK["catalogues"] if tag.split("-")[0] in keys]
     support = {name: entry for name, entry in SUPPORT.items() if name.startswith(code)}
@@ -357,7 +357,8 @@ def validate(atlas):
             require(identify(label) == key, f"Ambiguous place or feature: {label}")
     # Scope this audit to the original studies, independent of new research in progress.
     scopes = ["geography/" + key for key in ("dem", "ortho", "far", "regions", "tour", "explore")]
-    scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree", "blue-ridge", "island-time", "big-bend")]
+    scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree", "blue-ridge", "island-time", "big-bend",
+                                      "california-dreamin")]
     scopes += ["web/gpu/parks"]
     expected = {p.relative_to(ROOT).as_posix() for folder in scopes for p in (ROOT/folder).rglob("*")
                 if p.is_file() and not p.name.startswith(".") and "__pycache__" not in p.parts}

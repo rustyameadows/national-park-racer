@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "world": "0a28ae846a73c0031a6df5e7e205674a7cd8a134273d43b1ef0dbd977dafe3b5",
-  "combined": "20990bd6f40ecac3df9d1335e3b5b8e6525e06aa5570320b90b67f3d975efb24",
+  "world": "714cd9e4a127a1230c07312d2d3d4cfb8c3aef8f095a989e21c32c95bd913edf",
+  "combined": "3b4ccca439438efd200b392c82a6334bc144d86223316035a616fb8449d400ad",
   "catalogues": {
     "cast": {
       "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
@@ -172,6 +172,26 @@
       "sha256": "a70d84614b493156b1be144dac9981ac06477b782f618b9686a6647177fb36ae",
       "pages": 67,
       "bytes": 77604751
+    },
+    "BALD-ridge": {
+      "sha256": "5bf2e684e048148a4608784380037035703c38557935c9a8f066927f28d0a2b8",
+      "pages": 40,
+      "bytes": 40701786
+    },
+    "MEND-ridge": {
+      "sha256": "a4823d164a92dea39e3309969b6bce1d8529bc2e7fa68e3ac2fd95725342ab29",
+      "pages": 31,
+      "bytes": 12681658
+    },
+    "PSUR-ridge": {
+      "sha256": "fdd0f396830614c2aa79caee80f19b7be7ce451613ab4104e6f1939c5bf83878",
+      "pages": 42,
+      "bytes": 24426416
+    },
+    "LEOC-ridge": {
+      "sha256": "71ab051228f4a11b241d9c63b9e3ebf3c3899129768263b24472943f5854de88",
+      "pages": 42,
+      "bytes": 29690248
     },
     "JOTR-skull": {
       "sha256": "c9b9cdb16b87deaba869a1af682c93196854cf11c2be55da253e085ccf62f581",

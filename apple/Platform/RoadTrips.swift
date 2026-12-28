@@ -83,6 +83,7 @@ struct RoadRegion: Sendable {
     static let courses: [String:RoadLocation] = [
         "JOTR":all[0].stops[0], "OLYM":all[4].stops[3], "YOSE":all[7].stops[2],
         "BRCA":all[3].stops[0], "GRSM":all[5].stops[3], "REDW":all[1].stops[0],
+        "MEND":all[1].stops[1], "PSUR":all[1].stops[2], "LEOC":all[1].stops[3],
         "SUCR":all[8].stops[1], "YELL":.init(-110.435,44.625), "ROMO":.init(-105.648,40.312),
         "ACAD":.init(-68.18,44.334), "MORA":.init(-121.736,46.786), "WHSA":.init(-106.24,32.788),
         "LAVO":.init(-121.56,40.54),
@@ -193,10 +194,15 @@ struct RoadRegion: Sendable {
             Pin(name:d.name,detail:d.park+"  ·  Arizona",point:RoadRegion.all[8].stops[i],
                 race:d.courseCode,explore:d.code,route:8)
         }
-        pages=[trips,courses,areas+deserts+mountains+islands+texas+arizona]
+        let pacific=DesertDistrict.california.enumerated().map { i,d in
+            Pin(name:d.name,detail:d.park+"  ·  California",point:RoadRegion.all[1].stops[i],
+                race:d.courseCode,explore:d.code,route:1)
+        }
+        let inland=areas+deserts+mountains+islands
+        pages=[trips,courses,inland+texas+arizona+pacific]
     }
     /// A new start and timing grid at each destination. The catalog owns
-    /// the sequence and the distinct Smokies race and walking-area codes.
+    /// the sequence and the link between existing laps and separate Explore districts.
     func series(race:String?=nil,explore:String?=nil) -> RoadCatalog.Trip? {
         catalog?.trips.first { trip in
             trip.stops.allSatisfy { $0.race != nil && $0.explore != nil } &&
@@ -353,7 +359,7 @@ struct RoadTripsView: View {
         let code=current.race ?? current.explore ?? ""
         return ["JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
                 "AKAK":6,"HILO":6,"HAVO":6,"COCR":6,"BOQU":9,"CHIS":9,"ROSS":9,"ELEN":9,
-                "WACA":8,"BONI":8,"WUPA":8,"GRCA":8,"REDW":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
+                "WACA":8,"BONI":8,"WUPA":8,"GRCA":8,"REDW":1,"BALD":1,"MEND":1,"PSUR":1,"LEOC":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
     }
     private var heading:String {
         if let route { return trips.catalog!.trips[route].name }

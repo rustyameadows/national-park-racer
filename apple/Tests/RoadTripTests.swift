@@ -70,6 +70,7 @@ import GameController
         guard let data=atlas.catalog, let heights=RoadElevation(url:URL(fileURLWithPath:"Assets/RoadRelief.bin")) else {
             fatalError("Missing trip catalog or terrain")
         }
+        testPad(atlas,trip:1,districts:DesertDistrict.california)
         testPad(atlas,trip:6,districts:DesertDistrict.islandTime)
         testPad(atlas,trip:8,districts:DesertDistrict.grandCanyon)
         testPad(atlas,trip:9,districts:DesertDistrict.bigBend)
@@ -118,6 +119,13 @@ import GameController
             precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="grand-canyon-country")
             precondition(actions.next.map { Course.all[$0].code }==arizona.dropFirst(i+1).first?.courseCode)
         }
+        let coast=DesertDistrict.california
+        precondition(coast.map(\.courseCode)==["REDW","MEND","PSUR","LEOC"])
+        for (i,d) in coast.enumerated() {
+            let actions=atlas.tripFinish(d.courseCode)
+            precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="california-dreamin")
+            precondition(actions.next.map { Course.all[$0].code }==coast.dropFirst(i+1).first?.courseCode)
+        }
         precondition(atlas.tripFinish("JOTR").next==nil)
         markers()
         test(.rt,nil); precondition(atlas.showingSources)
@@ -147,20 +155,28 @@ import GameController
                     for wide in [false,true] {
                         let (grid,values)=try survey.terrain.unpack(wide:wide)
                         precondition(grid.pitch == (wide ? expected.regionPitch : expected.routePitch))
+                        if expected.california {
+                            // PBA1 eighths. Both the local and outer sheets
+                            // end at sea level rather than the submerged DEM.
+                            let ocean=Int(((256.0 + 0.78)*8).rounded())
+                            precondition(values.allSatisfy { Int($0 & 32767)>=ocean })
+                        }
                         precondition(survey.marks.first==0 && survey.marks.last==survey.terrain.route.count-1)
                         precondition(zip(survey.marks,survey.marks.dropFirst()).allSatisfy { $0<$1 })
                         for point in survey.terrain.route {
                             let x=Int((point.x-grid.x0)/grid.pitch), z=Int((point.z-grid.z0)/grid.pitch)
                             precondition((0..<grid.width).contains(x) && (0..<grid.height).contains(z))
                             let code=values[z*grid.width+x] & 32767
-                            let delta=Float(code)/(expected.arizona ? 8:expected.ridge ? 10:20)-256-point.y
+                            let delta=Float(code)/(expected.arizona || expected.california ? 8:expected.ridge ? 10:20)-256-point.y
                             // The ground is above the tunnel and below the viaduct.
                             let bore=expected == .skyline && (805...1300).contains(point.w)
                             let bridges:[ClosedRange<Float>]=[234...375,1015...1160,1248...1393,2018...2445,3000...3115]
                             let span=expected == .linn && bridges.contains { $0.contains(point.w) }
                             // Both rainforest decks bridge deeply incised stream beds.
                             let creek=expected == .falls && ((248...284).contains(point.w) || (576...604).contains(point.w))
-                            precondition(code>0 && (abs(delta)<grid.pitch*2 ||
+                            let arch=expected == .pointSur &&
+                                ((705...861).contains(point.w) || (1720...1950).contains(point.w))
+                            precondition(code>0 && (abs(delta)<grid.pitch*2 || (arch && delta<0 && delta > -87) ||
                                 (bore && delta >= 0 && delta < 58) || (span && delta <= 0 && delta > -26) ||
                                 (creek && delta<0 && delta > -8)),
                                 "\(expected) at \(point.w) m, ground offset \(delta)")
@@ -182,9 +198,9 @@ import GameController
             }
             if atlas.route != nil { test(.map,nil) }
         }
-        precondition(playable.count==24 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA"])
+        precondition(playable.count==27 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC"])
         test(.rb,nil)
-        precondition(atlas.pins.count==30)
+        precondition(atlas.pins.count==33)
         markers()
         for (i,c) in Course.all.enumerated() {
             atlas.select(i); test(.accept,.race(c.code))
@@ -192,7 +208,7 @@ import GameController
         }
         test(.right,nil)
         markers()
-        precondition(atlas.pins.count==24)
+        precondition(atlas.pins.count==28)
         for (i,p) in atlas.pins.enumerated() {
             atlas.select(i)
             precondition(atlas.directoryRange.contains(i) && atlas.directoryRange.count<=14)
@@ -209,6 +225,6 @@ import GameController
         precondition(invalid.survey==nil && invalid.surveyUnavailable)
         let fallback=RoadTrips(url:nil)
         precondition(fallback.section == .races && fallback.pins.count==Course.all.count)
-        print("10 trips, 40 ordered stops, 10 terrain grids, 19 surveys at both scales, 30 races, 23 Explore launches, 24 area entries and offline fallback passed")
+        print("10 trips, 40 ordered stops, 10 terrain grids, 23 surveys at both scales, 33 races, 27 Explore launches, 28 area entries and offline fallback passed")
     }
 }

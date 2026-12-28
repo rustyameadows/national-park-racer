@@ -43,7 +43,7 @@ def study_codes(source, catalog, parks):
     for slug, code in zip(ids, codes):
         stop = stops.get(slug)
         board.check(stop and stop.get('explore', code) == code, f"Check RoadStudy order at {slug} ({code})")
-        # The Smokies and Sunset Crater use separate race and Explore codes. The archive is keyed by race.
+        # Redwood, the Smokies and Sunset Crater use separate race and Explore codes. The archive is keyed by race.
         park = parks.get(stop.get('race', code))
         board.check(park and park['race'] and park['explore'], f"Check RoadStudy and archive for {code}")
     return dict(zip(ids, codes))

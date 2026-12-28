@@ -282,11 +282,46 @@
     "REDW": {
       "name": "Redwood",
       "race": "Lady Bird Johnson Grove Trail",
-      "explore": null,
-      "evidence": "geography/tour/routes/REDW.json",
-      "detail": "geography/tour/terrain/REDW/info.json",
-      "groups": ["common", "race", "tour", "circuit", "cartography"],
-      "aliases": ["Redwood National and State Parks", "Redwoods", "Redwood National Park", "Lady Bird Johnson dedication grove"]
+      "explore": "Bald Hills and the Grove",
+      "district": "BALD",
+      "area": "redwood",
+      "evidence": "docs/road-trips/research/redwood/brief.md",
+      "detail": "web/gpu/parks/california/README.md",
+      "groups": ["common", "race", "coast", "cartography", "redwood", "tour", "circuit"],
+      "aliases": ["BALD", "Redwood National Park", "Bald Hills Road", "Lady Bird Johnson Grove", "Berry Glen", "Redwood Creek", "Orick", "Prairie Creek", "Redwood National and State Parks", "Redwoods", "Lady Bird Johnson dedication grove", "Gans Prairie", "Bald Hills"]
+    },
+    "MEND": {
+      "name": "Mendocino Headlands",
+      "race": "Heeser Drive",
+      "explore": "Mendocino Headlands",
+      "district": "MEND",
+      "area": "mendocino-headlands",
+      "evidence": "docs/road-trips/research/mendocino-headlands/brief.md",
+      "detail": "web/gpu/parks/california/README.md",
+      "groups": ["common", "race", "coast", "cartography", "mendocino-headlands"],
+      "aliases": ["Heeser Drive", "Mendocino Headlands State Park", "Little Lake Street", "Lansing Street", "Goat Island", "Big River Beach", "Ford House", "Mendocino village", "Mendocino Bay", "Mendocino sea arch"]
+    },
+    "PSUR": {
+      "name": "Point Sur, Big Sur",
+      "race": "Highway 1",
+      "explore": "Point Sur, Big Sur",
+      "district": "PSUR",
+      "area": "point-sur",
+      "evidence": "docs/road-trips/research/point-sur/brief.md",
+      "detail": "web/gpu/parks/california/README.md",
+      "groups": ["common", "race", "coast", "cartography", "point-sur"],
+      "aliases": ["Point Sur State Historic Park", "Cabrillo Highway", "Rocky Creek Bridge", "Bixby Bridge", "Bixby Creek Bridge", "Hurricane Point", "Point Sur Lightstation", "Point Sur Lighthouse", "Little Sur River", "Big Sur", "Bixby Creek", "Point Sur", "Little Sur", "Big Sur coast"]
+    },
+    "LEOC": {
+      "name": "Leo Carrillo",
+      "race": "Mulholland to North Beach",
+      "explore": "Leo Carrillo",
+      "district": "LEOC",
+      "area": "leo-carrillo",
+      "evidence": "docs/road-trips/research/leo-carrillo/brief.md",
+      "detail": "web/gpu/parks/california/README.md",
+      "groups": ["common", "race", "coast", "cartography", "leo-carrillo"],
+      "aliases": ["Leo Carrillo State Park", "Leo Carrillo State Beach", "North Beach", "South Beach", "Sequit Point", "Arroyo Sequit", "Pacific Coast Highway", "PCH", "Lower Mulholland Highway", "Nicholas Flat", "Malibu", "Sequit Canyon", "South cove", "Mulholland Highway", "Leo Carrillo State Park, Malibu"]
     },
     "ROMO": {
       "name": "Rocky Mountain",
@@ -317,6 +352,26 @@
     }
   },
   "groups": {
+    "coast": {
+      "read": ["geography/fieldwork/california-dreamin/README.md", "docs/road-trips/research/trip/california-dreamin/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/california/README.md", "geography/fieldwork/california-dreamin/plates/README.md"],
+      "build": ["geography/fieldwork/california-dreamin/*.py", "geography/fieldwork/california-dreamin/requirements.txt", "web/gpu/parks/california/*.py", "web/gpu/parks/california/requirements.txt", "web/gpu/parks/california/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "web/gpu/parks/grand_canyon/exposure.py", "web/gpu/parks/island_time/furniture.py"],
+      "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/CaliforniaSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/California.h", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift"],
+      "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/California4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
+      "evidence": ["geography/fieldwork/california-dreamin/study.json", "geography/fieldwork/california-dreamin/data/*", "geography/fieldwork/california-dreamin/profiles/*", "geography/fieldwork/california-dreamin/maps/{area}*", "geography/fieldwork/california-dreamin/maps/network.geojson", "geography/fieldwork/california-dreamin/maps/layers.json", "geography/fieldwork/california-dreamin/imagery/*.json", "geography/fieldwork/california-dreamin/terrain/grids.json"],
+      "bible": ["bible/measurements/california-lines.json", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs"]
+    },
+    "redwood": {
+      "evidence": ["geography/fieldwork/california-dreamin/terrain/red-*", "geography/fieldwork/california-dreamin/imagery/red-*", "geography/fieldwork/california-dreamin/imagery/landsat-red.tif", "geography/fieldwork/california-dreamin/maps/red-*.webp", "geography/fieldwork/california-dreamin/plates/red*.webp", "geography/fieldwork/california-dreamin/plates/extra2.webp", "geography/fieldwork/california-dreamin/terrain/grove-top.npz"]
+    },
+    "mendocino-headlands": {
+      "evidence": ["geography/fieldwork/california-dreamin/terrain/men-*", "geography/fieldwork/california-dreamin/imagery/men-*", "geography/fieldwork/california-dreamin/imagery/landsat-men.tif", "geography/fieldwork/california-dreamin/maps/men-*.webp", "geography/fieldwork/california-dreamin/plates/men*.webp", "geography/fieldwork/california-dreamin/plates/extra14.webp", "geography/fieldwork/california-dreamin/terrain/village-top.npz"]
+    },
+    "point-sur": {
+      "evidence": ["geography/fieldwork/california-dreamin/terrain/sur-*", "geography/fieldwork/california-dreamin/imagery/sur-*", "geography/fieldwork/california-dreamin/imagery/landsat-sur.tif", "geography/fieldwork/california-dreamin/maps/sur-*.webp", "geography/fieldwork/california-dreamin/plates/sur*.webp", "geography/fieldwork/california-dreamin/terrain/arches-top.npz", "geography/fieldwork/california-dreamin/terrain/river-top.npz", "geography/fieldwork/california-dreamin/terrain/light-top.npz"]
+    },
+    "leo-carrillo": {
+      "evidence": ["geography/fieldwork/california-dreamin/terrain/leo-*", "geography/fieldwork/california-dreamin/imagery/leo-*", "geography/fieldwork/california-dreamin/imagery/landsat-leo.tif", "geography/fieldwork/california-dreamin/maps/leo-*.webp", "geography/fieldwork/california-dreamin/plates/leo*.webp", "geography/fieldwork/california-dreamin/terrain/sycamore-top.npz"]
+    },
     "canyon": {
       "read": ["geography/fieldwork/grand-canyon-country/README.md", "docs/road-trips/research/trip/grand-canyon-country/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/grand_canyon/README.md"],
       "evidence": ["geography/fieldwork/grand-canyon-country/study.json", "geography/fieldwork/grand-canyon-country/data/*", "geography/fieldwork/grand-canyon-country/profiles/*", "geography/fieldwork/grand-canyon-country/maps/{area}.geojson", "geography/fieldwork/grand-canyon-country/maps/{area}.webp", "geography/fieldwork/grand-canyon-country/maps/network.geojson", "geography/fieldwork/grand-canyon-country/maps/layers.json", "geography/fieldwork/grand-canyon-country/maps/trip*", "geography/fieldwork/grand-canyon-country/imagery/*.json", "geography/fieldwork/grand-canyon-country/imagery/cover-*.tif", "geography/fieldwork/grand-canyon-country/terrain/grids.json"],

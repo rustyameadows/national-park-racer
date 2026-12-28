@@ -6,7 +6,11 @@ extension RidgeGround {
     /// Use the *highest* cut through their actual static triangles. A grid
     /// sampled below that lip is many metres too low for a detached camera.
     /// These spans never include the falling sheet, spray, leaves or rails.
+    /// California also stores the river surfaces and paired rock window
+    /// faces here. Their interiors are flight space, never landing points.
     struct Banks: Sendable {
+        private let density:Double
+        let pacific:Bool
         private let vertices, indices: Data
         private let cells: [Int:[Int32]]
 
@@ -16,7 +20,11 @@ extension RidgeGround {
         }
 
         init(_ content: ParkContent, _ manifest: Manifest) throws {
-            let error=ParkContentError.invalid("Waterfall banks for "+manifest.code)
+            let waters=["BALD","MEND","PSUR","LEOC"].contains(manifest.code)
+            let factor=waters ? 0.25:1.0
+            density=factor
+            pacific=waters
+            let error=ParkContentError.invalid("Water and banks for "+manifest.code)
             guard let ranges=manifest.banks, !ranges.isEmpty,
                   let v=manifest.geometry["v"], v.size>0, v.size%32==0,
                   let i=manifest.geometry["i"], i.size>0, i.size%12==0, i.size<=Int32.max else { throw error }
@@ -33,7 +41,7 @@ extension RidgeGround {
                     var last=0
                     for range in ranges {
                         let first=range.x, count=range.y, material=range.z
-                        guard [7,30,32,33].contains(material), first>=last, first%3==0,
+                        guard (waters ? [18,42]:[7,30,32,33]).contains(material), first>=last, first%3==0,
                               count>0, count%3==0, count<=faces.count, first<=faces.count-count
                         else { throw error }
                         last=first+count
@@ -49,6 +57,8 @@ extension RidgeGround {
                                 high=simd_max(p,high)
                             }
                             guard (high-low).max()<32 else { throw error }
+                            low*=factor
+                            high*=factor
                             for z in Int(floor(low.y))...Int(floor(high.y)) {
                                 for x in Int(floor(low.x))...Int(floor(high.x)) {
                                     bins[x+z*131072,default:[]].append(Int32(offset))
@@ -62,9 +72,32 @@ extension RidgeGround {
         }
 
         func surface(_ p: Point,above bed: Double) -> (height: Double, kind: UInt8)? {
-            guard let nearby=cells[Int(floor(p.x))+Int(floor(p.y))*131072] else { return nil }
             var h=bed
             var kind: UInt8=0
+            intersections(p) { y,material in
+                guard material != 18, y>h else { return }
+                h=y
+                switch material {
+                case 7: kind=80
+                case 32,42: kind=81
+                default: kind=0
+                }
+            }
+            return h>bed ? (h,kind):nil
+        }
+
+        func opening(_ p:Point) -> (soffit:Double,crown:Double)? {
+            var low=Double.infinity, high = -low
+            intersections(p) { y,material in
+                guard material==18 else { return }
+                low=min(low,y)
+                high=max(high,y)
+            }
+            return high>low ? (low,high):nil
+        }
+
+        private func intersections(_ p:Point,visit:(Double,UInt16)->Void) {
+            guard let nearby=cells[Int(floor(p.x*density))+Int(floor(p.y*density))*131072] else { return }
             vertices.withUnsafeBytes { buffer in
                 let v=buffer.bindMemory(to:Float.self)
                 let packed=buffer.bindMemory(to:UInt16.self)
@@ -85,18 +118,10 @@ extension RidgeGround {
                         let ia=Int(faces[i])*8
                         let y=Double(v[ia+1])*(1-s-t)+Double(v[Int(faces[i+1])*8+1])*s
                              + Double(v[Int(faces[i+2])*8+1])*t
-                        if y>h {
-                            h=y
-                            switch packed[ia*2+14] {
-                            case 7: kind=80
-                            case 32: kind=81
-                            default: kind=0
-                            }
-                        }
+                        visit(y,packed[ia*2+14])
                     }
                 }
             }
-            return h>bed ? (h,kind):nil
         }
     }
 }

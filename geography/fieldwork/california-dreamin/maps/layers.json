@@ -1,0 +1,172 @@
+{
+  "red-relief": {
+    "file": "red-relief.webp",
+    "bounds": [
+      406800,
+      4563800,
+      423200,
+      4580200
+    ],
+    "shape": [
+      1025,
+      1025
+    ],
+    "pitch": 16,
+    "sources": [
+      "terrain/red-regional.tif"
+    ],
+    "sha256": "b660bd4661556dafc882acc832e49cd019d52a2405689905bd8b5b0f3e6a1365"
+  },
+  "red-wide": {
+    "file": "red-wide.webp",
+    "bounds": [
+      406740,
+      4563720,
+      423270,
+      4580280
+    ],
+    "shape": [
+      552,
+      551
+    ],
+    "pitch": 30,
+    "sources": [
+      "imagery/landsat-red.tif",
+      "terrain/red-regional.tif"
+    ],
+    "sha256": "d3bf654bcc6b837db8280547be9572cac17d4206a656611b79bdd0fc9c0e2711",
+    "masked": 6317
+  },
+  "men-relief": {
+    "file": "men-relief.webp",
+    "bounds": [
+      424848,
+      4344848,
+      437152,
+      4357152
+    ],
+    "shape": [
+      769,
+      769
+    ],
+    "pitch": 16,
+    "sources": [
+      "terrain/men-regional.tif"
+    ],
+    "sha256": "a7aa09aa0e6c4e222f7ab8a3d93eb3680bffb2fd7cb7c849db4ae6e24c77147f"
+  },
+  "men-wide": {
+    "file": "men-wide.webp",
+    "bounds": [
+      424770,
+      4344780,
+      437220,
+      4357230
+    ],
+    "shape": [
+      415,
+      415
+    ],
+    "pitch": 30,
+    "sources": [
+      "imagery/landsat-men.tif",
+      "terrain/men-regional.tif"
+    ],
+    "sha256": "40972f88a65a3c667e2538cffcd99516d7872066108ceee79ad3c889a22301e3",
+    "masked": 50
+  },
+  "sur-relief": {
+    "file": "sur-relief.webp",
+    "bounds": [
+      590800,
+      4012752,
+      607200,
+      4033248
+    ],
+    "shape": [
+      1281,
+      1025
+    ],
+    "pitch": 16,
+    "sources": [
+      "terrain/sur-regional.tif"
+    ],
+    "sha256": "3304672a114476c056aaf201617d61490c54e5a1a9f870bb88bc22175f31648b"
+  },
+  "sur-wide": {
+    "file": "sur-wide.webp",
+    "bounds": [
+      590730,
+      4012680,
+      607260,
+      4033320
+    ],
+    "shape": [
+      688,
+      551
+    ],
+    "pitch": 30,
+    "sources": [
+      "imagery/landsat-sur.tif",
+      "terrain/sur-regional.tif"
+    ],
+    "sha256": "616504fab07aa11c6ef60b3299d6726d89c1e10e1912860a261b8f3e701c1587",
+    "masked": 1383
+  },
+  "leo-relief": {
+    "file": "leo-relief.webp",
+    "bounds": [
+      313800,
+      3762800,
+      330200,
+      3779200
+    ],
+    "shape": [
+      1025,
+      1025
+    ],
+    "pitch": 16,
+    "sources": [
+      "terrain/leo-regional.tif"
+    ],
+    "sha256": "b6bf200fb3dbfdc0dbef2c90df6869dc6cef1bb1235f0735bb2981cd28592fa0"
+  },
+  "leo-wide": {
+    "file": "leo-wide.webp",
+    "bounds": [
+      313740,
+      3762720,
+      330270,
+      3779280
+    ],
+    "shape": [
+      552,
+      551
+    ],
+    "pitch": 30,
+    "sources": [
+      "imagery/landsat-leo.tif",
+      "terrain/leo-regional.tif"
+    ],
+    "sha256": "baafec2bde8cade405dda19c7672e14328b81cd94d415391c73744d60a5bfaa1",
+    "masked": 1
+  },
+  "sur-highway": {
+    "file": "sur-highway.webp",
+    "bounds": [
+      595400,
+      4016700,
+      604000,
+      4029900
+    ],
+    "shape": [
+      3300,
+      2150
+    ],
+    "pitch": 4,
+    "sources": [
+      "imagery/sur-region.tif"
+    ],
+    "sha256": "f2e793b4664960cb9f3f518870126ecdb4bb37aa43ad940c993cab8182a9cf39"
+  }
+}

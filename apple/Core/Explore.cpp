@@ -461,7 +461,7 @@ int32_t PBExploreResetBelow(PBExplore *s, double x, double z, double heading, do
 
 int32_t PBExploreHandoff(PBExplore *s, double x, double z, double heading, PBPose guide) {
     if (!std::isfinite(guide.speed) || !std::isfinite(guide.spinDistance) ||
-        !std::isfinite(guide.distance) || !PBExploreReset(s,x,z,heading)) return 0;
+        !std::isfinite(guide.distance) || !PBExploreResetBelow(s,x,z,heading,guide.floorY+.52)) return 0;
     s->pose.ticks = guide.ticks;
     s->pose.distance = guide.distance;
     s->pose.spinDistance = guide.spinDistance;

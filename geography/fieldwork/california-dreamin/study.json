@@ -108,11 +108,13 @@
     ],
     "data/laser.json": ["register", "fields"],
     "data/spans.json": ["spans"],
-    "data/roofs.json": ["village", "light"],
+    "data/roofs.json": ["sources", "village", "light"],
+    "data/lagoon.json": ["source", "interpretation"],
     "data/fit.json": ["statistics", "ties"],
     "profiles/options.json": [""],
     "profiles/sightlines.json": [""],
     "profiles/reveal.json": ["sweeps"],
+    "maps/layers.json": [""],
     "maps/network.geojson": ["features"],
     "data/photos.json": [
       "photos"
@@ -120,7 +122,7 @@
     "terrain/grids.json": [
       "areas"
     ],
-    "imagery/orbits.json": ["inputs", "fields"],
+    "imagery/orbits.json": ["inputs", "fields", "science", "quality", "calibration"],
     "imagery/register.json": [
       "search",
       "items",

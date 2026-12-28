@@ -178,6 +178,7 @@ static float3 raceSky(float3, constant Frame&, texture2d<float>, texture2d<float
 #include "IslandTime.h"
 #include "BigBend.h"
 #include "Arizona.h"
+#include "California.h"
 static float3 mountainSky(float3,constant Frame&);
 fragment half4 skyFragment(SkyOut i [[stage_in]],constant Frame& f [[buffer(1)]],
                            texture2d<float> stone [[texture(2)]], texture2d<float> clouds [[texture(8)]]) {

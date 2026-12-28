@@ -6,6 +6,14 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Local game bible](bible/README.md) · [Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
 
+## California Dreamin’ on Mac
+
+Open the desk map with **M** or **Select** on the Zero 2, then choose **02 · California Dreamin’**. Press **X** at Redwood for the opening race. The trip follows the grove circuit with a bluff lap in Mendocino, a Highway 1 stage to Point Sur and a descent through Leo Carrillo to North Beach. Each park has its own finish. At Leo Carrillo you drive across a bridge and then pass under it on the way to the beach.
+
+Press **Y** at a stop for Explore. Take the ridge road above the redwoods, photograph the arch below the village, walk to the lightstation or visit the tide pools. Try **Tab** at South cove to fly through the two windows in the rock.
+
+[Mac controls](apple/README.md) · [Courses, terrain and rebuild](web/gpu/parks/california/README.md) · [Survey and credits](geography/fieldwork/california-dreamin/README.md) · [Local bible](http://127.0.0.1:4178/world/trips/california-dreamin/)
+
 ## Grand Canyon Country on Mac
 
 At the desk, press **M** or **Select** on the Zero 2. Choose **09 · Grand Canyon Country**. Start at Walnut Canyon for the full trip. Race **Pines to the rim**, run three laps of **Lava Flow Trail**, climb toward **Doney Mountain** and finish at **Grandview Point**. Keep watching after the last flag.

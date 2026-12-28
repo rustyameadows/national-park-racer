@@ -12,16 +12,20 @@ enum RoadStudy: String, CaseIterable, Sendable {
 
     case walnut = "walnut-canyon", sunset = "sunset-crater", wupatki = "wupatki", grandview = "grand-canyon-south-rim"
 
+    case grove = "redwood", heeser = "mendocino-headlands", pointSur = "point-sur", carrillo = "leo-carrillo"
+
     var index:Int { Self.allCases.firstIndex(of:self)! }
     var island:Bool { (7...10).contains(index) }
     var bend:Bool { (11...14).contains(index) }
     var arizona:Bool { (15...18).contains(index) }
+    var california:Bool { (19...22).contains(index) }
     var ridge:Bool { index>=3 }
-    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA"][index] }
+    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC"][index] }
     var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive","Skyline Drive","Abbott Lake","Linn Cove Viaduct","Fighting Creek",
         "ʻAkaka Falls","Hilo Bay","Crater Rim Drive","Chain of Craters Road",
         "Boquillas Canyon","Chisos Basin","Ross Maxwell Scenic Drive","Santa Elena Canyon",
-        "Walnut Canyon","Sunset Crater Volcano","Wupatki","Grand Canyon South Rim"][index] }
+        "Walnut Canyon","Sunset Crater Volcano","Wupatki","Grand Canyon South Rim",
+        "Lady Bird Johnson Grove","Heeser Drive","Highway 1","Mulholland to North Beach"][index] }
     var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park",
         "Shenandoah National Park","Peaks of Otter · Blue Ridge Parkway","Grandfather Mountain · Blue Ridge Parkway",
         "Great Smoky Mountains · Sugarlands Explore trail",
@@ -30,12 +34,14 @@ enum RoadStudy: String, CaseIterable, Sendable {
         "Big Bend National Park · Texas","Big Bend National Park · Texas",
         "Big Bend National Park · Texas","Big Bend National Park · Texas",
         "Walnut Canyon National Monument · Arizona","Sunset Crater Volcano National Monument · Arizona",
-        "Wupatki National Monument · Arizona","Grand Canyon National Park · Arizona"][index] }
-    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38,1.38,0.42,-0.41,0.15][index] }
-    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79,2.69,1.67,1.93,1.18][index] }
-    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6,2.1,2.3,2.3,1.77][index] }
-    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4,2,1,4,4][index] }
-    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32,32,32,32,32][index] }
+        "Wupatki National Monument · Arizona","Grand Canyon National Park · Arizona",
+        "Redwood National and State Parks · California","Mendocino Headlands State Park · California",
+        "Point Sur State Historic Park · California","Leo Carrillo State Park · California"][index] }
+    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38,1.38,0.42,-0.41,0.15,-0.3,0.56,1.36,2.27][index] }
+    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79,2.69,1.67,1.93,1.18,2.47,2.86,1.37,1.61][index] }
+    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6,2.1,2.3,2.3,1.77,2.21,2.66,1.84,1.97][index] }
+    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4,2,1,4,4,1,1,4,3][index] }
+    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32,32,32,32,32,32,32,32,32][index] }
 
     struct Stop: Sendable {
         let distance: Float
@@ -180,6 +186,43 @@ enum RoadStudy: String, CaseIterable, Sendable {
              Stop(6797,"Grandview turn","Brake for the sharp left off the main drive."),
              Stop(7370,"Last trees","Follow the spur down to the point."),
              Stop(7825,"Grandview Point","The canyon opens beyond the checkered line.")]
+        case .grove:
+            [Stop(0,"Lady Bird Johnson Grove","A lap among old-growth redwoods."),
+             Stop(245,"The first rise","Ease into the bend under the canopy."),
+             Stop(582,"Grove loop","Follow the outer edge of the grove."),
+             Stop(935,"Back through the forest","The road folds back through the trees."),
+             Stop(1386,"Grove entrance","Explore starts on Bald Hills Road below the footbridge.")]
+        case .heeser:
+            [Stop(0,"Heeser Drive","Head west from the edge of town."),
+             Stop(304,"West bend","Turn south along the outer bluff."),
+             Stop(765,"Goat Island","Look right across the water."),
+             Stop(1025,"Little Lake","The road folds inland around the cove."),
+             Stop(1470,"The village","Pass the first homes on the way back into town."),
+             Stop(1899,"Lansing","Set up for the return along the north side."),
+             Stop(2375,"North rise","Climb back toward the meadow."),
+             Stop(2818,"Heeser Drive","Cross the line at the head of the straight.")]
+        case .pointSur:
+            [Stop(0,"Highway 1","Start south above the Pacific."),
+             Stop(710,"Rocky Creek","Cross the first concrete arch."),
+             Stop(1730,"Bixby Creek","The road straightens over the main span."),
+             Stop(2750,"The climb","Climb along the exposed coast."),
+             Stop(3710,"Hurricane Point","Look back towards Bixby in Explore."),
+             Stop(5000,"Long descent","Leave room for the tightening bends."),
+             Stop(7120,"Little Sur River","Cross the valley above the river mouth."),
+             Stop(8140,"Sand hills","Follow the last long coastal curves."),
+             Stop(9460,"Point Sur","Find the lightstation out on the rock."),
+             Stop(10400,"The straight","The checkered line is on the highway before the gate.")]
+        case .carrillo:
+            [Stop(0,"Mulholland Highway","Follow the canyon toward the Pacific."),
+             Stop(715,"Upper bends","Link the first pair of turns."),
+             Stop(1750,"Canyon floor","Follow the long sweep beside the creek."),
+             Stop(3100,"Sequit rise","Climb through the next set of curves."),
+             Stop(4060,"The notch","Set up for the descent."),
+             Stop(5110,"Lower bends","Watch for the tightening turns."),
+             Stop(6708,"Pacific Coast Highway","Turn left and take the upper crossing."),
+             Stop(6992,"Park entrance","Turn left again into the park."),
+             Stop(7399,"Under the highway","Return under the same bridge at creek level."),
+             Stop(8242,"North Beach","Finish at the west end of the beach road.")]
         case .smokies:
             [Stop(0,"Fighting Creek","Follow the Explore loop at Sugarlands. Roaring Fork and Cades Cove have their own starts."),
              Stop(320,"Forest bend","The trail climbs gently into the hardwoods."),

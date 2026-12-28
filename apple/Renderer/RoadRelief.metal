@@ -92,6 +92,15 @@ fragment half4 surveyReliefColor(ReliefPoint p [[stage_in]],constant ReliefLens&
         float3 fan=mix(float3(.59,.428,.338),float3(.716,.519,.358),altitude);
         float3 sand=mix(float3(.88,.57,.272),float3(1.,.862,.548),smoothstep(.40f,1.f,altitude));
         paper=mix(fan,sand,amount);
+    } else if (kind>=19.f) {
+        float3 grove=mix(float3(.137,.359,.282),float3(.328,.542,.339),altitude);
+        float3 gold=mix(float3(.754,.687,.386),float3(.858,.731,.445),altitude);
+        float3 stone=mix(float3(.338,.308,.282),float3(.69,.548,.402),altitude);
+        float3 grass=kind<19.5f ? grove:mix(gold,grove,.17f+.42f*steep);
+        float3 shelf=mix(grass,stone,smoothstep(.28f,.79f,steep));
+        float tide=1.f-smoothstep(.2f,1.45f,p.height);
+        float3 sea=mix(float3(.113,.398,.492),float3(.21,.576,.599),1.-altitude);
+        paper=mix(shelf,sea,max(tide,amount));
     } else if (kind>=15.f) {
         float3 pale=mix(float3(.87,.627,.324),float3(.921,.784,.544),altitude);
         float3 scoria=mix(float3(.292,.237,.26),float3(.653,.321,.161),altitude);

@@ -29,7 +29,7 @@ These are design questions to investigate. Each answer should name the evidence 
 | Trip | What to test |
 |---|---|
 | 01 · Mojave Madness | Which Hidden Valley exit leads into the quickest Amboy lap? Where could Kelso’s open horizon give way to the colored hills of Artists Drive? Check the road direction and the light on the finishing slope. |
-| 02 · California Dreamin’ | What makes the Redwood opening and Mendocino headlands read differently in fog? Which side of the Point Sur approach gives a cliff silhouette from the road? Where can the Leo Carrillo finish first show the beach? |
+| 02 · [California Dreamin’](../../geography/fieldwork/california-dreamin/README.md) | What makes the Redwood opening and Mendocino headlands read differently in fog? Which side of the Point Sur approach gives a cliff silhouette from the road? Where can the Leo Carrillo finish first show the beach? |
 | 03 · Canyon Country | Can players distinguish the bends at Goosenecks from the route ahead? Measure the reciprocal views between Valley of the Gods and Moki Dugway. Which public approach at Natural Bridges shows the landform without inventing a crossing? |
 | 04 · The Grand Staircase | Can the existing Bryce race lead into a readable Hogback crest? Where does Long Canyon close in and open out? From which Burr Trail turn could a trailing driver see the leaders below? |
 | 05 · Pacific Passage | Which views separate Diablo Lake, Deception Pass and Ebey’s Landing? Verify the ferry terminals, sailing direction and deck view before storyboarding a short crossing to Port Townsend and a cut to Olympic. |

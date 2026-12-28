@@ -28,6 +28,8 @@ enum RaceVerification {
         let courses:[String]
         if let i=flags.firstIndex(of:"--course"), flags.indices.contains(i+1), RaceLandscape.allCodes.contains(flags[i+1]) {
             courses=[flags[i+1]]
+        } else if flags.contains("--california") {
+            courses=DesertDistrict.california.map(\.courseCode)
         } else if flags.contains("--grand-canyon") {
             courses=DesertDistrict.grandCanyon.map(\.courseCode)
         } else if flags.contains("--big-bend") {
@@ -449,6 +451,20 @@ extension RaceVerification {
             queue.append((start+(end-start)*0.05,name+"-Entry"))
             queue.append(((start+end)*0.5,name+"-Middle"))
         }
+        // Inspect both approaches to the same overpass, plus the high
+        // crossings, with the live pursuit camera after its settling frames.
+        let landmarks:[(String,Double)]
+        switch code {
+        case "LEOC":
+            landmarks=[("Junction",6662),("Deck",6740),("Gate",6945),
+                       ("Approach",7364),("Underpass",7394),("Ocean",7419),("Point",7606)]
+        case "MEND": landmarks=[("Bluff",838)]
+        case "PSUR":
+            landmarks=[("Rocky",776),("Castle",1677),("Bixby",1830),("River",7164)]
+        default: landmarks=[]
+        }
+        for (name,metres) in landmarks { queue.append((route.isStage ? route.chain(metres):metres*route.scale,code+"-"+name)) }
+        queue.sort { $0.0 < $1.0 }
         queue.append((distance-36,code+"-Line"))
         var captures=Set<String>()
         func draw(_ name:String?=nil,mode:Screen = .driving) throws {
@@ -487,6 +503,8 @@ extension RaceVerification {
                 print(name,"•",hud.section ?? "lap \(hud.lap)","•",Int(hud.remainingMetres ?? max(0,distance-kart.station)/route.scale),"m remaining")
             }
         }
+        let compare=["PSUR-Bixby","LEOC-Point","MEND-Bluff"].first { $0.hasPrefix(code+"-") }
+        let finale=code=="GRCA" || code=="LEOC"
         var warm=0
         for tick in 1...Int(60*(distance/11+120)) {
             let hud=race.step(1/60)
@@ -497,14 +515,23 @@ extension RaceVerification {
                 warm+=1
                 if warm>=12 {
                     try draw(next.1)
+                    if next.1==compare {
+                        guard race.scenic != nil else { throw ParkContentError.invalid("Missing Watch view on "+code) }
+                        race.touring=false
+                        renderer.resetSampling(phase:0)
+                        for _ in 0..<8 { try draw() }
+                        try draw(next.1+"-Drive")
+                        race.touring=true
+                    }
                     if next.1.hasSuffix("01-Middle") { try draw(code+"-Map",mode:.map) }
                     queue.removeFirst()
                     warm=0
                 } else { try draw() }
             }
             if hud.finished {
-                if code=="GRCA" {
-                    for (label,time) in [("Flag",0.0),("Climb",0.89),("Rim",2.47)] {
+                if finale {
+                    let title=code=="GRCA" ? "Rim":"Beach"
+                    for (label,time) in [("Flag",0.0),("Climb",0.89),(title,2.47)] {
                         camera = .finishing(race,seat:0,extra:time)
                         renderer.resetSampling(phase:0)
                         for _ in 0..<8 { try draw() }
@@ -516,7 +543,8 @@ extension RaceVerification {
                 break
             }
         }
-        guard captures.count==sectors.count*2+4+(code=="GRCA" ? 3:0),queue.isEmpty,race.hud.laps.count==route.lapCount,
+        let count=sectors.count*2+4+landmarks.count+(finale ? 3:0)+(compare==nil ? 0:1)
+        guard captures.count==count,queue.isEmpty,race.hud.laps.count==route.lapCount,
               race.hud.remainingMetres==(route.isStage ? 0:nil),race.hud.uses>0,race.hud.finished else {
             throw ParkContentError.invalid("Incomplete stage tour on "+code)
         }

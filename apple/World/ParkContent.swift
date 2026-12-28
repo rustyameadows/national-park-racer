@@ -19,13 +19,22 @@ struct DesertDistrict: Sendable {
         return name+"   /   "+area
     }
     var isArizona: Bool { Self.grandCanyon.contains { $0.code == code } }
-    var usesSparseRelief: Bool { isArizona || isBend }
-    var courseCode: String { code == "BONI" ? "SUCR" : code == "SMKY" ? "GRSM" : code }
+    var isCalifornia: Bool { Self.california.contains { $0.code == code } }
+    var hasWalkingStarts: Bool { isArizona || isCalifornia }
+    var usesSparseRelief: Bool { isArizona || isBend || isCalifornia }
+    var courseCode: String {
+        switch code {
+        case "BONI": "SUCR"
+        case "SMKY": "GRSM"
+        case "BALD": "REDW"
+        default: code
+        }
+    }
     var isBend: Bool { Self.bigBend.contains { $0.code == code } }
     var isIsland: Bool { Self.islandTime.contains { $0.code == code } }
     /// All roads rendered from measured height sheets with a separate road mesh.
     var isRidge: Bool { usesSparseRelief || isIsland || Self.blueRidge.contains { $0.code == code } }
-    var hasStage: Bool { !["VOGS","ABBT","SMKY","AKAK","HILO","BONI"].contains(code) }
+    var hasStage: Bool { !["VOGS","ABBT","SMKY","AKAK","HILO","BONI","BALD","MEND"].contains(code) }
     // Positive park indices are reserved for the static race/walk meshes.
     var material: Float {
         switch code { case "AMBO": -2; case "KELS": -3; case "ARTD": -4
@@ -35,6 +44,10 @@ struct DesertDistrict: Sendable {
         case "WACA": -14
         case "BONI","WUPA": -15
         case "GRCA": -16
+        case "BALD": -17
+        case "MEND": -18
+        case "PSUR": -19
+        case "LEOC": -20
         default: -1 }
     }
     var bounds: SIMD4<Double> {
@@ -47,7 +60,9 @@ struct DesertDistrict: Sendable {
         case "HILO": [-2048,-2048,6144,4096]
         case "HAVO","COCR": [-12288,-12288,26624,24576]
         case "BOQU","CHIS","ROSS","ELEN": [-36864,-16384,73728,32768]
-        case "WACA": [-8192,-8192,16384,16384]
+        case "WACA","BALD","LEOC": [-8192,-8192,16384,16384]
+        case "MEND": [-6144,-6144,12288,12288]
+        case "PSUR": [-8192,-10240,16384,20480]
         case "BONI","WUPA": [-16384,-16384,32768,32768]
         case "GRCA": [-20480,-28672,40960,40960]
         default: hasStage ? [-81920,-73728,163840,147456] : [-90112,-65536,163840,147456]
@@ -108,7 +123,18 @@ struct DesertDistrict: Sendable {
         .init(code:"GRCA",name:"Grand Canyon South Rim",park:"Grand Canyon National Park",utm:[413000,3987000,2100],
               arrival:[-8263.912,1410.889],bearing:2.017249,cells:0,lines:17,stops:15,guides:4,samples:133544,landmarks:5)
     ]
-    static let districts = all + blueRidge + islandTime + bigBend + grandCanyon
+    static let california: [DesertDistrict] = [
+        .init(code:"BALD",name:"Bald Hills and the Grove",park:"Redwood National and State Parks",utm:[415000,4572000,0],
+              arrival:[-310.607,-974.651],bearing:0.549869,cells:0,lines:10,stops:15,guides:4,samples:43517,landmarks:5),
+        .init(code:"MEND",name:"Heeser Drive",park:"Mendocino Headlands State Park",utm:[431000,4351000,0],
+              arrival:[-288.476,-668.711],bearing:-1.81723,cells:0,lines:16,stops:15,guides:4,samples:23167,landmarks:6),
+        .init(code:"PSUR",name:"Highway 1",park:"Point Sur State Historic Park",utm:[599000,4023000,0],
+              arrival:[-388.66,-3850.131],bearing:-2.804352,cells:0,lines:10,stops:18,guides:4,samples:66302,landmarks:6),
+        .init(code:"LEOC",name:"Mulholland to North Beach",park:"Leo Carrillo State Park",utm:[322000,3771000,0],
+              arrival:[-400.97,1971.226],bearing:-1.295738,cells:0,lines:22,stops:18,guides:4,samples:46777,landmarks:7)
+    ]
+    static let trips = [blueRidge, islandTime, bigBend, grandCanyon, california]
+    static let districts = all + trips.flatMap { $0 }
     static func find(_ code: String) -> DesertDistrict? { districts.first { $0.code == code } }
 }
 

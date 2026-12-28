@@ -397,6 +397,80 @@ extension Freestyle {
         stamp("grca-lipan-lift","Lipan Lift","Gather a combo at the start of Lipan approach.",.combo,[5575.423,1464.027],86),
         stamp("grca-all-the-way","All the Way","Begin the long eastern drive with a sprint.",.sprint,[-12520.223,-3281.567],121),
     ]
+    static let baldGoals: [Goal] = [
+        stamp("bald-timber-line","Timber Line","Take off along Bald Hills Road below the grove.",.longJump,[-310.607,-974.651],78),
+        stamp("bald-trailhead-salute","Trailhead Salute","Use the short straight through the grove parking lot.",.salute,[-237.797,-936.999],36),
+        stamp("bald-under-the-span","Under the Span","Follow the uphill lane below the wooden bridge.",.sprint,[-235.888,-965.774],75),
+        stamp("bald-berry-turn","Berry Turn","Slide on the upper bend beyond the trailhead.",.drift,[-200.776,-911.823],48),
+        stamp("bald-shade-break","Shade Break","Launch under boost through the parking lane by the old growth.",.boostJump,[-232.232,-929.931],37),
+        stamp("bald-creek-crossing","Creek Crossing","Take off on the approach to Prairie Creek bridge.",.boostJump,[-2643.03,-722.244],65),
+        stamp("bald-gravel-shift","Gravel Shift","Face east along the gravel and link two bursts of boost.",.shifts,[-1974.832,-708.631],91),
+        stamp("bald-parking-loop","Parking Loop","Follow the loop near the river trailhead.",.drift,[-1499.693,-486.494],34),
+        stamp("bald-needle-drop","Needle Drop","Use the opening stretch at The first hairpin.",.roll,[-498.834,-476.114],56),
+        stamp("bald-ridge-flip","Ridge Flip","Find a straight between the trees at Ridge forest.",.flip,[650.703,921.753],80),
+        stamp("bald-prairie-pair","Prairie Pair","Link the two landings near Gans Prairie.",.double,[847.747,2090.06],96),
+        stamp("bald-among-giants","Among Giants","Weave along the climbing lane by Prairie Creek.",.slalom,[-2664.063,-739.173],92),
+        stamp("bald-high-country","High Country","Run downhill at the start of The ridge road.",.sprint,[2384.532,4239.092],102),
+        stamp("bald-bank-to-bank","Bank to Bank","Head into the first bend on Creek road.",.air,[-2159.53,-619.008],68),
+        stamp("bald-canopy-roll","Canopy Roll","Clear the wooden footbridge before lifting off uphill.",.roll,[-235.888,-965.774],71),
+    ]
+    static let mendGoals: [Goal] = [
+        stamp("mend-heeser-flyer","Heeser Flyer","Boost west along Heeser Drive.",.flip,[-288.476,-668.711],75),
+        stamp("mend-island-wave","Island Wave","Face south on the paved curve at Goat Island.",.salute,[-796.313,-163.739],48),
+        stamp("mend-bluff-turn","Bluff Turn","Turn through the paved end of the bluff spur.",.drift,[-803.881,122.002],42),
+        stamp("mend-through-the-window","Through the Window","Leave the street near the walk to the sea arch.",.air,[-307.526,153.619],57),
+        stamp("mend-little-lake-slide","Little Lake Slide","Follow the bend on Little Lake Street.",.drift,[-428.642,-90.282],56),
+        stamp("mend-main-street-matinee","Main Street Matinee","Use the long row of roofs on Main Street.",.roll,[-194.26,133.936],71),
+        stamp("mend-albion-express","Albion Express","Keep to the middle of Albion Street.",.sprint,[-149.814,58.579],71),
+        stamp("mend-kasten-lift","Kasten Lift","Lift off along the street between houses.",.boostJump,[-113.051,-6.708],63),
+        stamp("mend-north-rise","North Rise","Keep speed up the rise on Lansing.",.shifts,[73.462,-470.614],84),
+        stamp("mend-over-the-bar","Over the Bar","Start above Big River and jump on the paved road.",.longJump,[126.069,64.135],58),
+        stamp("mend-bay-breeze","Bay Breeze","Go east past the last homes above the bay.",.salute,[-102.245,114.77],46),
+        stamp("mend-two-headlands","Two Headlands","Stay on Heeser Drive as the meadow opens up.",.double,[-273.933,-672.384],105),
+        stamp("mend-post-and-beam","Post and Beam","Slalom through the first straight of Village return.",.slalom,[-273.933,-672.384],97),
+        stamp("mend-westbound","Westbound","Start toward the bluffs from the north end of town.",.sprint,[51.011,-576.242],87),
+        stamp("mend-against-the-wind","Against the Wind","Follow Looking north back along the coast.",.flip,[-71.853,-166.328],78),
+    ]
+    static let psurGoals: [Goal] = [
+        stamp("psur-two-ribs","Two Ribs","Take both jumps on the approach to Rocky Creek.",.double,[-388.66,-3850.131],87),
+        stamp("psur-postcard-pose","Postcard Pose","Lift off in the long Bixby turnout.",.salute,[-588.616,-2821.536],45),
+        stamp("psur-castle-turn","Castle Turn","Follow the turnout at Castle Rock.",.drift,[-620.132,-2838.727],42),
+        stamp("psur-first-ascent","First Ascent","Take the climbing bend uphill.",.boostJump,[-351.356,-2292.076],77),
+        stamp("psur-hurricane-roll","Hurricane Roll","Use the highway on the approach to Hurricane Point.",.roll,[-449.535,-1192.343],64),
+        stamp("psur-look-back","Look Back","Rise off the road inside the high turnout.",.air,[-347.28,-1323.481],42),
+        stamp("psur-river-bend","River Bend","Slide into the bend above Little Sur River.",.drift,[992.693,1449.843],70),
+        stamp("psur-spit-take","Spit Take","Jump along the gravel turnout above the sand.",.salute,[473.483,1771.507],48),
+        stamp("psur-headland-flip","Headland Flip","Turn south along Highway 1 at The headland.",.flip,[314.36,2569.187],82),
+        stamp("psur-signal-light","Signal Light","Face southeast down Highway 1 and link two boosts.",.shifts,[674.853,3677.092],107),
+        stamp("psur-gate-run","Gate Run","Run down the highway outside the lightstation gate.",.sprint,[999.74,4120.796],87),
+        stamp("psur-lantern-leap","Lantern Leap","Use the straight across from the access road.",.longJump,[1036.873,4170.44],77),
+        stamp("psur-keeper-combo","Keeper Combo","Start on Highway 1 at the Keepers’ houses stop.",.combo,[1096.407,4253.253],93),
+        stamp("psur-rocky-start","Rocky Start","Jump into the sweeping bend at Rocky Point.",.air,[-1205.612,-6219.487],64),
+        stamp("psur-arch-to-arch","Arch to Arch","Take the first straight of The two arches.",.sprint,[-725.918,-5732.595],104),
+        stamp("psur-northbound","Northbound","Start back up the hill on Return to Bixby.",.flip,[301.137,191.777],79),
+        stamp("psur-across-little-sur","Across Little Sur","Enter the river crossing from the north.",.boostJump,[1014.337,1470.494],74),
+        stamp("psur-pacific-roll","Pacific Roll","Leave Rocky Point along Coast Highway.",.roll,[-1298.887,-6430.076],74),
+    ]
+    static let leocGoals: [Goal] = [
+        stamp("leoc-park-turn","Park Turn","Follow the park entrance road away from the highway.",.drift,[-400.97,1971.226],54),
+        stamp("leoc-over-the-ridge","Over the Ridge","Start above the canyon on Upper Mulholland.",.longJump,[4121.788,-2417.322],81),
+        stamp("leoc-canyon-roll","Canyon Roll","Keep the kart over the road through Sequit Canyon.",.roll,[1911.021,-2323.663],73),
+        stamp("leoc-lower-slide","Lower Slide","Lean into the lower bends of Mulholland.",.drift,[-436.18,181.144],68),
+        stamp("leoc-pacific-pair","Pacific Pair","Link two jumps on Pacific Coast Highway.",.double,[-1883.277,1813.456],106),
+        stamp("leoc-camp-salute","Camp Salute","Stay on the shaded campground lane.",.salute,[-495.433,1762.139],49),
+        stamp("leoc-white-bark","White Bark","Take off between the sycamores.",.air,[-572.621,1107.521],58),
+        stamp("leoc-overlook-shift","Overlook Shift","Follow the road west toward the canyon overlook trail.",.shifts,[-464.207,2038.123],84),
+        stamp("leoc-before-the-bridge","Before the Bridge","Use the lower road before it dips under the highway.",.boostJump,[-588.642,2103.931],41),
+        stamp("leoc-point-break","Point Break","Follow the road above Sequit Point.",.flip,[-859.616,2235.437],65),
+        stamp("leoc-rock-window","Rock Window","Catch air on the curve above South cove.",.salute,[-580.123,2210.736],49),
+        stamp("leoc-long-afternoon","Long Afternoon","Face east and slide across the South Beach lot.",.drift,[-421.989,2025.294],47),
+        stamp("leoc-breaking-wave","Breaking Wave","Keep west along the North Beach road.",.roll,[-1178.538,2140.673],71),
+        stamp("leoc-dune-lift","Dune Lift","Turn east and launch with boost beside the dunes.",.boostJump,[-1240.435,2120.856],61),
+        stamp("leoc-down-to-the-sea","Down to the Sea","Build a combo at the start of From the ridge.",.combo,[4343.384,-2479.489],106),
+        stamp("leoc-sunlit-bend","Sunlit Bend","Link two landings on Out to the beach.",.double,[2203.544,-2445.983],98),
+        stamp("leoc-coast-sprint","Coast Sprint","Run west along the highway at the start of Along the Pacific.",.sprint,[1923.819,2406.619],99),
+        stamp("leoc-return-run","Return Run","Take off at the top of the campground road.",.boostJump,[-596.162,977.701],71),
+    ]
     static func goals(for park:String) -> [Goal] {
         switch park {
         case "VOGS": utahGoals
@@ -419,6 +493,10 @@ extension Freestyle {
         case "BONI": boniGoals
         case "WUPA": wupaGoals
         case "GRCA": grcaGoals
+        case "BALD": baldGoals
+        case "MEND": mendGoals
+        case "PSUR": psurGoals
+        case "LEOC": leocGoals
         case "JOTR","SKUL","JUMB": goals
         default: []
         }

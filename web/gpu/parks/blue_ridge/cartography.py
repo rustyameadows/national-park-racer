@@ -40,7 +40,7 @@ def line(trip,rows=None):
     return np.round(np.column_stack((q,points)),2)
 
 
-def tile(plates,far,low,high,pitch,buffer,water=-.5,ticks=10):
+def tile(plates,far,low,high,pitch,buffer,water=-.5,ticks=10,sea_level=None):
     x0,z0=(np.floor(low/pitch).astype(int)*pitch).tolist()
     X,Z=(np.ceil(high/pitch).astype(int)*pitch).tolist()
     x,z=np.meshgrid(np.arange(x0,X,pitch)+pitch*.5,np.arange(z0,Z,pitch)+pitch*.5)
@@ -55,6 +55,10 @@ def tile(plates,far,low,high,pitch,buffer,water=-.5,ticks=10):
         if water is not None: h[sel]=np.where(wet,water,h[sel])
         lake[sel]=wet
     h+=plates[0].area.origin[2]
+    # A desk view shows the water surface, not the seafloor. The seabed
+    # comes from two overlapping resolutions and can step at their seam.
+    if sea_level is not None:
+        np.maximum(h,sea_level,out=h)
     raw=np.rint((h+256)*ticks)
     assert raw.min()>0 and raw.max()<32768 and max(raw.shape)<=4096
     u=raw.astype('<u2')

@@ -28,6 +28,8 @@ A short result gives starting paths in each section. `--files` expands the study
 
 ## Regional studies
 
+[California Dreamin’](../california-dreamin/README.md) includes the Bald Hills visit paired with the original REDW lap, the Mendocino Headlands circuit, Highway 1 to Point Sur and Mulholland to North Beach. Start with the [route register](../california-dreamin/profiles/options.json), [aerials](../california-dreamin/imagery/register.json), [source photographs](../california-dreamin/plates/README.md) and [playable exports](../../../web/gpu/parks/california/README.md).
+
 [Grand Canyon Country](../grand-canyon-country/README.md) follows Walnut Canyon, Sunset Crater Volcano, Wupatki and Grand Canyon National Park. Try `WACA`, `SUCR`, `WUPA` and `GRCA`. The original Lava Flow circuit and the Bonito Explore district share the Sunset Crater entry. Search `--source AZ_GrandCanyonNP_1_2019` for the laser returns. The [regional layers](../grand-canyon-country/maps/layers.json) locate the imagery behind the routes. Use `Grand Canyon South Rim` or `Amboy South Rim` to distinguish the two rims.
 
 [Big Bend](../big-bend/README.md) covers four Far West Texas stops and the roads between them. Look up `Big Bend`, `Sotol Vista` or source `36278241`. The [measured tunnel and bridge](../big-bend/data/laser.json) have separate road and ground profiles.

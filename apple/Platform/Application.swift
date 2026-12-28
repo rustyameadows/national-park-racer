@@ -1481,7 +1481,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                     let point = SIMD2(car.x,car.z)/race.route.scale
                     return ground.ridge.map { $0.rollingSurface($0.sample(point,cap:car.floorY/race.route.scale+0.25).kind) }
                 }
-                if ground.district?.isArizona == true, let region=ground.ridge {
+                if ground.district?.hasWalkingStarts == true, let region=ground.ridge {
                     let player=SIMD2(pose.x,pose.z)/race.route.scale
                     let both=race.isSplit && race.secondHUD?.finished == false
                     let other=both ? race.karts[1].pose:nil
@@ -1794,10 +1794,11 @@ extension GameView {
         }
         let ridge=args.contains("--blue-ridge")
         let island=args.contains("--island-time")
+        let coast=args.contains("--california")
         let canyon=args.contains("--grand-canyon")
         let bend=args.contains("--big-bend")
-        let stages=args.contains("--stages") || ridge || island || bend || canyon
-        var codes=canyon ? DesertDistrict.grandCanyon.map(\.courseCode):bend ? DesertDistrict.bigBend.map(\.code):island ? DesertDistrict.islandTime.map(\.code):ridge ? ["SHEN","ABBT","LINN","GRSM"] : stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"]
+        let stages=args.contains("--stages") || ridge || island || bend || canyon || coast
+        var codes=coast ? DesertDistrict.california.map(\.courseCode):canyon ? DesertDistrict.grandCanyon.map(\.courseCode):bend ? DesertDistrict.bigBend.map(\.code):island ? DesertDistrict.islandTime.map(\.code):ridge ? ["SHEN","ABBT","LINN","GRSM"] : stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"]
         if let i=args.firstIndex(of:"--course") {
             guard args.indices.contains(i+1),codes.contains(args[i+1]) else { throw ParkContentError.invalid("Unrecognized pacing course") }
             codes=[args[i+1]]
@@ -1978,21 +1979,22 @@ extension GameView {
         try await Task.sleep(for:.milliseconds(390))
         try check(window?.isKeyWindow == true && window?.firstResponder === self,"Game input focus")
         let island=CommandLine.arguments.contains("--island-time")
+        let coast=CommandLine.arguments.contains("--california")
         let canyon=CommandLine.arguments.contains("--grand-canyon")
         let bend=CommandLine.arguments.contains("--big-bend")
-        if CommandLine.arguments.contains("--blue-ridge") || island || bend || canyon {
+        if CommandLine.arguments.contains("--blue-ridge") || island || bend || canyon || coast {
             try check(benchmark4K && drawableSize==CGSize(width:3840,height:2160),"Series review needs --4k")
             func stop(_ row:Int) throws {
                 try check(state.mode == .desk,"Return to desk")
                 try key(46)
-                guard let index=outings.trips.catalog?.trips.firstIndex(where:{ $0.id==(canyon ? "grand-canyon-country":bend ? "far-west-texas":island ? "island-time":"blue-ridge-run") })
+                guard let index=outings.trips.catalog?.trips.firstIndex(where:{ $0.id==(coast ? "california-dreamin":canyon ? "grand-canyon-country":bend ? "far-west-texas":island ? "island-time":"blue-ridge-run") })
                     else { throw ParkContentError.invalid("No trip on the map") }
                 for _ in 0..<index { try key(125) }
                 try key(36)
                 for _ in 0..<row { try key(125) }
                 try check(outings.trips.stop==row && outings.panel == .roads,"Trip itinerary")
             }
-            for (i,d) in (canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge).enumerated() {
+            for (i,d) in (coast ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge).enumerated() {
                 let code=d.code
                 try stop(i)
                 try check(outings.trips.selected.explore==code,"Choose "+code)

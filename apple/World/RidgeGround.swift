@@ -185,7 +185,7 @@ final class RidgeGround: Sendable {
                     let b=Point(Double(v[j+8]),Double(v[j+10]))
                     let d=b-a, length=simd_length(d)
                     let w=Double(v[j+4])
-                    guard length<2.5,w>0,w<=8, [1,2,3,5,6].contains(v[j+5]), [0,1,2].contains(v[j+6]) else { throw error }
+                    guard length<2.5,w>0,w<=(code=="LEOC" ? 9.5:8), [1,2,3,5,6].contains(v[j+5]), [0,1,2].contains(v[j+6]) else { throw error }
                     if length<0.0001 {continue}
                     let index=segments.count
                     segments.append(Edge(p:a,d:d,inverse:1/(length*length),length:length,
@@ -214,9 +214,9 @@ final class RidgeGround: Sendable {
                 }
             }
         }
-        banks=code=="AKAK" ? try Banks(content,catalog):nil
+        banks=(code=="AKAK" || district.isCalifornia) ? try Banks(content,catalog):nil
         crust=code=="HAVO" || code=="COCR" ? try Crust(content,catalog):nil
-        roadAndTrail=district.isArizona
+        roadAndTrail=district.hasWalkingStarts
         self.manifest=catalog; self.segments=segments; self.lanes=lanes; self.solids=solids; areas=pieces
     }
 
@@ -225,7 +225,7 @@ final class RidgeGround: Sendable {
         return areas.max(by: { $0.gap(p)<$1.gap(p) })!
     }
     func gap(_ p:Point)->Double { area(p).gap(p) }
-    func sample(_ p:Point,cap:Double = .infinity) -> Sample {
+    func sample(_ p:Point,cap:Double = .infinity,drive:Point?=nil) -> Sample {
         let bed=area(p).earth(p)
         let earth: (height:Double,kind:UInt8)
         if let crust, bed.kind<80 {
@@ -246,7 +246,14 @@ final class RidgeGround: Sendable {
             // trail is still reachable when the height cap excludes the deck.
             // A through road can be secondary to a trail circuit in the
             // atlas (the Parkway over Johnson Farm at Abbott Lake).
-            let score=distance+(r.main || r.kind==5 ? 0:50)+(distance>r.width*r.width ? 100:0)
+            // The grove footbridge and PCH both cross a drivable lane. For
+            // a guided pass, identify the deck by its tangent even on a
+            // resumed drive. Manual driving uses the previous wheel height.
+            let deckCrossing = (manifest.code=="LEOC" || manifest.code=="BALD") && r.structure==1
+            if deckCrossing, let drive, r.kind != 5 || abs(simd_dot(r.d,drive)) < 0.7*r.length { continue }
+            let upper = deckCrossing && distance<=r.width*r.width
+            let priority = upper ? -100.0 : (r.main || r.kind==5 ? 0.0:50.0)
+            let score=distance+priority+(distance>r.width*r.width ? 100:0)
             if score>=nearest || distance>(r.width+0.48)*(r.width+0.48) { continue }
             let lane=(q.y*r.d.x-q.x*r.d.y)/r.length
             let deck=r.h+r.rise*f+lane*(r.bank+r.delta*f)
@@ -261,7 +268,10 @@ final class RidgeGround: Sendable {
         return result
     }
     // A detached camera can be on either side of the same surface.
-    private var landscapeDepth:Double { areas.first?.sheet.pitch==16 ? 1.4:2 }
+    private var landscapeDepth:Double {
+        if manifest.code=="LEOC" { return 0.73 }
+        return areas.first?.sheet.pitch==16 ? 1.4:2
+    }
 
     // Use the level it approached from. Keep the eye below the box girder
     // or the tunnel lining, and never treat the rock above as a road.
@@ -269,7 +279,11 @@ final class RidgeGround: Sendable {
         let top=sample(p)
         if top.structure==1 && eye<top.h-0.12 {
             let bed=sample(p,cap:eye).h
-            let depth:Double = top.kind != 5 ? 0.55:manifest.code=="ABBT" ? 0.93:landscapeDepth
+            // The grove footbridge has two longitudinal timbers hanging
+            // 0.80 m below the walking surface (California structures.py).
+            let depth:Double
+            if top.kind != 5 { depth = manifest.code=="BALD" ? 0.80:0.55 }
+            else { depth = manifest.code=="ABBT" ? 0.93:landscapeDepth }
             let roof=top.h-depth-0.28
             if roof>bed+1.42 { return (bed,roof,true) }
         }
@@ -279,6 +293,19 @@ final class RidgeGround: Sendable {
             let lining=top.h+2.76+4.35*sqrt(max(0,1-lateral*lateral))
             if eye<top.h+7.25 { return (top.h,lining-0.31,true) }
             return (max(area(p).earth(p).height,lining+0.5),.infinity,false)
+        }
+        if let banks,banks.pacific {
+            // The ocean is a plane at the same local datum in all four
+            // surveys. Use the water surface, never the submerged DEM.
+            let base=max(0.78,top.h)
+            if let arch=banks.opening(p) {
+                let ceiling=arch.soffit-0.17
+                if ceiling>base+1.42 && eye<arch.soffit {
+                    return (base,ceiling,false)
+                }
+                return (max(base,arch.crown),.infinity,false)
+            }
+            return (base,.infinity,top.water==0 && top.h>0.78)
         }
         return (top.h,.infinity,true)
     }

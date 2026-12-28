@@ -1,4 +1,4 @@
-# Park data coverage · Mac 0.13.0
+# Park data coverage · Mac 0.14.0
 
 ## Districts in this build
 
@@ -18,6 +18,10 @@ These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.jso
 | Hilo Bay | HILO | 13 | 4 | 8,309 | 3.49 | 1.04 per lap |
 | Hawaiʻi Volcanoes | HAVO | 15 | 5 | 135,661 | 56.97 | 8.72 |
 | Chain of Craters Road | COCR | 14 | 4 | 174,190 | 73.16 | 14.61 |
+| Redwood National and State Parks | BALD | 15 | 4 | 43,517 | 18.28 | 1.39 per lap · REDW |
+| Mendocino Headlands State Park | MEND | 15 | 4 | 23,167 | 9.73 | 2.82 per lap |
+| Highway 1 and Point Sur State Historic Park | PSUR | 18 | 4 | 66,302 | 27.85 | 10.40 |
+| Leo Carrillo State Park | LEOC | 18 | 4 | 46,777 | 19.65 | 8.24 |
 | Walnut Canyon | WACA | 15 | 4 | 30,086 | 12.63 | 4.46 |
 | Sunset Crater Volcano | BONI | 15 | 4 | 169,397 | 71.15 | 1.09 per lap (SUCR) |
 | Wupatki | WUPA | 15 | 4 | 180,969 | 76.00 | 8.70 |
@@ -26,6 +30,12 @@ These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.jso
 | Chisos Basin | CHIS | 15 | 4 | 167,743 | 70.45 | 6.28 |
 | Ross Maxwell Scenic Drive | ROSS | 15 | 4 | 133,246 | 55.96 | 7.82 |
 | Santa Elena Canyon | ELEN | 15 | 4 | 560,569 | 235.44 | 7.95 |
+
+## California Dreamin’
+
+[The four coast surveys](../geography/fieldwork/california-dreamin/README.md) cover separate districts. BALD pairs a new Bald Hills and Redwood Creek visit with the original REDW lap. MEND closes Heeser Drive around the village. PSUR takes the road past two concrete arches to Point Sur. LEOC uses both levels at the Pacific Coast Highway bridge.
+
+[Build and verify](../web/gpu/parks/california/README.md) covers 3,182 two-metre inserts, 50 roads and paths, 16 guides and three openings in coastal rock. The preview atlas is [CaliforniaSurveys.bin](Assets/CaliforniaSurveys.bin). Run [the bundle audit](Tools/check_coverage.py) with `--require-california` to check the release.
 
 ## Grand Canyon Country
 

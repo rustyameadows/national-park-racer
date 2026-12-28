@@ -20,7 +20,9 @@ extension RidgeGround {
         guard let b else { return first }
         let second=ambience(at:b,floor:.infinity)
         return Ambience(wind:(first.wind+second.wind)*0.5,leaves:(first.leaves+second.leaves)*0.5,
-                        rain:(first.rain+second.rain)*0.5)
+                        rain:(first.rain+second.rain)*0.5,flow:(first.flow+second.flow)*0.5,
+                        shore:(first.shore+second.shore)*0.5,surf:(first.surf+second.surf)*0.5,
+                        steam:(first.steam+second.steam)*0.5)
     }
 
     func ambience(at p:Point, floor:Double, altitude:Double = 0) -> Ambience {
@@ -61,6 +63,34 @@ extension RidgeGround {
             air.flow = max(air.flow,0.49*fade(falls,105),0.26*fade(wheel,76))
         }
         switch manifest.code {
+        case "BALD":
+            let prairie = fade(simd_distance(p,[-2692,-764]),72)
+            let stream = fade(simd_distance(p,[-1313,96]),184)
+            air.flow=0.37*max(prairie,stream)
+            air.leaves=1.21
+            air.wind=0.41+0.41*exposure
+        case "MEND","PSUR","LEOC":
+            // The sea is flat at +0.78 m. Use the actual shoreline, even
+            // for a detached camera above an arch or a road on a cliff.
+            var sea=0.0
+            for i in -3...3 {
+                for j in -3...3 {
+                    let delta=Point(Double(i),Double(j))*36
+                    let sample=land.earth(p+delta)
+                    if sample.kind==80 || sample.height<0.78 {
+                        let range=simd_length(delta)+0.69*max(0,contact.h)
+                        sea=max(sea,fade(range,197))
+                    }
+                }
+            }
+            air.surf=0.67*sea
+            air.shore=0.29*sea
+            air.wind=0.72+0.51*sea
+            air.leaves=(manifest.code=="LEOC" ? 0.92:0.46)*(1-sea)
+            if manifest.code=="LEOC" && simd_distance(p,[-567,2138])<13 && floor<5.2 {
+                air.rain*=0.22
+                air.wind*=0.48
+            }
         case "WACA":
             let rim=fade(simd_distance(p,[-257,1860]),315)
             air.wind=0.64+0.65*rim

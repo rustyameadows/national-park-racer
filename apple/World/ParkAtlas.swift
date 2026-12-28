@@ -227,7 +227,7 @@ struct ParkAtlas: @unchecked Sendable {
         }
     }
     func driveCard(_ index: Int) -> DriveCard? {
-        guard let route = guide(index), DesertDistrict.find(code)?.isArizona == true else { return nil }
+        guard let route = guide(index), DesertDistrict.find(code)?.hasWalkingStarts == true else { return nil }
         let stop = stops[index]
         guard let minutes = stop.minutes, minutes > 0, let height = stop.elevation else { return nil }
         let direction: String = switch (code, route.title) {
@@ -248,14 +248,22 @@ struct ParkAtlas: @unchecked Sendable {
     /// Overlapping routes share road geometry. A driver who takes the
     /// wheel keeps their chosen route while still facing down that road.
     /// Looking up captions and directions never changes the selection.
-    func roadGuide(at point: Point, heading: Double, resuming: Int?) -> (route:Guide,station:Double)? {
+    func roadGuide(at point: Point, heading: Double, resuming: Int?,
+                   onLevel: ((Point, Point)->Bool)? = nil) -> (route:Guide,station:Double)? {
         var best: (Guide,Double)?
         var score = -Double.infinity
         for route in guides {
             var squared = 4.3*4.3, index: Int?
             for (i,q) in route.samples.enumerated() {
                 let distance = simd_distance_squared(Point(q.x,q.y),point)
-                if distance<squared { squared=distance; index=i }
+                if distance>=squared { continue }
+                if let onLevel {
+                    // One drive crosses itself at Sequit Creek. Either of
+                    // its two passages can have the nearer centreline.
+                    let v=route.point(q.z+1.2)-route.point(q.z-1.2)
+                    if !onLevel(Point(q.x,q.y),normalize(v)) { continue }
+                }
+                squared=distance; index=i
             }
             guard let i=index else { continue }
             let a = route.samples[i], station = a.z
@@ -341,8 +349,10 @@ struct ParkAtlas: @unchecked Sendable {
         guard d.stops.allSatisfy({ stop in
             guard path.contains(CGPoint(x:stop.x,y:stop.z),using:.evenOdd) else { return false }
             guard let walk=stop.walk else { return true }
-            return district?.isArizona == true && walk.heading.isFinite &&
-                path.contains(CGPoint(x:walk.x,y:walk.z),using:.evenOdd) && simd_distance(walk.point,stop.point)<600
+            // The Point Sur gate and the hill station are separate arrivals.
+            let limit = district?.isCalifornia == true ? 1500.0 : 600.0
+            return district?.hasWalkingStarts == true && walk.heading.isFinite &&
+                path.contains(CGPoint(x:walk.x,y:walk.z),using:.evenOdd) && simd_distance(walk.point,stop.point)<limit
         }),
               d.camps.allSatisfy({ path.contains(CGPoint(x:$0.point.x,y:$0.point.y),using:.evenOdd) })
         else { throw error }

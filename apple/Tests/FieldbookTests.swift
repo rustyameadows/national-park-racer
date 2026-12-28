@@ -72,7 +72,9 @@ private final class FieldMemory: UserDefaults {
     }
 
     static func ridgePhotos(_ content:ParkContent) throws {
-        for district in DesertDistrict.blueRidge + DesertDistrict.islandTime + DesertDistrict.bigBend + DesertDistrict.grandCanyon {
+        let series=DesertDistrict.blueRidge + DesertDistrict.islandTime + DesertDistrict.bigBend
+            + DesertDistrict.grandCanyon + DesertDistrict.california
+        for district in series {
             let code=district.code
             let g=try SkullRockGround(content:content,code:code)
             let atlas=try ParkAtlas(content:content,code:code)
@@ -93,6 +95,10 @@ private final class FieldMemory: UserDefaults {
             if district.isBend {
                 let label=Fieldbook(visit:visit).locationTitle
                 try check(label==district.name+"   /   Big Bend National Park","Wrong Texas Fieldbook heading "+label)
+            }
+            if district.isCalifornia {
+                let label=Fieldbook(visit:visit).locationTitle
+                try check(label==district.name+"   /   "+district.park,"Wrong Pacific Fieldbook heading "+label)
             }
             var shots=[Postmark]()
             for stop in atlas.stops {
@@ -171,6 +177,13 @@ private final class FieldMemory: UserDefaults {
                 try check(mark.valid && mark.park==code && mark.place==stop.name &&
                           simd_distance(mark.point,p)<0.002,"Regional postcard "+stop.name)
                 shots.append(mark)
+                if district.isCalifornia, let walk=stop.walk {
+                    let q=walk.point
+                    let eye=V3(Float(q.x),Float(g.elevation(q)+5),Float(q.y))
+                    let onFoot=visit.postmark(sight:Sight(eye:eye,direction:lens.direction,
+                                                          fov:lens.fov,showKart:false))
+                    try check(onFoot.place==stop.name,"Walk postcard "+stop.name+" became "+onFoot.place)
+                }
             }
             // In SMKY these are three disconnected valleys. The parked
             // contact must remain in Cades Cove during Sugarlands recall.
@@ -183,8 +196,30 @@ private final class FieldMemory: UserDefaults {
             }
             visit.returnFromFlight()
             try check(s.position==parked && visit.flight==nil,"Return from flight "+code)
+            let windows:[SIMD2<Double>]
+            switch code {
+            case "MEND": windows=[[-555,231]]
+            case "LEOC": windows=[[-589.68,2291],[-589.68,2286.57]]
+            default: windows=[]
+            }
+            for p in windows {
+                let eye=V3(Float(p.x),2.21,Float(p.y))
+                let lens=Sight(eye:eye,direction:normalize(V3(1,0,0)),fov:0.93,showKart:false)
+                let mark=visit.postmark(sight:lens)
+                try check(visit.returnToShot(mark) && visit.sight.eye==eye && s.position==parked,
+                          "Sea arch recall "+code)
+                guard var camera=visit.flight else { throw ParkContentError.invalid(code+" sea room") }
+                for _ in 0..<90 { camera.step(1/60,stick:.zero,vertical:1,fast:false) }
+                guard let terrain=g.ridge else { throw ParkContentError.invalid(code+" ground") }
+                let room=terrain.flightSpace(p,eye:2.21)
+                try check(room.roof.isFinite && abs(camera.level-room.roof)<0.001 && camera.level>room.base,
+                          "Free camera escaped through the rock "+code)
+                visit.returnFromFlight()
+                try check(s.position==parked && visit.flight==nil,"Parked return at sea "+code)
+            }
             let bridges:[String:SIMD2<Double>]=["LINN":[-257.028,452.297],"ABBT":[-59.785,-228.864],
-                                              "ELEN":[-27400.33,9348.80]]
+                                              "ELEN":[-27400.33,9348.80],"BALD":[-257.709,-978.996],
+                                              "LEOC":[-567.054,2137.505]]
             if let q=bridges[code] {
                 let deck=g.elevation(q)
                 guard let ridge=g.ridge else { throw ParkContentError.invalid(code+" ground") }
@@ -205,7 +240,12 @@ private final class FieldMemory: UserDefaults {
                 for _ in 0..<90 {camera.step(1/60,stick:.zero,vertical:1,fast:false)}
                 try check(camera.level<deck-1,"Camera crossed the girder "+code)
                 visit.returnFromFlight()
-                try check(s.travel(to:q) && abs(driver.pose.floorY-46-deck)<0.2,"Lost upper road "+code)
+                if code=="BALD" {
+                    try check(!g.safe(q,walking:false) && g.safe(q,walking:true),"Grove bridge access")
+                    visit.vehicle()
+                    try check(s.walking,"Could not step out beneath the grove bridge")
+                }
+                try check(s.travel(to:q) && abs(driver.pose.floorY-46-deck)<0.2,"Lost upper crossing "+code)
             }
             if code=="SHEN",let guide=atlas.guide(0),let ridge=g.ridge {
                 let q=guide.point(1025)

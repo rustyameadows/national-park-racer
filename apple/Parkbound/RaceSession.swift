@@ -1027,6 +1027,7 @@ private let supplyRows: [String: [Double]] = [
     "ABBT":[0.045, 0.33, 0.635, 0.844],
     "AKAK":[0.044, 0.229, 0.384, 0.604, 0.857],
     "HILO":[0.043, 0.201, 0.362, 0.541, 0.718, 0.907],
+    "MEND":[0.050, 0.200, 0.320, 0.512, 0.729, 0.893],
     "JOTR": [0.083, 0.185, 0.279, 0.357, 0.537, 0.611, 0.764, 0.875, 0.962],
     "BRCA": [0.02545, 0.09678, 0.15603, 0.19111, 0.25726, 0.32542, 0.38898, 0.46060, 0.53782,
              0.60900, 0.68493, 0.75712, 0.82298, 0.87719, 0.90567, 0.94377, 0.98648],
@@ -1696,6 +1697,29 @@ struct RaceScenic {
                 return cut(geo(397109 + 2*f, 4164538 - 20*f, 2426 + 4*f), cap + (anchor-cap)*0.42, 41)
             }
             return nil
+        }
+        // Hold the axis on the surveyed road instead of the kart. A slide,
+        // boost or a pass must not swing a long-lens camera. These are
+        // Watch cuts only, never a change to player steering or chase.
+        let metres=d/route.scale
+        let scale=Float(route.scale)
+        if route.code=="MEND", (778.0..<914.0).contains(metres) {
+            let f=Float(ease(778,914,metres))
+            let center=route.point(d)
+            return cut(center+SIMD3(36-17*f,19+10*f,-33)*scale,
+                       center+SIMD3(-6,3,9)*scale,43)
+        }
+        if route.code=="PSUR", (1754.0..<1897.0).contains(metres) {
+            let f=Float(ease(1754,1897,metres))
+            let eye=SIMD3<Float>(-597-33*f,103+6*f,-2796+83*f)*scale
+            let aim=route.point(d+15*route.scale)-up*(5+11*f)*scale
+            return cut(eye,aim,38+6*f)
+        }
+        if route.code=="LEOC", (7558.0..<7688.0).contains(metres) {
+            let f=Float(ease(7558,7688,metres))
+            let center=route.point(d)
+            return cut(center+SIMD3(32+16*f,22+12*f,-28+5*f)*scale,
+                       center+SIMD3(-8,1.4,7)*scale,44)
         }
         if let shot = overlooks[route.code], d > shot.start && d < shot.end {
             let f = Float(ease(shot.start, shot.end, d)), side = simd_cross(shot.look, up)
