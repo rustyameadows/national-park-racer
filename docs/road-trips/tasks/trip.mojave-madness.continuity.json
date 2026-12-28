@@ -1,8 +1,8 @@
 {
   "id": "trip.mojave-madness.continuity",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T20:27:58+00:00",
-  "note": ""
+  "updated": "2026-12-28T20:38:22+00:00",
+  "note": "22192e1d, research/trip/mojave-madness/brief.md. Run apple/Tests/RoadTripTests.sh and --menu-smoke <folder> --mojave --4k. Inspect Next, Explore here, retry and separate four-race clocks."
 }
