@@ -46,7 +46,10 @@ def verify():
         assert all(r['item'] in aerial['items'] for r in v['windows'])
         assert (v['crs']=='EPSG:26911')==k.startswith('leo-')
     maps=read('maps/layers.json')
-    assert set(maps)=={k+suffix for k in areas for suffix in ['-relief','-wide']}|{'sur-highway'}
+    assert set(maps)=={k+suffix for k in areas for suffix in ['-relief','-wide']}|{'sur-highway','red-circuit','men-circuit'}
+    for key in ['red-circuit','men-circuit']:
+        layer=maps[key]
+        assert layer['pitch']==2 and layer['regional_posts']<.12*layer['shape'][0]*layer['shape'][1]
     for k,layer in maps.items():
         assert sha(ROOT/'maps'/layer['file'])==layer['sha256']
         assert all((ROOT/p).is_file() for p in layer['sources'])

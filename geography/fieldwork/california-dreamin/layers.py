@@ -11,7 +11,7 @@ from PIL import Image
 import rasterio as rio
 from rasterio.windows import from_bounds
 from paths import AREA, CRS, HERE, LOCAL, ORIGINS, read, digest, write
-from heights import posts
+from heights import posts, fine, coarse
 
 
 def pack(dest,name,rgb,bounds,pitch,sources):
@@ -39,12 +39,42 @@ def shade(area):
         assert ds.res==(16,16) and ds.crs.to_epsg()==CRS[area]
         box=list(map(int,ds.bounds))
     z=posts(area,'regional')
-    south,east=np.gradient(z,16.)
+    return light(z,16.),box,src
+
+
+# A 16 m grid has only 38 samples across the grove circuit inset.
+# Retain the 2 m heights, centred exactly on the corridor posts. Outside
+# the sampled strip, blend into the 16 m relief over the last 24 m.
+DETAIL={'red':(414016,4573824,384),'men':(430016,4352064,640)}
+
+def detail(dest,area):
+    from scipy.ndimage import distance_transform_edt
+    entry=read('terrain/grids.json')['areas'][area]
+    inputs=[check('terrain',entry[k]) for k in ('corridor','regional')]
+    west,north,size=DETAIL[area]
+    j,i=np.indices((size,size))
+    coords=np.stack((west+i*2,north-j*2),axis=-1)
+    z=fine(area,coords)
+    ok=np.isfinite(z)
+    assert ok.mean()>.88
+    if not ok.all():
+        wide=coarse(area,coords)
+        weight=np.minimum(distance_transform_edt(ok)/12.,1.)
+        z=wide+(np.where(ok,z,wide)-wide)*weight
+    assert np.isfinite(z).all()
+    box=[west-1,north+1-size*2,west-1+size*2,north+1]
+    output=pack(dest,area+'-circuit',light(z,2.),box,2,[str(p.relative_to(HERE)) for p in inputs])
+    return dict(output,regional_posts=int((~ok).sum()),blend_metres=24 if not ok.all() else 0)
+
+
+def light(z,pitch):
+    south,east=np.gradient(z,pitch)
     # Northwest light, with some local height in the grey value.
     normal=(.5*east+.5*south+.7071)/np.sqrt(1+east**2+south**2)
     lum=np.clip(162+199*(normal-.7071)+.036*(z-np.median(z)),27,242)
     lum[z<=.78]=104
-    return np.repeat(lum.astype('u1')[:,:,None],3,axis=2),box,src
+    return np.repeat(lum.astype('u1')[:,:,None],3,axis=2)
+
 
 
 def orbit(area,relief):
@@ -75,7 +105,8 @@ def highway(dest):
     # the brightness change between flights over the open Pacific.
     record=read('imagery/register.json')['sheets']['sur-region']
     sheet=check('imagery',record)
-    box=[595400,4016700,604000,4029900]
+    # Leave room in the square trip inset for the start and finish markers.
+    box=[595400,4016700,605480,4029900]
     with rio.open(sheet) as ds:
         assert ds.res==(4,4) and ds.crs.to_epsg()==CRS['sur']
         window=from_bounds(*box,transform=ds.transform)
@@ -97,6 +128,8 @@ def generate(dest):
         layers[key]['masked']=masked
         print(area,box,masked,flush=True)
     layers['sur-highway']=highway(dest)
+    for area in DETAIL:
+        layers[area+'-circuit']=detail(dest,area)
     write(dest/'layers.json',layers)
 
 

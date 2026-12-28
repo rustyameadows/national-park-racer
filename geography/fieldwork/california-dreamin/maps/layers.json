@@ -156,17 +156,59 @@
     "bounds": [
       595400,
       4016700,
-      604000,
+      605480,
       4029900
     ],
     "shape": [
       3300,
-      2150
+      2520
     ],
     "pitch": 4,
     "sources": [
       "imagery/sur-region.tif"
     ],
-    "sha256": "f2e793b4664960cb9f3f518870126ecdb4bb37aa43ad940c993cab8182a9cf39"
+    "sha256": "df5d5518c3bc18e50d6181fd10516c578f810611ec0b22a6ec4b0b565470a87b"
+  },
+  "red-circuit": {
+    "file": "red-circuit.webp",
+    "bounds": [
+      414015,
+      4573057,
+      414783,
+      4573825
+    ],
+    "shape": [
+      384,
+      384
+    ],
+    "pitch": 2,
+    "sources": [
+      "terrain/red-corridor.npz",
+      "terrain/red-regional.tif"
+    ],
+    "sha256": "e6ba0f0de51e5c773ea0191de55c66b1586d15ed8bca05bb4cf326b0b87665f7",
+    "regional_posts": 0,
+    "blend_metres": 0
+  },
+  "men-circuit": {
+    "file": "men-circuit.webp",
+    "bounds": [
+      430015,
+      4350785,
+      431295,
+      4352065
+    ],
+    "shape": [
+      640,
+      640
+    ],
+    "pitch": 2,
+    "sources": [
+      "terrain/men-corridor.npz",
+      "terrain/men-regional.tif"
+    ],
+    "sha256": "335972575e5c69bf014d7ceb956299673fb7cd48bd98ef16718e145771e88ccc",
+    "regional_posts": 43302,
+    "blend_metres": 24
   }
 }
