@@ -114,6 +114,14 @@ export default [
         ['island_vents.m4a','Steam vents','A short, low hiss near the summit vents.'],
         ['island_surf.m4a','Pacific surf','Waves below the road at the edge of the lava shelf.']
       ])),
+    h('California Dreamin’',
+      `At Redwood, listen for the creek through the leaves. On the coast, leave the kart on the headland and fly the camera toward the water. The surf rises as the listener approaches the shore. At ${link('world/courses/leoc','Leo Carrillo')}, drive under the highway in a shower and listen to the wind and rain fall away under the deck.`,
+      `Choose Mulholland to North Beach in ${link('world/trips/california-dreamin#four-races-in-motion','Four races in motion')} to hear the crossing in fair weather. The film uses the game’s engine, tires and environmental loops. The sound follows the kart even when the camera pulls back.`,
+      audio([
+        ['ridge_flow.m4a','Creek','Water near Prairie Creek and Redwood Creek.'],
+        ['ridge_shore.m4a','Water’s edge','The quieter layer underneath the surf.'],
+        ['island_surf.m4a','Ocean','Breaking waves along the three coastal drives.']
+      ])),
     h('Grand Canyon Country',
       'At Walnut Canyon the canopy gives way to wind at the patio. On Loop Road, listen to the leaves thin out between Sunset Crater and Wupatki. At Grandview the gusts follow the camera out to the ledge, even when the kart stays in the pines.',
       media('arrivals/GRCA-6','Grandview Point · Beyond the last pines.')),

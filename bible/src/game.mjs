@@ -43,8 +43,12 @@ export const ridge=districts('blue-ridge-run');
 export const islands=districts('island-time');
 export const texas=districts('far-west-texas');
 export const canyon=districts('grand-canyon-country');
-export const regions={...ridge,...islands,...canyon,...texas};
-// The historic Lava Flow circuit and the BONI drive use separate survey frames.
+export const california=districts('california-dreamin');
+export const californiaDisplay=existsSync(resolve(here,'measurements/california-dreamin-4k.json'));
+export const regions={...ridge,...islands,...canyon,...texas,...california};
+// The two historic circuits and their Explore districts use separate survey frames.
+export const californiaRaces=Object.fromEntries(trips.find(t=>t.id==='california-dreamin')
+  .stops.map(({race,explore})=>[race,california[explore]]));
 export const canyonRaces=Object.fromEntries(trips.find(t=>t.id==='grand-canyon-country')
   .stops.map(({race,explore})=>[race,canyon[explore]]));
 const routes = resolve(here,'.work/routes');
@@ -106,14 +110,14 @@ function challenges(key){
 export const passports = [['Joshua Tree','goals','JOTR'],['Southern Utah','utahGoals','VOGS'],['Amboy Crater','amboyGoals','AMBO'],
   ['Kelso Dunes','kelsoGoals','KELS'],['Artists Drive','artistsGoals','ARTD'],['Skyline Drive','skylineGoals','SHEN'],
   ['Peaks of Otter','otterGoals','ABBT'],['Linn Cove','linnGoals','LINN'],['Great Smoky Mountains','smokiesGoals','SMKY'],
-  ...Object.entries({...islands,...canyon,...texas}).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals',code])].map(([name,key,code])=>({name,code,goals:challenges(key)}));
+  ...Object.entries({...islands,...canyon,...texas,...california}).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals',code])].map(([name,key,code])=>({name,code,goals:challenges(key)}));
 export const stampCount=passports.reduce((n,p)=>n+p.goals.length,0);
 
 const visits = read('apple/Parkbound/ExploreSession.swift');
 // The Explore picker wraps, so adding a new trip changes the shortcut at its first entry.
 const stopList=visits.split('struct ExploreStop: Sendable {')[1].split('\n}')[0];
 export const picker=[...stopList.matchAll(/\.init\(code:\s*"([A-Z0-9]{4})"/g)].map(m=>m[1]);
-assert(picker.length===new Set(picker).size && Object.keys(canyon).every(c=>picker.includes(c)));
+assert(picker.length===new Set(picker).size && Object.keys(regions).every(c=>picker.includes(c)));
 const stations = new Map([...visits.matchAll(/case ((?:"[A-Z]{4}",?)+): "([^"]+)"/g)]
   .flatMap(([,codes,place])=>JSON.parse('['+codes+']').map(code=>[code,place])));
 const lettersAt = [...visits.matchAll(/"([A-Z]{4})":\[\s+RangerCase\(/g)];
@@ -131,13 +135,14 @@ const briefsFor=packs=>Object.entries(packs).map(([code,pack])=>{
   const territory=camera.split('case "'+code+'":')[1].split(/case "|default:/)[0];
   const briefs=[...territory.matchAll(/add\("([^"]+)","([^"]+)","([^"]+)","[^"]+",(\d+)(?:,radius:\d+)?\)/g)]
     .map(([,id,title,description,stop])=>({id,title,description,stop:pack.atlas.stops[+stop].name}));
-  assert.equal(briefs.length,code==='ABBT'||islands[code]||texas[code]||canyon[code]?4:3,code);
+  assert.equal(briefs.length,code==='ABBT'||islands[code]||texas[code]||canyon[code]||california[code]?4:3,code);
   assert.equal(cases.filter(c=>c.code===code).length,5);
   return {code,area:pack.name,briefs};
 });
 
 export const ridgeBriefs=briefsFor(ridge);
 export const islandBriefs=briefsFor(islands);
+export const californiaBriefs=briefsFor(california);
 export const canyonBriefs=briefsFor(canyon);
 export const texasBriefs=briefsFor(texas);
 assert(cases.length && cases.length===read('apple/Parkbound/ExploreSession.swift').split('RangerCase(site:').length-1);

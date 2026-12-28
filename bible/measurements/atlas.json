@@ -24,7 +24,11 @@
       {"box":[0,0,0,0],"center":[194.652,297.017],"detail":"Walnut Canyon National Monument  ·  Arizona","explore":"WACA","name":"Walnut Canyon","race":"WACA"},
       {"box":[0,0,0,0],"center":[153.34,307.245],"detail":"Sunset Crater Volcano National Monument  ·  Arizona","explore":"BONI","name":"Sunset Crater Volcano","race":"SUCR"},
       {"box":[0,0,0,0],"center":[164.747,216.147],"detail":"Wupatki National Monument  ·  Arizona","explore":"WUPA","name":"Wupatki","race":"WUPA"},
-      {"box":[0,0,0,0],"center":[207.69,200.449],"detail":"Grand Canyon National Park  ·  Arizona","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"}
+      {"box":[0,0,0,0],"center":[207.69,200.449],"detail":"Grand Canyon National Park  ·  Arizona","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"},
+      {"box":[0,0,0,0],"center":[43.169,139.416],"detail":"Redwood National and State Parks  ·  California","explore":"BALD","name":"Bald Hills and the Grove","race":"REDW"},
+      {"box":[0,0,0,0],"center":[42.584,184.442],"detail":"Mendocino Headlands State Park  ·  California","explore":"MEND","name":"Heeser Drive","race":"MEND"},
+      {"box":[0,0,0,0],"center":[35.584,236.849],"detail":"Point Sur State Historic Park  ·  California","explore":"PSUR","name":"Highway 1","race":"PSUR"},
+      {"box":[0,0,0,0],"center":[70.447,301.687],"detail":"Leo Carrillo State Park  ·  California","explore":"LEOC","name":"Mulholland to North Beach","race":"LEOC"}
     ]
   },
   "blue-ridge-run": {
@@ -39,10 +43,10 @@
   "california-dreamin": {
     "note": "Follow the Pacific south from the redwoods, past Point Sur’s lighthouse and on to the beaches of Malibu.",
     "pins": [
-      {"box":[192.32,77.5,78.55,28],"center":[292.87,91.5],"detail":"Lady Bird Johnson Grove","name":"Redwood National and State Parks","race":"REDW"},
-      {"box":[183.962,160.611,93.85,28],"center":[299.812,174.611],"detail":"Proposed stop","name":"Mendocino Headlands"},
-      {"box":[247.101,285.904,93.85,28],"center":[362.951,299.904],"detail":"Proposed stop","name":"Point Sur, Big Sur"},
-      {"box":[483.13,380.5,116.8,28],"center":[461.13,394.5],"detail":"Proposed stop","name":"Leo Carrillo State Park, Malibu"}
+      {"box":[314.87,68.5,312.5,46],"center":[292.87,91.5],"detail":"Lady Bird Johnson Grove","explore":"BALD","name":"Redwood National and State Parks","race":"REDW"},
+      {"box":[321.812,151.611,299.5,46],"center":[299.812,174.611],"detail":"Heeser Drive  ·  1.75 mi","explore":"MEND","name":"Mendocino Headlands","race":"MEND"},
+      {"box":[400.951,276.904,293,46],"center":[362.951,299.904],"detail":"Highway 1  ·  6.46 mi","explore":"PSUR","name":"Point Sur, Big Sur","race":"PSUR"},
+      {"box":[169.13,371.5,254,46],"center":[461.13,394.5],"detail":"Mulholland to North Beach  ·  5.12 mi","explore":"LEOC","name":"Leo Carrillo State Park, Malibu","race":"LEOC"}
     ]
   },
   "canyon-country": {
@@ -65,7 +69,7 @@
       {"box":[0,0,0,0],"center":[548.931,273.129],"detail":"Fighting Creek Nature Trail","explore":"SMKY","name":"Great Smoky Mountains","race":"GRSM"},
       {"box":[0,0,0,0],"center":[214.693,121.614],"detail":"Mud Volcano Trail","name":"Yellowstone","race":"YELL"},
       {"box":[0,0,0,0],"center":[706.89,91.635],"detail":"Great Head Trail","name":"Acadia","race":"ACAD"},
-      {"box":[0,0,0,0],"center":[43.169,139.416],"detail":"Lady Bird Johnson Grove","name":"Redwood","race":"REDW"},
+      {"box":[0,0,0,0],"center":[43.169,139.416],"detail":"Lady Bird Johnson Grove","explore":"BALD","name":"Redwood","race":"REDW"},
       {"box":[0,0,0,0],"center":[107.336,65.137],"detail":"Nisqually Vista","name":"Mount Rainier","race":"MORA"},
       {"box":[0,0,0,0],"center":[82.725,162.38],"detail":"Lily Pond & Reflection Lake","name":"Lassen Volcanic","race":"LAVO"},
       {"box":[0,0,0,0],"center":[163.014,274.006],"detail":"Lava Flow Trail","explore":"BONI","name":"Sunset Crater Volcano","race":"SUCR"},
@@ -85,7 +89,10 @@
       {"box":[0,0,0,0],"center":[325.925,368.337],"detail":"Big Bend  ·  River bends  ·  4.94 mi","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"},
       {"box":[0,0,0,0],"center":[203.716,268.93],"detail":"Pines to the rim  ·  2.77 mi","explore":"WACA","name":"Walnut Canyon","race":"WACA"},
       {"box":[0,0,0,0],"center":[189.796,310.891],"detail":"Doney climb  ·  5.41 mi","explore":"WUPA","name":"Wupatki","race":"WUPA"},
-      {"box":[0,0,0,0],"center":[219.128,229.912],"detail":"Grandview Point  ·  4.86 mi","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"}
+      {"box":[0,0,0,0],"center":[219.128,229.912],"detail":"Grandview Point  ·  4.86 mi","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"},
+      {"box":[0,0,0,0],"center":[39.768,185.561],"detail":"Heeser Drive  ·  1.75 mi","explore":"MEND","name":"Mendocino Headlands","race":"MEND"},
+      {"box":[0,0,0,0],"center":[33.752,234.435],"detail":"Highway 1  ·  6.46 mi","explore":"PSUR","name":"Point Sur, Big Sur","race":"PSUR"},
+      {"box":[0,0,0,0],"center":[64.589,300.14],"detail":"Mulholland to North Beach  ·  5.12 mi","explore":"LEOC","name":"Leo Carrillo","race":"LEOC"}
     ]
   },
   "far-west-texas": {

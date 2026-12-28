@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {regions,texas,canyon,read,here} from './game.mjs';
 import {esc,icon,num,viewLink,parkLine} from './blocks.mjs';
 import {locationFor} from './locations.mjs';
-import {bendPhotos,bendNames,bendLayers,bendCredit,canyonLayers,canyonWindows,canyonCredit} from './route-maps.mjs';
+import {bendPhotos,bendNames,bendLayers,bendCredit,canyonLayers,canyonWindows,canyonCredit,pacificLayers,pacificWindows,pacificCredit,pacificSheets} from './route-maps.mjs';
 
 // Extract from the same pages as the game. Only the lossless map images
 // enter the static site. The simplified paths travel in each HTML file.
@@ -15,8 +15,8 @@ const region=JSON.parse(read(maps+'island.json'));
 const box=([l,t,w,h])=>`x="${l}" y="${t}" width="${w}" height="${h}"`;
 const image=(src,r)=>`<image href="${src}" ${box(r)} preserveAspectRatio="none"/>`;
 const miles=m=>(m/1609.344).toFixed(2)+' mi';
-const firstRoute={AKAK:0,HILO:2,HAVO:1,COCR:1,BOQU:0,CHIS:0,ROSS:1,ELEN:0,WACA:0,BONI:3,WUPA:1,GRCA:0};
-const pageCode=code=>code==='BONI'?'sucr':code.toLowerCase();
+const firstRoute={AKAK:0,HILO:2,HAVO:1,COCR:1,BOQU:0,CHIS:0,ROSS:1,ELEN:0,WACA:0,BONI:3,WUPA:1,GRCA:0,BALD:0,MEND:0,PSUR:0,LEOC:1};
+const pageCode=code=>code==='BONI'?'sucr':code==='BALD'?'redw':code.toLowerCase();
 // Insert the higher-resolution windows at their own UTM bounds. Both ends
 // of the Loop Road guide retain the same frame, even at the reverse link.
 const orbit=JSON.parse(read('geography/fieldwork/grand-canyon-country/maps/trip.json')).satellite;
@@ -42,9 +42,11 @@ export function guideMap(code){
   const selected=firstRoute[code];
   const picture=([w,s,e,n])=>[w-east,north-n,e-w,n-s];
   const bend=Boolean(texas[code]);
+  const ca=pacificSheets[code];
+  const orbitSheet=ca&&pacificLayers[ca[0]+'-wide'];
   const az=canyon[code]&&arizona[code];
   const baseArizona=az&&canyonLayers[az[0]];
-  const area=az?picture(baseArizona.bounds):bend?bounds:picture(sheets[code].bounds);
+  const area=ca?bounds:az?picture(baseArizona.bounds):bend?bounds:picture(sheets[code].bounds);
   const local=bend&&bendPhotos[bendNames[code]];
   if(bend)assert.deepEqual(picture(bendLayers.aerial.bounds),bounds);
   const base=picture(region.bounds);
@@ -52,7 +54,11 @@ export function guideMap(code){
   // areas outside the two detailed windows on the long through drive.
   const layers=sheet==='HAVO'?['HAVO','COCR']:[code];
   const inset=(source,rect)=>'<g mask="url(#window-x)"><g mask="url(#window-y)">'+image(source,rect)+'</g></g>';
-  const photo=az?image('/canyon/maps/'+orbit.file,picture(orbit.bounds))+
+  const photo=ca?image('/coast/maps/'+orbitSheet.file,picture(orbitSheet.bounds))+
+    ca.slice(1).map(name=>{
+      const {bounds,file}=pacificWindows[ca[0]+'-'+name];
+      return inset('/coast/imagery/'+file,picture(bounds));
+    }).join(''):az?image('/canyon/maps/'+orbit.file,picture(orbit.bounds))+
     inset('/canyon/maps/'+baseArizona.file,area)+az.slice(1).map(key=>{
     const {file,bounds}=canyonLayers[key]??canyonWindows[key];
     return inset('/canyon/'+(canyonLayers[key]?'maps':'imagery')+'/'+file,picture(bounds));
@@ -91,7 +97,7 @@ export function guideMap(code){
     <div class="guide-layout">
       <div class="guide-column">
         <div class="guide-actions">
-          ${options('Explore map layer','surface',[['game','Game'],['satellite',bend||az?'Aerial':'Satellite']],'game')}
+          ${options('Explore map layer','surface',[['game','Game'],['satellite',ca||bend||az?'Aerial':'Satellite']],'game')}
           ${options('Explore map scale','focus',[['area','Area'],['guide','Guide'],['close','Closer']],'guide')}
         </div>
         <div class="guide-canvas">
@@ -117,7 +123,7 @@ export function guideMap(code){
         <div class="guide-distance"><strong data-travel>${esc(line.title)}</strong><span data-span>0.00 / ${miles(line.span)}</span></div>
         <input aria-label="Distance on the Explore guide" type="range" min="0" max="${line.span.toFixed(2)}" step="any" value="0">
         <div class="guide-key"><span>Guide</span><span>Road or trail</span><span>Free start</span></div>
-        <p class="guide-credit" hidden>${az?canyonCredit+' · Landsat 9, USGS, June 27, 2025 outside the aerial survey.':bend?bendCredit+' · USGS relief outside the aerial survey.':'Contains modified Copernicus Sentinel data (2025, 2026).'}</p>
+        <p class="guide-credit" hidden>${ca?pacificCredit+'. Landsat scenes courtesy of USGS, 2024. Grey marks gaps in both satellite scenes.':az?canyonCredit+' · Landsat 9, USGS, June 27, 2025 outside the aerial survey.':bend?bendCredit+' · USGS relief outside the aerial survey.':'Contains modified Copernicus Sentinel data (2025, 2026).'}</p>
       </div>
       <div class="guide-side">
         <div role="group" aria-label="Guided drives">${rows}</div>

@@ -13,6 +13,7 @@ node bible/serve.mjs
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
+- [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/#stops) follows four local races down the coast. Compare the aerial and elevation maps, open the [crossing at Bixby Creek](http://127.0.0.1:4178/world/courses/psur/#crossing-bixby-creek) or see [both levels of the highway at Leo Carrillo](http://127.0.0.1:4178/world/courses/leoc/#one-crossing-two-levels). Search by landmarks such as Sequit Point or by the park, road or course name.
 - [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) pairs each stop with its Arizona park. Switch the itinerary from the game map to satellite imagery or elevation. At [Sunset Crater](http://127.0.0.1:4178/world/courses/sucr/#the-lap-beside-loop-road), follow the short lap and the long drive through the same bend. At the [South Rim](http://127.0.0.1:4178/world/courses/grca/#across-the-line), watch the camera leave the kart at the finish.
 - [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/) opens the four Big Bend races and the untimed drive between the canyons. Choose **Aerial** or **Elevation** on the itinerary. At [Sotol Vista](http://127.0.0.1:4178/world/courses/ross/#the-far-rim), compare the notch at the edge of the park with the view from Santa Elena. Select a stop for its race, Explore paths, camera positions and three local route studies.
 - [Island Time](http://127.0.0.1:4178/world/trips/island-time/) opens four races on Hawaiʻi Island. Each page includes Explore starts, a ground and track comparison, two alternative lines and paired photographs. Switch the [race map](http://127.0.0.1:4178/world/courses/akak/#profile) between a straight-down game view and satellite imagery at the same scale. Follow a bend on the map to see the nearest race photo, or step through the photos to see each position marked on the road. Open [Explore paths](http://127.0.0.1:4178/world/courses/havo/#explore-paths) and move along a guide to save a link to that position. Expand **Game camera** beneath a pair to find the view on a map and open the nearest start.
@@ -36,7 +37,7 @@ node bible/verify.mjs --live
 
 Refresh the open tab after a rebuild. After staging, add `--sources` to check repository links against the Git index and pinned game revisions. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
-For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. To check Arizona, open [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
+For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For the Pacific coast or Arizona, open [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
 
 The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the bible source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
@@ -46,9 +47,82 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 
 - `assets/` contains the selected 3840 × 2160 WebP illustrations. The Mac game supplies the environments, interface, gestures and driver models. `tools/Studio.swift` also frames the live scenes from alternate camera angles, verifies saved viewpoints against the photo assignments and checks trick outcomes through normal inputs. It uses an offscreen target and a separate, empty session.
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
-- The H.264 clips in `movies/` keep the native image size. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
+- The H.264 clips in `movies/` keep the native image size. California Dreamin’ carries stereo driving and landscape sounds. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music. [Grandview](http://127.0.0.1:4178/sound/music/#grandview) is a separate [in-game score](../apple/Tools/grandview/README.md). The 27-second listening example follows a 30 m/s approach to the South Rim finish. [Grandview in motion](http://127.0.0.1:4178/sound/music/#grandview-in-motion) uses the [actual remaining metres](measurements/grandview-approach.json) from Maple’s Watch run. Each sample controls 800 stereo frames at 48 kHz. The five jumps land on the first frame at 695, 515, 124, 32 and 0 metres or closer.
-- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.13.0 at [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) combines the four California races from [Parkbound 0.14.0](#refresh-california-dreamin) with the other 29 from Parkbound 0.13.0 at [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh California Dreamin’
+
+The [native 4K measurements](measurements/california-dreamin-gpu.json) and matching race frames come from [a5b34c4c](https://github.com/rustyameadows/national-park-racer/commit/a5b34c4cfaabd83e6e92aed1f68e1efa92573d55) on Apple M1 Pro. The [map and arrival labels](https://github.com/rustyameadows/national-park-racer/commit/697039477d37b13b2976870208a8aa2e01fa39bb) use the full park and state on the trip map. That update kept the same renderer and byte-identical game resources.
+
+Use a Release app from the same game revision as the sources. The normal book build reads the committed [map layers](../geography/fieldwork/california-dreamin/maps/layers.json), [race profiles](measurements/california-lines.json), pictures, film and measurements. To reproduce the terrain and desk cards, start with [the park build](../web/gpu/parks/california/README.md). The [World chapter](WORLD.md#california-dreamin) explains the two origins at Redwood and the two road levels at Leo Carrillo.
+
+The [archive](http://127.0.0.1:4178/world/archive/?find=California%20Dreaming#lookup) recognises “California Dreaming” and “California Dreamin’”. In a checkout, `python3 -B geography/fieldwork/index/lookup.py "California Dreaming"` lists the four stops in trip order. Add `--files` to see the sources, menu art, maps and code.
+
+To update the map, build the release from the same checkout, then run these commands from the repository root. The first pass records the positions of the four numbered markers. The second leaves room for the book’s links. Check the full park name, state and course on each label.
+
+```sh
+bash bible/tools/studio.sh --maps
+node bible/tools/atlas.mjs
+bash bible/tools/studio.sh --map-base california-dreamin
+node bible/tools/atlas.mjs --bases
+```
+
+Collect a new review from the repository root on a Metal Mac. Keep the full-size review directory on local storage. Set `FFMPEG` if the encoder with libx264 is outside the search path.
+
+```sh
+set -e
+app="${PARKBOUND_APP:-$PWD/build/Parkbound.app}"
+capture="$(mktemp -d)"
+revision="$(git rev-parse HEAD)"
+apple/Tests/California4K.sh "$app" "$capture/coast"
+"$app/Contents/MacOS/Parkbound" --race-smoke "$capture/coast/Forecast" --california --local-forecast --4k
+python3 -B apple/Tools/ridge_cards.py "$capture/coast/Angles" --app "$app" --california --encode-only --compare
+"$app/Contents/MacOS/Parkbound" --menu-smoke "$capture/menus" --4k
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --build-only
+studio="$PWD/bible/.work/Studio.app/Contents/MacOS/Studio"
+mkdir -p "$capture/coast/Plans" "$capture/film"
+"$studio" "$capture/coast/Plans" --california-plans --4k
+"$studio" "$capture/film" --california-film --4k
+bash bible/tools/movies.sh --california-master "$capture/film"
+cp "$capture/film/Coast.json" bible/measurements/california-sound.json
+"$capture/coast/review" "$capture/film" --california-film
+bash bible/tools/movies.sh --california-only "$capture/film/California-Dreamin.mp4"
+"$capture/coast/review" "$capture/film" --california-film bible/movies/california-dreamin.mp4
+node bible/tools/measure-render.mjs "$capture/coast" "$revision" --california
+PARKBOUND_CALIFORNIA="$capture/coast" PARKBOUND_MENUS="$capture/menus" REFRESH=california node bible/tools/export.mjs menus races california
+node bible/verify.mjs
+```
+
+Each [course](http://127.0.0.1:4178/world/courses/redw/#grid-weather) has a weather comparison at the grid. Use the first frame after the eight stationary draws in `Profile` and `Forecast`. The two runs share the kart, lens, starting positions and time of day. The karts can diverge once they move.
+
+The [movie](movies/california-dreamin.mp4) has four uninterrupted three-second takes at 3840 × 2160, 60 frames a second. The [recorder](tools/RaceSound.swift) advances the game’s [sound controls](../apple/Platform/DriveAudio.swift) from the grid. It renders the continuous engine, tire and environment loops to stereo. Each 60 Hz update covers 800 samples at 48 kHz. The [720 rows](measurements/california-sound.json) record distance along the race line in metres, engine gain, loudest tire gain, wind, running water and surf, in that order. The film shows that distance as you play or scrub each shot. A single master gain and 16 ms edge fades keep the level differences across the four shots. The native review checks the stereo timeline, cut frames, presentation times and image detail. Keep the HEVC master and raw frames local. The book uses the H.264 copy.
+
+The [offscreen report](measurements/california-dreamin-gpu.json) measures work on the GPU. For presentation timing, keep the screen awake, the game in front and other rendering idle. Use the same app and revision in a fresh directory. The additional table appears after all 24 live runs pass.
+
+```sh
+apple/Tests/California4K.sh "$app" "$capture/display" --display-only
+node bible/tools/measure-ridge.mjs "$capture/display" "$revision" --california
+node bible/verify.mjs
+```
+
+### Repeating a slow camera
+
+The tables retain the full pass. In that run the 95th percentile reached 35.53 ms on **The two arches** (PSUR 14) and 37.15 ms on the pan at **Goat Island** (MEND 01). On the installed `69703947` build, five separate runs at 3840 × 2160 gave 19.85–20.03 ms for the guided drive (120 frames per run) and 19.09–25.68 ms for the pan (64 frames per run). These times cover GPU work only. They do not identify the cause of a delay or measure how long the image stayed on screen.
+
+To repeat these views, leave the other rendering jobs idle. Use the same app and capture directory as above. Keep the camera before Goat Island so it starts in the same order.
+
+```sh
+python3 -c 'import json
+shots = json.load(open("web/gpu/parks/california/cameras.json"))
+print(json.dumps({"MEND": shots["MEND"][:2]}))' > "$capture/headlands.json"
+game="$app/Contents/MacOS/Parkbound"
+for pass in 1 2 3 4 5
+do
+  "$game" --region-smoke "$capture/arches-$pass" --district PSUR --4k --profile --review-stops 14
+  "$game" --region-smoke "$capture/headlands-$pass" --district MEND --4k --profile --views-only --view-sweep --viewpoints "$capture/headlands.json"
+done
+```
 
 ## Refresh Grand Canyon Country
 
@@ -89,7 +163,7 @@ PARKBOUND_CANYON="$capture/canyon" PARKBOUND_MENUS="$capture/menus" REFRESH=cany
 node bible/verify.mjs
 ```
 
-The last complete [live table](http://127.0.0.1:4178/graphics/quality/#canyon-live) is from [e0c0724b](https://github.com/rustyameadows/national-park-racer/commit/e0c0724bd4d2fc702430f4cdaa1f1cc2576ed48e), before the juniper and limestone update. The [offscreen timings](measurements/grand-canyon-country-gpu.json) and [background comparisons](measurements/races-4k.json) use [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26).
+The last complete [live table](http://127.0.0.1:4178/graphics/quality/#canyon-live) is from [e0c0724b](https://github.com/rustyameadows/national-park-racer/commit/e0c0724bd4d2fc702430f4cdaa1f1cc2576ed48e), before the juniper and limestone update. The Arizona [offscreen timings](measurements/grand-canyon-country-gpu.json) and [background comparisons](measurements/races-4k.json) use [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26).
 
 The live table uses the display timestamps for the four races in solo and split screen and 16 guided drives. The `--live` phase opens the game. Keep the display awake and the game in front. Avoid running other graphics work during the tests. Each measurement covers about 16 seconds, including the interface. The script keeps `--frame-times` in each pacing log. The book keeps the intervals between frames and between simulation updates in microseconds, with the absolute times removed. Its checks reproduce the percentiles, longest frame and motion error. Each strip shows the longest displayed frame in each of 64 equal time slices. The horizontal line marks 33.3 ms.
 

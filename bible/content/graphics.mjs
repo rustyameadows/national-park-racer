@@ -1,10 +1,10 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {courses,trips,ridge,islands,texas,canyon} from '../src/game.mjs';
+import {courses,trips,ridge,islands,texas,canyon,california,californiaDisplay} from '../src/game.mjs';
 import {courseKey} from '../src/atlas.mjs';
 import {angles,cameraHash} from '../src/island-angles.mjs';
-import {page,section as h,link,esc,media,gallery,video,facts,columns,table,fold,parkLine} from '../src/blocks.mjs';
+import {page,section as h,link,esc,media,gallery,video,facts,columns,table,fold,parkLine,comparison} from '../src/blocks.mjs';
 import {locationFor} from '../src/locations.mjs';
 
 const gpu=JSON.parse(readFileSync(new URL('../measurements/blue-ridge-gpu.json',import.meta.url)));
@@ -94,10 +94,10 @@ function frameStrip({displayUs},ceiling){
 }
 
 function regionalTimings(prefix){
-  const arizona=prefix==='canyon',bend=prefix==='bend',regional=arizona||bend;
-  const places=arizona?canyon:bend?texas:islands,trip=arizona?'grand-canyon-country':bend?'far-west-texas':'island-time';
-  const toRace=code=>code==='BONI'?'SUCR':code;
-  const cameraFile=arizona?'grand_canyon':'big_bend';
+  const coast=prefix==='california',arizona=prefix==='canyon',bend=prefix==='bend',regional=arizona||bend||coast;
+  const places=coast?california:arizona?canyon:bend?texas:islands,trip=coast?'california-dreamin':arizona?'grand-canyon-country':bend?'far-west-texas':'island-time';
+  const series=trips.find(t=>t.id===trip),toRace=code=>series.stops.find(s=>s.explore===code).race;
+  const cameraFile=coast?'california':arizona?'grand_canyon':'big_bend';
   const proxies=regional&&readFileSync(new URL('../../web/gpu/parks/'+cameraFile+'/cameras.json',import.meta.url));
   const cameras=regional?Object.entries(JSON.parse(proxies)).flatMap(([code,shots])=>{
     const {atlas,name}=places[code];
@@ -111,7 +111,7 @@ function regionalTimings(prefix){
   assert(data.width===3840&&data.height===2160&&/^[a-f0-9]{40}$/.test(data.revision));
   const departure=(code,i,name)=>parkLine(locationFor(code))+link(courseKey(toRace(code))+'#image-'+code.toLowerCase()+'-'+i,name);
   const racing=data.races.map(({code,solo,split})=>[
-    parkLine(locationFor(code))+link(courseKey(code),places[code==='SUCR'?'BONI':code].name),solo.p50.toFixed(1),solo.p90.toFixed(1),
+    parkLine(locationFor(code))+link(courseKey(code),places[series.stops.find(s=>s.race===code).explore].name),solo.p50.toFixed(1),solo.p90.toFixed(1),
     split.p50.toFixed(1),split.p90.toFixed(1)
   ]);
   const tours=data.guides.map(({code,stop,name,frames,p50,p95,p99})=>{
@@ -126,7 +126,7 @@ function regionalTimings(prefix){
     assert(a?.pairs===16&&b?.pairs===32,key);
     return [departure(code,i,name),a.over12.toFixed(3)+'%',b.over12.toFixed(3)+'%',b.over32.toFixed(3)+'%'];
   }));
-  assert(tours.length===16&&still.length===(regional?60:53)&&motion.length===still.length*2);
+  assert(tours.length===16&&still.length===(coast?66:regional?60:53)&&motion.length===still.length*2);
   assert.equal(data.cameraHash,regional?createHash('sha256').update(proxies).digest('hex'):cameraHash);
   assert.deepEqual(data.sweeps.map(s=>s.code),cameras.map(a=>a.key));
   const frames=cameras.map(({frame,name},i)=>{
@@ -135,12 +135,13 @@ function regionalTimings(prefix){
     return [frame,`${name} · ${m.over12.toFixed(3)}% over 12 levels · ${m.over32.toFixed(3)}% over 32 · ${m.gpu.p50.toFixed(1)} ms median · ${m.gpu.p95.toFixed(1)} ms 95th percentile`];
   });
   let display='';
-  if(arizona){
+  if(arizona||(coast&&californiaDisplay)){
     const live=read(trip+'-4k');
     assert(live.width===3840 && live.height===2160 && live.seconds===16 && live.device===data.device);
     const previous=live.revision!==data.revision;
     // The last full display test preceded the juniper and limestone pass.
     // Keep the two source revisions visible until a new full --live run.
+    if(coast)assert(!previous);
     if(previous)assert.equal(live.revision,'e0c0724bd4d2fc702430f4cdaa1f1cc2576ed48e');
     const note=previous
       ? '<p>These display measurements are from build '+esc(live.revision.slice(0,8))+
@@ -160,10 +161,10 @@ function regionalTimings(prefix){
     display=fold('Live races and guided drives'+(previous?' · earlier build':''),note+
       '<p>Each 16-second sample starts early in a race or guided drive. The game draws the scene and interface together at 3840 × 2160. FPS counts frames shown per second. The times show how long each frame stayed on screen. About one in twenty lasted as long as the 95th percentile or longer. The last column gives the longest pause between frames in that sample.</p>'+
       `<p>Read each strip from left to right. Each bar shows the longest frame in about a quarter second. Taller bars mean longer waits. The line marks 33.3 ms (30 fps). All strips run from 0 to ${ceiling} ms.</p>`+
-      table(hds,liveRaces,'Grand Canyon Country · Live races at 4K','numbers')+
-      table(hds,paths,'Grand Canyon Country · Live guided drives at 4K','numbers'),false,'canyon-live');
+      table(hds,liveRaces,series.name+' · Live races at 4K','numbers')+
+      table(hds,paths,series.name+' · Live guided drives at 4K','numbers'),false,prefix+'-live');
   }
-  return h(arizona?'Grand Canyon Country at 4K':bend?'Big Bend at 4K':'Island Time at 4K',
+  return h((bend?'Big Bend':series.name)+' at 4K',
     `Each of the ${link('world/trips/'+trip,'four races')} was measured on ${esc(data.device)} at 3840 × 2160. Lower times leave more of the 33.3 ms frame budget at 30 fps for other work. These timings cover Metal drawing offscreen. They exclude the interface and display.`,
     'Solo covers 120 frames near the start. Split covers both cameras together, sampled from the grid to the finish with Metal validation enabled. The 90th percentile is the time that nine frames in ten stayed within.',
     table(['Course','Solo median','Solo 90th','Split median','Split 90th'],racing,'GPU time per frame in milliseconds','numbers'),
@@ -192,12 +193,6 @@ function row(c){
   return [link('racing/rules#'+c.code.toLowerCase(),c.name),a.over12.toFixed(3)+'%',b.over12.toFixed(3)+'%',b.over32.toFixed(3)+'%'];
 }
 const worst=samples.filter(v=>v.test==='moving').sort((a,b)=>b.over12-a.over12)[0];
-const comparison=(place,day,other,label)=>`<figure class="comparison"><div class="wipe">
-  <img src="/images/${other}.webp" width="3840" height="2160" alt="${place} at ${label.toLowerCase()}" loading="lazy">
-  <img src="/images/${day}.webp" width="3840" height="2160" alt="${place} during the day" loading="lazy">
-  <span aria-hidden="true">↔</span>
-  <input type="range" aria-label="Compare the day and ${label.toLowerCase()} lighting at ${place}" data-other="${label.toLowerCase()}" min="0" max="100" value="50" aria-valuetext="50% day, 50% ${label.toLowerCase()}">
-</div><figcaption><strong>Day</strong><span>${place} · Drag to compare</span><strong>${label}</strong></figcaption></figure>`;
 
 export default [
   page('graphics/terrain','Terrain, foliage & draw distance',
@@ -218,6 +213,10 @@ export default [
       `At the start of the ${link('sound/music#grandview-in-motion','Grandview approach')}, watch the juniper to the right of Maple. Seven branches carry fans of small leaves. The game draws the branch outlines farther down the road and adds the individual shoots up close.`,
       `Viewed from 16 directions, about a tenth of the juniper silhouette changes each time the game steps down a level of detail. Look for a little shimmer where the shoots cross bright sky. In the ${link('graphics/quality#how-stable-is-the-background','South Rim race test')}, ${measurement({code:'GRCA'},'moving').over12.toFixed(3)}% of the background pixels changed by more than 12 brightness levels across two runs of the same drive.`,
       columns(media('flight/jumb-ground','Jumbo Rocks · Low shrubs against granite.'),media('races/romo-motion','Rocky Mountain · Tree trunks against the bright shore.'))),
+    h('Rock over water',
+      `On the ${link('world/courses/mend#explore-views','Mendocino Headlands')} the bluff casts a shadow over an opening below. The ground survey records the top of the rock. A separate surface forms its underside. At ${link('world/courses/leoc#explore-views','Sequit Point')}, stand on South cove and look through both openings toward the Pacific.`,
+      columns(media('california/mend-03-walk','Mendocino · Above the arch'),
+              media('california/leoc-10-vista-golden','Leo Carrillo · From the waterline'))),
     h('The two canyon walls',
       `At ${link('world/courses/waca#explore-views','Walnut Canyon')} the limestone ledges sit just across the trees. At ${link('world/courses/grca#explore-views','Grandview Point')} the far rim is kilometres away. Up close, individual shelves cast shadows. At a distance, long bands of color carry the shape of the cliffs across the view.`,
       gallery([
@@ -239,7 +238,7 @@ export default [
       'The Joshua Tree horizon uses an elevation grid sampled every 128 metres across a region about 123 kilometres wide. That grid supplies distant silhouettes. The wheels still use the detailed ground nearby.',
       'In southern Utah, separate rock formations rise above the terrain. From the road the outline matters first. The cuts and fallen rock at the base become visible as the camera closes in.',
       media('utah/02-view','Muley Point · Looking across several layers of terrain.')),
-    [r+'RegionStream.swift',r+'RegionDraws.swift',r+'RegionTowers.swift',r+'Horizon.swift',r+'CedarMesa.h',r+'Arizona.h','web/gpu/parks/grand_canyon/botany.py','web/gpu/parks/grand_canyon/scatter.py','web/gpu/parks/grand_canyon/limestone.py','web/gpu/parks/grand_canyon/verify.py']),
+    [r+'RegionStream.swift',r+'RegionDraws.swift',r+'RegionTowers.swift',r+'Horizon.swift',r+'CedarMesa.h',r+'California.h','web/gpu/parks/california/windows.py','web/gpu/parks/california/tidewater.py',r+'Arizona.h','web/gpu/parks/grand_canyon/botany.py','web/gpu/parks/grand_canyon/scatter.py','web/gpu/parks/grand_canyon/limestone.py','web/gpu/parks/grand_canyon/verify.py']),
 
   page('graphics/light','Lighting, shadows & weather',
     'Day, golden hour and night shift the direction and color of the light. Weather changes what the player can see beyond the kart and how the road responds.',
@@ -282,6 +281,16 @@ export default [
         ['texas/ross-03-road-local','Double back · Dust above the road cut'],
         ['texas/elen-06-road-local','Terlingua Creek · River mist']
       ])),
+    h('California coast',
+      'In the redwoods, mist softens the second row of trunks. At Mendocino it settles over the village. Farther south, a shower at Leo Carrillo catches the sun on the pavement.',
+      gallery([
+        ['california/bald-04-road-local','Redwood · Grove mist in the old growth'],
+        ['california/mend-05-road-local','Mendocino · Sea fog on Main Street'],
+        ['california/psur-09-road-local','Point Sur · Coast mist'],
+        ['california/leoc-08-road-local','Arroyo Sequit · Sun shower below the highway']
+      ]),
+      'From the same camera at Point Sur, watch the change in the lantern glass and the light that reaches the gallery rail after dark.',
+      comparison('Point Sur','arrivals/PSUR-11','california/psur-11-vista-night','Night')),
     h('Northern Arizona',
       'A pine shower crosses the clearing on Walnut Canyon Road. Cinder gusts at Sunset Crater give way to blowing dust at Wupatki. The local forecast on the South Rim brings snow.',
       gallery([
@@ -299,7 +308,7 @@ export default [
     h('Shadows in motion',
       'A shadow map describes the ground and objects visible from the light. The race camera snaps the light’s sampling grid to the scene to reduce crawling edges as it moves. Near the wheels, contact shading keeps the kart visually attached to the road.',
       columns(media('split/split-golden','Bryce Canyon · Split screen at golden hour.'),media('split/split-rain','Yosemite · Twin views in rain.'))),
-    ['apple/Parkbound/Conditions.swift',r+'Climate.h',r+'Arizona.h',r+'CinderShade.swift',r+'BlueRidge.h',r+'Renderer.swift',r+'Film.metal',r+'Forecast.metal']),
+    ['apple/Parkbound/Conditions.swift',r+'Climate.h',r+'California.h',r+'Arizona.h',r+'CinderShade.swift',r+'BlueRidge.h',r+'Renderer.swift',r+'Film.metal',r+'Forecast.metal']),
 
   page('graphics/quality','Image quality & performance',
     'The race camera follows a moving kart while the road, trees and distant ridges move at different speeds across the image. Fine edges are easiest to judge in motion.',
@@ -314,6 +323,7 @@ export default [
       `<div class="folds">${fold('4K measurements by course',
         '<p>Share of the sampled pixels that changed by more than 12 or 32 levels on a 0–255 brightness scale. The figures come from the renderer before video compression.</p>'+
         table(['Course','Still >12','Moving >12','Moving >32'],courses.map(row),'Native 4K background differences','numbers'))}</div>`),
+    regionalTimings('california'),
     regionalTimings('canyon'),
     regionalTimings('bend'),
     regionalTimings('island'),
@@ -327,5 +337,5 @@ export default [
       'Native keeps the window’s shape up to 3840 × 2160. It starts at 30 fps for five million pixels or more, and at 60 fps below that. The game measures groups of 30 frames and steps up after two groups with enough room. Compatible high-refresh screens also offer 40 fps.',
       'The video plays on a fixed 60 fps timeline. Live frame rate depends on the scene and display. Race simulation runs at 60 updates a second and Explore driving at 120.',
       media('menus/4k-settings','Trip settings · A 3840 × 2160 window with Native up to 4K selected.')),
-    ['apple/Tests/GrandCanyon4K.sh','bible/measurements/grand-canyon-country-gpu.json','bible/measurements/grand-canyon-country-4k.json','bible/tools/measure-ridge.mjs','bible/measurements/canyon-explore-motion.json','bible/tools/GrandviewReview.swift','bible/measurements/grandview-lift.json','apple/Tests/BigBend4K.sh','bible/measurements/far-west-texas-gpu.json','bible/measurements/bend-explore-motion.json','apple/Tests/BlueRidge4K.sh','apple/Tests/IslandTime4K.sh','bible/measurements/island-time-gpu.json','bible/measurements/island-views.json','bible/measurements/island-explore-motion.json','apple/Platform/DisplayCadence.swift','apple/Platform/Application.swift',r+'Film.metal','apple/Parkbound/RaceVerification.swift','apple/Tests/test-stability.py','apple/Parkbound/RaceMovie.swift','apple/README.md'])
+    ['apple/Tests/California4K.sh','bible/measurements/california-dreamin-gpu.json',...(californiaDisplay?['bible/measurements/california-dreamin-4k.json']:[]),'bible/measurements/california-explore-motion.json','apple/Tests/GrandCanyon4K.sh','bible/measurements/grand-canyon-country-gpu.json','bible/measurements/grand-canyon-country-4k.json','bible/tools/measure-ridge.mjs','bible/measurements/canyon-explore-motion.json','bible/tools/GrandviewReview.swift','bible/measurements/grandview-lift.json','apple/Tests/BigBend4K.sh','bible/measurements/far-west-texas-gpu.json','bible/measurements/bend-explore-motion.json','apple/Tests/BlueRidge4K.sh','apple/Tests/IslandTime4K.sh','bible/measurements/island-time-gpu.json','bible/measurements/island-views.json','bible/measurements/island-explore-motion.json','apple/Platform/DisplayCadence.swift','apple/Platform/Application.swift',r+'Film.metal','apple/Parkbound/RaceVerification.swift','apple/Tests/test-stability.py','apple/Parkbound/RaceMovie.swift','apple/README.md'])
 ];

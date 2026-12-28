@@ -1,4 +1,4 @@
-import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs} from '../src/game.mjs';
+import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs,californiaBriefs} from '../src/game.mjs';
 import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug,parkLine} from '../src/blocks.mjs';
 import {locationFor} from '../src/locations.mjs';
 
@@ -41,7 +41,8 @@ export default [
     h('Discovery',
       'Drive freely or open Activities and choose Freestyle. The first press of Return reveals the challenge. A second press places a pin when the challenge has a location. Passing through a pin is optional. It’s the move and where it happens that count.',
       `There are ${stampCount} stamps across ${passports.length} areas in this build. Expand an area for the move and the hint given in the game.`,
-      gallery([['canyon/waca-waca-stamp','Walnut Canyon · A new stamp above the visitor loop.'],
+      gallery([['california/bald-bald-stamp','Bald Hills Road · A freestyle stamp in the redwoods.'],
+        ['canyon/waca-waca-stamp','Walnut Canyon · A new stamp above the visitor loop.'],
         ['texas/boqu-boqu-stamp','Boquillas Canyon · Earning a stamp by the river.'],
         ['ridge/abbt-abbt-stamp','Peaks of Otter · A freestyle stamp in Explore.'],
         ['island/cocr-cocr-stamp','Wave Break · A combo on the coast below Hōlei Pali.']]),
@@ -84,6 +85,10 @@ export default [
       'At ʻAkaka Falls, shoot wide to keep the lip of the waterfall in frame. At Kahūnā, zoom through the leaves to isolate the second cascade. In the volcanoes, the angle of the camera separates the view from the deck from a look into the pit.',
       gallery([['arrivals/AKAK-1','Kahūnā · A narrow view between the trees.'],['arrivals/COCR-10','Puhimau · Above the pit.']]),
       `<div class="folds">${islandBriefs.map(assignments).join('')}</div>`),
+    h('California Dreamin’ assignments',
+      'At the grove, point straight up through the branches, then look down from the footbridge at the road you just drove. At Point Sur, return after dark. Start on the Lantern room walk and narrow the lens until the lamp fills the frame.',
+      gallery([['california/bald-02-vista-golden','Lady Bird Johnson Grove · The footbridge from below'],['california/psur-11-vista-night','Point Sur · Facing the lantern room at night']]),
+      `<div class="folds">${californiaBriefs.map(assignments).join('')}</div>`),
     h('Grand Canyon Country assignments',
       'Look southwest from Cinder Hills in the last light. On the Wupatki side, use a longer lens to bring the peaks above the grass into the frame. At the South Rim the assignments move between a single outcrop, a distant temple, the river and the Watchtower.',
       gallery([['canyon/boni-07-vista-golden','Cinder Hills · Late light on Sunset Crater'],['canyon/wupa-07-vista-golden','The high return · The peaks across the grass']]),
@@ -104,6 +109,10 @@ export default [
         ['Hidden Valley','Desert sun, Rock garden, Joshua tree',locationFor('JOTR')],
         ['Hall of Mosses','Sword fern, Old growth, Raindrop',locationFor('OLYM')],
         ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River',locationFor('YOSE')],
+        ['Creek parking','Timber, Grove light, Prairie Creek',locationFor('BALD')],
+        ['Headlands turn','Goat Island, Coast wind, Little Lake',locationFor('MEND')],
+        ['Hurricane Point','Bixby Creek, Sea bend, Hurricane Point',locationFor('PSUR')],
+        ['Day lot','Sequit Canyon, Coast road, Camp light',locationFor('LEOC')],
         ['Buck Hollow','Skyline, Granite arch, Pinnacles',locationFor('SHEN')],
         ['West meadow','Sharp Top, Lake isle, Otter',locationFor('ABBT')],
         ['South approach','Linn Cove, Seven piers, Grandfather',locationFor('LINN')],

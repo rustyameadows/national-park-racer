@@ -15,7 +15,22 @@ const plans=JSON.parse(readFileSync('measurements/island-plans.json','utf8'));
 const {views:tour}=JSON.parse(readFileSync('measurements/island-frames.json','utf8'));
 const {views:bend}=JSON.parse(readFileSync('measurements/bend-frames.json','utf8'));
 const {views:arizona}=JSON.parse(readFileSync('measurements/canyon-frames.json','utf8'));
+const {views:coast}=JSON.parse(readFileSync('measurements/california-frames.json','utf8'));
 const groups = {
+  california:[
+    ...Object.keys(coast).flatMap(code=>[code+'-Grid',code+'-Grid-Local']),
+    'Stages/REDW-01-Middle-HUD','Stages/MEND-02-Middle-HUD','Stages/PSUR-06-Middle-HUD','Stages/LEOC-10-Middle-HUD',
+    'Stages/MEND-Bluff','Stages/MEND-Bluff-Drive','Stages/PSUR-Bixby','Stages/PSUR-Bixby-Drive','Stages/PSUR-Rocky','Stages/PSUR-River',
+    'Stages/LEOC-Deck','Stages/LEOC-Approach','Stages/LEOC-Underpass','Stages/LEOC-Ocean','Stages/LEOC-Point','Stages/LEOC-Point-Drive','Stages/LEOC-Flag','Stages/LEOC-Beach',
+    'Split-MEND-Lap','Split-LEOC-Separated','Split-LEOC-FirstFinish',
+    'BALD/00-Atlas','BALD/02-Vista-Golden','BALD/02-Walk','BALD/11-Guide','BALD/12-Guide','BALD/06-Vista-Golden',
+    'BALD/BALD-Stamp','BALD/Letter','BALD/Found','BALD/Returned','BALD/04-Road-Local',
+    'MEND/14-Vista-Golden','MEND/03-Walk','MEND/12-Guide','MEND/05-Road-Local',
+    'PSUR/10-Walk','PSUR/16-Guide','PSUR/11-Vista-Night','PSUR/11-Vista-Golden','PSUR/09-Road-Local',
+    'LEOC/10-Walk','LEOC/12-Walk','LEOC/15-Guide','LEOC/10-Vista-Golden','LEOC/08-Road-Local',
+    ...Object.values(coast).flatMap(({frames})=>frames.map(([name])=>'Stages/'+name)),
+    ...Object.keys(coast).map(code=>code+'-Plan')
+  ],
   canyon:[
     'Approach',
     'Stages/WACA-01-Middle-HUD','Stages/SUCR-04-Middle-HUD','Stages/WUPA-06-Middle-HUD','Stages/GRCA-07-Middle-HUD',
@@ -49,10 +64,12 @@ const groups = {
   study: ['day','golden','night','cases','assignments'],
   tricks: ['salute','roll','flip','short'].flatMap(move=>[move+'-air',move+'-land']),
   cover: ['JOTR-314-1','JOTR-435-0','ACAD-720-0','BRCA-1-0','MORA-314-0','YOSE-314-1','ACAD-720-1','BRCA-435-0','YOSE-720-0'],
-  races: ['JOTR', 'OLYM', 'YOSE', 'BRCA', 'ROMO', 'WHSA', 'GRSM', 'YELL', 'ACAD', 'REDW', 'MORA', 'LAVO', 'SUCR', 'AMBO', 'KELS', 'ARTD', 'SHEN', 'ABBT', 'LINN', 'AKAK', 'HILO', 'HAVO', 'COCR', 'BOQU', 'CHIS', 'ROSS', 'ELEN', 'WACA', 'WUPA', 'GRCA'].map(c=>c+'-motion').concat('JOTR-grid','JOTR-pins','JOTR-power','JOTR-catch','ACAD-grid','MORA-grid','BRCA-grid'),
+  races: ['JOTR', 'OLYM', 'YOSE', 'BRCA', 'ROMO', 'WHSA', 'GRSM', 'YELL', 'ACAD', 'REDW', 'MORA', 'LAVO', 'SUCR', 'AMBO', 'KELS', 'ARTD', 'SHEN', 'ABBT', 'LINN', 'AKAK', 'HILO', 'HAVO', 'COCR', 'BOQU', 'CHIS', 'ROSS', 'ELEN', 'WACA', 'WUPA', 'GRCA', 'MEND', 'PSUR', 'LEOC'].map(c=>c+'-motion').concat('JOTR-grid','JOTR-pins','JOTR-power','JOTR-catch','ACAD-grid','MORA-grid','BRCA-grid'),
   weather: ['GRSM-motion','ACAD-motion','MORA-motion','JOTR-motion','WHSA-motion','OLYM-motion'],
   freestyle: ['01-Air','02-Skull-Rock-Gap','03-Freeze','04-Barrel-Roll'],
   menus: ['Desk','Drivers','Controls','Controller','Zero 2','Zero 2 controls','Zero 2 camera','Settings','Race setup','Items','Two controllers','4K Settings','United States','Quick Race','Split setup','Shared keyboard','Results','Activities','Passport','amboy-crater-Stage','amboy-crater-Region', 'Explore areas',
+    'REDW Record','MEND Arrival','PSUR Explore','LEOC Arrival','LEOC Split record',
+    ...['redwood','mendocino-headlands','point-sur','leo-carrillo'].flatMap(x=>[x+'-Stage',x+'-Region']),
     'WACA Record','SUCR Arrival','WUPA Explore','GRCA Arrival','GRCA Split record',
     ...['walnut-canyon','sunset-crater','wupatki','grand-canyon-south-rim'].flatMap(x=>[x+'-Stage',x+'-Region']),
     'BOQU Record','CHIS Arrival','ROSS Explore','ELEN Arrival','ELEN Split record',
@@ -77,16 +94,26 @@ async function worker(){
     const [group,name]=jobs.shift();
     // Read the regional passes directly, retaining the book's stable image names.
     let source=name;
-    if(group==='ridge'||group==='island'||group==='texas'||group==='canyon'){
+    if(group==='ridge'||group==='island'||group==='texas'||group==='canyon'||group==='california'){
       if(name.startsWith('Split-'))source='Split/'+name;
-      else if(/^(SMKY|AKAK|BOQU|WACA)\/(Letter|Found|Returned)$/.test(name))source=name.replace('/','-ranger/');
+      else if(/^(SMKY|AKAK|BOQU|WACA|BALD)\/(Letter|Found|Returned)$/.test(name))source=name.replace('/','-ranger/');
     }
     const islandRace=group==='races' && /^(AKAK|HILO|HAVO|COCR)-motion$/.test(name);
+    const californiaRace=group==='races' && /^(REDW|MEND|PSUR|LEOC)-motion$/.test(name);
     const canyonRace=group==='races' && /^(WACA|SUCR|WUPA|GRCA)-motion$/.test(name);
     const texasRace=group==='races' && /^(BOQU|CHIS|ROSS|ELEN)-motion$/.test(name);
     const base=process.env.PARKBOUND_CAPTURES??'.work';
     let folder=base+'/'+(['cover','study','tricks','field'].includes(group)?'studio':group);
     if(group==='menus' && process.env.PARKBOUND_MENUS)folder=process.env.PARKBOUND_MENUS;
+    if(group==='california'||californiaRace){
+      folder=process.env.PARKBOUND_CALIFORNIA??base+'/california';
+      if(californiaRace)folder+='/Profile';
+      if(group==='california' && /^[A-Z]{4}-Grid(-Local)?$/.test(name)){
+        folder+=name.endsWith('-Local')?'/Forecast':'/Profile';
+        source=name.slice(0,4)+'-grid';
+      }
+      if(name.endsWith('-Plan'))folder=process.env.PARKBOUND_CALIFORNIA_PLANS??folder+'/Plans';
+    }
     if(group==='canyon'||canyonRace){
       folder=process.env.PARKBOUND_CANYON??base+'/canyon';
       if(canyonRace)folder+='/Profile';
@@ -109,14 +136,17 @@ async function worker(){
     const from=folder+'/'+source+'.png';
     const to='assets/'+group+'/'+name.replaceAll('/','-').toLowerCase().replaceAll(' ','-')+'.webp';
     if(existsSync(to) && !process.env.REFRESH) continue;
+    if(group==='menus' && process.env.REFRESH==='california' &&
+       !/^(REDW |MEND |PSUR |LEOC |redwood-|mendocino-headlands-|point-sur-|leo-carrillo-|Trip 02$|United States$|Quick Race$|Explore areas$|Passport$)/.test(name))continue;
     if(group==='races' && process.env.REFRESH==='island' && !islandRace)continue;
+    if(group==='races' && process.env.REFRESH==='california' && !californiaRace)continue;
     if(group==='races' && process.env.REFRESH==='canyon' && !canyonRace)continue;
     if(group==='races' && process.env.REFRESH==='texas' && !texasRace)continue;
     const fd=openSync(from,'r'),header=Buffer.alloc(24);
     readSync(fd,header,0,24,0);closeSync(fd);
     if(header.readUInt32BE(16)!==3840||header.readUInt32BE(20)!==2160)throw new Error('Not 4K: '+from);
     mkdirSync('assets/'+group,{recursive:true});
-    const quality = group==='canyon'||canyonRace ? 94 : group==='menus' || group==='cover' || name==='JOTR-grid' ? 91 : 87;
+    const quality = group==='california'||californiaRace||group==='canyon'||canyonRace ? 94 : group==='menus' || group==='cover' || name==='JOTR-grid' ? 91 : 87;
     await exec('cwebp',['-quiet','-sharp_yuv','-metadata','icc','-m','5','-q',String(quality),from,'-o',to+'.tmp']);
     renameSync(to+'.tmp',to);
     if (++done%10===0) console.log(done, to);

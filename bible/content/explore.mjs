@@ -1,5 +1,5 @@
 import {guideLink} from '../src/guide-maps.mjs';
-import {cases,ridge,islands,texas,canyon,picker} from '../src/game.mjs';
+import {cases,ridge,islands,texas,canyon,california,picker} from '../src/game.mjs';
 import {locationFor} from '../src/locations.mjs';
 import {page,section as h,link,media,gallery,video,facts,table,fold,esc,p,columns} from '../src/blocks.mjs';
 
@@ -17,8 +17,8 @@ function visitCount(areas){
   return free+' free starts and '+drives+' guides';
 }
 
-const rimShortcut=picker[0]==='SKUL' && picker.at(-1)==='GRCA' ?
-  'In the Explore picker, move left once from Skull Rock to select the South Rim. ':'';
+const coastShortcut=picker[0]==='SKUL' && picker.at(-1)==='LEOC' ?
+  'In the Explore picker, move left once from Skull Rock to select Leo Carrillo. ':'';
 const roam=page('explore/free-roam','Free roam & scenic drives',
   'Choose a trailhead and start behind the wheel, on foot or with a guide. You can change your mind at the next bend.',
   gallery([
@@ -56,8 +56,25 @@ const roam=page('explore/free-roam','Free roam & scenic drives',
       ['menus/cocr-visit','Chain of Craters · Choose a starting point.'],
       ['island/cocr-00-hud','Kealakomo · Drive out to the end of the deck.']
     ])),
+  h('California Dreamin’',
+    `${coastShortcut}The four stops on ${link('world/trips/california-dreamin','California Dreamin’')} have ${visitCount(california)}. The Redwood circuit stays inside the grove. In Explore, take ${guideLink('BALD','The ridge road')} down to the footbridge or follow Redwood Creek toward the water.`,
+    gallery([
+      ['menus/psur-explore','Highway 1 · The four California destinations'],
+      ['california/bald-00-atlas','Redwood · The creek and the ridge'],
+      ['california/bald-12-guide','Bald Hills Road · Down to the timber bridge'],
+      ['california/mend-12-guide','Mendocino · Through the village'],
+      ['california/psur-16-guide','Little Sur River · Along the shore to Point Sur'],
+      ['california/leoc-15-guide','Leo Carrillo · Crossing the highway twice']
+    ]),
+    `Start on foot at The sea arch in Mendocino. Look down into the opening under the bluff. At Point Sur, take the Lightstation walk uphill for a view over the buildings. At Leo Carrillo, look through the opening at South cove and turn back toward the beach.`,
+    gallery([
+      ['california/mend-03-walk','Mendocino Headlands · At the edge of the cove'],
+      ['california/psur-10-walk','Point Sur · On the way up'],
+      ['california/leoc-10-walk','Leo Carrillo · South cove'],
+      ['california/leoc-12-walk','Leo Carrillo · North Beach']
+    ])),
   h('Grand Canyon Country',
-    `${rimShortcut}The ${link('world/trips/grand-canyon-country','four Arizona parks')} have ${visitCount(canyon)}. Take ${guideLink('BONI','Volcano to grassland')} for the full drive to Wupatki. Follow ${guideLink('WUPA','Grassland to volcano')} to climb back through the cones.`,
+    `The ${link('world/trips/grand-canyon-country','four Arizona parks')} have ${visitCount(canyon)}. Take ${guideLink('BONI','Volcano to grassland')} for the full drive to Wupatki. Follow ${guideLink('WUPA','Grassland to volcano')} to climb back through the cones.`,
     gallery([
       ['menus/wupa-explore','Wupatki · The four Arizona parks in the destination list'],
       ['canyon/waca-00-atlas','Walnut Canyon · Starts along the entrance road'],
@@ -180,7 +197,7 @@ const lost=page('explore/lost-and-found','Lost & Found',
     ['places/olym-find','Hall of Mosses · A find near the station.']
   ]),
   h('Following the radio',
-    `Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run adds ${hidingPlaces(ridge)}, Island Time adds ${hidingPlaces(islands)}, Grand Canyon Country adds ${hidingPlaces(canyon)} and Far West Texas adds ${hidingPlaces(texas)}. Each stop has its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.`,
+    `Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run adds ${hidingPlaces(ridge)}, Island Time adds ${hidingPlaces(islands)}, California Dreamin’ adds ${hidingPlaces(california)}, Grand Canyon Country adds ${hidingPlaces(canyon)} and Far West Texas adds ${hidingPlaces(texas)}. Each stop has its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.`,
     'Choose Start nearby with I or X to travel to the search area. Walk or drive the last few metres through the gold ring. Teal marks the ranger’s request. The bag travels with you until you reach the window. A requested item adds a bonus stamp.'),
   h('Letters from visitors',
     'Open Activities and choose Lost & Found to read a visitor’s letter. X reveals the clue, Return tracks it and Y takes you to the search area. The visitor letters below use the wording in the Fieldbook.',
@@ -190,6 +207,8 @@ const lost=page('explore/lost-and-found','Lost & Found',
       ['ridge/smky-returned','Sugarlands · Handing it in at the window.']]),
     'Lani Kato lost her binoculars while watching Kahūnā Falls. The letter sends you back to the smaller of the two falls. Take the binoculars to the park entrance to earn Sharp eyes.',
     gallery([['island/akak-letter','Two white threads · Lani’s letter.'],['island/akak-found','Kahūnā Falls · Picking up the binoculars.'],['island/akak-returned','Park entrance · The return.']]),
+    'Robin Bell sketched both sides of the timber bridge. The clue sends you to the parking lot at Lady Bird Johnson Grove. Pick up the sketchbook and return it at Creek parking for the Bridge study patch.',
+    gallery([['california/bald-letter','The long way round · Robin’s letter'],['california/bald-found','Lady Bird Johnson Grove · At the car park'],['california/bald-returned','Creek parking · Returning the book']]),
     'At Walnut Canyon, Mae lost her hat where she stepped into the shade. Try the bend at North forest. Take the hat back to the visitor loop for the Wide brim patch.',
     gallery([['canyon/waca-letter','Borrowed shade · Mae’s letter'],['canyon/waca-found','North forest · Finding the sun hat'],['canyon/waca-returned','Visitor loop · The return']]),
     'In Boquillas, Nora Ives saw a dark spot on the cliff spread its wings. Her binoculars are on the spur to the bluff. Return them to the trailhead for the Black wings patch.',

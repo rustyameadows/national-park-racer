@@ -1,4 +1,4 @@
-import {read,route,texas,canyonRaces} from './game.mjs';
+import {read,route,texas,canyonRaces,californiaRaces} from './game.mjs';
 import {raceViews} from './race-views.mjs';
 import {terrain} from './route-maps.mjs';
 import {createHash} from 'node:crypto';
@@ -8,8 +8,8 @@ import {locationFor} from './locations.mjs';
 import assert from 'node:assert/strict';
 
 const measurements=(area,id)=>JSON.parse(read('bible/measurements/'+area+'-'+id+'.json'));
-const plans={...measurements('island','plans'),...measurements('bend','plans'),...measurements('canyon','plans')};
-const views={...measurements('island','frames').views,...measurements('bend','frames').views,...measurements('canyon','frames').views};
+const plans={...measurements('island','plans'),...measurements('bend','plans'),...measurements('canyon','plans'),...measurements('california','plans')};
+const views={...measurements('island','frames').views,...measurements('bend','frames').views,...measurements('canyon','frames').views,...measurements('california','frames').views};
 const round=v=>+v.toFixed(2);
 const line=rows=>'M'+rows.map(r=>r.join(',')).join(' ');
 const miles=m=>(m/1609.344).toFixed(2);
@@ -18,7 +18,7 @@ const feet=m=>Math.round(m/.3048);
 export function routeView(c){
   const {samples,stage,metres,length,scale}=route(c.code);
   const t=terrain(c.code);
-  const group=canyonRaces[c.code]?'canyon':texas[c.code]?'texas':'island';
+  const group=californiaRaces[c.code]?'california':canyonRaces[c.code]?'canyon':texas[c.code]?'texas':'island';
   const x=samples.map(s=>s.x),z=samples.map(s=>s.z),y=samples.map(s=>s.y);
   const [x0,x1,z0,z1,y0,y1]=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z),Math.min(...y),Math.max(...y)];
   const high=y.indexOf(y1),low=y.indexOf(y0);
@@ -83,7 +83,7 @@ export function routeView(c){
     game=`<image data-overhead="" href="/images/${group}/${c.code.toLowerCase()}-plan.webp" x="${round((x-left)*px)}" y="${round((z-top)*px)}" width="${round(dw*px)}" height="${round(dh*px)}" preserveAspectRatio="none"/>`;
     layers=`<div class="switch" role="group" aria-label="Race map layer">
       <button type="button" data-course-layer="game" aria-pressed="true">Game</button>
-      <button type="button" data-course-layer="satellite" aria-pressed="false">${texas[c.code]||canyonRaces[c.code]?'Aerial':'Satellite'}</button>
+      <button type="button" data-course-layer="satellite" aria-pressed="false">${californiaRaces[c.code]||texas[c.code]||canyonRaces[c.code]?'Aerial':'Satellite'}</button>
     </div>`;
   }
   const map=`<svg class="course-plan" role="img" aria-label="${esc(c.trail)} · ${c.stage?'Starting grid to finish':'One lap from the starting line'}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">

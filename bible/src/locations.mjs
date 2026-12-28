@@ -63,6 +63,10 @@ const sites={
   MORA:site('Mount Rainier National Park','WA'),
   LAVO:site('Lassen Volcanic National Park','CA')
 };
+sites.BALD=sites.REDW;
+sites.MEND=sites['mendocino-headlands'];
+sites.PSUR=sites['point-sur'];
+sites.LEOC=sites['leo-carrillo'];
 sites.SMKY=sites.GRSM;
 sites.WACA=sites['walnut-canyon'];
 sites.BONI=sites.SUCR;
@@ -81,7 +85,7 @@ export const sheets=JSON.parse(read('bible/measurements/atlas.json'));
 const byStop=new Map(trips.flatMap(t=>t.stops.map((s,i)=>{
   const pin=sheets[t.id].pins[i];
   assert.equal(pin.name,s.name);
-  const code=pin.race??pin.explore??(t.id==='far-west-texas'?'big-bend':s.id);
+  const code=s.race??s.explore??pin.race??pin.explore??(t.id==='far-west-texas'?'big-bend':s.id);
   return [s.id,placeFor(code)];
 })));
 export const stopLocation=id=>byStop.get(id).location;
@@ -90,6 +94,10 @@ export const stopLocation=id=>byStop.get(id).location;
 // menu captures and recordings of multiple races have no single park.
 const surveyCodes={amboy:'AMBO',kelso:'KELS',artists:'ARTD'};
 export function imageLocation(src){
+  if(src.startsWith('/coast/maps/')){
+    const id=src.slice('/coast/maps/'.length).split('.')[0].replace(/-options$/,'');
+    if(byStop.has(id))return stopLocation(id);
+  }
   if(src.startsWith('/bend/'))return bigBend.location;
   if(src==='utah/02-view')return locationFor('muley-point');
   if(src.startsWith('utah/')||src==='field/moki')return locationFor('VOGS');
@@ -98,7 +106,7 @@ export function imageLocation(src){
   if(survey)return locationFor(surveyCodes[survey[1]]);
   const menu=src.match(/^menus\/(.+)-(?:region|stage)$/);
   if(menu)return stopLocation(menu[1]);
-  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
+  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|california|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
   return sites[code]?.location;
 }
 
@@ -111,9 +119,9 @@ const labels={
   'kelso-dunes':[457,239,279],
   'artists-drive':[16,67,280,'Artists Drive'],
   redwood:[316,57,333,'Lady Bird Johnson Grove'],
-  'mendocino-headlands':[324,145,325],
-  'point-sur':[386,277,302,'Point Sur'],
-  'leo-carrillo':[177,377,259,'Leo Carrillo'],
+  'mendocino-headlands':[324,145,325,'Heeser Drive'],
+  'point-sur':[402,277,302,'Highway 1'],
+  'leo-carrillo':[161,377,259,'Mulholland to North Beach'],
 
   goosenecks:[100,375,244,'Goosenecks'],
   'valley-of-the-gods':[444,304,209],

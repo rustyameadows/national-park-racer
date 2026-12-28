@@ -1,4 +1,4 @@
-import {read,route,ridge,islands,texas,canyonRaces} from './game.mjs';
+import {read,route,ridge,islands,texas,canyonRaces,californiaRaces} from './game.mjs';
 import assert from 'node:assert/strict';
 
 // East and south in metres from each game's local origin. All backdrops
@@ -21,7 +21,26 @@ const field='geography/fieldwork/grand-canyon-country/';
 export const canyonWindows=JSON.parse(read(field+'imagery/register.json')).sheets;
 export const canyonLayers=JSON.parse(read(field+'maps/layers.json'));
 export const canyonCredit='USDA FSA · NAIP · Arizona, 2025';
+const coast='geography/fieldwork/california-dreamin/';
+export const pacificWindows=JSON.parse(read(coast+'imagery/register.json')).sheets;
+export const pacificLayers=JSON.parse(read(coast+'maps/layers.json'));
+export const pacificCredit='USDA FSA · NAIP · California, 2024';
+export const pacificSheets={
+  BALD:['red','hills','creek','grove'],
+  MEND:['men','outer','river','bluffs'],
+  PSUR:['sur','north','south','light','river','turn','bridge'],
+  LEOC:['leo','canyon','west','valley','sequit']
+};
 export function terrain(code){
+  if(californiaRaces[code]){
+    const name=({REDW:'red-grove',MEND:'men-bluffs',PSUR:'sur-highway',LEOC:'leo-canyon'})[code];
+    const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=pacificLayers[name]??pacificWindows[name];
+    // Never register the older racing circuit against the BALD drive origin.
+    const [e,n]=code==='REDW'?JSON.parse(read('atlas/REDW/profile.dat')).origin:californiaRaces[code].utm;
+    assert(Math.abs(width*step-east+west)<.01 && Math.abs(height*step-north+south)<.01);
+    return {file,folder:pacificLayers[name]?'coast/maps':'coast/imagery',aerial:true,step,width,height,
+      left:west-e,top:n-north,credit:code==='PSUR'?pacificCredit+' · Aerial images from two flights meet over the ocean':pacificCredit};
+  }
   if(canyonRaces[code]){
     const name=({WACA:'pine',SUCR:'bonito',WUPA:'doney-drive',GRCA:'grapevine'})[code];
     const sheet=canyonLayers[name]??canyonWindows[name];

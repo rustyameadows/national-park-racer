@@ -8,9 +8,9 @@
 .field-itinerary small,.survey-credits,.survey-help,.archive-examples,.archive-total,.archive-sites span{font:420 .89rem/1.47 var(--sans);color:var(--secondary)}
 .field-itinerary small{margin-top:.85rem}
 .field-itinerary a:has(.park-line){display:grid;grid-row:span 5;grid-template-rows:subgrid;gap:0}
-.field-itinerary .park-line{color:#414141;font-weight:485;text-wrap:pretty;line-height:1.28}
+.field-itinerary .park-line{color:#414141;font-weight:485;text-wrap:balance;line-height:1.28}
 .field-itinerary .park-line+small{order:1;margin-top:.55rem}
-.field-itinerary strong{font-size:1.25rem;line-height:1.2;margin:.4rem 0}
+.field-itinerary strong{text-wrap:balance;font-size:1.25rem;line-height:1.2;margin:.4rem 0}
 .field-itinerary .icon,.survey-credits .icon,.survey-help .icon,.world-links a .icon,.deck-study .icon{width:1em;height:1em;vertical-align:-.14em}
 .field-itinerary span{font:420 1.16rem/1.31 var(--book)}
 .field-photo .survey-photos img{max-height:44rem;object-fit:contain}

@@ -108,7 +108,7 @@ export function tripSheets(t,prefix,choices,draw){
   </figure>`;
 }
 export function tripMap(t,selected){
-  return `<div class="map-pair local-map park-stops"${['island-time','grand-canyon-country','far-west-texas'].includes(t.id)?'':' id="stops"'}>${map(t.id,t.name+' · '+t.region,t.stops,selected)}
+  return `<div class="map-pair local-map park-stops"${['island-time','grand-canyon-country','far-west-texas','california-dreamin'].includes(t.id)?'':' id="stops"'}>${map(t.id,t.name+' · '+t.region,t.stops,selected)}
     ${pinList(t,selected)}</div>`;
 }
 export function national(focus){

@@ -30,6 +30,6 @@ fi
 xcrun --sdk macosx swiftc -swift-version 6 -O -parse-as-library -module-cache-path "$base/modules" -j 5 \
   -import-objc-header apple/Core/Explore.h "$base/explore.o" -lc++ -lz \
   "${sources[@]}" \
-  bible/tools/Studio.swift bible/tools/RidgeFilm.swift bible/tools/GrandviewReview.swift -o "$bundle/MacOS/Studio"
+  bible/tools/Studio.swift bible/tools/RidgeFilm.swift bible/tools/RaceSound.swift bible/tools/GrandviewReview.swift -o "$bundle/MacOS/Studio"
 if [[ "${1:-}" == "--build-only" ]]; then exit; fi
 "$bundle/MacOS/Studio" "$base/studio" "$@" --4k

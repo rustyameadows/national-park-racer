@@ -251,11 +251,28 @@
   all('.wipe input').forEach(control=>{
     control.oninput=()=>{
       control.parentElement.style.setProperty('--split',control.value+'%');
-      control.setAttribute('aria-valuetext',control.value+'% day, '+(100-control.value)+'% '+control.dataset.other);
+      control.setAttribute('aria-valuetext',control.value+'% '+control.dataset.base+', '+(100-control.value)+'% '+control.dataset.other);
     };
     control.oninput();
   });
   media.forEach(m=>m.addEventListener('play',()=>media.forEach(el=>{if(m!==el)el.pause()})));
+  all('.movie [data-film-stations]').forEach(line=>{
+    const section=line.closest('section'),movie=one('video',section),metres=one('b',line);
+    const stations=line.dataset.filmStations.split(','),cues=all('[data-cue]',section);
+    let active;
+    function showPosition(){
+      const time=movie.currentTime,frame=Math.min(stations.length-1,Math.floor(time*60));
+      metres.textContent=Number(stations[frame]).toLocaleString('en-US');
+      const current=cues.findLast(cue=>Number(cue.dataset.cue)<=time);
+      if(current!==active){
+        active?.removeAttribute('aria-current');
+        current?.setAttribute('aria-current','step');
+        active=current;
+      }
+    }
+    ['timeupdate','seeking','seeked','pause','ended'].forEach(name=>movie.addEventListener(name,showPosition));
+    showPosition();
+  });
   all('[data-cue]').forEach(button=>button.onclick=async()=>{
     const track=one('audio,video',button.closest('section'));
     if(track.matches('video'))track.scrollIntoView({block:'nearest'});

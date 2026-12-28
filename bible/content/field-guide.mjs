@@ -11,6 +11,9 @@ const directory=home+'index/README.md';
 const joshua=home+'index/joshua-tree.md';
 const ridge=home+'blue-ridge/';
 const island=home+'island-time/';
+const coast=home+'california-dreamin/';
+const coastTrip=routes.find(t=>t.id==='california-dreamin');
+export const coastAliases=JSON.parse(read(coast+'study.json')).tripAliases;
 const arizona=home+'grand-canyon-country/';
 const canyonTrip=routes.find(t=>t.id==='grand-canyon-country');
 const bend=home+'big-bend/';
@@ -19,6 +22,7 @@ const islandTrip=routes.find(t=>t.id==='island-time');
 const trip=routes.find(t=>t.id==='blue-ridge-run');
 const {units,aliases}=JSON.parse(read(ridge+'study.json'));
 const {parks,topics}=JSON.parse(read(home+'index/catalog.json'));
+export const parkAliases=code=>parks[code].aliases;
 export const registers=JSON.parse(execFileSync('python3',['-B','bible/tools/research_index.py'],
   {cwd:repo,encoding:'utf8',maxBuffer:64*1024*1024}));
 const count=n=>n.toLocaleString('en-US');
@@ -57,7 +61,7 @@ function stop(s){
       file(ridge+p.study,'Study'),file(ridge+'maps/'+s.id+'.geojson','Map'),file('docs/road-trips/research/'+s.id+'/brief.md','Brief')],s.location);
 }
 const browse=(title,items)=>`<section class="archive-group"><h2>${title}</h2>${items.join('')}</section>`;
-const examples=['Skull Rock','Jumbo Rocks 14','Abbott Lake','Kahūnā','Puhimau','Sotol Vista','5140182P0000000'];
+const examples=['Skull Rock','Jumbo Rocks 14','Abbott Lake','Kahūnā','Puhimau','Bixby Creek','Sotol Vista','5140182P0000000'];
 const inputs=`<figure class="archive-lookup" id="lookup">
   <label for="find-record">Search places and ${count(registers.sources.length)} records</label>
   <div class="archive-input">${icon('search')}<input id="find-record" type="search" placeholder="Place, campsite, credit or source ID" autocapitalize="off" autocomplete="off" spellcheck="false">${viewLink('this search')}</div>
@@ -65,7 +69,7 @@ const inputs=`<figure class="archive-lookup" id="lookup">
   <div class="archive-total" role="status"></div>
   <div class="archive-results">
     <div class="archive-sites" hidden></div>
-    ${browse('Parks & landscapes',Object.entries(parks).filter(([key])=>![...islandTrip.stops,...west.stops,...canyonTrip.stops].some(s=>s.race===key)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'en')).map(park))}
+    ${browse('Parks & landscapes',Object.entries(parks).filter(([key])=>![...islandTrip.stops,...west.stops,...coastTrip.stops,...canyonTrip.stops].some(s=>s.race===key)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'en')).map(park))}
     ${browse('Inside Joshua Tree',Object.entries(topics).map(landmark))}
     ${browse('Blue Ridge Run',trip.stops.map(stop))}
     ${browse('Island Time',islandTrip.stops.map(s=>{
@@ -73,6 +77,13 @@ const inputs=`<figure class="archive-lookup" id="lookup">
       return section(code,s.name,[p.name,...p.aliases,'Island Time','Hawaiʻi','Hawaii',p.race,p.explore],
         code+' · Stop '+s.n,[related(s.key,'Open course'),related(s.key+'#explore-paths','Explore paths'),related(s.key+'#explore-views','Photographs'),
           related(s.key+'#route-study','Compare routes'),file(island+'maps/'+s.id+'.geojson','Map'),
+          file('docs/road-trips/research/'+s.id+'/brief.md','Study')],s.location);
+    }))}
+    ${browse('California Dreamin’',coastTrip.stops.map(s=>{
+      const code=s.race,p=parks[code];
+      return section(code,s.name,[...p.aliases,coastTrip.name,...coastAliases,'California',p.race,p.explore,s.explore,s.location],
+        code+' · Stop '+s.n,[related(s.key,'Open course'),related(s.key+'#explore-paths','Explore paths'),related(s.key+'#explore-views','Photographs'),
+          related(s.key+'#route-study','Compare routes'),file(coast+'maps/'+s.id+'.geojson','Map'),
           file('docs/road-trips/research/'+s.id+'/brief.md','Study')],s.location);
     }))}
     ${browse('Grand Canyon Country',canyonTrip.stops.map(s=>{
@@ -93,7 +104,7 @@ const inputs=`<figure class="archive-lookup" id="lookup">
   </div>
 </figure>`;
 export const archive={...page('world/archive','Park research archive',
-  `${nPlaces} places in the game, including the field studies for Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas. Open a place to see its references, tools and game files.`,
+  `${nPlaces} places in the game, including the field studies for Blue Ridge Run, Island Time, California Dreamin’, Grand Canyon Country and Far West Texas. Open a place to see its references, tools and game files.`,
   inputs,
   h('Tracing a park',
     `${link('world/courses/jotr','Joshua Tree')} has one race and ${registers.starts.length} Explore starts. Its ${nSites} campsite labels belong to ${nCamps} campgrounds. Each map label has a separate arrival on the road.`,
@@ -104,7 +115,7 @@ export const archive={...page('world/archive','Park research archive',
 
 export const fieldGuide={...page('world/field-guide','Researching a place',
   'A park study follows a road or trail from its first survey to the view behind the kart. It also records where a player can stop, get out and find a different view.',
-  group(related('world/archive','Search the park archive'),file(method,'Agent field guide'),related(trip.key,'Blue Ridge Run'),related(islandTrip.key,'Island Time'),related(canyonTrip.key,'Grand Canyon Country'),related(west.key,west.name)),
+  group(related('world/archive','Search the park archive'),file(method,'Agent field guide'),related(trip.key,'Blue Ridge Run'),related(islandTrip.key,'Island Time'),related(coastTrip.key,coastTrip.name),related(canyonTrip.key,'Grand Canyon Country'),related(west.key,west.name)),
   h('Define the visit',
     `“Research [place] for inclusion in Parkbound.” Start with the park boundary, local names and what the game already opens. Identify the landscapes that need separate surveys. A road trip sets the order. Each race stays in one place.`,
     `${link(trip.key,'Blue Ridge Run')} crosses three park units in four stops. Shenandoah opens with a tunnel climb. The Parkway supplies a lake circuit and a banked viaduct. The Smokies already have a short trail race. Travel between stops is untimed.`,
@@ -133,6 +144,11 @@ export const fieldGuide={...page('world/field-guide','Researching a place',
     media('arrivals/ROSS-1','Sotol Vista · The break in the limestone rim beyond Kit Mountain'),
     `For a crossing, compare the ground model with laser returns from the driving surface. The ${link('world/courses/elen#route-study','bridge at Santa Elena')} sits above a dry wash. At the ${link('world/courses/boqu#route-study','tunnel near Boquillas')}, the road runs below the surveyed surface. The bridge carries a race. The tunnel belongs to a scenic drive.`,
     group(file(bend+'README.md','Big Bend survey'),file(bend+'data/laser.json','Laser measurements'),file(bend+'profiles/sotol.json','Skyline'),file(bend+'maps/layers.json','Aerial and relief grids'))),
+  h('Separate the two roads',
+    `At ${link('world/courses/leoc#route-study','Arroyo Sequit')} the race crosses a creek on Pacific Coast Highway, turns off the highway and passes back under the deck. A single ground height at the crossing would send the kart to the wrong road.`,
+    media('california/stages-leoc-underpass','Leo Carrillo State Park · The return under Pacific Coast Highway.'),
+    `Read the ground and bridge returns separately. Compare the deck against the bank on each end, then take the chase camera through on both levels. At ${link('world/courses/redw#route-study','Lady Bird Johnson Grove')} the laser survey gives the two banks but leaves the footbridge unlabelled. The span between them is an interpretation. The walk crosses above Bald Hills Road.`,
+    group(file(coast+'README.md','California survey'),file(coast+'data/spans.json','Bridge profiles'),file(coast+'plates/red10.webp','Footbridge study'),file('web/gpu/parks/california/verify.py','Road and walkway checks'))),
   h('Check the last bend',
     `At ${link('world/courses/grca#route-study','Grandview Point')} the road crests on a short spur. Compare the ground profile with the trees above it. At the height of the chase camera, the forest blocks much of the view the bare ground predicts.`,
     media('canyon/stages-grca-climb','Grand Canyon · The camera clears the foreground on the way up.'),

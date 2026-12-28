@@ -307,3 +307,24 @@ figure>.park-line{margin-bottom:.58rem}
   .plate svg{display:none}
   .park-stops .plate svg,.trip-entry .plate svg{display:block}
 }
+
+/* The overview keeps the state map. Each aerial window has a local scale. */
+.coast-windows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 1rem}
+.coast-window{display:grid;align-content:start;gap:.28rem;text-decoration:none;color:inherit}
+.coast-window svg{display:block;width:100%;height:auto;aspect-ratio:1;margin-bottom:.34rem;border-radius:.28rem}
+.coast-window small,.coast-window strong{text-wrap:balance}
+.coast-window small{color:#414141;font-size:.78rem;line-height:1.36}
+.coast-window strong{line-height:1.32;font-size:.93rem;font-weight:570}
+.coast-window:is(:hover,:focus-visible,.focus-pin) svg{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:480px){.coast-windows{gap:1.3rem .7rem}.coast-window small{font-size:.74rem}.coast-window svg text{font-size:33px}}
+
+.coast-cues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
+.coast-cues button{grid-template-columns:4.1em 1fr;font-size:1.11rem;align-items:center}
+.coast-cues button[aria-current]{background:var(--tint);box-shadow:inset 2px 0 currentColor}
+.coast-cues button .coast-subject{font:inherit}
+.coast-cues button .coast-subject::before{content:none}
+.coast-subject small{display:block;font:500 .8rem/1.5 var(--sans);color:var(--secondary)}
+.movie figcaption:has(.coast-station){flex-wrap:wrap;gap:.28rem 1rem}
+.coast-station{font-variant-numeric:tabular-nums;white-space:nowrap}
+.coast-station b{font-weight:500}
+@media(max-width:850px){.coast-cues{grid-template-columns:1fr}}

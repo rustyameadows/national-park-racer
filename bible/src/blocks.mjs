@@ -55,8 +55,20 @@ export function gallery(images,style='',place){
     ?parkLine(locations[0])||'<small class="park-line" hidden></small>':'';
   return `<figure class="gallery ${style}" data-gallery>${slides}<figcaption><span aria-live="polite">${location}<span class="description">${esc(images[0][1])}</span></span>${controls}</figcaption></figure>`;
 }
-export function video(slug,poster,caption,sound='Silent'){
-  return `<figure class="movie"><video controls playsinline preload="none" poster="${photo(poster)}" width="3840" height="2160" aria-label="${esc(caption)}"><source src="/movies/${slug}.mp4" type="video/mp4"></video><figcaption>${esc(caption)} · ${esc(sound)}</figcaption></figure>`;
+// Front and back images must share their camera, dimensions and race state.
+export function comparison(place,first,second,label,base='Day'){
+  const left=esc(base.toLowerCase()),right=esc(label.toLowerCase());
+  const subject=base==='Day'?`the ${left} and ${right} lighting at ${esc(place)}`
+    :`weather at ${esc(place)} · ${esc(base)} and ${esc(label)}`;
+  const image=(file,condition)=>`<img src="${photo(file)}" width="3840" height="2160" alt="${esc(place)} · ${esc(condition)}" loading="lazy">`;
+  return `<figure class="comparison"><div class="wipe">
+    ${image(second,label)}${image(first,base)}
+    <span aria-hidden="true">↔</span>
+    <input type="range" aria-label="Compare ${subject}" data-base="${left}" data-other="${right}" min="0" max="100" value="50" aria-valuetext="50% ${left}, 50% ${right}">
+  </div><figcaption><strong>${esc(base)}</strong><span>${esc(place)} · Drag to compare</span><strong>${esc(label)}</strong></figcaption></figure>`;
+}
+export function video(slug,poster,caption,sound='Silent',detail=''){
+  return `<figure class="movie"><video controls playsinline preload="none" poster="${photo(poster)}" width="3840" height="2160" aria-label="${esc(caption)}"><source src="/movies/${slug}.mp4" type="video/mp4"></video><figcaption>${esc(caption)} · ${esc(sound)}${detail}</figcaption></figure>`;
 }
 export const audio=items=>`<div class="samples">${items.map(([file,label,details])=>`<figure><figcaption><strong>${esc(label)}</strong>${esc(details)}</figcaption><audio controls preload="none" src="/sound/${file}" aria-label="${esc(label)}"></audio></figure>`).join('')}</div>`;
 // A few stop titles already spell out the whole park. Keep the title intact

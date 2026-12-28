@@ -105,6 +105,9 @@ async page=>{
   const paths=await page.evaluate(()=>window.bookIndex.filter(p=>p.chapter==='The World').map(p=>p.path));
   await go('');
   for(const [term,path] of [['Skull Rock','/world/real-places/#view-face'],['Artists Drive','/world/courses/artd/'],['Canyon Country','/world/trips/canyon-country/'],
+      ['California Dreamin','/world/trips/california-dreamin/'],['California Dreaming','/world/trips/california-dreamin/'],['Bald Hills','/world/courses/redw/'],
+      ['Mendocino Headlands','/world/courses/mend/'],['Bixby Creek Bridge','/world/courses/psur/'],
+      ['Sequit Point','/world/courses/leoc/'],['Leo Carrillo State Park','/world/courses/leoc/'],
       ['Grand Canyon Country','/world/trips/grand-canyon-country/'],['Grand Canyon National Park','/world/courses/grca/'],
       ['Walnut Canyon','/world/courses/waca/'],['Lava Flow Trail','/world/courses/sucr/'],
       ['Wupatki','/world/courses/wupa/'],['Lipan Point','/world/courses/grca/'],['Grandview','/sound/music/#grandview'],

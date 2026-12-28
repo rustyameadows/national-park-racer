@@ -5,21 +5,22 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {trips,islands,texas,canyon,here,route} from '../src/game.mjs';
+import {trips,islands,texas,canyon,california,here,route} from '../src/game.mjs';
 import {angles,cameraHash} from '../src/island-angles.mjs';
 
 const [dir,revision,mode]=process.argv.slice(2);
 const island=mode==='--island-time';
 const bend=mode==='--big-bend';
 const arizona=mode==='--grand-canyon';
-const cameraFile=arizona?'grand_canyon':bend?'big_bend':null;
-assert(island||bend||arizona||mode===undefined);
-const prefix=arizona?'canyon':bend?'bend':'island';
-const packs=arizona?canyon:bend?texas:islands;
+const coast=mode==='--california';
+const cameraFile=coast?'california':arizona?'grand_canyon':bend?'big_bend':null;
+assert(island||bend||arizona||coast||mode===undefined);
+const prefix=coast?'california':arizona?'canyon':bend?'bend':'island';
+const packs=coast?california:arizona?canyon:bend?texas:islands;
 const raceOnly=process.argv.includes('--frames-only');
-assert(!raceOnly||island||bend||arizona);
-const id=arizona?'grand-canyon-country':bend?'far-west-texas':island?'island-time':'blue-ridge-run';
-assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time|--big-bend|--grand-canyon] [--frames-only]');
+assert(!raceOnly||island||bend||arizona||coast);
+const id=coast?'california-dreamin':arizona?'grand-canyon-country':bend?'far-west-texas':island?'island-time':'blue-ridge-run';
+assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time|--big-bend|--grand-canyon|--california] [--frames-only]');
 const read=name=>readFileSync(resolve(dir,name),'utf8');
 const profile=read('profile.log'),split=read('split.log');
 const device=profile.match(/^Metal • (.+) • 3840 × 2160 • 4 Watch races$/m)?.[1];
@@ -45,7 +46,7 @@ const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   return {code,solo,split:{frames:n,p50,p90}};
 });
 const record={revision,device,width:3840,height:2160,races};
-if(island||bend||arizona){
+if(island||bend||arizona||coast){
   // Every guide is profiled over its departure. Never infer a frame rate
   // for the whole journey or the display from these command-buffer times.
   record.guides=[];
@@ -113,6 +114,22 @@ if(island||bend||arizona){
   writeFileSync(new URL('../measurements/'+prefix+'-frames.json',import.meta.url),JSON.stringify({revision,views},null,2)+'\n');
   if(raceOnly)process.exit(0);
   writeFileSync(new URL('../measurements/'+prefix+'-explore-motion.json',import.meta.url),JSON.stringify(stability,null,2)+'\n');
+}
+if(coast){
+  // Replace the existing grove run in place, then append new races once.
+  const all=new URL('../measurements/races-4k.json',import.meta.url);
+  const rows=JSON.parse(readFileSync(all,'utf8'));
+  const runs=JSON.parse(read('Stability/stability.json'));
+  assert.equal(runs.length,order.length*2);
+  for(const code of order)for(const test of ['fixed','moving']){
+    const matches=r=>r.code===code&&r.test===test;
+    const run=runs.find(matches);
+    assert(run&&run.width===3840&&run.height===2160&&run.pairs===(test==='fixed'?16:32));
+    const i=rows.findIndex(matches);
+    if(i<0)rows.push(run);
+    else rows[i]=run;
+  }
+  writeFileSync(all,JSON.stringify(rows,null,2).replace(/"(\w+)": /g,'"$1" : '));
 }
 writeFileSync(new URL('../measurements/'+id+'-gpu.json',import.meta.url),JSON.stringify(record,null,2)+'\n');
 console.log(device+' • '+races.length+' solo and split GPU profiles at 4K');

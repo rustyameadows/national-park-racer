@@ -3,6 +3,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p movies
+if [[ "${1:-}" == "--california-master" ]]; then
+    # The Mac capture writes HEVC and 800 stereo samples per frame.
+    # Copy the picture without decoding or scaling it.
+    folder="${2:?Supply the California film directory}"
+    master="$folder/California-Dreamin.mp4"
+    "${FFMPEG:-ffmpeg}" -v error -y -i "$master" -i "$folder/Coast.wav" \
+      -map 0:v:0 -map 1:a:0 -c:v copy -tag:v hvc1 -c:a aac -b:a 320k \
+      -movflags +faststart "$folder/Coast-mixed.mp4"
+    mv "$folder/Coast-mixed.mp4" "$master"
+    exit
+fi
 compress() {
     local input="$1" output="$2" rate="$3"
     shift 3
@@ -11,7 +22,7 @@ compress() {
       -colorspace bt709 -color_trc bt709 -color_primaries bt709 ".work/$output.mp4"
     mv ".work/$output.mp4" "movies/$output.mp4"
 }
-if [[ "${1:-}" == "--canyon-only" || "${1:-}" == "--grandview-only" ]]; then
+if [[ "${1:-}" == "--california-only" || "${1:-}" == "--canyon-only" || "${1:-}" == "--grandview-only" ]]; then
     # Allocate a single budget over the whole drive. The moving pines and
     # broken lava need more bits than the hold above the rim. Keep both
     # passes at 4K60 and compare every frame to the original HEVC capture.
@@ -23,7 +34,12 @@ if [[ "${1:-}" == "--canyon-only" || "${1:-}" == "--grandview-only" ]]; then
     gop=60
     tuning='aq-mode=2:aq-strength=0.9:qcomp=0.46:deblock=-1,-1'
     audio=(-an)
-    if [[ $1 == --grandview-only ]]; then
+    if [[ $1 == --california-only ]]; then
+        input="${2:-.work/studio/California-Dreamin.mp4}"
+        stem=california
+        name=california-dreamin
+        audio=(-map 0:v:0 -map 0:a:0 -c:a copy)
+    elif [[ $1 == --grandview-only ]]; then
         input="${2:-.work/studio/Grandview-score.mp4}"
         stem=grandview
         name=grandview
@@ -84,14 +100,14 @@ NODE
     }
     check_frames psnr_y 38 ".work/$stem.psnr"
     check_frames All .96 ".work/$stem.ssim"
-    if [[ $name == grandview ]]; then
+    if [[ $name == grandview || $name == california-dreamin ]]; then
         # A video re-encode must preserve the original AAC samples.
-        score_hash() {
+        mix_hash() {
             "${FFMPEG:-ffmpeg}" -v error -i "$1" -map 0:a:0 -c:a copy -f hash -hash sha256 -
         }
-        before=$(score_hash "$input")
-        after=$(score_hash "$film")
-        [[ $before == SHA256=* && $before == "$after" ]] || { echo "Grandview audio changed" >&2; exit 1; }
+        before=$(mix_hash "$input")
+        after=$(mix_hash "$film")
+        [[ $before == SHA256=* && $before == "$after" ]] || { echo "$name audio changed" >&2; exit 1; }
     fi
     mv "$film" "movies/$name.mp4"
     exit

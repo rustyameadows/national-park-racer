@@ -57,7 +57,8 @@ def build():
     root=source(ROOT)
     shared=None
     loop_guide=None
-    for code in ('AKAK','HILO','HAVO','COCR','BOQU','CHIS','ROSS','ELEN','WACA','BONI','WUPA','GRCA'):
+    for code in ('AKAK','HILO','HAVO','COCR','BOQU','CHIS','ROSS','ELEN','WACA','BONI','WUPA','GRCA',
+                 'BALD','MEND','PSUR','LEOC'):
         district=json.loads((root/(code+'-ridge.json')).read_bytes())
         atlas=district['atlas']
         raw=unpack(root,district['guides'])

@@ -5,16 +5,21 @@ extension Studio {
     // The same 12 drivers, seed, input and camera as the stage inspection.
     // Advance from the grid. A cut is a distance in GPS metres, never a teleport.
     static func recordRidge(at dest:URL, device:MTLDevice, pass:MTLRenderPassDescriptor,
-                            target:MTLTexture, islands:Bool, texas:Bool, canyon:Bool, approach:Bool) throws {
+                            target:MTLTexture, islands:Bool, texas:Bool, canyon:Bool, california:Bool, approach:Bool) throws {
         let capture=ReplayCapture()
         guard capture.width==w,capture.height==h else { throw ParkContentError.invalid("Use --4k") }
         try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
-        let movie=try ReplayMovie(url:dest.appendingPathComponent(approach ? "Grandview.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
+        let movie=try ReplayMovie(url:dest.appendingPathComponent(california ? "California-Dreamin.mp4" : approach ? "Grandview.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
                                   width:w,height:h,fps:60,bitRate:180_000_000)
         // On the continuous take, start by remaining distance and run to
         // the last camera hold. The frame cap only guards a stalled race.
         var toFlag=[Double]()
-        let cuts:[(String,Double,Int)] = approach ? [("GRCA",0,3600)] : canyon ? [
+        let cuts:[(String,Double,Int)] = approach ? [("GRCA",0,3600)] : california ? [
+            ("REDW",75,180),   // Into the grove with the pack
+            ("MEND",795,180),  // Watch pans out over the bluffs
+            ("PSUR",1770,180), // Following the arch of Bixby Creek Bridge
+            ("LEOC",7337,180)  // From the park under the highway to the ocean
+        ] : canyon ? [
             ("WACA",115,120),   // Into the ponderosas with the pack
             ("SUCR",386,120),   // The original Lava Flow lap
             ("WUPA",7890,120),  // San Francisco Peaks across the grassland
@@ -35,6 +40,7 @@ extension Studio {
             ("LINN",2028,150), // First bank over the ravine
             ("GRSM",80,135)    // First pickups in the woods
         ]
+        var sound=california ? try RaceSound():nil
         var frame=0
         for (code,start,frames) in cuts {
             try autoreleasepool {
@@ -53,16 +59,27 @@ extension Studio {
                 panel.circuit=race.route.mapTrace
                 panel.screen(.driving)
                 var camera=Chase.racing(race.karts[0])
+                let conditions=Conditions(code:code)
+                sound?.begin()
                 var shot = -12, finish=0
                 for _ in 0..<18000 {
                     let hud=race.step(1/60)
                     let kart=race.karts[0],pose=kart.pose
                     camera.update(1/60,pose:pose)
+                    sound?.advance(pose,ground:assets.ground,route:race.route,conditions:conditions,
+                                   station:kart.station/race.route.scale,record:shot>=0)
                     if shot == -12 {
                         if approach {
                             guard let m=hud.remainingMetres else { throw ParkContentError.invalid("Expected a stage") }
                             if m > 720 { continue }
                         } else if kart.station < start*race.route.scale { continue }
+                    }
+                    if california && shot>=0 {
+                        // Keep each view unbroken. Fail if Watch moves a cut.
+                        let scenic=(code=="MEND" || code=="PSUR")
+                        guard (race.scenic != nil)==scenic else {
+                            throw ParkContentError.invalid("Camera cut at "+code+" frame "+String(shot))
+                        }
                     }
                     if approach && shot>=0,let m=hud.remainingMetres { toFlag.append(m) }
                     if hud.finished && code=="GRCA" {
@@ -123,6 +140,7 @@ extension Studio {
             }
         }
         try movie.finish()
-        print("\(approach ? "Grandview" : canyon ? "Grand Canyon Country" : texas ? "Far West Texas" : islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
+        try sound?.write(to:dest)
+        print("\(california ? "California Dreamin’" : approach ? "Grandview" : canyon ? "Grand Canyon Country" : texas ? "Far West Texas" : islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
     }
 }

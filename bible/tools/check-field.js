@@ -234,6 +234,19 @@ async page=>{
     }
     await input.fill('Hawaii Volcanoes');
     for(const code of ['HAVO','COCR'])check(await page.locator('[data-entry="'+code+'"]').isVisible(),'volcanoes '+code);
+    await input.fill('California Dreaming');
+    for(const code of ['REDW','MEND','PSUR','LEOC'])check(await page.locator('[data-entry="'+code+'"]').isVisible(),'trip alias '+code);
+    await input.fill('California Dreamin’');
+    for(const [code,park] of [['REDW','Redwood National and State Parks'],['MEND','Mendocino Headlands State Park'],
+      ['PSUR','Point Sur State Historic Park'],['LEOC','Leo Carrillo State Park']]){
+      const entry=page.locator('[data-entry="'+code+'"]');
+      const label=await entry.textContent();
+      check(await entry.isVisible()&&label.includes(park)&&label.includes('California'),'California '+code);
+    }
+    for(const [term,code] of [['BALD','REDW'],['Heeser Drive','MEND'],['Bixby Creek Bridge','PSUR'],['Sequit Point','LEOC']]){
+      await input.fill(term);
+      check(await page.locator('[data-entry="'+code+'"]').isVisible(),term+' in the archive');
+    }
     await input.fill('Grand Canyon Country');
     for(const [code,name] of [['WACA','Walnut Canyon National Monument'],['SUCR','Sunset Crater Volcano National Monument'],
       ['WUPA','Wupatki National Monument'],['GRCA','Grand Canyon National Park']]){
@@ -275,7 +288,7 @@ async page=>{
     check((await page.locator('.archive-total').textContent()).includes('No results'),'no result');
     await input.fill('');
     const groups=await page.locator('.archive-group:visible > h2').allTextContents();
-    check(groups.length===6&&groups.includes('Grand Canyon Country')&&groups.includes('Far West Texas'),'restore archive groups after clearing');
+    check(groups.length===7&&groups.includes('California Dreamin’')&&groups.includes('Grand Canyon Country')&&groups.includes('Far West Texas'),'restore archive groups after clearing');
   }
   if(errors.length)throw new Error(JSON.stringify(errors));
   return report;
