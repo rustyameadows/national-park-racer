@@ -25,7 +25,7 @@ async page=>{
   await getMap().locator('.plate svg a').nth(2).locator('circle').click();
   await page.waitForURL('**/trips/canyon-country/');
   await target.nth(2).locator('rect').click();
-  await page.waitForURL('**/stops/moki-dugway/');
+  await page.waitForURL('**/courses/moki/');
   await page.locator('.story .forward[href*="real-places"]').click();
   await page.waitForURL('**/real-places/#moki-dugway');
   const roundTrip=async(selector)=>{
@@ -116,7 +116,9 @@ async page=>{
       ['Wupatki','/world/courses/wupa/'],['Lipan Point','/world/courses/grca/'],['Grandview','/sound/music/#grandview'],
       ['Loop Road','/world/trips/grand-canyon-country/#loop-road-in-both-directions'],
       ['Hilo Bay','/world/courses/hilo/'],['Hawaii Volcanoes','/world/courses/havo/'],['Peaks of Otter','/world/courses/abbt/'],
-      ['Mojave Trails','/world/courses/ambo/'],['Moki Dugway','/world/stops/moki-dugway/']]){
+      ['Mojave Trails','/world/courses/ambo/'],['Moki Dugway','/world/courses/moki/'],
+      ['San Juan Rim','/world/courses/goos/'],['Valley of the Gods','/world/courses/vall/'],
+      ['Bridge View Drive','/world/courses/nabr/'],['Rim camp','/world/courses/goos/#rim-camp']]){
     await page.keyboard.press('/');
     await page.locator('#finder input').fill(term);
     check(await page.locator('#finder .results a').first().getAttribute('href')===path,'search '+term);
@@ -134,7 +136,7 @@ async page=>{
   report.layouts=0;
   for(const width of [320,482,1120,1440,3840]){
     await page.setViewportSize({width,height:width===3840?2160:860});
-    const tests=width===482||width===1440||width===3840?paths:paths.filter(p=>/\/world\/(|(?:map|areas|courses|real-places|trips\/(?:mojave-madness|grand-canyon-country|grand-staircase)|courses\/(?:waca|sucr|wupa|grca|brca|hogb|lcyn|burr)|stops\/natural-bridges|courses\/artd|courses\/jotr)\/)$/.test(p));
+    const tests=width===482||width===1440||width===3840?paths:paths.filter(p=>/\/world\/(|(?:map|areas|courses|real-places|trips\/(?:mojave-madness|canyon-country|grand-canyon-country|grand-staircase)|courses\/(?:waca|sucr|wupa|grca|brca|hogb|lcyn|burr|goos|vall|moki|nabr)|courses\/artd|courses\/jotr)\/)$/.test(p));
     for(const path of tests){
       await go(path);
       const result=await page.evaluate(async()=>{

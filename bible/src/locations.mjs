@@ -34,6 +34,8 @@ const sites={
   'point-sur':site('Point Sur State Historic Park','CA'),
   'leo-carrillo':site('Leo Carrillo State Park','CA'),
   goosenecks:site('Goosenecks State Park','UT'),
+  'valley-of-the-gods':site('Bears Ears National Monument','UT'),
+  'moki-dugway':site('Cedar Mesa · UT 261','UT','Cedar Mesa'),
   VOGS:mesa,'muley-point':site('Glen Canyon National Recreation Area','UT','Glen Canyon NRA'),
   'natural-bridges':site('Natural Bridges National Monument','UT'),
   BRCA:site('Bryce Canyon National Park','UT'),
@@ -63,6 +65,10 @@ const sites={
   MORA:site('Mount Rainier National Park','WA'),
   LAVO:site('Lassen Volcanic National Park','CA')
 };
+sites.GOOS=sites.goosenecks;
+sites.VALL=sites['valley-of-the-gods'];
+sites.MOKI=sites['moki-dugway'];
+sites.NABR=sites['natural-bridges'];
 sites.AMPH=sites.BRCA;
 sites.HOGB=sites.hogback;
 sites.LCYN=sites['long-canyon'];
@@ -98,10 +104,13 @@ export const stopLocation=id=>byStop.get(id).location;
 // menu captures and recordings of multiple races have no single park.
 const surveyCodes={amboy:'AMBO',kelso:'KELS',artists:'ARTD'};
 export function imageLocation(src){
-  if(src.startsWith('/coast/maps/')){
-    const id=src.slice('/coast/maps/'.length).split('.')[0].replace(/-options$/,'');
+  if(/^\/(?:coast|mesa)\/maps\//.test(src)){
+    const id=src.split('/').at(-1).split('.')[0].replace(/-options$/,'');
     if(byStop.has(id))return stopLocation(id);
   }
+  const angle=src.match(/^mesa\/angles-([a-z]{4})-/);
+  if(angle)return locationFor(angle[1].toUpperCase());
+  if(src==='arrivals/MOKI-11'||/^mesa\/moki-11-(?:vista|walk)/.test(src))return locationFor('muley-point');
   if(src.startsWith('staircase/dawn-'))return locationFor('LCYN');
   if(src.startsWith('staircase/fold-'))return locationFor('BURR');
   if(src.startsWith('/staircase/')){
@@ -119,7 +128,7 @@ export function imageLocation(src){
   if(survey)return locationFor(surveyCodes[survey[1]]);
   const menu=src.match(/^menus\/(.+)-(?:region|stage)$/);
   if(menu)return stopLocation(menu[1]);
-  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|california|staircase|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
+  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|california|staircase|mesa|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
   return sites[code]?.location;
 }
 
@@ -136,10 +145,10 @@ const labels={
   'point-sur':[402,277,302,'Highway 1'],
   'leo-carrillo':[161,377,259,'Mulholland to North Beach'],
 
-  goosenecks:[100,375,244,'Goosenecks'],
-  'valley-of-the-gods':[444,304,209],
-  'moki-dugway':[167,298,176],
-  'natural-bridges':[10,68,302,'Natural Bridges'],
+  goosenecks:[106,370,244,'San Juan Rim'],
+  'valley-of-the-gods':[455,266,283],
+  'moki-dugway':[131,297,213],
+  'natural-bridges':[359,68,326,'Bridge View Drive'],
   'bryce-canyon':[24,334,275,'Navajo Loop'],
   hogback:[35,163,382,'The Hogback'],
   'long-canyon':[309,106,382,'Long Canyon'],

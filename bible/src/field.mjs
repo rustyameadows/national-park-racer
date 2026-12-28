@@ -145,6 +145,8 @@ function mapView(s){
     <div class="survey-window">
     <svg class="survey-map" role="img" aria-label="${esc(s.spec.name)} · white line from the round grid marker, north up" viewBox="${rect.join(' ')}" data-unit="${unit}" data-scale="${scale}" width="${rect[2]}" height="${rect[3]}">
       ${background(map.src??'orthos/'+listing.aerial+'.jpg',map.bounds,map.bounds,'photo',true)}
+      ${(map.tiles??[]).map(t=>background(t.src,t.bounds,map.bounds,'tile',true)).join('')}
+      ${(map.details??[]).map(t=>background(t.src,t.bounds,map.bounds,'inset')).join('')}
       ${background(relief.src??'terrain/'+listing.terrain+'.webp',relief.bounds,map.bounds,'land')}
       ${detail.map(k=>background('orthos/'+k+'.jpg',aerial[k].bounds,map.bounds,k)).join('')}
       <g fill="none" stroke-linecap="round" stroke-linejoin="round">

@@ -7,10 +7,11 @@ async page=>{
   const az=new URL(page.url()).pathname==='/world/trips/grand-canyon-country/';
   const coast=new URL(page.url()).pathname==='/world/trips/california-dreamin/';
   const stairs=new URL(page.url()).pathname==='/world/trips/grand-staircase/';
-  const windowsByStop=coast||stairs;
-  const series=stairs?'grand-staircase':coast?'california-dreamin':az?'grand-canyon-country':'far-west-texas';
+  const mesa=new URL(page.url()).pathname==='/world/trips/canyon-country/';
+  const windowsByStop=coast||stairs||mesa;
+  const series=mesa?'canyon-country':stairs?'grand-staircase':coast?'california-dreamin':az?'grand-canyon-country':'far-west-texas';
   const trip='trips/'+series+'/';
-  const codes=stairs?['brca','hogb','lcyn','burr']:coast?['redw','mend','psur','leoc']:az?['waca','sucr','wupa','grca']:['boqu','chis','ross','elen'];
+  const codes=mesa?['goos','vall','moki','nabr']:stairs?['brca','hogb','lcyn','burr']:coast?['redw','mend','psur','leoc']:az?['waca','sucr','wupa','grca']:['boqu','chis','ross','elen'];
   const errors=[],report={series,maps:0,frames:0,starts:0,photographs:0,lines:0,guides:0,reverse:0,bookmarks:0};
   let width,place;
   const check=(ok,what)=>{if(!ok)errors.push([width,place,what])};
@@ -40,8 +41,8 @@ async page=>{
     if(az||windowsByStop){
       place='/graphics/light/';
       await visit(place);
-      for(const [site,light] of stairs?[['Slickrock camp','night']]:coast?[['Point Sur','night']]:[['Skull Rock','night'],['Cinder Hills','golden hour']]){
-        const first=stairs?'golden hour':'day';
+      for(const [site,light] of mesa?[['Under Owachomo','night']]:stairs?[['Slickrock camp','night']]:coast?[['Point Sur','night']]:[['Skull Rock','night'],['Cinder Hills','golden hour']]){
+        const first=stairs||mesa?'golden hour':'day';
         const slide=page.getByRole('slider',{name:'Compare the '+first+' and '+light+' lighting at '+site});
         await slide.scrollIntoViewIfNeeded();
         const wipe=slide.locator('..');
@@ -58,8 +59,17 @@ async page=>{
       }
       await fits('lighting');
     }
-    if(az||stairs){
-      const table=stairs?'#staircase-live':'#canyon-live';
+    if(mesa){
+      await visit('/graphics/quality/#mesa-split-motion');
+      const motion=page.locator('#mesa-split-motion');
+      check(await motion.evaluate(el=>el.open)&&await motion.locator('tbody tr').count()===16,'moving split samples');
+      await fits('split screen in motion');
+      await visit('/graphics/quality/#mesa-guide-timing');
+      const panel=page.locator('#mesa-guide-timing');
+      check(await panel.evaluate(el=>el.open)&&await panel.locator('tbody tr').count()===16,'Canyon Country GPU measurements');
+    }
+    if(az||stairs||mesa&&await page.locator('#mesa-live').count()){
+      const table=mesa?'#mesa-live':stairs?'#staircase-live':'#canyon-live';
       place='/graphics/quality/'+table;
       await visit(place);
       const live=page.locator(table);
@@ -79,7 +89,7 @@ async page=>{
     check(positions.join()===codes.map(c=>'/world/courses/'+c+'/').join(),'stage order');
     for(const mode of ['game',az||windowsByStop?'satellite':'aerial','relief']){
       await page.locator('[data-map="'+mode+'"]').click();
-      const map=page.locator((stairs?'#staircase-':coast?'#coast-':az?'#canyon-':'#bend-')+mode);
+      const map=page.locator((mesa?'#mesa-':stairs?'#staircase-':coast?'#coast-':az?'#canyon-':'#bend-')+mode);
       const windows=windowsByStop&&mode!=='game';
       const pins=map.locator(windows?'.coast-window':'.plate svg a');
       check(await map.isVisible()&&await pins.count()===4,mode);
@@ -87,8 +97,8 @@ async page=>{
       const dots=map.locator('.pin-list a');
       for(let j=0;j<4;j++){
         const row=dots.nth(j);
-        const park=stairs?['Bryce Canyon National Park','Grand Staircase-Escalante National Monument','Grand Staircase-Escalante National Monument','Capitol Reef National Park'][j]:coast?['Redwood National and State Parks','Mendocino Headlands State Park','Point Sur State Historic Park','Leo Carrillo State Park'][j]:az?['Walnut Canyon National Monument','Sunset Crater Volcano National Monument','Wupatki National Monument','Grand Canyon National Park'][j]+' · Arizona':'Big Bend National Park · Texas';
-        check((await row.textContent()).includes(park)&&(!windowsByStop||(await row.textContent()).includes(stairs?'Utah':'California'))&&
+        const park=mesa?['Goosenecks State Park','Bears Ears National Monument','Cedar Mesa · UT 261','Natural Bridges National Monument'][j]:stairs?['Bryce Canyon National Park','Grand Staircase-Escalante National Monument','Grand Staircase-Escalante National Monument','Capitol Reef National Park'][j]:coast?['Redwood National and State Parks','Mendocino Headlands State Park','Point Sur State Historic Park','Leo Carrillo State Park'][j]:az?['Walnut Canyon National Monument','Sunset Crater Volcano National Monument','Wupatki National Monument','Grand Canyon National Park'][j]+' · Arizona':'Big Bend National Park · Texas';
+        check((await row.textContent()).includes(park)&&(!windowsByStop||(await row.textContent()).includes(stairs||mesa?'Utah':'California'))&&
           (await pins.nth(j).getAttribute('aria-label')).includes(park),mode+' park '+j);
         await row.hover();
         check(await pins.nth(j).evaluate(a=>a.classList.contains('focus-pin')),mode+' focus '+j);
@@ -106,7 +116,7 @@ async page=>{
             if(label.left<r.left||label.bottom>r.bottom||label.right>r.right)return false;
           }
           return true;
-        },[mode,stairs?1:2]),mode+' four local course layers');
+        },[mode,mesa?0:stairs?1:2]),mode+' four local course layers');
       }else{
         const plate=map.locator('.plate');
         await plate.locator('img').evaluate(el=>el.decode());
@@ -228,7 +238,7 @@ async page=>{
         report.grids=(report.grids||0)+1;
       }
       const race=page.locator('#profile'),camera=race.locator('.race-scenes');
-      const total=stairs?(place==='brca'?17:19):coast?{redw:17,mend:17,psur:21,leoc:23}[place]:place==='ross'?13:place==='sucr'?17:15;
+      const total=mesa?(place==='goos'?17:21):stairs?(place==='brca'?17:19):coast?{redw:17,mend:17,psur:21,leoc:23}[place]:place==='ross'?13:place==='sucr'?17:15;
       const district=place==='brca'?'amph':place==='redw'?'bald':place==='sucr'?'boni':place;
       const stations=await race.evaluate(e=>{
         const rows=JSON.parse(e.dataset.samples);
@@ -251,7 +261,7 @@ async page=>{
       const starts=page.locator('#starts-'+district);
       await starts.locator('summary').click();
       const links=starts.locator('a[data-arrival]');
-      const arrivals=stairs?17:['psur','leoc'].includes(place)?18:15;
+      const arrivals=stairs||mesa?17:['psur','leoc'].includes(place)?18:15;
       check(await links.count()===arrivals,'starts');
       for(let j=0;j<arrivals;j++){
         const a=links.nth(j);
@@ -302,7 +312,7 @@ async page=>{
         }
       }
       const pairs=page.locator('#explore-views');
-      const count=coast?(place==='psur'?6:5):az?{waca:3,sucr:4,wupa:3,grca:5}[place]:5;
+      const count=mesa?{goos:4,vall:4,moki:5,nabr:6}[place]:coast?(place==='psur'?6:5):az?{waca:3,sucr:4,wupa:3,grca:5}[place]:5;
       for(let j=0;j<count;j++){
         if(await pairs.locator('select').isVisible())await pairs.locator('select').selectOption({index:j});
         else await pairs.locator('[data-visit]').nth(j).click();
@@ -386,8 +396,18 @@ async page=>{
         }
         await fits('sightlines');
       }
-      if(place==='lcyn'&&width===3840){
-        const movie=page.locator('video:has(source[src="/movies/slickrock-sunrise.mp4"])');
+      if(place==='nabr'){
+        for(const [index,scene] of ['br152','br11','br128'].entries()){
+          await page.locator('.span-profile').nth(index).click();
+          await page.waitForURL(u=>u.searchParams.get('point')===scene&&u.hash==='#explore-views');
+          check(await pairs.locator('[data-scene="'+scene+'"]').isVisible(),'bridge section '+scene);
+          report.spans=(report.spans||0)+1;
+        }
+        await fits('bridge sections');
+      }
+      if((place==='lcyn'||place==='goos')&&width===3840){
+        const clip=place==='goos'?'rim-sunrise':'slickrock-sunrise';
+        const movie=page.locator('video:has(source[src="/movies/'+clip+'.mp4"])');
         await movie.scrollIntoViewIfNeeded();
         const shot=await movie.evaluate(async el=>{
           el.muted=true;await el.play();el.pause();
@@ -401,7 +421,7 @@ async page=>{
           }
           return [el.videoWidth,el.videoHeight,el.duration,el.currentTime];
         });
-        check(shot.join()==='3840,2160,16,15.8','Slickrock 4K chapter');
+        check(shot.join()==='3840,2160,16,15.8',clip+' 4K chapter');
         report.sunrise=shot;
       }
       const study=page.locator('#route-study');

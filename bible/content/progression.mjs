@@ -1,4 +1,4 @@
-import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs,californiaBriefs,staircaseBriefs} from '../src/game.mjs';
+import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs,californiaBriefs,staircaseBriefs,mesaBriefs} from '../src/game.mjs';
 import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug,parkLine} from '../src/blocks.mjs';
 import {locationFor} from '../src/locations.mjs';
 
@@ -47,6 +47,11 @@ export default [
         ['ridge/abbt-abbt-stamp','Peaks of Otter · A freestyle stamp in Explore.'],
         ['island/cocr-cocr-stamp','Wave Break · A combo on the coast below Hōlei Pali.']]),
       `<div class="folds">${passports.map(passport).join('')}</div>`),
+    h('Canyon Country',
+      'At San Juan overlook, jump on the bend. Tap jump again in the air without steering to wave. Land on the road to earn Two Bends. The passport keeps the score from the run that earned it.',
+      gallery([['mesa/goos-goos-stamp','San Juan overlook · Two Bends on landing'],
+        ['mesa/goos-goos-passport','Goosenecks · The first of seventeen stamps'],
+        ['menus/canyon-country-stamps','Four local passports from the river to Natural Bridges']])),
     h('The Grand Staircase',
       'At Thor’s Hammer, steer on the second tap to roll in the air. A clean landing earns Tap the Hammer. If you wave during the same jump near Sunset Point, the passport can also record Curtain Call. The +1 on the first stamp tells you both counted.',
       gallery([['staircase/amph-amph-stamp','Thor’s Hammer · Two stamps on the same landing'],
@@ -94,6 +99,12 @@ export default [
       'At the grove, point straight up through the branches, then look down from the footbridge at the road you just drove. At Point Sur, return after dark. Start on the Lantern room walk and narrow the lens until the lamp fills the frame.',
       gallery([['california/bald-02-vista-golden','Lady Bird Johnson Grove · The footbridge from below'],['california/psur-11-vista-night','Point Sur · Facing the lantern room at night']]),
       `<div class="folds">${californiaBriefs.map(assignments).join('')}</div>`),
+    h('Canyon Country assignments',
+      'At San Juan overlook, look southwest and tip the camera down far enough to catch both bends of the river. At Castle Butte, tip it up to put the top of the tower against the sky. On the Dugway, climb above the upper turns and look straight down at the road.',
+      gallery([['mesa/goos-00-walk','One river twice · The view from the rim'],['mesa/vall-00-vista-golden','Above the walls · Castle Butte from below']]),
+      'At Natural Bridges the camera can look down on the roof of Kachina or up through the opening under Owachomo. For Kachina, narrow the lens below 24°. At Owachomo, tilt up at least 34°.',
+      gallery([['mesa/nabr-08-vista-golden','Kachina · Looking down from the overlook'],['mesa/nabr-11-vista-golden','Owachomo · The sky below the span']]),
+      `<div class="folds">${mesaBriefs.map(assignments).join('')}</div>`),
     h('The Grand Staircase assignments',
       `At the foot of Lower Calf Creek Falls, tilt up through the spray. At ${link('world/courses/lcyn#slickrock-camp','Slickrock camp')}, wait for the sun to clear Mount Pennell. A shot of the eastern skyline earns First light at camp. At the Fold, turn the lens down to find the returns below the rim.`,
       gallery([['staircase/hogb-09-vista-golden','The east rim above Calf Creek'],['staircase/lcyn-08-vista-night','The tent before dawn'],['staircase/dawn-pennell','Mount Pennell at sunrise'],['staircase/burr-06-vista-golden','The gravel shelf two turns down']]),
@@ -118,6 +129,10 @@ export default [
         ['Hidden Valley','Desert sun, Rock garden, Joshua tree',locationFor('JOTR')],
         ['Hall of Mosses','Sword fern, Old growth, Raindrop',locationFor('OLYM')],
         ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River',locationFor('YOSE')],
+        ['Rim entrance','Double bend, Raven, Blue enamel',locationFor('GOOS')],
+        ['East entrance','Seven sails, Red bow, Compass rose',locationFor('VALL')],
+        ['The foot','Rattle, Switchback, Long view',locationFor('MOKI')],
+        ['Visitor center','Sun cell, Star bear, Open span',locationFor('NABR')],
         ['Sunset Point','Capstone, First blush, Wind stitch',locationFor('AMPH')],
         ['Calf Creek','River blue, Cottonwood, North needle',locationFor('HOGB')],
         ['Wolverine Loop','Deer Creek, Echo, Flipping light',locationFor('LCYN')],

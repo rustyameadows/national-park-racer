@@ -96,7 +96,7 @@
       ruler.style.width=(100*+map.dataset.scale/w)+'%';
       ruler.textContent=(+map.dataset.scale/factor)+' m';
       for(const b of backgrounds){
-        const visible=layer==='land'?b===land:(b===photos||close&&b!==land);
+        const visible=layer==='land'?b===land:(b===photos||b.dataset.back==='tile'||close&&b!==land);
         b.setAttribute('display',visible?'inline':'none');
       }
       credit.textContent=layer==='land'?credit.dataset.groundCredit:aerial;

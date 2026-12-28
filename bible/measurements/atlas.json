@@ -2,7 +2,7 @@
   "areas": {
     "pins": [
       {"box":[0,0,0,0],"center":[111.083,283.012],"detail":"Full park","explore":"JOTR","name":"Joshua Tree"},
-      {"box":[0,0,0,0],"center":[202.465,244.153],"detail":"Playable zone","explore":"VOGS","name":"Southern Utah"},
+      {"box":[0,0,0,0],"center":[202.507,244.096],"detail":"Playable zone","explore":"VOGS","name":"Southern Utah"},
       {"box":[0,0,0,0],"center":[81.134,211.775],"detail":"Playable zone","explore":"YOSE","name":"Yosemite"},
       {"box":[0,0,0,0],"center":[75.781,35.328],"detail":"Playable zone","explore":"OLYM","name":"Olympic"},
       {"box":[0,0,0,0],"center":[213.553,121.692],"detail":"Proposed","name":"Yellowstone","race":"YELL"},
@@ -32,7 +32,11 @@
       {"box":[0,0,0,0],"center":[244.75,230.78],"detail":"Bryce Canyon National Park  ·  Utah","explore":"AMPH","name":"Bryce Amphitheater","race":"BRCA"},
       {"box":[0,0,0,0],"center":[241.579,273.102],"detail":"Grand Staircase–Escalante National Monument  ·  Utah","explore":"HOGB","name":"The Hogback","race":"HOGB"},
       {"box":[0,0,0,0],"center":[132.141,187.776],"detail":"Grand Staircase–Escalante National Monument  ·  Utah","explore":"LCYN","name":"Long Canyon","race":"LCYN"},
-      {"box":[0,0,0,0],"center":[174.289,164.188],"detail":"Capitol Reef National Park  ·  Utah","explore":"BURR","name":"Burr Trail Switchbacks","race":"BURR"}
+      {"box":[0,0,0,0],"center":[174.289,164.188],"detail":"Capitol Reef National Park  ·  Utah","explore":"BURR","name":"Burr Trail Switchbacks","race":"BURR"},
+      {"box":[0,0,0,0],"center":[232.509,167.344],"detail":"Goosenecks State Park  ·  Utah","explore":"GOOS","name":"San Juan Rim","race":"GOOS"},
+      {"box":[0,0,0,0],"center":[268.531,190.123],"detail":"Bears Ears National Monument  ·  Utah","explore":"VALL","name":"Valley of the Gods","race":"VALL"},
+      {"box":[0,0,0,0],"center":[284.524,262.239],"detail":"Cedar Mesa · UT 261  ·  Utah","explore":"MOKI","name":"Moki Dugway","race":"MOKI"},
+      {"box":[0,0,0,0],"center":[238.508,314.578],"detail":"Natural Bridges National Monument  ·  Utah","explore":"NABR","name":"Bridge View Drive","race":"NABR"}
     ]
   },
   "blue-ridge-run": {
@@ -56,10 +60,10 @@
   "canyon-country": {
     "note": "Look up at Cedar Mesa from the valley floor, then climb the switchbacks for a view of the road below.",
     "pins": [
-      {"box":[249.083,380.5,101.5,28],"center":[372.583,394.5],"detail":"Proposed stop","name":"Goosenecks State Park"},
-      {"box":[442.067,314.479,162.7,28],"center":[420.067,328.479],"detail":"Cedar Mesa  ·  Explore","explore":"VOGS","name":"Valley of the Gods"},
-      {"box":[235.911,313.784,109.15,28],"center":[367.061,327.784],"detail":"Cedar Mesa  ·  Explore","explore":"VOGS","name":"Moki Dugway"},
-      {"box":[172.183,77.5,139.75,28],"center":[333.933,91.5],"detail":"Proposed stop","name":"Natural Bridges National Monument"}
+      {"box":[148.185,371.5,202,46],"center":[380.185,394.5],"detail":"San Juan Rim  ·  2.64 mi","explore":"GOOS","name":"Goosenecks State Park","race":"GOOS"},
+      {"box":[454.741,267.36,247.5,46],"center":[424.741,290.36],"detail":"Castle Butte to Cedar Mesa  ·  9.19 mi","explore":"VALL","name":"Valley of the Gods","race":"VALL"},
+      {"box":[154.996,298.273,189,46],"center":[373.996,321.273],"detail":"Utah 261  ·  3.19 mi","explore":"MOKI","name":"Moki Dugway","race":"MOKI"},
+      {"box":[359.259,68.5,280,46],"center":[329.259,91.5],"detail":"Bridge View Drive  ·  5.65 mi","explore":"NABR","name":"Natural Bridges National Monument","race":"NABR"}
     ]
   },
   "courses": {
@@ -99,7 +103,11 @@
       {"box":[0,0,0,0],"center":[64.589,300.14],"detail":"Mulholland to North Beach  ·  5.12 mi","explore":"LEOC","name":"Leo Carrillo","race":"LEOC"},
       {"box":[0,0,0,0],"center":[172.697,191.744],"detail":"Scenic Byway 12  ·  6.21 mi","explore":"HOGB","name":"The Hogback","race":"HOGB"},
       {"box":[0,0,0,0],"center":[218.996,185.499],"detail":"Burr Trail  ·  6.70 mi","explore":"LCYN","name":"Long Canyon","race":"LCYN"},
-      {"box":[0,0,0,0],"center":[257.64,250.467],"detail":"Burr Trail Switchbacks  ·  3.87 mi","explore":"BURR","name":"Capitol Reef","race":"BURR"}
+      {"box":[0,0,0,0],"center":[257.64,250.467],"detail":"Burr Trail Switchbacks  ·  3.87 mi","explore":"BURR","name":"Capitol Reef","race":"BURR"},
+      {"box":[0,0,0,0],"center":[272.086,292.664],"detail":"San Juan Rim  ·  2.64 mi","explore":"GOOS","name":"Goosenecks","race":"GOOS"},
+      {"box":[0,0,0,0],"center":[178.712,148.812],"detail":"Castle Butte to Cedar Mesa  ·  9.19 mi","explore":"VALL","name":"Valley of the Gods","race":"VALL"},
+      {"box":[0,0,0,0],"center":[298.701,225.368],"detail":"Utah 261  ·  3.19 mi","explore":"MOKI","name":"Moki Dugway","race":"MOKI"},
+      {"box":[0,0,0,0],"center":[142.288,316.271],"detail":"Bridge View Drive  ·  5.65 mi","explore":"NABR","name":"Natural Bridges","race":"NABR"}
     ]
   },
   "far-west-texas": {
@@ -169,7 +177,7 @@
     "pins": [
       {"box":[0,0,0,0],"center":[115.093,267.75],"detail":"Mojave Desert · California","name":"Mojave Madness"},
       {"box":[0,0,0,0],"center":[48.905,203.206],"detail":"California coast","name":"California Dreamin’"},
-      {"box":[0,0,0,0],"center":[202.762,243.168],"detail":"Southeastern Utah","name":"Canyon Country"},
+      {"box":[0,0,0,0],"center":[202.729,243.053],"detail":"Southeastern Utah","name":"Canyon Country"},
       {"box":[0,0,0,0],"center":[163.855,213.117],"detail":"Southern Utah","name":"The Grand Staircase"},
       {"box":[0,0,0,0],"center":[92.038,32.697],"detail":"Washington","name":"Pacific Passage"},
       {"box":[0,0,0,0],"center":[580.956,247.144],"detail":"Virginia · North Carolina · Tennessee","name":"Blue Ridge Run"},

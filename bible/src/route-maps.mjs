@@ -1,4 +1,4 @@
-import {read,route,ridge,islands,texas,canyonRaces,californiaRaces,staircaseRaces} from './game.mjs';
+import {read,route,ridge,islands,texas,canyonRaces,californiaRaces,staircaseRaces,mesa} from './game.mjs';
 import assert from 'node:assert/strict';
 
 // East and south in metres from each game's local origin. All backdrops
@@ -31,6 +31,17 @@ export const pacificSheets={
   PSUR:['sur','north','south','light','river','turn','bridge'],
   LEOC:['leo','canyon','west','valley','sequit']
 };
+const county='geography/fieldwork/canyon-country/';
+export const mesaWindows=JSON.parse(read(county+'imagery/register.json')).sheets;
+export const mesaLayers=JSON.parse(read(county+'maps/layers.json'));
+export const mesaCredit='USDA FSA · NAIP · Utah, July 2024';
+// The guides share the full map. Load the finer windows only where the selected district goes.
+export const mesaSheets={
+  GOOS:['bends','south','san-juan','camp','rim'],
+  VALL:['desert','gods','cedar','seven','castle','wash','ship','west','hairpins'],
+  MOKI:['plateau','muley','gods','cedar','panorama','incline','hairpins'],
+  NABR:['plateau','white','approach','bridges','center','entrance','sipapu','kachina','owachomo']
+};
 const stair='geography/fieldwork/grand-staircase/';
 export const stairWindows=JSON.parse(read(stair+'imagery/register.json')).sheets;
 export const stairLayers=JSON.parse(read(stair+'maps/layers.json'));
@@ -43,6 +54,13 @@ export const stairSheets={
 };
 export const bryceRelief={file:'brca.webp',left:-500,top:-600,width:1300,height:1500,step:1};
 export function terrain(code){
+  if(mesa[code]){
+    const key=({GOOS:'san-juan',VALL:'gods',MOKI:'cedar',NABR:'bridges'})[code];
+    const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=mesaLayers['mes-'+key];
+    const [e,n]=mesa[code].utm;
+    assert(Math.abs(width*step-east+west)<.01 && Math.abs(height*step-north+south)<.01);
+    return {file,folder:'mesa/maps',aerial:true,step,width,height,left:west-e,top:n-north,credit:mesaCredit};
+  }
   if(staircaseRaces[code]){
     // The AMPH origin matches BRCA. The older lap retains its own scale.
     // The wider Burr sheet and the close crop in Long Canyon share a slug.

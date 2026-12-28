@@ -1,5 +1,5 @@
 import {guideLink} from '../src/guide-maps.mjs';
-import {cases,ridge,islands,texas,canyon,california,staircase,picker} from '../src/game.mjs';
+import {cases,ridge,islands,texas,canyon,california,staircase,mesa,picker} from '../src/game.mjs';
 import {locationFor} from '../src/locations.mjs';
 import {page,section as h,link,media,gallery,video,facts,table,fold,esc,p,columns} from '../src/blocks.mjs';
 
@@ -17,8 +17,8 @@ function visitCount(areas){
   return free+' free starts and '+drives+' guides';
 }
 
-const staircaseShortcut=picker[0]==='SKUL' && picker.at(-1)==='BURR' ?
-  'In the Explore picker, move left once from Skull Rock to select Burr Trail Switchbacks. ':'';
+const mesaShortcut=picker[0]==='SKUL' && picker.at(-1)==='NABR' ?
+  'In the Explore picker, move left once from Skull Rock to select Bridge View Drive. ':'';
 const roam=page('explore/free-roam','Free roam & scenic drives',
   'Choose a trailhead and start behind the wheel, on foot or with a guide. You can change your mind at the next bend.',
   gallery([
@@ -56,8 +56,29 @@ const roam=page('explore/free-roam','Free roam & scenic drives',
       ['menus/cocr-visit','Chain of Craters · Choose a starting point.'],
       ['island/cocr-00-hud','Kealakomo · Drive out to the end of the deck.']
     ])),
+  h('Canyon Country',
+    `${mesaShortcut}The four stops on ${link('world/trips/canyon-country','Canyon Country')} have ${visitCount(mesa)}. Start on ${guideLink('GOOS','The rim road')} above the San Juan or take ${guideLink('GOOS','From rim to valley')} to the junction below Cedar Mesa.`,
+    gallery([
+      ['mesa/goos-00-atlas','Goosenecks · The rim and the approach road'],
+      ['mesa/goos-13-guide','The rim road · East along the canyon'],
+      ['mesa/goos-16-guide','From rim to valley · Back to Utah 261']
+    ]),
+    `In Valley of the Gods, take ${guideLink('VALL','Under the castle')} for a close look at the rock. ${guideLink('VALL','Valley to rim')} carries on past the end of the race and climbs the switchbacks. Choose ${guideLink('MOKI','From the top')} to drive back down.`,
+    gallery([
+      ['mesa/vall-14-guide','Under the castle · The bend below Castle Butte'],
+      ['mesa/vall-16-guide','Valley to rim · Two roads in one drive'],
+      ['mesa/moki-13-guide','Up the Dugway · All the switchbacks'],
+      ['mesa/moki-00-walk','The shelf · Stepping out above the valley']
+    ]),
+    `Stay overnight at ${link('world/courses/goos#rim-camp','Rim camp')} or among the junipers at Natural Bridges. At the monument, ${guideLink('NABR','Two overlooks')} visits Sipapu and Kachina. Take the full ${guideLink('NABR','Bridge View loop')} to continue to Owachomo.`,
+    gallery([
+      ['mesa/goos-09-vista-golden','Rim camp · Before sunset'],
+      ['mesa/nabr-03-vista-golden','Natural Bridges · The campground'],
+      ['mesa/nabr-13-guide','Two overlooks · Above White Canyon'],
+      ['mesa/nabr-15-guide','Bridge View loop · The full one-way road']
+    ])),
   h('The Grand Staircase',
-    `${staircaseShortcut}The four stops on ${link('world/trips/grand-staircase','The Grand Staircase')} have ${visitCount(staircase)}. Take ${guideLink('AMPH','The lodge loop')} behind the rim at Bryce. From the Escalante River, ${guideLink('HOGB','Across the Staircase')} runs 54.3 miles through Boulder and Long Canyon to the bottom of the Fold. Pick ${guideLink('BURR','Back across the Staircase')} to drive west over the same ground.`,
+    `The four stops on ${link('world/trips/grand-staircase','The Grand Staircase')} have ${visitCount(staircase)}. Take ${guideLink('AMPH','The lodge loop')} behind the rim at Bryce. From the Escalante River, ${guideLink('HOGB','Across the Staircase')} runs 54.3 miles through Boulder and Long Canyon to the bottom of the Fold. Pick ${guideLink('BURR','Back across the Staircase')} to drive west over the same ground.`,
     gallery([
       ['staircase/amph-00-atlas','Bryce Amphitheater · Overlooks and walking paths'],
       ['staircase/amph-13-guide','To Bryce Point · The overlook road'],
@@ -217,7 +238,7 @@ const lost=page('explore/lost-and-found','Lost & Found',
     ['places/olym-find','Hall of Mosses · A find near the station.']
   ]),
   h('Following the radio',
-    `Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run adds ${hidingPlaces(ridge)}, Island Time adds ${hidingPlaces(islands)}, California Dreamin’ adds ${hidingPlaces(california)}, The Grand Staircase adds ${hidingPlaces(staircase)}, Grand Canyon Country adds ${hidingPlaces(canyon)} and Far West Texas adds ${hidingPlaces(texas)}. Each stop has its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.`,
+    `Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run adds ${hidingPlaces(ridge)}, Island Time adds ${hidingPlaces(islands)}, California Dreamin’ adds ${hidingPlaces(california)}, The Grand Staircase adds ${hidingPlaces(staircase)}, Canyon Country adds ${hidingPlaces(mesa)}, Grand Canyon Country adds ${hidingPlaces(canyon)} and Far West Texas adds ${hidingPlaces(texas)}. Each stop has its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.`,
     'Choose Start nearby with I or X to travel to the search area. Walk or drive the last few metres through the gold ring. Teal marks the ranger’s request. The bag travels with you until you reach the window. A requested item adds a bonus stamp.'),
   h('Letters from visitors',
     'Open Activities and choose Lost & Found to read a visitor’s letter. X reveals the clue, Return tracks it and Y takes you to the search area. The visitor letters below use the wording in the Fieldbook.',
@@ -227,6 +248,8 @@ const lost=page('explore/lost-and-found','Lost & Found',
       ['ridge/smky-returned','Sugarlands · Handing it in at the window.']]),
     'Lani Kato lost her binoculars while watching Kahūnā Falls. The letter sends you back to the smaller of the two falls. Take the binoculars to the park entrance to earn Sharp eyes.',
     gallery([['island/akak-letter','Two white threads · Lani’s letter.'],['island/akak-found','Kahūnā Falls · Picking up the binoculars.'],['island/akak-returned','Park entrance · The return.']]),
+    'Tess Lin drew the San Juan from both sides of a bend. Find her sketchbook at Far point in Goosenecks State Park. Bring it back to Rim entrance for the Double bend patch.',
+    gallery([['mesa/goos-letter','Both sides of the river · Tess’s letter'],['mesa/goos-found','Far point · Finding the sketchbook'],['mesa/goos-returned','Rim entrance · Back at the ranger window']]),
     'Nell Hart filled a page with the changing shadow of Thor’s Hammer. Look for the sketchbook along the parking loop, then return to Sunset Point to collect the Capstone patch.',
     gallery([['staircase/amph-letter','Cap and stem · Nell’s letter'],['staircase/amph-found','Thor’s Hammer · Picking up the sketchbook'],['staircase/amph-returned','Sunset Point · Returning the book']]),
     'Robin Bell sketched both sides of the timber bridge. The clue sends you to the parking lot at Lady Bird Johnson Grove. Pick up the sketchbook and return it at Creek parking for the Bridge study patch.',

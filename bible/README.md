@@ -13,6 +13,7 @@ node bible/serve.mjs
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
+- [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/#stops) climbs from the San Juan to Natural Bridges. Try [the two sides of Cedar Mesa](http://127.0.0.1:4178/world/trips/canyon-country/#two-sides-of-the-climb), [Rim camp at first light](http://127.0.0.1:4178/world/courses/goos/#rim-camp) and [three bridge profiles](http://127.0.0.1:4178/world/courses/nabr/#three-spans-at-the-same-scale).
 - [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/#stops) follows four Utah races. Visit [Slickrock camp at sunrise](http://127.0.0.1:4178/world/courses/lcyn/#slickrock-camp) or [find the other karts at the Fold](http://127.0.0.1:4178/world/courses/burr/#two-turns-below).
 - [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/#stops) follows four local races down the coast. Compare the aerial and elevation maps, open the [crossing at Bixby Creek](http://127.0.0.1:4178/world/courses/psur/#crossing-bixby-creek) or see [both levels of the highway at Leo Carrillo](http://127.0.0.1:4178/world/courses/leoc/#one-crossing-two-levels). Search by landmarks such as Sequit Point or by the park, road or course name.
 - [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) pairs each stop with its Arizona park. Switch the itinerary from the game map to satellite imagery or elevation. At [Sunset Crater](http://127.0.0.1:4178/world/courses/sucr/#the-lap-beside-loop-road), follow the short lap and the long drive through the same bend. At the [South Rim](http://127.0.0.1:4178/world/courses/grca/#across-the-line), watch the camera leave the kart at the finish.
@@ -38,7 +39,7 @@ node bible/verify.mjs --live
 
 Refresh the open tab after a rebuild. After staging, add `--sources` to check repository links against the Git index and pinned game revisions. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
-For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For Utah, California or Arizona, open [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/), [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
+For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For Utah, California or Arizona, open [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/), [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/), [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
 
 The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the bible source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
@@ -48,9 +49,55 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 
 - `assets/` contains the selected 3840 × 2160 WebP illustrations. The Mac game supplies the environments, interface, gestures and driver models. `tools/Studio.swift` also frames the live scenes from alternate camera angles, verifies saved viewpoints against the photo assignments and checks trick outcomes through normal inputs. It uses an offscreen target and a separate, empty session.
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
-- The H.264 clips in `movies/` keep the native image size. The Grand Staircase, Slickrock sunrise and California Dreamin’ carry stereo game sound. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
+- The H.264 clips in `movies/` keep the native image size. Canyon Country, Rim sunrise, The Grand Staircase, Slickrock sunrise and California Dreamin’ carry stereo game sound. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music. [Grandview](http://127.0.0.1:4178/sound/music/#grandview) is a separate [in-game score](../apple/Tools/grandview/README.md). The 27-second listening example follows a 30 m/s approach to the South Rim finish. [Grandview in motion](http://127.0.0.1:4178/sound/music/#grandview-in-motion) uses the [actual remaining metres](measurements/grandview-approach.json) from Maple’s Watch run. Each sample controls 800 stereo frames at 48 kHz. The five jumps land on the first frame at 695, 515, 124, 32 and 0 metres or closer.
-- [The measurement table](measurements/races-4k.json) combines the four [Utah races](#refresh-the-grand-staircase) and four [California races](#refresh-california-dreamin) from Parkbound 0.14.0 with the other 28 from Parkbound 0.13.0 at [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) combines the four [Canyon Country stages](#refresh-canyon-country) from Parkbound 0.15.0, the four [Grand Staircase races](#refresh-the-grand-staircase) and four [California races](#refresh-california-dreamin) from Parkbound 0.14.0 with the other 28 from Parkbound 0.13.0 at [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh Canyon Country
+
+[Trip 03](http://127.0.0.1:4178/world/trips/canyon-country/) uses [the game at df84cda0](https://github.com/rustyameadows/national-park-racer/commit/df84cda0166cec3ca7d31c89976699b064edd73f). The [fieldwork](../geography/fieldwork/canyon-country/README.md) and [game export](../web/gpu/parks/canyon_country/README.md) supply the survey, race and camera records. The [race film](movies/canyon-country.mp4) follows the game clock across four three-second shots. [Sunrise](movies/rim-sunrise.mp4) follows the camp camera for sixteen seconds. Both are recorded offscreen with the game’s stereo effects at 3840 × 2160 on a 60 Hz timeline.
+
+Run with a matching signed app, the [film tools](tools/movies.sh), the WebP encoder and [game build dependencies](../web/gpu/parks/canyon_country/requirements.txt) from the repo root. Set `FFMPEG` if the encoder is outside your path. Allow space for the temporary 4K weather variations. The muted `--live` window requires uninterrupted focus. For an offscreen pass omit `--live` and the `measure-ridge.mjs` line. Keep a live trace only at a matching game revision.
+
+```sh
+set -e
+app="${PARKBOUND_APP:-$PWD/build/Parkbound.app}"
+capture="$(mktemp -d "$PWD/build/CanyonCountry-review.XXXXXX")"
+revision="$(git rev-parse HEAD)"
+pass="$capture/park"
+game="$app/Contents/MacOS/Parkbound"
+apple/Tests/CanyonCountry4K.sh "$app" "$pass" --live
+"$game" --race-smoke "$pass/Forecast" --canyon-country --local-forecast --4k
+"$game" --menu-smoke "$capture/menus" --4k
+python3 -B apple/Tools/ridge_cards.py "$pass/Angles" --app "$app" --canyon-country --encode-only --compare
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --build-only
+studio="$PWD/bible/.work/Studio.app/Contents/MacOS/Studio"
+mkdir -p "$pass/Plans" "$capture/races" "$capture/dawn"
+"$studio" "$pass/Plans" --mesa-plans --4k
+"$studio" "$capture/races" --mesa-film --4k
+"$studio" "$capture/dawn" --rim-film --4k
+bash bible/tools/movies.sh --mesa-master "$capture/races"
+bash bible/tools/movies.sh --rim-master "$capture/dawn"
+cp "$capture/races/Mesa.json" bible/measurements/mesa-sound.json
+cp "$capture/dawn/Rim.json" bible/measurements/mesa-sunrise.json
+bash bible/tools/movies.sh --mesa-only "$capture/races/Canyon-Country.mp4"
+bash bible/tools/movies.sh --rim-only "$capture/dawn/Rim-Sunrise.mp4"
+"$pass/review" "$capture/races" --mesa-film bible/movies/canyon-country.mp4
+"$pass/review" "$capture/dawn" --rim-film bible/movies/rim-sunrise.mp4
+node bible/tools/measure-render.mjs "$pass" "$revision" --canyon-country
+node bible/tools/measure-ridge.mjs "$pass" "$revision" --canyon-country
+PARKBOUND_MESA="$pass" PARKBOUND_MENUS="$capture/menus" REFRESH=mesa node bible/tools/export.mjs menus races mesa
+python3 -B bible/tools/mesa_sections.py
+# Update both layers together after a change to the itinerary map.
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --maps
+node bible/tools/atlas.mjs
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --map-base canyon-country
+node bible/tools/atlas.mjs --bases
+node bible/build.mjs
+node bible/verify.mjs
+```
+
+To run the display pass separately, use `apple/Tests/CanyonCountry4K.sh "$app" "$capture/display" --display-only` and give that directory to `measure-ridge.mjs`. If the bridges change, compare the cross sections with the source first. Run `python3 -B bible/tools/mesa_sections.py --write` to update [their record](measurements/mesa-bridges.json) after accepting the geometry.
 
 ## Refresh The Grand Staircase
 

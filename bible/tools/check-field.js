@@ -234,6 +234,13 @@ async page=>{
     }
     await input.fill('Hawaii Volcanoes');
     for(const code of ['HAVO','COCR'])check(await page.locator('[data-entry="'+code+'"]').isVisible(),'volcanoes '+code);
+    await input.fill('Canyon Country road trip');
+    for(const [code,park] of [['GOOS','Goosenecks State Park'],['VALL','Bears Ears National Monument'],
+      ['MOKI','Cedar Mesa · UT 261'],['NABR','Natural Bridges National Monument']]){
+      const card=page.locator('[data-entry="'+code+'"]');
+      const label=await card.textContent();
+      check(await card.isVisible()&&label.includes(park)&&label.includes('Utah'),'Canyon Country '+code);
+    }
     await input.fill('The Grand Staircase road trip');
     for(const [code,park] of [['BRCA','Bryce Canyon National Park'],['HOGB','Grand Staircase-Escalante National Monument'],
       ['LCYN','Grand Staircase-Escalante National Monument'],['BURR','Capitol Reef National Park']]){
@@ -299,7 +306,7 @@ async page=>{
     check((await page.locator('.archive-total').textContent()).includes('No results'),'no result');
     await input.fill('');
     const groups=await page.locator('.archive-group:visible > h2').allTextContents();
-    check(groups.length===8&&groups.includes('The Grand Staircase')&&groups.includes('California Dreamin’')&&groups.includes('Grand Canyon Country')&&groups.includes('Far West Texas'),'restore archive groups after clearing');
+    check(groups.length===9&&groups.includes('Canyon Country')&&groups.includes('The Grand Staircase')&&groups.includes('California Dreamin’')&&groups.includes('Grand Canyon Country')&&groups.includes('Far West Texas'),'restore archive groups after clearing');
   }
   if(errors.length)throw new Error(JSON.stringify(errors));
   return report;

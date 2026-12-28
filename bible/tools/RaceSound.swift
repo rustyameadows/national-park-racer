@@ -143,8 +143,8 @@ import simd
         levels.append([Double(light),mix.air.x,mix.air.y].map { ($0*10000).rounded()/10000 })
     }
 
-    mutating func write(to root:URL,morning:Bool=false) throws {
-        let stem=morning ? "Sunrise":echo == nil ? "Coast":"Staircase"
+    mutating func write(to root:URL,morning:Bool=false,name:String?=nil) throws {
+        let stem=name ?? (morning ? "Sunrise":echo == nil ? "Coast":"Staircase")
         let take=(morning ? 960:180)*800
         let count=morning ? 960:720
         guard samples.count==count*800, levels.count==count else { throw ParkContentError.invalid("Short audio") }

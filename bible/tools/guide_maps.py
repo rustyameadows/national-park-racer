@@ -58,7 +58,7 @@ def build():
     shared=None
     forward_guide=None
     for code in ('AKAK','HILO','HAVO','COCR','BOQU','CHIS','ROSS','ELEN','WACA','BONI','WUPA','GRCA',
-                 'BALD','MEND','PSUR','LEOC','AMPH','HOGB','LCYN','BURR'):
+                 'BALD','MEND','PSUR','LEOC','AMPH','HOGB','LCYN','BURR','GOOS','VALL','MOKI','NABR'):
         district=json.loads((root/(code+'-ridge.json')).read_bytes())
         atlas=district['atlas']
         raw=unpack(root,district['guides'])
@@ -101,7 +101,11 @@ def build():
         if offset*16!=len(raw):
             raise ValueError(code+' guide length')
         paper=atlas['paper']
-        if code in ('LCYN','BURR'):
+        if code in ('VALL','MOKI','NABR'):
+            if (paper,atlas['bounds'])!=mesa:
+                raise ValueError('All four Canyon Country stops must share their chart')
+            sheet='GOOS'
+        elif code in ('LCYN','BURR'):
             if (paper,atlas['bounds'])!=staircase:
                 raise ValueError('The eastern Staircase stops must share their chart')
             sheet='HOGB'
@@ -122,6 +126,8 @@ def build():
                 shared=paper,atlas['bounds']
             if code=='BONI':
                 loop=paper,atlas['bounds']
+            if code=='GOOS':
+                mesa=paper,atlas['bounds']
             if code=='HOGB':
                 staircase=paper,atlas['bounds']
             if code=='BOQU':

@@ -114,6 +114,10 @@ export default [
         ['island_vents.m4a','Steam vents','A short, low hiss near the summit vents.'],
         ['island_surf.m4a','Pacific surf','Waves below the road at the edge of the lava shelf.']
       ])),
+    h('Canyon Country',
+      `At ${link('world/courses/goos#rim-camp','Rim camp')} the river fills the view, but it’s too far below to hear. The wind rises as the camera clears the tent. Follow the bank close to the water with the free camera to pick up the current.`,
+      `In ${link('world/trips/canyon-country#four-races-in-motion','Four races in motion')}, listen for the change to gravel at three seconds. The tires stay on gravel through the Moki hairpin. At nine seconds the road returns to pavement and the wind falls away. In Explore, set rain and walk under Owachomo. The drops soften and the sound of your steps comes back from the rock.`,
+      gallery([['mesa/goos-09-walk','Rim camp · Open air above the river'],['mesa/moki-04-vista-golden','Moki Dugway · Wind on the open side of the road'],['mesa/nabr-11-vista-golden','Owachomo · Beneath the span']])),
     h('The Grand Staircase',
       `From the walking start at Lower Calf Creek Falls, move toward the pool. The spray comes up over the quieter stream. On ${link('world/courses/hogb','the crest')}, the wind takes over. Between the sandstone walls a short echo follows the engine and footsteps. The echo fades as the road opens up.`,
       `Listen to the cut from the Hogback into Long Canyon at six seconds in ${link('world/trips/grand-staircase#four-races-in-motion','Four races in motion')}. Three seconds later the tires change from pavement to gravel. At ${link('world/courses/lcyn#slickrock-camp','Slickrock camp')}, the engine falls quiet and you can hear the air pick up as the camera leaves the tent.`,
@@ -153,5 +157,5 @@ export default [
         ['return','Return','The ranger receives the bag.'],
         ['patch','Patch','A journal patch or a newly discovered Freestyle stamp.']
       ])),
-    [engine,events,'apple/World/RidgeSound.swift','bible/measurements/staircase-sound.json','bible/measurements/staircase-sunrise.json','apple/Tools/ridge_ambience.py','apple/Tools/island_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
+    [engine,events,'apple/World/RidgeSound.swift','bible/measurements/mesa-sound.json','bible/measurements/mesa-sunrise.json','bible/measurements/staircase-sound.json','bible/measurements/staircase-sunrise.json','apple/Tools/ridge_ambience.py','apple/Tools/island_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
 ];

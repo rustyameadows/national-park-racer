@@ -67,7 +67,7 @@ export const mapCredits=trip=>`<details class="map-credit"><summary>Map credits<
   <p>State boundaries from the U.S. Census Bureau, 2017, via us-atlas 3.0.1. ${esc(usLicense)}</p>
 </details>`;
 export const credits=mapCredits();
-const href=key=>'/'+key.replace('#','/#')+(key.includes('#')?'':'/');
+export const href=key=>'/'+key.replace('#','/#')+(key.includes('#')?'':'/');
 const shape=`<path d="M-14-13 Q0-20 14-13 L14 1 Q13 11 0 15 Q-13 11-14 1Z"/>`;
 function parkCaption({captionBox:[x,y,w],mapName,mapLocation,compact}){
   return `<g class="map-caption" transform="translate(${x} ${y})" text-anchor="middle">
@@ -108,7 +108,7 @@ export function tripSheets(t,prefix,choices,draw){
   </figure>`;
 }
 export function tripMap(t,selected){
-  return `<div class="map-pair local-map park-stops"${['island-time','grand-canyon-country','far-west-texas','california-dreamin','grand-staircase'].includes(t.id)?'':' id="stops"'}>${map(t.id,t.name+' · '+t.region,t.stops,selected)}
+  return `<div class="map-pair local-map park-stops"${['island-time','grand-canyon-country','far-west-texas','california-dreamin','grand-staircase','canyon-country'].includes(t.id)?'':' id="stops"'}>${map(t.id,t.name+' · '+t.region,t.stops,selected)}
     ${pinList(t,selected)}</div>`;
 }
 export function national(focus){
