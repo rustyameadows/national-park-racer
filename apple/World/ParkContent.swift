@@ -19,12 +19,13 @@ struct DesertDistrict: Sendable {
         return name+"   /   "+area
     }
     var isArizona: Bool { Self.grandCanyon.contains { $0.code == code } }
+    var isPassage: Bool { Self.passage.contains { $0.code == code } }
     var isCalifornia: Bool { Self.california.contains { $0.code == code } }
     var isStaircase: Bool { Self.staircase.contains { $0.code == code } }
     var isCanyonCountry: Bool { Self.canyonCountry.contains { $0.code == code } }
     var isUtahPlateau: Bool { isStaircase || isCanyonCountry }
-    var hasWalkingStarts: Bool { isArizona || isCalifornia || isUtahPlateau }
-    var usesSparseRelief: Bool { isArizona || isBend || isCalifornia || isUtahPlateau }
+    var hasWalkingStarts: Bool { isArizona || isCalifornia || isPassage || isUtahPlateau }
+    var usesSparseRelief: Bool { isArizona || isBend || isCalifornia || isPassage || isUtahPlateau }
     var courseCode: String {
         switch code {
         case "BONI": "SUCR"
@@ -38,7 +39,7 @@ struct DesertDistrict: Sendable {
     var isIsland: Bool { Self.islandTime.contains { $0.code == code } }
     /// All roads rendered from measured height sheets with a separate road mesh.
     var isRidge: Bool { usesSparseRelief || isIsland || Self.blueRidge.contains { $0.code == code } }
-    var hasStage: Bool { !["VOGS","ABBT","SMKY","AKAK","HILO","BONI","BALD","MEND","AMPH"].contains(code) }
+    var hasStage: Bool { !["VOGS","ABBT","SMKY","AKAK","HILO","BONI","BALD","MEND","AMPH","EBEY"].contains(code) }
     // Positive park indices are reserved for the static race/walk meshes.
     var material: Float {
         switch code { case "AMBO": -2; case "KELS": -3; case "ARTD": -4
@@ -55,6 +56,9 @@ struct DesertDistrict: Sendable {
         case "AMPH": -21
         case "HOGB","LCYN","BURR": -22
         case "GOOS","VALL","MOKI","NABR": -23
+        case "DIAB": -24
+        case "DECP": -25
+        case "EBEY": -26
         default: -1 }
     }
     var bounds: SIMD4<Double> {
@@ -67,7 +71,7 @@ struct DesertDistrict: Sendable {
         case "HILO": [-2048,-2048,6144,4096]
         case "HAVO","COCR": [-12288,-12288,26624,24576]
         case "BOQU","CHIS","ROSS","ELEN": [-36864,-16384,73728,32768]
-        case "WACA","BALD","LEOC","AMPH": [-8192,-8192,16384,16384]
+        case "WACA","BALD","LEOC","AMPH","DIAB","DECP","EBEY": [-8192,-8192,16384,16384]
         case "MEND": [-6144,-6144,12288,12288]
         case "HOGB","LCYN","BURR": [-28672,-16384,57344,32768]
         case "GOOS","VALL","MOKI","NABR": [-16384,-40960,32768,57344]
@@ -162,18 +166,36 @@ struct DesertDistrict: Sendable {
         .init(code:"NABR",name:"Bridge View Drive",park:"Natural Bridges National Monument",utm:[594000,4126000,1500],
               arrival:[-6929.896,-34253.772],bearing:2.316267,cells:0,lines:32,stops:17,guides:4,samples:69074,landmarks:16)
     ]
-    static let trips = [blueRidge, islandTime, bigBend, grandCanyon, california, staircase, canyonCountry]
+    // The fourth stop is the original Hall of Mosses circuit and Hoh Explore.
+    static let passage: [DesertDistrict] = [
+        .init(code:"DIAB",name:"Diablo Lake",park:"Ross Lake National Recreation Area",utm:[639000,5396500,640],
+              arrival:[-1398.751,-479.604],bearing:2.475512,cells:0,lines:23,stops:17,guides:4,samples:50540,landmarks:12),
+        .init(code:"DECP",name:"Deception Pass",park:"Deception Pass State Park",utm:[527000,5361000,0],
+              arrival:[-1021.039,-1092.472],bearing:2.805986,cells:0,lines:23,stops:17,guides:4,samples:40959,landmarks:12),
+        .init(code:"EBEY",name:"Ebey’s Landing",park:"Ebey’s Landing National Historical Reserve",utm:[523000,5339500,0],
+              arrival:[321.117,842.866],bearing:-3.139593,cells:0,lines:13,stops:17,guides:4,samples:45574,landmarks:12)
+    ]
+    static let trips = [blueRidge, islandTime, bigBend, grandCanyon, california, staircase, canyonCountry, passage]
     // All verification paths should drive the same four local events.
-    static func reviewTrip(_ arguments:[String]) -> (id:String, visits:[DesertDistrict])? {
+    struct ReviewTrip {
+        let id:String
+        let visits:[DesertDistrict]
+        // An original local circuit can be a full stop without using the
+        // regional terrain format. Include it in every race and split run.
+        var races:[String] { visits.map(\.courseCode)+(id=="pacific-passage" ? ["OLYM"]:[]) }
+        init(_ id:String,_ visits:[DesertDistrict]) { self.id=id; self.visits=visits }
+    }
+    static func reviewTrip(_ arguments:[String]) -> ReviewTrip? {
         for arg in arguments {
             switch arg {
-            case "--canyon-country": return ("canyon-country",canyonCountry)
-            case "--grand-staircase": return ("grand-staircase",staircase)
-            case "--california": return ("california-dreamin",california)
-            case "--grand-canyon": return ("grand-canyon-country",grandCanyon)
-            case "--big-bend": return ("far-west-texas",bigBend)
-            case "--island-time": return ("island-time",islandTime)
-            case "--blue-ridge": return ("blue-ridge-run",blueRidge)
+            case "--pacific-passage": return ReviewTrip("pacific-passage",passage)
+            case "--canyon-country": return ReviewTrip("canyon-country",canyonCountry)
+            case "--grand-staircase": return ReviewTrip("grand-staircase",staircase)
+            case "--california": return ReviewTrip("california-dreamin",california)
+            case "--grand-canyon": return ReviewTrip("grand-canyon-country",grandCanyon)
+            case "--big-bend": return ReviewTrip("far-west-texas",bigBend)
+            case "--island-time": return ReviewTrip("island-time",islandTime)
+            case "--blue-ridge": return ReviewTrip("blue-ridge-run",blueRidge)
             default: continue
             }
         }

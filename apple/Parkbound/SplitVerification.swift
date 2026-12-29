@@ -69,14 +69,14 @@ private struct SplitPilot {
         }
         let trip=DesertDistrict.reviewTrip(CommandLine.arguments)
         let profiling=CommandLine.arguments.contains("--profile")
-        if profiling && (trip == nil || trip?.visits.allSatisfy({ RaceRoute.stages.contains($0.courseCode) }) != true) {
-            throw ParkContentError.invalid("Split profiling needs a four-stage road trip")
+        if profiling && trip?.races.count != 4 {
+            throw ParkContentError.invalid("Split profiling needs four local races")
         }
         if CommandLine.arguments.contains("--stages") || trip != nil {
             guard !movie, width==3840, height==2160 else {
                 throw ParkContentError.invalid("Stage splits require --split-smoke --stages --4k")
             }
-            let courses = trip?.visits.map(\.courseCode) ?? RaceRoute.stages
+            let courses = trip?.races ?? RaceRoute.stages
             for (i,code) in courses.enumerated() {
                 try autoreleasepool {
                     let circuit = !RaceRoute.stages.contains(code)
@@ -145,6 +145,7 @@ private struct SplitPilot {
             throw ParkContentError.invalid("Incomplete two-player field on " + shot.code)
         }
         let renderer = try Renderer(device: device, assets: assets, secondDriver: trip.secondDriver)
+        primary.passage=renderer.ridge?.sailing
         let conditions = Conditions(time: shot.time, weather: shot.weather, code: shot.code)
         renderer.conditions = conditions
         let amounts = conditions.uniforms
@@ -155,12 +156,13 @@ private struct SplitPilot {
         var frame = 0
         var costs = [Double]()
 
+        let measure=CommandLine.arguments.contains("--profile")
         func advance() throws {
             guard let second = race.secondHUD else { throw ParkContentError.invalid("Lost the second local seat") }
             frame += 1
-            if race.route.isStage {
+            if race.route.isStage || measure {
                 if frame==1 { race.toggleAutomatic(seat:0) }
-                if frame==3601 { race.toggleAutomatic(seat:1) }
+                if frame==(race.route.isStage ? 3601:901) { race.toggleAutomatic(seat:1) }
                 race.step(dt)
             } else {
                 let a = pilots[0].input(race, hud: race.hud, frame: frame)
@@ -220,7 +222,7 @@ private struct SplitPilot {
         // The five held split pictures exercise two camera histories at
         // fixed points. Measure actual motion in a separate, unvalidated
         // pass. Step both seats for every sample, including the warm-up.
-        if CommandLine.arguments.contains("--profile") {
+        if measure {
             struct Window: Encodable {
                 let name: String
                 let startTick, endTick: Int
@@ -230,14 +232,14 @@ private struct SplitPilot {
                 race.karts.prefix(2).map { $0.station / race.route.scale }
             }
             var windows = [Window]()
-            let limit=Int(60*(race.route.length/11+180))
+            let limit=Int(60*(race.route.length*Double(race.route.lapCount)/11+180))
             for name in ["Grid","Lead","Separated","FirstFinish"] {
                 while frame < limit && !race.complete {
                     try advance()
                     guard let guest=race.secondHUD else { throw ParkContentError.invalid("Missing split driver") }
                     let start=switch name {
                     case "Grid": frame==180
-                    case "Lead": frame==3590
+                    case "Lead": frame==(race.route.isStage ? 3590:895)
                     case "Separated": guest.progress>0.27
                     default: race.hud.finished || guest.finished
                     }
@@ -347,7 +349,8 @@ private struct SplitPilot {
         guard finish else { return }
         let prefix = DesertDistrict.reviewTrip(CommandLine.arguments) != nil ? shot.code+"-" : ""
         var sawFirst = false
-        while !race.complete && frame < 60 * 420 {
+        let endFrame=Int(60*(race.route.length*Double(race.route.lapCount)/11+180))
+        while !race.complete && frame < endFrame {
             try advance()
             if !sawFirst, !race.complete, race.hud.finished || race.secondHUD?.finished == true {
                 sawFirst = true

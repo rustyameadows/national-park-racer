@@ -18,6 +18,9 @@ enum RoadStudy: String, CaseIterable, Sendable {
 
     case goosenecks = "goosenecks", valley = "valley-of-the-gods", moki = "moki-dugway", bridges = "natural-bridges"
 
+    case diablo = "diablo-lake", deception = "deception-pass", ebeys = "ebeys-landing"
+
+    var passage:Bool { (31...33).contains(index) }
     var index:Int { Self.allCases.firstIndex(of:self)! }
     var island:Bool { (7...10).contains(index) }
     var bend:Bool { (11...14).contains(index) }
@@ -26,14 +29,15 @@ enum RoadStudy: String, CaseIterable, Sendable {
     var staircase:Bool { (23...26).contains(index) }
     var canyonCountry:Bool { (27...30).contains(index) }
     var ridge:Bool { index>=3 }
-    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR"][index] }
+    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR","DIAB","DECP","EBEY"][index] }
     var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive","Skyline Drive","Abbott Lake","Linn Cove Viaduct","Fighting Creek",
         "ʻAkaka Falls","Hilo Bay","Crater Rim Drive","Chain of Craters Road",
         "Boquillas Canyon","Chisos Basin","Ross Maxwell Scenic Drive","Santa Elena Canyon",
         "Walnut Canyon","Sunset Crater Volcano","Wupatki","Grand Canyon South Rim",
         "Lady Bird Johnson Grove","Heeser Drive","Highway 1","Mulholland to North Beach",
         "Navajo Loop","The Hogback","Long Canyon","Burr Trail Switchbacks",
-        "San Juan Rim","Valley of the Gods","Moki Dugway","Bridge View Drive"][index] }
+        "San Juan Rim","Valley of the Gods","Moki Dugway","Bridge View Drive",
+        "Diablo Lake","Deception Pass","Ebey’s Landing"][index] }
     var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park",
         "Shenandoah National Park","Peaks of Otter · Blue Ridge Parkway","Grandfather Mountain · Blue Ridge Parkway",
         "Great Smoky Mountains · Sugarlands Explore trail",
@@ -46,12 +50,14 @@ enum RoadStudy: String, CaseIterable, Sendable {
         "Redwood National and State Parks · California","Mendocino Headlands State Park · California",
         "Point Sur State Historic Park · California","Leo Carrillo State Park · California",
         "Bryce Canyon National Park · Utah","Grand Staircase–Escalante National Monument · Utah","Grand Staircase–Escalante National Monument · Utah","Capitol Reef National Park · Utah",
-        "Goosenecks State Park · Utah","Bears Ears National Monument · Utah","Cedar Mesa · UT 261 · Utah","Natural Bridges National Monument · Utah"][index] }
-    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38,1.38,0.42,-0.41,0.15,-0.3,0.56,1.36,2.27,0.37,-0.54,0.92,1.29,1.77,2.57,-1.94,1.88][index] }
-    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79,2.69,1.67,1.93,1.18,2.47,2.86,1.37,1.61,2.4,1.63,1.62,1.78,1.81,2.23,1.37,1.63][index] }
-    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6,2.1,2.3,2.3,1.77,2.21,2.66,1.84,1.97,2.14,1.81,1.94,1.77,2.1,2.1,2.1,2.1][index] }
-    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4,2,1,4,4,1,1,4,3,1,3,3,2,3,3,2,3][index] }
-    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32][index] }
+        "Goosenecks State Park · Utah","Bears Ears National Monument · Utah","Cedar Mesa · UT 261 · Utah","Natural Bridges National Monument · Utah",
+        "Ross Lake National Recreation Area · Washington","Deception Pass State Park · Washington",
+        "Ebey’s Landing National Historical Reserve · Washington"][index] }
+    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38,1.38,0.42,-0.41,0.15,-0.3,0.56,1.36,2.27,0.37,-0.54,0.92,1.29,1.77,2.57,-1.94,1.88,2.47,1.83,2.58][index] }
+    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79,2.69,1.67,1.93,1.18,2.47,2.86,1.37,1.61,2.4,1.63,1.62,1.78,1.81,2.23,1.37,1.63,1.87,2.05,2.13][index] }
+    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6,2.1,2.3,2.3,1.77,2.21,2.66,1.84,1.97,2.14,1.81,1.94,1.77,2.1,2.1,2.1,2.1,2.12,2.08,2.23][index] }
+    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4,2,1,4,4,1,1,4,3,1,3,3,2,3,3,2,3,3,3,2][index] }
+    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32][index] }
 
     struct Stop: Sendable {
         let distance: Float
@@ -298,6 +304,36 @@ enum RoadStudy: String, CaseIterable, Sendable {
              Stop(7809,"Armstrong Canyon","The last wide sweep heads east."),
              Stop(8701,"Owachomo","A trail descends under the thinnest of the three bridges."),
              Stop(9100,"Juniper flats","A short climb ends the trip above the canyon.")]
+        case .diablo:
+            [Stop(0,"North Cascades Highway","Start on the shelf above Diablo Lake."),
+             Stop(960,"Across the water","The shore curves east toward Thunder Arm."),
+             Stop(1960,"Colonial Peak","Follow the trees south toward the high ridges."),
+             Stop(3080,"The descent","Leave room for a long braking run."),
+             Stop(4245,"Colonial Creek","The campground road splits off on the right."),
+             Stop(4440,"Thunder Arm","Cross the low bridge just above the water."),
+             Stop(6020,"The climb","Follow the eastern arm uphill."),
+             Stop(6718,"Diablo Lake Overlook","Walk to the rock shelf from the turnout in Explore."),
+             Stop(7139,"Upper bend","The finish sits beyond the overlook.")]
+        case .deception:
+            [Stop(0,"Fidalgo Island","Follow State Route 20 toward the crossing."),
+             Stop(1124,"Pass Lake","The road runs beside the water."),
+             Stop(2499,"Rosario Road","In Explore, take the turn down to Bowman Bay."),
+             Stop(3565,"Canoe Pass","The short arch leads to Pass Island."),
+             Stop(3750,"Pass Island","Hold the bend between the spans."),
+             Stop(3900,"Deception Pass","Cross to Whidbey on the longer steel bridge."),
+             Stop(4987,"West Beach turn","Turn right off the highway into the park."),
+             Stop(5680,"Cranberry Lake","Keep the lake on the left."),
+             Stop(6373,"West Beach","The race ends on the approach to the shore.")]
+        case .ebeys:
+            [Stop(0,"Engle Road","Start south across the open prairie."),
+             Stop(1710,"Hill Road","Turn right for the coast. The ferry road goes straight."),
+             Stop(2750,"Above the strait","The descent begins at the end of the fields."),
+             Stop(3550,"Beach turn","Brake early and look up the returning lane."),
+             Stop(3975,"The climb","Leave the water for the farm road."),
+             Stop(5163,"Cook Road","The lane continues north past the junction."),
+             Stop(5860,"Terry Road","A quick turn takes you back toward Coupeville."),
+             Stop(6270,"South Main","Turn south to finish the loop."),
+             Stop(6888,"Prairie straight","Cross the line in the direction you started.")]
         case .smokies:
             [Stop(0,"Fighting Creek","Follow the Explore loop at Sugarlands. Roaring Fork and Cades Cove have their own starts."),
              Stop(320,"Forest bend","The trail climbs gently into the hardwoods."),

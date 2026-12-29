@@ -1,0 +1,151 @@
+{
+  "file": "sides.npz",
+  "sha256": "67162bb0e4746010dad533de08676bacf0f20e7b3aaca6b224a29eeeb6019343",
+  "bytes": 3669258,
+  "note": "Positions every 2 m, right positive, lateral interval 1 m. Centre at 26. Image IDs count from 1. Zero is unobserved.",
+  "sheets": [
+    "dia-basin",
+    "pas-sound",
+    "pra-reserve",
+    "hoh-river",
+    "sea-channel",
+    "dia-arm",
+    "dia-rim",
+    "dia-knob",
+    "dia-dual",
+    "dia-dam",
+    "pas-bridges",
+    "pas-coves",
+    "pas-beach",
+    "pas-east",
+    "pas-north",
+    "pra-landing",
+    "pra-bluff",
+    "pra-engle",
+    "pra-wayside",
+    "pra-ferry",
+    "hoh-mosses",
+    "sea-dock",
+    "sea-wilson",
+    "dia-saddle",
+    "dia-outlet",
+    "dia-gorge",
+    "dia-ross",
+    "pas-lake",
+    "pas-deer",
+    "pas-mill",
+    "pra-barns",
+    "pra-casey",
+    "hoh-approach"
+  ],
+  "axes": {
+    "cascade": {
+      "count": 5864,
+      "observed": 5864,
+      "native": 5864,
+      "support": 5864
+    },
+    "dam": {
+      "count": 966,
+      "observed": 966,
+      "native": 966,
+      "support": 966
+    },
+    "vista": {
+      "count": 18,
+      "observed": 18,
+      "native": 18,
+      "support": 18
+    },
+    "turnout": {
+      "count": 156,
+      "observed": 156,
+      "native": 156,
+      "support": 156
+    },
+    "launch": {
+      "count": 84,
+      "observed": 84,
+      "native": 84,
+      "support": 84
+    },
+    "camp": {
+      "count": 685,
+      "observed": 685,
+      "native": 685,
+      "support": 685
+    },
+    "knobLot": {
+      "count": 204,
+      "observed": 204,
+      "native": 204,
+      "support": 204
+    },
+    "strait": {
+      "count": 3629,
+      "observed": 3629,
+      "native": 3629,
+      "support": 3629
+    },
+    "rosario": {
+      "count": 392,
+      "observed": 392,
+      "native": 392,
+      "support": 392
+    },
+    "beach": {
+      "count": 766,
+      "observed": 766,
+      "native": 766,
+      "support": 766
+    },
+    "west": {
+      "count": 248,
+      "observed": 248,
+      "native": 154,
+      "support": 155
+    },
+    "northBeach": {
+      "count": 404,
+      "observed": 404,
+      "native": 404,
+      "support": 404
+    },
+    "landing": {
+      "count": 3457,
+      "observed": 3457,
+      "native": 3457,
+      "support": 3457
+    },
+    "engle": {
+      "count": 1796,
+      "observed": 1796,
+      "native": 1796,
+      "support": 1796
+    },
+    "cook": {
+      "count": 404,
+      "observed": 404,
+      "native": 404,
+      "support": 404
+    },
+    "coupeville": {
+      "count": 265,
+      "observed": 265,
+      "native": 265,
+      "support": 265
+    },
+    "terry": {
+      "count": 410,
+      "observed": 410,
+      "native": 299,
+      "support": 299
+    },
+    "hohRoad": {
+      "count": 891,
+      "observed": 891,
+      "native": 891,
+      "support": 891
+    }
+  }
+}

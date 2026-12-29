@@ -50,7 +50,10 @@ struct Course: Sendable {
         Course("GOOS","Goosenecks","Utah","San Juan Rim  ·  2.64 mi"),
         Course("VALL","Valley of the Gods","Utah","Castle Butte to Cedar Mesa  ·  9.19 mi"),
         Course("MOKI","Moki Dugway","Utah","Utah 261  ·  3.19 mi"),
-        Course("NABR","Natural Bridges","Utah","Bridge View Drive  ·  5.65 mi")
+        Course("NABR","Natural Bridges","Utah","Bridge View Drive  ·  5.65 mi"),
+        Course("DIAB","Diablo Lake","Washington","North Cascades Highway  ·  4.44 mi"),
+        Course("DECP","Deception Pass","Washington","West Beach  ·  3.96 mi"),
+        Course("EBEY","Ebey’s Landing","Washington","Prairie loop  ·  4.28 mi")
     ]
 }
 /// The limit applies to the full drawable. Split screen divides it between seats.
@@ -130,8 +133,8 @@ enum GameAction: Equatable {
     case switchInputs, launchRace, explore, resume, replay, desk, toggleMap, center, changeView, takeover, quit, pulse, studio
 }
 enum Screen: Equatable {
-    case lobby, destinations, loading, desk, setup, courses, drivers, controls, guide, tester, settings, driving, paused, map, finish, studio, failed(String)
-    var live: Bool { self == .driving || self == .studio }
+    case lobby, destinations, loading, desk, setup, courses, drivers, controls, guide, tester, settings, driving, paused, map, finish, crossing, studio, failed(String)
+    var live: Bool { self == .driving || self == .studio || self == .crossing }
 }
 @MainActor @Observable final class Dashboard {
     let outings = Outings()
@@ -477,6 +480,42 @@ enum Screen: Equatable {
         if trip.format != 2 { rows += [("Rivals",levels[trip.level]),("Starting grid",trip.lastRow ? "12th" : "5th"),("Rules",rulesName)] }
         return rows + conditionsRows
     }
+    var passage:FerryPath?
+    private(set) var ferry:FerryRide?
+    @ObservationIgnored private var onDeck=0.0
+
+    func isCrossing(to index:Int) -> Bool {
+        course.code=="EBEY" && Course.all.indices.contains(index) && Course.all[index].code=="OLYM" && passage != nil
+    }
+    private func nextRace(_ index:Int) {
+        previousTrip=tripTimes
+        ferry=nil
+        trip.course=index
+        command(.launchRace)
+    }
+    func advanceFerry(_ seconds:Double,scale:Float,two:Bool) -> FerryView? {
+        guard mode == .crossing, var ride=ferry else { return nil }
+        onDeck+=max(0,seconds)
+        if onDeck>=FerryRide.duration {
+            nextRace(ride.next)
+            saveTrip(trip)
+            return nil
+        }
+        ride.elapsed=onDeck
+        return ride.view(scale:scale,two:two)
+    }
+    private func deckInput(_ key:PadKey) {
+        guard let ride=ferry else { return }
+        switch key {
+        case .accept,.menu: nextRace(ride.next)
+        case .left,.lb: ferry?.change(-1)
+        case .right,.rb: ferry?.change(1)
+        case .up,.down,.north: ferry?.clean.toggle()
+        case .back: ferry=nil; mode = .finish
+        default: break
+        }
+    }
+
     enum FinishAction: Equatable {
         case replay, setup, desk, advance(Int), explore(String)
     }
@@ -581,6 +620,7 @@ enum Screen: Equatable {
         let prior = trip
         defer { if prior != trip { saveTrip(trip) } }
         if mode == .driving { return }
+        if mode == .crossing { deckInput(key); return }
         if mode == .finish && victory { victory = false; return }
         if mode == .studio {
             switch key {
@@ -693,9 +733,11 @@ enum Screen: Equatable {
             case .setup: command(.desk); open(.setup,1)
             case .desk: command(.desk)
             case .advance(let next):
-                previousTrip=tripTimes
-                trip.course=next
-                command(.launchRace)
+                if isCrossing(to:next),let passage {
+                    ferry=FerryRide(path:passage,next:next)
+                    onDeck=0
+                    mode = .crossing
+                } else { nextRace(next) }
             case .explore(let site):
                 exploreCode=site
                 visitMode=0

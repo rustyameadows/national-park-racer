@@ -34,12 +34,17 @@ final class RidgeDraws {
         let color,depth: MTLTexture
         let earth,models: MTLRenderPipelineState
     }
+    // One optional moving object. Its vertices stay in boat space in
+    // the immutable district buffer. Bind the same pose in all passes.
+    private let ship: Range?
+    let sailing: FerryPath?
+    var vesselPose: simd_float4x4?
     private let lake: Lake?
     private let waterLevel: Float
     private let mountainHeight: Float
     private let volcanicRelief: Bool
     private let southRim: Bool
-    private let canyonCountry: Bool
+    private let canyonCountry, passage: Bool
     private let detail:RidgeGround.Relief?
     private let offsets:MTLBuffer?
     private let paving: [Road: MTLRenderPipelineState]
@@ -103,6 +108,7 @@ final class RidgeDraws {
         let error=ParkContentError.invalid("Invalid mountain scene for "+m.code)
         guard let district=DesertDistrict.find(m.code) else { throw error }
         canyonCountry=district.isCanyonCountry
+        passage=district.isPassage
         func pipeline(_ vertex:String, shadow:Bool, mirror:Bool = false, trim:Bool = false,
                       road:Road = .none) throws -> MTLRenderPipelineState {
             let p=MTLRenderPipelineDescriptor()
@@ -125,9 +131,9 @@ final class RidgeDraws {
             p.depthAttachmentPixelFormat = .depth32Float
             return try device.makeRenderPipelineState(descriptor:p)
         }
-        waterLevel=m.code == "HILO" ? 0.125 : -0.5
+        waterLevel=passage ? (m.code == "DIAB" ? -271.7 : 1.38) : m.code == "HILO" ? 0.125 : -0.5
         mountainHeight=m.horizon.unit*32768+1
-        if m.code == "ABBT" || m.code == "HILO" || district.isBend {
+        if m.code == "ABBT" || m.code == "HILO" || district.isBend || passage {
             func target(_ format:MTLPixelFormat) throws -> MTLTexture {
                 let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,width:1280,height:720,mipmapped:false)
                 spec.usage = format == .depth32Float ? [.renderTarget]:[.renderTarget,.shaderRead]
@@ -143,7 +149,7 @@ final class RidgeDraws {
         // Both cameras share these. Keeping the unrelated rock, water and
         // tree paths out of the road shader helps at crowded starting grids.
         var roads=[Road:MTLRenderPipelineState]()
-        if canyonCountry {
+        if canyonCountry || passage {
             for road in Road.allCases where road != .none {
                 roads[road]=try pipeline("ridgeModel",shadow:false,road:road)
             }
@@ -183,7 +189,7 @@ final class RidgeDraws {
         typealias Materials = (soft: Bool, road: Road)
         func classify(_ span: Swift.Range<Int>) -> Materials {
             let first=UInt32(vertex[Int(face[span.lowerBound])*16+14])
-            var road: Road = district.isCanyonCountry ? (Road(rawValue:first) ?? .none):.none
+            var road: Road = (district.isCanyonCountry || district.isPassage) ? (Road(rawValue:first) ?? .none):.none
             for index in span {
                 let value=vertex[Int(face[index])*16+14]
                 if value==0 || value==12 || value==19 { return (true,.none) }
@@ -191,10 +197,11 @@ final class RidgeDraws {
             }
             return (false,road)
         }
+        var vessel:Range?
         cells=try batches.withUnsafeBytes {
             let a=$0.bindMemory(to:Float.self)
             guard a.allSatisfy({abs($0)<16777216}) else {throw error}
-            let graded=district.isCanyonCountry ? RidgeDetail.multilevel(a) : []
+            let graded=(district.isCanyonCountry || district.isPassage) ? RidgeDetail.multilevel(a) : []
             var rows=[Range](), materials=[Swift.Range<Int>:Materials]()
             for j in stride(from:0,to:a.count,by:13) {
                 let k=Int(a[j]),n=Int(a[j+1]),offset=Int(a[j+2]),amount=Int(a[j+3])
@@ -203,13 +210,20 @@ final class RidgeDraws {
                 let span=k..<(k+n)
                 let kind=materials[span] ?? classify(span)
                 materials[span]=kind
-                rows.append(Range(first:k,count:n,instance:offset,quantity:amount,
+                let row=Range(first:k,count:n,instance:offset,quantity:amount,
                     center:V3(a[j+4],a[j+5],a[j+6]),half:V3(a[j+7],a[j+8],a[j+9]),
                     mode:Int(a[j+10]),soft:kind.soft,
-                    perObject:graded.contains(offset..<(offset+amount)),road:kind.road,near:a[j+11]*a[j+11],far:a[j+12]*a[j+12]))
+                    perObject:graded.contains(offset..<(offset+amount)),road:kind.road,near:a[j+11]*a[j+11],far:a[j+12]*a[j+12])
+                if row.mode==3 {
+                    guard m.code=="EBEY", vessel==nil, row.quantity==1 else { throw error }
+                    vessel=row
+                } else { rows.append(row) }
             }
             return rows
         }
+        ship=vessel
+        sailing=m.crossing.flatMap(FerryPath.init)
+        guard (m.code=="EBEY")==(sailing != nil), (vessel != nil)==(sailing != nil) else { throw error }
         // The island summit texture slot is available on Loop Road.
         // Use the instances already in memory, including distant stands.
         if m.code == "BONI" || m.code == "WUPA" {
@@ -308,7 +322,19 @@ final class RidgeDraws {
                 encode:(MTLRenderCommandEncoder,Float,Float)->Void) throws -> MTLTexture? {
         guard let lake else { return nil }
         var level=waterLevel, gain: Float=1
-        if let area=areas.first, area.pitch==16 {
+        if passage {
+            guard eye.y > waterLevel+0.01 else { return nil }
+            // At Diablo mirror the reservoir only. Ross and Gorge are
+            // separate basins at distinct levels beyond their dams.
+            if waterLevel<0 {
+                let m=clip.transpose.columns
+                let center=V4(162,waterLevel,271,1)
+                let extent=V4(2419,0.25,2501,0)
+                for plane in [m.3+m.0,m.3-m.0,m.3+m.1,m.3-m.1,m.2,m.3-m.2] {
+                    if dot(plane,center)+dot(simd_abs(plane),extent)<0 { return nil }
+                }
+            }
+        } else if let area=areas.first, area.pitch==16 {
             guard let plane=riverPlane(eye,area) else { return nil }
             level=plane.x
             gain=plane.y
@@ -527,5 +553,13 @@ final class RidgeDraws {
             }
         }
         send()
+        if let ship, let vesselPose {
+            var pose=vesselPose.transpose
+            pose.columns.3=V4(1,1,1,0)
+            e.setRenderPipelineState(mirror ? lake!.models : shadow ? depth:surface)
+            e.setVertexBytes(&pose,length:MemoryLayout<simd_float4x4>.stride,index:2)
+            e.drawIndexedPrimitives(type:.triangle,indexCount:ship.count,indexType:.uint32,
+                                    indexBuffer:indices,indexBufferOffset:ship.first*4)
+        }
     }
 }

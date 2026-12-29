@@ -1,6 +1,7 @@
 import AppKit
 import GameController
 import SwiftUI
+import simd
 
 /// Exercise Game Controller's native mutable snapshot and the same dashboard
 /// actions used by the window. Never read or write the player's preferences.
@@ -54,6 +55,50 @@ import SwiftUI
         }
         func capture(_ name:String,small:Bool=false) throws {
             try render(Overlay(state:state),name,small:small)
+        }
+        func boarding(_ code:String) throws {
+            state.passage=nil
+            guard code=="EBEY", let resources=Bundle.main.resourceURL else { return }
+            let content=ParkContent(root:resources.appendingPathComponent("bundles"))
+            let m=try JSONDecoder().decode(RidgeGround.Manifest.self,from:content.manifest("EBEY-ridge"))
+            state.passage=m.crossing.flatMap(FerryPath.init)
+            try check(state.passage != nil,"Ferry alignment")
+        }
+        func cross(_ code:String,skip:Bool) throws {
+            guard code=="EBEY" else { return }
+            let split=state.splitSetup
+            try check(state.mode == .crossing && request==nil,"Board without starting a race")
+            let old=state.trip, a=state.tripTimes?.first, b=state.tripTimes?.second
+            button(pad.rightShoulder)
+            try check(state.ferry?.angle == .deck,"Manual deck camera")
+            pad.dpad.setValueForXAxis(0,yAxis:1)
+            sample()
+            pad.dpad.setValueForXAxis(0,yAxis:0)
+            sample()
+            try check(state.ferry?.clean == true,"Hide crossing controls")
+            button(pad.buttonB)
+            try check(state.mode == .finish && state.focus==3 && state.ferry==nil && request==nil,"Return to results")
+            button(pad.buttonA)
+            try check(state.ferry?.angle == .automatic && state.ferry?.clean==false,"Reboard")
+            var prior:SIMD4<Float>?
+            for i in 0..<(skip ? 12:599) {
+                guard let shot=state.advanceFerry(0.1,scale:1.62,two:split) else {
+                    throw ParkContentError.invalid("Premature crossing end")
+                }
+                try check((shot.passenger != nil)==split && shot.speed<=7.2,"Shared ferry at service speed")
+                if let other=shot.passenger {
+                    try check(abs(simd_distance(shot.driver.columns.3,other.columns.3)/1.62-3.6)<0.003,"Park both karts")
+                }
+                if let prior, ![109,110,229,230,369,370,489,490].contains(i) {
+                    try check(simd_distance(shot.vessel.columns.3,prior)<0.723,"Jump in ferry motion")
+                }
+                prior=shot.vessel.columns.3
+            }
+            try check(old==state.trip && state.tripTimes?.first==a && state.tripTimes?.second==b,"Untimed crossing")
+            if skip { button(pad.buttonA) }
+            else { _=state.advanceFerry(0.21,scale:1.62,two:split) }
+            try check(state.ferry==nil && state.course.code=="OLYM" && state.splitSetup==split,"Arrive at Olympic")
+            state.passage=nil
         }
         // Time four player-input races in the real stop order. Use an
         // in-memory save, including when the results button changes course.
@@ -112,7 +157,9 @@ import SwiftUI
                         try check(state.trip.best[key]==nil && state.tripBestSeat==nil,"Early best at "+code)
                         request=nil
                         for _ in 0..<3 { button(pad.rightShoulder) }
+                        try boarding(code)
                         button(pad.buttonA)
+                        try cross(code,skip:split)
                         try check(request == .launchRace,"Next on "+code+" at "+String(state.focus)+" with "+String(describing:request))
                     }
                 }
@@ -195,12 +242,12 @@ import SwiftUI
                     try check(board.stamp==(i+width<d.stops ? i+width:i%width),"Passport down "+d.code)
                     board.input(.up)
                     try check(board.stamp==i,"Passport up "+d.code)
-                    if d.isUtahPlateau {
+                    if d.isUtahPlateau || d.isPassage {
                         try check(RangerStamp.hasArtwork(board.cards[i].id),"Missing icon "+board.cards[i].id)
                     }
                 }
             }
-            if series.first?.isUtahPlateau == true && uhd {
+            if (series.first?.isUtahPlateau == true || series.first?.isPassage == true) && uhd {
                 // Artwork proof, without creating a fictitious save or scores.
                 let art=VStack(alignment:.leading,spacing:72) {
                     ForEach(series,id:\.code) { d in
@@ -217,7 +264,8 @@ import SwiftUI
                     }
                 }.frame(maxWidth:.infinity,maxHeight:.infinity)
                     .background(Color(red:1,green:0.975,blue:0.873))
-                try render(art,series.first?.isCanyonCountry == true ? "Canyon Country Stamps":"Staircase Stamps")
+                let title=series.first?.isPassage==true ? "Pacific Passage":series.first?.isCanyonCountry==true ? "Canyon Country":"Staircase"
+                try render(art,title+" Stamps")
             }
             for i in codes.indices {
                 let source=Course.all.firstIndex { $0.code==codes[i] }!
@@ -299,10 +347,12 @@ import SwiftUI
                     state.screen(.finish)
                     try check(state.tripTimes?.first==a && state.tripTimes?.races==i+1,"Retry time")
                     if i+1<codes.count { for _ in 0..<3 { button(pad.rightShoulder) } }
+                    try boarding(code)
                     try capture(code+(split ? " Split record":" Record"))
                     if i+1<codes.count {
                         request=nil
                         button(pad.buttonA)
+                        try cross(code,skip:!split)
                         try check(request == .launchRace,"Next from "+code)
                     }
                 }
@@ -386,15 +436,15 @@ import SwiftUI
             road.select(i); road.input(.accept)
             try check(road.route == i && road.pins.count == 4,"regional itinerary")
             try capture(String(format:"Trip %02d",i+1))
-            if uhd, let study=road.study(at:0), study.canyonCountry || study.staircase || study.california {
-                let region=study.canyonCountry ? "Canyon-Country":study.staircase ? "Staircase":"California"
+            if uhd, let study=road.study(at:0), study.passage || study.canyonCountry || study.staircase || study.california {
+                let region=study.passage ? "Pacific-Passage":study.canyonCountry ? "Canyon-Country":study.staircase ? "Staircase":"California"
                 road.input(.rt)
                 try check(road.showingSources,region+" map credits")
                 try capture(region+"-Sources")
                 road.input(.back)
                 try check(!road.showingSources && road.route==i,"Return from "+region+" credits")
-                road.select(3)
-                try capture(study.canyonCountry ? "Canyon-Country-Bridges":study.staircase ? "Staircase-Switchbacks":"California-North-Beach")
+                road.select(study.passage ? 2:3)
+                try capture(study.passage ? "Pacific-Passage-Prairie":study.canyonCountry ? "Canyon-Country-Bridges":study.staircase ? "Staircase-Switchbacks":"California-North-Beach")
             }
             for j in 0..<4 {
                 road.select(j); destination=nil
@@ -443,7 +493,7 @@ import SwiftUI
             road.select(i); road.input(.accept)
             try check(destination == .race(Course.all[i].code),"available course")
         }
-        try check(road.selected.race=="NABR" && road.directoryRange.contains(road.index),"Last race off screen")
+        try check(road.selected.race==Course.all.last?.code && road.directoryRange.contains(road.index),"Last race off screen")
         try capture("Natural Bridges on the race map")
         road.input(.right)
         try check(road.pins.count == visits.count+1 && Set(road.pins.compactMap(\.explore))==visits &&
@@ -464,7 +514,7 @@ import SwiftUI
             road.input(.west)
             try check(destination == .race(d.courseCode),"Race launch from map")
         }
-        try check(road.selected.explore=="NABR" && road.directoryRange.contains(road.index),"Last area off screen")
+        try check(road.selected.explore==DesertDistrict.districts.last?.code && road.directoryRange.contains(road.index),"Last area off screen")
         try capture("Natural Bridges on the Explore map")
         road.reset(); road.onAction = { _ in }
         state.outings.panel = .activities

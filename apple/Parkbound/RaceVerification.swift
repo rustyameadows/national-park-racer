@@ -29,7 +29,7 @@ enum RaceVerification {
         if let i=flags.firstIndex(of:"--course"), flags.indices.contains(i+1), RaceLandscape.allCodes.contains(flags[i+1]) {
             courses=[flags[i+1]]
         } else if let trip=DesertDistrict.reviewTrip(flags) {
-            courses=trip.visits.map(\.courseCode)
+            courses=trip.races
         } else if flags.contains("--stages") || flags.contains("--stage-tour") {
             courses=RaceRoute.stages
         } else { courses=flags.contains("--all-courses") ? RaceLandscape.allCodes : ["JOTR","YOSE","OLYM"] }
@@ -44,6 +44,7 @@ enum RaceVerification {
             throw ParkContentError.invalid("Could not allocate race capture texture")
         }
         print("Metal • \(device.name) • \(width) × \(height) • \(courses.count) Watch races")
+        if flags.contains("--ferry-smoke") { try crossing(device,target,output); return }
         if flags.contains("--fold-sightline") {
             try fold(device,target,output)
             return
@@ -84,6 +85,49 @@ enum RaceVerification {
         }
         let captures = reports.count * 2 + reports.filter { $0.usedBadge != nil }.count * 3
         print("PASS • \(reports.count) Watch races • \(captures) verified captures")
+    }
+
+    private static func crossing(_ device:MTLDevice,_ target:MTLTexture,_ output:URL) throws {
+        let code="EBEY"
+        for other:Int? in [nil,5] {
+            let assets=try DriveAssets.load(driver:1,course:code,rivals:true,secondDriver:other)
+            let session=try RaceSession(code:code,driver:1,secondDriver:other)
+            let renderer=try Renderer(device:device,assets:assets,secondDriver:other,highDetail:dimensions.highDetail)
+            guard let line=renderer.ridge?.sailing else { throw ParkContentError.invalid("Missing ferry track") }
+            let pass=MTLRenderPassDescriptor()
+            pass.colorAttachments[0].texture=target
+            let kart=session.karts[0],camera=Chase.racing(kart)
+            let dashboard=Dashboard(trip:Trip())
+            dashboard.saveTrip={ _ in }
+            dashboard.passage=line
+            dashboard.trip.course=Course.all.firstIndex(where:{ $0.code==code })!
+            dashboard.splitSetup=session.isSplit
+            dashboard.screen(.finish,3)
+            dashboard.input(.accept)
+            guard dashboard.mode == .crossing else { throw ParkContentError.invalid("Missing boarding action") }
+            var ride=FerryRide(path:line,next:0)
+            let prefix=other==nil ? "Solo":"Pair"
+            let moments:[Double]=other==nil ? [0,5.5,10.9,11,17,22.9,23,30,36.9,37,43,48.9,49,54,59.99]:[0,5.5,10.9,49,59.99]
+            for (i,t) in moments.enumerated() {
+                try autoreleasepool {
+                    ride.elapsed=t
+                    let view=ride.view(scale:Float(session.route.scale),two:session.isSplit)
+                    guard let cmd=try renderer.render(pose:kart.pose,camera:camera,ground:assets.ground,
+                              descriptor:pass,race:session,ferry:view) else { throw ParkContentError.invalid("No ferry pass") }
+                    cmd.waitUntilCompleted()
+                    guard cmd.status == .completed else { throw ParkContentError.invalid("Ferry GPU failure") }
+                    let name=String(format:"%@-%02d",prefix,i)
+                    _=try capture(target,output:output,name:name)
+                    if i==0 || i==5 || i==moments.count-1 {
+                        guard let overlay=dimensions.overlay(Overlay(state:dashboard)) else {
+                            throw ParkContentError.invalid("Missing boarding overlay")
+                        }
+                        try VisitVerification.save(target,overlay:overlay,file:output.appendingPathComponent(name+"-HUD.png"))
+                    }
+                    print(name,t,ride.shot.metres,ride.shot.angle)
+                }
+            }
+        }
     }
 
     private static func replay(_ code: String, device: MTLDevice, target: MTLTexture,
@@ -521,6 +565,7 @@ extension RaceVerification {
         trip.rules=RaceRules.full.rawValue
         let panel=Dashboard(trip:trip)
         panel.saveTrip = { _ in }
+        panel.passage=renderer.ridge?.sailing
         panel.circuit=route.mapTrace
         panel.screen(.driving)
         let pass=MTLRenderPassDescriptor()
@@ -541,6 +586,9 @@ extension RaceVerification {
         // crossings, with the live pursuit camera after its settling frames.
         let landmarks:[(String,Double)]
         switch code {
+        case "DIAB": landmarks=[("Dam",197),("Shelf",1920),("Approach",4205),("Arm",4436),("Overlook",6675)]
+        case "DECP": landmarks=[("Canoe",3640),("Island",3749),("Long",3935),("Lake",5772)]
+        case "EBEY": landmarks=[("Farm",1102),("Bluff",2760),("Beach",3505),("Hill",3842)]
         case "GOOS": landmarks=[("Elbow",214),("Overlook",2950),("Rim",3615)]
         case "VALL": landmarks=[("Castle",158),("Wash",8280),("Shelf",13376)]
         case "MOKI": landmarks=[("FirstTurn",1235),("Valley",3060),("Cap",3920)]
@@ -596,7 +644,8 @@ extension RaceVerification {
                 print(name,"•",hud.section ?? "lap \(hud.lap)","•",Int(hud.remainingMetres ?? max(0,distance-kart.station)/route.scale),"m remaining")
             }
         }
-        let compare=["PSUR-Bixby","LEOC-Point","MEND-Bluff",
+        let compare=["DIAB-Dam","DIAB-Arm","DIAB-Overlook","DECP-Canoe","DECP-Long","DECP-Lake",
+                     "EBEY-Farm","EBEY-Bluff","EBEY-Beach","PSUR-Bixby","LEOC-Point","MEND-Bluff",
                      "HOGB-River","HOGB-Crest","LCYN-Narrows","LCYN-Wingate",
                      "GOOS-Elbow","GOOS-Overlook","GOOS-Rim","VALL-Castle","VALL-Wash","VALL-Shelf",
                      "MOKI-FirstTurn","MOKI-Valley","MOKI-Cap","NABR-Sipapu","NABR-Kachina","NABR-Owachomo",

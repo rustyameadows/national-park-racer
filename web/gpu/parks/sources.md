@@ -2,6 +2,10 @@
 
 [Terrain workflow](../../../docs/park-terrain.md) · [Field records](../../../geography/fieldwork/README.md) · [Versioned maps](../../../geography/regions/README.md)
 
+## Pacific Passage
+
+[The Washington archive](../../../geography/fieldwork/pacific-passage/README.md) preserves USGS terrain and laser returns, USDA orthophoto windows, inventory IDs, WA road checks, historical engineering records and [individual photo licences](../../../geography/fieldwork/pacific-passage/plates/README.md). The [exporter](pacific_passage/README.md) supplies three districts, an untimed crossing to Port Townsend and the terrain studies for the four-stop itinerary. The Olympic area remains the existing Hoh Rain Forest world.
+
 ## California Dreamin’
 
 [Field archive](../../../geography/fieldwork/california-dreamin/README.md) · [Editable generator](california/README.md) · [Redwood](../bundles/BALD-ridge.json) · [Mendocino](../bundles/MEND-ridge.json) · [Point Sur](../bundles/PSUR-ridge.json) · [Leo Carrillo](../bundles/LEOC-ridge.json)

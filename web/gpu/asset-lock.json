@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "world": "bd8d2ace3525647472aed64d331cdffd6e1a0f13d38ccb8085d5fb6c50aea575",
-  "combined": "a3ca45a6c1ceb8539fa643f8883a86eabe34e0ba08a6926b6c805f708c0e6a3f",
+  "world": "67277650a0084d59c72cf9b998747b03ec8b0989b4c9e2b21930526706a0005a",
+  "combined": "4b77eb84592360d911eab4f3e37bb72cf970d85a25e77265aa705463730e7a59",
   "catalogues": {
     "cast": {
       "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
@@ -232,6 +232,21 @@
       "sha256": "2bcd10a52a28f2570b0413448526abc669258385f0995a08e55a4966d32f9c00",
       "pages": 142,
       "bytes": 146179848
+    },
+    "DIAB-ridge": {
+      "sha256": "e350b0916347d8b53eedd7fd5bd73191270c4796aff67d994098eaf507c7d3f3",
+      "pages": 44,
+      "bytes": 39876375
+    },
+    "DECP-ridge": {
+      "sha256": "94118dc18bc7e9bff3900c9b48e04de0c8098590c8546af0e733af18008f96e8",
+      "pages": 47,
+      "bytes": 26717863
+    },
+    "EBEY-ridge": {
+      "sha256": "43a424e5c1aeafb81643434d0234ebece8838fa0e415b4f57265d9a07da6cb36",
+      "pages": 45,
+      "bytes": 21349631
     },
     "JOTR-skull": {
       "sha256": "c9b9cdb16b87deaba869a1af682c93196854cf11c2be55da253e085ccf62f581",

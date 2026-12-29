@@ -1,0 +1,321 @@
+{
+  "metadata": "https://www.fisheries.noaa.gov/inport/item/50139/full-list",
+  "units": "Original 2001 returns, EPSG:2285 and NAVD88 US survey feet. Each derived 4 m cell holds min and max height in 5 cm units. North up. -32768 empty.",
+  "caveat": "Header lacks CRS. Check absolute heights against the 2 m DEM. All returns are unclassified, so tall vegetation, low outliers and structures are expected. Independence from the legacy DEM is not assumed.",
+  "spanColumns": [
+    "start m along Deception Pass Bridge",
+    "returns within 3 m of centre",
+    "median difference from proposed deck (m)",
+    "number within 0.80 m of proposed elevation"
+  ],
+  "register": {
+    "pas1": {
+      "file": "pas1.laz",
+      "bytes": 37295700,
+      "sha256": "78dfa89b1c9fd3e27170ac2282b11f79b6a155e1e898ddba6c3c9e7b8f145046",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/legacy/WA_PSLC_2001/LAZ/USGS_LPC_WA_PSLC_2001_000007.laz",
+      "provider": "USGS 3DEP archive, Puget Sound Lidar Consortium, 2001",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    },
+    "pra13": {
+      "file": "pra13.laz",
+      "bytes": 60365169,
+      "sha256": "1fc5bc5f3210fbc9b0e7b159b41293b758e624ac0f5d951369f90b7207c8e606",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/legacy/WA_PSLC_2001/LAZ/USGS_LPC_WA_PSLC_2001_000018.laz",
+      "provider": "USGS 3DEP archive, Puget Sound Lidar Consortium, 2001",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    },
+    "pra14": {
+      "file": "pra14.laz",
+      "bytes": 17550304,
+      "sha256": "954e284ffed91c93b252944a160995490b8ffb09598b3dc866829ec1a62ef748",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/legacy/WA_PSLC_2001/LAZ/USGS_LPC_WA_PSLC_2001_000019.laz",
+      "provider": "USGS 3DEP archive, Puget Sound Lidar Consortium, 2001",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    },
+    "pra15": {
+      "file": "pra15.laz",
+      "bytes": 33625621,
+      "sha256": "cf75f72d03617fa9723ef722381ad32d85d1de901578c09800b6e8762aea28fe",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/legacy/WA_PSLC_2001/LAZ/USGS_LPC_WA_PSLC_2001_000020.laz",
+      "provider": "USGS 3DEP archive, Puget Sound Lidar Consortium, 2001",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    }
+  },
+  "surveys": {
+    "pas1": {
+      "file": "pas1.npz",
+      "sha256": "686a7a4af70a5170ee2367c55f6ea8315e7bf121d21a4ace20521af2f55d540d",
+      "bytes": 1332822,
+      "points": 11710525,
+      "bounds": [
+        524600,
+        5360100,
+        527900,
+        5363352
+      ],
+      "cells": 478319,
+      "fineCells": 358680,
+      "within75cm": 198598,
+      "p05_10_50_90_95": [
+        -2.47,
+        -1.24,
+        0.03,
+        14.23,
+        21.51
+      ],
+      "span": [
+        [
+          0,
+          28,
+          -0.03,
+          25
+        ],
+        [
+          10,
+          25,
+          -0.0,
+          22
+        ],
+        [
+          20,
+          28,
+          0.02,
+          23
+        ],
+        [
+          30,
+          33,
+          0.0,
+          22
+        ],
+        [
+          40,
+          42,
+          -0.04,
+          30
+        ],
+        [
+          50,
+          32,
+          -0.06,
+          19
+        ],
+        [
+          60,
+          50,
+          -0.04,
+          25
+        ],
+        [
+          70,
+          59,
+          -0.07,
+          26
+        ],
+        [
+          80,
+          52,
+          -0.06,
+          29
+        ],
+        [
+          90,
+          43,
+          -0.02,
+          34
+        ],
+        [
+          100,
+          49,
+          -0.0,
+          38
+        ],
+        [
+          110,
+          41,
+          0.04,
+          36
+        ],
+        [
+          120,
+          50,
+          0.01,
+          40
+        ],
+        [
+          130,
+          48,
+          0.01,
+          39
+        ],
+        [
+          140,
+          30,
+          0.0,
+          28
+        ],
+        [
+          150,
+          39,
+          0.07,
+          28
+        ],
+        [
+          160,
+          33,
+          0.02,
+          27
+        ],
+        [
+          170,
+          27,
+          0.02,
+          24
+        ],
+        [
+          180,
+          44,
+          0.02,
+          36
+        ],
+        [
+          190,
+          37,
+          0.01,
+          35
+        ],
+        [
+          200,
+          35,
+          0.06,
+          27
+        ],
+        [
+          210,
+          36,
+          0.05,
+          30
+        ],
+        [
+          220,
+          61,
+          0.02,
+          30
+        ],
+        [
+          230,
+          44,
+          0.08,
+          26
+        ],
+        [
+          240,
+          48,
+          0.04,
+          30
+        ],
+        [
+          250,
+          53,
+          0.03,
+          31
+        ],
+        [
+          260,
+          46,
+          0.08,
+          28
+        ],
+        [
+          270,
+          31,
+          0.05,
+          27
+        ],
+        [
+          280,
+          28,
+          0.11,
+          20
+        ],
+        [
+          290,
+          25,
+          0.71,
+          14
+        ]
+      ]
+    },
+    "pra13": {
+      "file": "pra13.npz",
+      "sha256": "8bc9953897a7afe1db0b2c05a3a55a4733946b0124273c50c1c505e1a99b0e73",
+      "bytes": 1157715,
+      "points": 22004587,
+      "bounds": [
+        520100,
+        5336972,
+        523460,
+        5340200
+      ],
+      "cells": 564695,
+      "fineCells": 377847,
+      "within75cm": 316231,
+      "p05_10_50_90_95": [
+        -0.64,
+        -0.44,
+        -0.14,
+        1.65,
+        14.14
+      ]
+    },
+    "pra14": {
+      "file": "pra14.npz",
+      "sha256": "2c0ba75f3ab0450990c0b7edbf5584c6a265d3588c58f7bb3e8d3cd82052f526",
+      "bytes": 273156,
+      "points": 7680157,
+      "bounds": [
+        521000,
+        5335800,
+        523420,
+        5337320
+      ],
+      "cells": 163364,
+      "fineCells": 40930,
+      "within75cm": 33412,
+      "p05_10_50_90_95": [
+        -2.88,
+        -0.71,
+        -0.09,
+        0.48,
+        2.86
+      ]
+    },
+    "pra15": {
+      "file": "pra15.npz",
+      "sha256": "49f274d1f5163eb9735f0603e090c4dc5daec946b143346ee95b91d2bd3ae3e3",
+      "bytes": 701441,
+      "points": 14136276,
+      "bounds": [
+        523000,
+        5333060,
+        524700,
+        5337352
+      ],
+      "cells": 346079,
+      "fineCells": 151446,
+      "within75cm": 120773,
+      "p05_10_50_90_95": [
+        -0.92,
+        -0.4,
+        -0.04,
+        1.38,
+        4.28
+      ]
+    }
+  }
+}

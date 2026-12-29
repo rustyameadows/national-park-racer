@@ -57,6 +57,7 @@ final class RidgeGround: Sendable {
         let horizon: Far
         let geometry: [String:ParkBlock]
         let banks: [SIMD3<Int>]?
+        let crossing: [SIMD3<Double>]?
         let floes: [SIMD4<Int>]?
     }
     /// A 128 m page of offsets refines each parent triangle. Its outer
@@ -149,7 +150,7 @@ final class RidgeGround: Sendable {
     }
     let manifest: Manifest
     let roadAndTrail: Bool
-    private let hasGravelRoads: Bool
+    private let hasGravelRoads, passage: Bool
     let canyonCountry: Bool
     let areas: [Area]
     private let banks: Banks?
@@ -164,7 +165,7 @@ final class RidgeGround: Sendable {
         let error=ParkContentError.invalid("Regional terrain for "+code)
         let catalog=try JSONDecoder().decode(Manifest.self,from:content.manifest(code+"-ridge"))
         guard catalog.version==1, catalog.code==code,catalog.utm==district.utm,catalog.outpost.valid(catalog.areas),
-              catalog.horizon.unit==(district.isIsland ? 0.25:0.0625),
+              catalog.horizon.unit==(district.isIsland ? 0.25:district.isPassage ? 0.125:0.0625),
               catalog.areas.count==(code=="SMKY" ? 3:1),catalog.horizon.valid,
               let block=catalog.geometry["solids"],block.size%20==0 else { throw error }
         var pieces=[Area](),segments=[Edge](),lanes=[Int:[Int]](),solids=[Int:[Collider]]()
@@ -216,10 +217,11 @@ final class RidgeGround: Sendable {
                 }
             }
         }
-        banks=(code=="AKAK" || district.isCalifornia || district.isUtahPlateau) ? try Banks(content,catalog,ground:pieces[0]):nil
+        banks=(code=="AKAK" || district.isCalifornia || district.isPassage || district.isUtahPlateau) ? try Banks(content,catalog,ground:pieces[0]):nil
         crust=code=="HAVO" || code=="COCR" ? try Crust(content,catalog):nil
         roadAndTrail=district.hasWalkingStarts
         hasGravelRoads=district.isUtahPlateau
+        passage=district.isPassage
         canyonCountry=district.isCanyonCountry
         self.manifest=catalog; self.segments=segments; self.lanes=lanes; self.solids=solids; areas=pieces
     }
@@ -232,11 +234,19 @@ final class RidgeGround: Sendable {
     func streamDistance(_ p:Point,level:Double) -> Double {
         banks?.streamDistance(p,level:level) ?? .infinity
     }
+    func passageWater(_ p:Point) -> Double? {
+        guard passage, let water=banks?.surface(p,above:area(p).earth(p).height),water.kind==80 else { return nil }
+        return water.height
+    }
     func sample(_ p:Point,cap:Double = .infinity,drive:Point?=nil) -> Sample {
         let bed=area(p).earth(p)
         let earth: (height:Double,kind:UInt8)
         if let crust, bed.kind<80 {
             earth=(crust.surface(p,above:bed.height),bed.kind)
+        } else if passage {
+            // Shore cells describe appearance. Use the drawn basin
+            // footprint for buoyancy, walk checks and the detached lens.
+            earth=banks?.surface(p,above:bed.height) ?? (bed.height,0)
         } else {
             earth=banks?.surface(p,above:bed.height) ?? bed
         }
@@ -256,7 +266,7 @@ final class RidgeGround: Sendable {
             // The grove footbridge and PCH both cross a drivable lane. For
             // a guided pass, identify the deck by its tangent even on a
             // resumed drive. Manual driving uses the previous wheel height.
-            let deckCrossing = banks?.hasOpenings == true && r.structure==1
+            let deckCrossing = (banks?.hasOpenings == true || manifest.code=="DECP") && r.structure==1
             if deckCrossing, let drive, !vehicleRoad(r.kind) || abs(simd_dot(r.d,drive)) < 0.7*r.length { continue }
             let upper = deckCrossing && distance<=r.width*r.width
             let priority = upper ? -100.0 : (r.main || vehicleRoad(r.kind) ? 0.0:50.0)
@@ -276,6 +286,7 @@ final class RidgeGround: Sendable {
     }
     // The camera and the listener share the same deck thickness.
     var landscapeDepth:Double {
+        if manifest.code=="DECP" { return 2.42 }
         if manifest.code=="LEOC" { return 0.73 }
         return areas.first?.sheet.pitch==16 ? 1.4:2
     }
@@ -285,14 +296,15 @@ final class RidgeGround: Sendable {
     func flightSpace(_ p:Point, eye:Double) -> (base:Double, roof:Double, land:Bool) {
         let top=sample(p)
         if top.structure==1 && eye<top.h-0.12 {
-            let bed=sample(p,cap:eye).h
+            let under=sample(p,cap:eye)
+            let bed=under.h
             // The grove footbridge has two longitudinal timbers hanging
             // 0.80 m below the walking surface (California structures.py).
             let depth:Double
             if !vehicleRoad(top.kind) { depth = manifest.code=="BALD" ? 0.80:0.55 }
             else { depth = manifest.code=="ABBT" ? 0.93:landscapeDepth }
             let roof=top.h-depth-0.28
-            if roof>bed+1.42 { return (bed,roof,true) }
+            if roof>bed+1.42 { return (bed,roof,!passage || under.water==0) }
         }
         if top.structure==2 {
             // roads.py uses a 5.18 m half ellipse above a 2.76 m wall.
@@ -314,7 +326,7 @@ final class RidgeGround: Sendable {
             }
             return (base,.infinity,top.water==0 && (!banks.pacific || top.h>0.78))
         }
-        return (top.h,.infinity,true)
+        return (top.h,.infinity,!passage || top.water==0)
     }
     func obstacle(_ p:Point,eye:Double) -> Double? {
         var best:Double?

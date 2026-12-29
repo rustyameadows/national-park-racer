@@ -70,6 +70,42 @@ extension RidgeGround {
             air.flow = max(air.flow,0.49*fade(falls,105),0.26*fade(wheel,76))
         }
         switch manifest.code {
+        case "DIAB","DECP","EBEY":
+            // Read the same basins as the tyres. A bridge can sound wet
+            // underneath even when both karts are on the dry deck.
+            let alpine=manifest.code=="DIAB"
+            let pass=manifest.code=="DECP"
+            var salt=0.0,water=0.0
+            for i in -2...2 {
+                for j in -2...2 {
+                    let offset=Point(Double(i),Double(j))*16
+                    guard let level=passageWater(p+offset) else { continue }
+                    let d=simd_length(offset)+max(0,contact.h-level)*0.45
+                    if !alpine && level<1.45 { salt=max(salt,fade(d,66)) }
+                    else { water=max(water,fade(d,55)) }
+                }
+            }
+            let open=max(salt,water,contact.structure==1 ? 0.82:0)
+            let treeline=alpine ? fade(contact.h-584,362):1
+            let leaves=(alpine || pass ? 1.06:0.34)*treeline*(1-0.94*open)
+            air.leaves=leaves*flight
+            air.wind=1.46-(0.42+0.41*leaves-0.31*salt)*flight
+            air.shore=max(0.33*water,0.24*salt)
+            air.surf=(pass ? 0.46:0.61)*salt
+            if alpine {
+                air.flow=0.54*fade(simd_distance(p,[-1549,-836]),177)
+            } else if pass {
+                let channel=max(fade(simd_distance(p,[-696,-518]),301),
+                                fade(simd_distance(p,[-751,-801]),158))
+                air.flow=0.37*channel*(0.32+0.68*salt)
+            }
+            if floor.isFinite && contact.structure != 1 {
+                let deck=sample(p)
+                if deck.structure==1 && floor<deck.h-landscapeDepth {
+                    air.rain*=0.18
+                    air.wind*=0.55
+                }
+            }
         case "GOOS","VALL","MOKI","NABR":
             // Height is relative to the 1,500 m datum. A camera 300 m
             // above the water cannot hear the river through the lip.

@@ -6,6 +6,10 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Local game bible](bible/README.md) · [Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
 
+## Pacific Passage on Mac
+
+Open the desk map with **M** or **Select** on the Zero 2. Choose **05 · Pacific Passage**. Start at Diablo Lake to race all four stops in sequence, including the untimed ferry between Ebey’s Landing and Olympic. **X** starts a race. **Y** opens Explore. [Washington maps and studies](geography/fieldwork/pacific-passage/README.md) · [Mac controls](apple/README.md)
+
 ## California Dreamin’ on Mac
 
 Open the desk map with **M** or **Select** on the Zero 2, then choose **02 · California Dreamin’**. Press **X** at Redwood for the opening race. The trip follows the grove circuit with a bluff lap in Mendocino, a Highway 1 stage to Point Sur and a descent through Leo Carrillo to North Beach. Each park has its own finish. At Leo Carrillo you drive across a bridge and then pass under it on the way to the beach.

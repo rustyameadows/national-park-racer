@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "trip": "pacific-passage",
+  "name": "Pacific Passage",
+  "tripAliases": [
+    "Washington road trip",
+    "Puget Sound",
+    "Washington 05",
+    "North Cascades to Olympic"
+  ],
+  "units": [
+    {
+      "code": "ROLA",
+      "name": "Ross Lake National Recreation Area",
+      "stops": [
+        "diablo-lake"
+      ]
+    },
+    {
+      "code": "DECP",
+      "name": "Deception Pass State Park",
+      "stops": [
+        "deception-pass"
+      ]
+    },
+    {
+      "code": "EBLA",
+      "name": "Ebey’s Landing National Historical Reserve",
+      "stops": [
+        "ebeys-landing"
+      ]
+    },
+    {
+      "code": "OLYM",
+      "name": "Olympic National Park",
+      "stops": [
+        "olympic"
+      ]
+    }
+  ],
+  "aliases": {
+    "diablo-lake": [
+      "DIAB",
+      "Diablo Lake",
+      "North Cascades",
+      "Ross Lake",
+      "Diablo Dam",
+      "Thunder Knob",
+      "Thunder Arm",
+      "Colonial Creek",
+      "North Cascades Highway",
+      "Skagit River"
+    ],
+    "deception-pass": [
+      "DECP",
+      "Deception Pass",
+      "Canoe Pass",
+      "Pass Island",
+      "Goose Rock",
+      "Cranberry Lake",
+      "Rosario Head",
+      "Bowman Bay",
+      "West Beach",
+      "Whidbey Island",
+      "Fidalgo Island"
+    ],
+    "ebeys-landing": [
+      "EBEY",
+      "Ebey’s Landing",
+      "Ebey’s Prairie",
+      "Whidbey Island",
+      "Admiralty Head",
+      "Fort Casey",
+      "Keystone Harbor",
+      "Engle Road",
+      "Coupeville",
+      "Port Townsend",
+      "Admiralty Inlet"
+    ],
+    "olympic": [
+      "OLYM",
+      "Hall of Mosses",
+      "Spruce Nature Trail",
+      "Upper Hoh Road",
+      "Hoh Rain Forest",
+      "Hoh Rainforest",
+      "Olympic Peninsula"
+    ]
+  },
+  "registers": {
+    "data/vectors.json": [
+      ""
+    ],
+    "data/features.geojson": [
+      "features"
+    ],
+    "data/assembly.json": [
+      ""
+    ],
+    "data/context.geojson": [
+      "features"
+    ],
+    "data/elevation.json": [
+      ""
+    ],
+    "data/fit.json": [
+      "roads",
+      "ties"
+    ],
+    "data/controls.json": [
+      "checks"
+    ],
+    "data/spans.json": [
+      "spans"
+    ],
+    "data/sides.json": [
+      "axes"
+    ],
+    "data/laser.json": [
+      "register",
+      "surveys"
+    ],
+    "data/legacy.json": [
+      "register",
+      "surveys"
+    ],
+    "data/photos.json": [
+      "photos"
+    ],
+    "imagery/register.json": [
+      "search",
+      "items",
+      "sheets",
+      "rights"
+    ],
+    "maps/network.geojson": [
+      "features"
+    ],
+    "profiles/options.json": [
+      ""
+    ],
+    "profiles/sightlines.json": [
+      ""
+    ],
+    "profiles/reveal.json": [
+      "sweeps"
+    ],
+    "terrain/dia.json": [
+      "regional",
+      "skyline",
+      "corridor"
+    ],
+    "terrain/pas.json": [
+      "regional",
+      "skyline",
+      "corridor"
+    ],
+    "terrain/pra.json": [
+      "regional",
+      "skyline",
+      "corridor"
+    ],
+    "terrain/hoh.json": [
+      "regional",
+      "skyline",
+      "corridor"
+    ],
+    "terrain/sea.json": [
+      "regional",
+      "skyline"
+    ]
+  }
+}

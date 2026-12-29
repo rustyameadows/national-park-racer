@@ -104,6 +104,8 @@ struct Overlay: View {
 
     @ViewBuilder private var currentScreen: some View {
             switch state.mode {
+            case .crossing:
+                if let ride=state.ferry,!ride.clean { ferryHUD(ride) }
             case .driving, .finish:
                 RaceOverlay(state:state)
                 if state.mode == .driving && state.explore != nil && !state.hideHUD && state.cameraInfo == nil {
@@ -128,6 +130,29 @@ struct Overlay: View {
                         .scaleEffect(scale).position(x:g.size.width*0.5,y:g.size.height*0.5)
                 }
             }
+    }
+
+    private func ferryHUD(_ ride:FerryRide) -> some View {
+        GeometryReader { g in
+            let unit=min(g.size.width/1180,g.size.height/660)
+            HStack(spacing:17) {
+                Image(systemName:"ferry.fill").font(.system(size:28)).foregroundStyle(sun)
+                VStack(alignment:.leading,spacing:3) {
+                    Text("Coupeville to Port Townsend").font(fast(24))
+                    Text("Washington  ·  Next stop  ·  Olympic National Park").font(deskFont(15)).foregroundStyle(sand)
+                }
+                Spacer()
+                if state.trip.hints {
+                    Text("←  →   View · "+ride.angle.name+"      ↑   Hide").font(deskFont(16))
+                }
+                Button { state.input(.accept) } label: {
+                    Text(state.ok+"   Continue").font(deskFont(17)).foregroundStyle(pine)
+                        .padding(.horizontal,18).frame(height:42).background(sun,in:Capsule())
+                }
+            }.padding(.horizontal,24).frame(width:1004,height:80)
+                .background(pine.opacity(0.92),in:RoundedRectangle(cornerRadius:22))
+                .scaleEffect(unit).position(x:g.size.width/2,y:g.size.height-70*unit)
+        }
     }
 
     // Replace the loading card during a real scene change. No extra input,

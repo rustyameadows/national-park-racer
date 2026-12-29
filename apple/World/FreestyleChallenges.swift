@@ -527,6 +527,63 @@ extension Freestyle {
         stamp("burr-valley-floor","Valley Floor","Follow the road north along the Fold.",.longJump,[18858.322,2282.448],70),
         stamp("burr-last-look","Last Look","Wave on the return drive across the Staircase.",.salute,[21550.754,4670.598],43),
     ]
+    static let diabGoals: [Goal] = [
+        stamp("diab-lake-hello","Lake Hello","Wave as you head east above Diablo Lake.",.salute,[-1398.751,-479.604],48),
+        stamp("diab-spillway","Spillway","Pick up speed on the approach to Diablo Dam.",.sprint,[-1614.21,-691.788],86),
+        stamp("diab-pyramid-roll","Pyramid Roll","Use the high shelf below Pyramid Peak.",.roll,[-113.345,129.086],73),
+        stamp("diab-head-start","Head Start","Weave past the Thunder Knob trailhead.",.slalom,[830.331,1656.885],61),
+        stamp("diab-last-campsite","Last Campsite","Round the bend at the Colonial Creek campsites.",.drift,[1177.595,2070.007],49),
+        stamp("diab-launch-day","Launch Day","Pop off the road by the boat launch.",.boostJump,[1115.315,1756.163],44),
+        stamp("diab-thunder-air","Thunder Air","Leave the south bank on the Thunder Arm bridge.",.longJump,[1068.36,1683.805],64),
+        stamp("diab-other-shore","Other Shore","Slide through the bend on the far side of the bridge.",.drift,[1219.529,1508.206],88),
+        stamp("diab-fir-ladder","Fir Ladder","Boost in two bursts up the wooded climb.",.shifts,[1105.058,316.533],105),
+        stamp("diab-window-seat","Window Seat","Catch some air where the water comes into view.",.air,[1092.533,-146.138],65),
+        stamp("diab-high-water","High Water","Wave by the loop at Diablo Lake Overlook.",.salute,[1000.67,-457.323],44),
+        stamp("diab-count-me-in","Count Me In","Build a line past the Ross Dam trailhead.",.combo,[2393.544,-1276.21],104),
+        stamp("diab-creek-crossing","Creek Crossing","Carry your speed toward Horsetail Creek.",.boostJump,[2764.909,-1440.836],64),
+        stamp("diab-cascade-flip","Cascade Flip","Take the first stretch east through the Cascades.",.flip,[-2426.815,-428.54],76),
+        stamp("diab-water-wings","Water Wings","Use the approach to Thunder Arm from the west.",.roll,[524.017,1720.801],74),
+        stamp("diab-drop-in","Drop In","Start a slide downhill toward Colonial Creek.",.drift,[1545.403,-250.031],63),
+        stamp("diab-goodbye-gorge","Goodbye Gorge","String a line together on the way back to the lake.",.combo,[3319.155,-2228.126],114),
+    ]
+    static let decpGoals: [Goal] = [
+        stamp("decp-island-wave","Island Wave","Head south from Fidalgo Island.",.salute,[-1021.039,-1092.472],45),
+        stamp("decp-fly-line","Fly Line","Cast a wide turn along Pass Lake.",.drift,[655.168,-1908.836],64),
+        stamp("decp-launch-ramp","Launch Ramp","Jump near the lane down to Bowman Bay.",.boostJump,[-1264.829,-1904.468],50),
+        stamp("decp-headland","Headland","Lift off on the road to Rosario Head.",.air,[-1079.251,-1802.13],55),
+        stamp("decp-beacon","Beacon","Wave by the path to Lighthouse Point.",.salute,[-1370.871,-1880.458],48),
+        stamp("decp-short-span","Short Span","Cross the first arch at Canoe Pass.",.longJump,[-826.366,-900.252],64),
+        stamp("decp-between-bridges","Between Bridges","Land twice on the road across Pass Island.",.double,[-699.213,-699.472],72),
+        stamp("decp-green-steel","Green Steel","Carry speed off the long span onto Whidbey.",.sprint,[-711.304,-286.091],72),
+        stamp("decp-goose-roll","Goose Roll","Take the bend beside Goose Rock.",.roll,[-850.728,-101.014],52),
+        stamp("decp-salt-spray","Salt Spray","Lift off on the approach to North Beach.",.air,[-892.042,-163.611],32),
+        stamp("decp-berry-picking","Berry Picking","Boost along the north edge of Cranberry Lake.",.shifts,[-1395.824,501.004],92),
+        stamp("decp-beach-break","Beach Break","Use the open stretch along West Beach.",.flip,[-2134.683,125.151],66),
+        stamp("decp-return-ticket","Return Ticket","Build a northbound line on Whidbey Island.",.combo,[-912.516,1416.394],111),
+        stamp("decp-two-islands","Two Islands","Begin with two jumps on the way to Pass Lake.",.double,[1221.214,-2377.16],100),
+        stamp("decp-into-the-pass","Into the Pass","Get up to speed heading north on Whidbey.",.sprint,[-1118.508,2208.946],90),
+        stamp("decp-cove-approach","Cove Approach","Slide into the turn toward Bowman Bay.",.drift,[1046.625,-2059.448],70),
+        stamp("decp-over-the-tide","Over the Tide","Build speed on Pass Island toward the long span.",.sprint,[-701.39,-717.317],92),
+    ]
+    static let ebeyGoals: [Goal] = [
+        stamp("ebey-prairie-hello","Prairie Hello","Give a wave between the fields of Ebey’s Prairie.",.salute,[321.117,842.866],43),
+        stamp("ebey-south-fork","South Fork","Take the bend where Engle Road turns south.",.drift,[177.911,2169.969],65),
+        stamp("ebey-hay-bale","Hay Bale","Try a roll over Hill Road.",.roll,[-388.473,2378.545],80),
+        stamp("ebey-down-to-the-sea","Down to the Sea","Use the slope where the road drops toward the water.",.air,[-818.519,2353.55],67),
+        stamp("ebey-first-landing","First Landing","Touch down by the beach at Ebey’s Landing.",.boostJump,[-1249.828,1860.253],65),
+        stamp("ebey-low-tide","Low Tide","Slide around the hairpin below the bluff.",.drift,[-1286.5,1823.386],45),
+        stamp("ebey-switchback","Switchback","Wave as you pull away from the Bluff Trail entrance.",.salute,[-1247.096,1803.044],50),
+        stamp("ebey-up-the-bank","Up the Bank","Boost twice on the climb back to the fields.",.shifts,[-1026.298,1535.184],102),
+        stamp("ebey-farm-lane","Farm Lane","Use the stretch of Cook Road above the prairie.",.longJump,[-638.859,339.856],72),
+        stamp("ebey-terry-double","Terry Double","Land two jumps on the road toward Coupeville.",.double,[-98.511,29.052],88),
+        stamp("ebey-town-line","Town Line","Head out of Coupeville toward the prairie.",.flip,[317.26,-220.006],72),
+        stamp("ebey-keepers-wave","Keeper’s Wave","Wave at the start of the walk to Admiralty Head Light.",.salute,[951.883,4946.985],54),
+        stamp("ebey-last-boat","Last Boat","Pick up speed on the way to Keystone Harbor.",.sprint,[1225.866,5319.075],90),
+        stamp("ebey-full-circle","Full Circle","Start a line at the top of the prairie circuit.",.combo,[320.587,704.868],110),
+        stamp("ebey-ferry-fare","Ferry Fare","Link two boosts on the road to the ferry.",.shifts,[321.968,1044.85],98),
+        stamp("ebey-on-the-rise","On the Rise","Get some distance on the climb back from the beach.",.longJump,[-1167.495,1947.545],64),
+        stamp("ebey-bluff-run","Bluff Run","Connect a run on the way back over the bluff.",.combo,[-333.724,607.182],104),
+    ]
     static let goosGoals: [Goal] = [
         stamp("goos-two-bends","Two Bends","Wave from the turn by San Juan overlook.",.salute,[1260.548,11238.188],48),
         stamp("goos-rim-runner","Rim Runner","Thread the first bends on the east rim.",.slalom,[1357.948,11193.382],65),
@@ -648,6 +705,9 @@ extension Freestyle {
         case "BALD": baldGoals
         case "MEND": mendGoals
         case "PSUR": psurGoals
+        case "DIAB": diabGoals
+        case "DECP": decpGoals
+        case "EBEY": ebeyGoals
         case "GOOS": goosGoals
         case "VALL": vallGoals
         case "MOKI": mokiGoals

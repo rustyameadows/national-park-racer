@@ -250,6 +250,45 @@ struct PhotoAssignment: Identifiable, Sendable {
                 add("wupa-stars","Strawberry sky","Visit Northern grasslands after dark. Stay within 59 m and point south at least 12° above the horizon.","moon.stars.fill",9,radius:59) {
                     $0.time==2 && (160...206).contains($0.bearing) && $0.direction.y>0.2079
                 }
+            case "DIAB":
+                add("diab-colonial","Peak above the lake","On the Diablo Lake Overlook shelf, face south-southwest. Tilt up at least 4° and zoom below 45° within 75 m of the walk.","mountain.2.fill",10,radius:75) {
+                    (191...222).contains($0.bearing) && $0.direction.y>0.06975 && $0.fov<45 * .pi/180
+                }
+                add("diab-arm","At water level","At Thunder Arm, look northeast along the bridge. Keep the lens level within 55 m of the start.","water.waves",6,radius:55) {
+                    (30...71).contains($0.bearing) && abs($0.direction.y)<0.085
+                }
+                add("diab-gates","Over the crest","At Dam road, point north toward the dam in golden hour. Stay within 65 m and keep the horizon in view.","sunset.fill",1,radius:65) {
+                    $0.time==1 && ($0.bearing>349 || $0.bearing<40) && abs($0.direction.y)<0.17
+                }
+                add("diab-knob","From the trees","At the end of the Thunder Knob walk, look north and down at least 6° over the lake. Stay within 45 m.","tree.fill",3,radius:45) {
+                    ($0.bearing>326 || $0.bearing<24) && $0.direction.y < -0.1045
+                }
+            case "DECP":
+                add("decp-steel","Two spans","At the end of the Lighthouse Point walk, look east and zoom below 35° to frame the bridges. Stay within 60 m.","binoculars.fill",4,radius:60) {
+                    (84...115).contains($0.bearing) && $0.fov<35 * .pi/180
+                }
+                add("decp-beach","From below","Take the North Beach path. Look northeast and tilt up at least 8° toward the steelwork within 50 m of the walk.","arrow.up.right",9,radius:50) {
+                    (12...55).contains($0.bearing) && $0.direction.y>0.1391
+                }
+                add("decp-canoe","First arch","In golden hour face southeast across Canoe Pass. Stand within 50 m of the start and keep the camera level.","sunset.fill",5,radius:50) {
+                    $0.time==1 && (123...166).contains($0.bearing) && abs($0.direction.y)<0.087
+                }
+                add("decp-goose","High above the tide","Face northwest from the Goose Rock walk. Frame the strait within 65 m and tilt down at least 7°.","mountain.2.fill",8,radius:65) {
+                    (303...348).contains($0.bearing) && $0.direction.y < -0.12186
+                }
+            case "EBEY":
+                add("ebey-prairie","Edge of the prairie","At the Bluff Trail viewpoint, look southeast along the bluff and tilt down at least 5°. Stay within 75 m.","camera.fill",6,radius:75) {
+                    (103...149).contains($0.bearing) && $0.direction.y < -0.0871
+                }
+                add("ebey-hairpin","Back to the bend","At the end of The beach turn walk in golden hour, look southeast toward the hairpin within 65 m.","sunset.fill",5,radius:65) {
+                    $0.time==1 && (111...151).contains($0.bearing)
+                }
+                add("ebey-light","Lantern room","From the Admiralty Head walk face north-northeast, tilt up at least 5° and zoom below 45°. Stay within 45 m.","light.beacon.max.fill",11,radius:45) {
+                    (5...43).contains($0.bearing) && $0.direction.y>0.0871 && $0.fov<45 * .pi/180
+                }
+                add("ebey-keystone","Ferry passage","Look northeast across the water at the end of the Keystone Harbor walk. Keep a level horizon within 60 m.","ferry.fill",12,radius:60) {
+                    (28...82).contains($0.bearing) && abs($0.direction.y)<0.084
+                }
             case "GOOS":
                 add("goos-meanders","One river twice","From the San Juan overlook walk, turn southwest and tilt down at least 12° to include both bends. Stay within 55 m.","water.waves",0,radius:55) {
                     (193...232).contains($0.bearing) && $0.direction.y < -0.2079

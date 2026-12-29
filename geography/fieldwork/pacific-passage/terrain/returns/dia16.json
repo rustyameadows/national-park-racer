@@ -1,0 +1,40 @@
+{
+  "file": "dia16.npz",
+  "bounds": [
+    639630,
+    5396660,
+    640485,
+    5397440
+  ],
+  "classes": {
+    "1": 11420800,
+    "2": 987103,
+    "7": 40582,
+    "9": 331975,
+    "10": 3898
+  },
+  "deck": 0,
+  "water_p05_p50_p95": [
+    368.26,
+    368.3,
+    368.348
+  ],
+  "bytes": 558706,
+  "sha256": "c809cf4e641778b187bc4c27ba0e243f061ae37e5ddcede36a0b51020dc0548d",
+  "reference": "NAD83(HARN) / Washington South (ftUS) + NAVD88 height (ftUS)",
+  "verticalScale": 0.30480060960121924,
+  "points": 38287378,
+  "nativeBounds": [
+    [
+      1495432.84,
+      1228572.0,
+      547.0500000000001
+    ],
+    [
+      1498486.96,
+      1233157.49,
+      3400.81
+    ]
+  ],
+  "units": "metres in NAD83 / UTM zone 10N and NAVD88"
+}

@@ -1,0 +1,41 @@
+{
+  "file": "hoh39.npz",
+  "bounds": [
+    430000,
+    5301000,
+    430870,
+    5301980
+  ],
+  "classes": {
+    "1": 17175222,
+    "2": 887778,
+    "7": 597363,
+    "9": 12499,
+    "10": 3245
+  },
+  "deck": 0,
+  "water_p05_p50_p95": [
+    182.09,
+    182.23,
+    183.31
+  ],
+  "bytes": 1086688,
+  "sha256": "0c9954f0f61ee1d9de061a422eb07a051fc04e3035770ab46a7214b16c2cc217",
+  "reference": "NAD83 / UTM zone 10N",
+  "verticalScale": 1.0,
+  "points": 21748664,
+  "nativeBounds": [
+    [
+      430000.0,
+      5301000.0,
+      175.72
+    ],
+    [
+      430999.99,
+      5301999.99,
+      1246.98
+    ]
+  ],
+  "units": "metres in NAD83 / UTM zone 10N and NAVD88",
+  "verticalSource": "https://www.fisheries.noaa.gov/inport/item/50175/full-list"
+}

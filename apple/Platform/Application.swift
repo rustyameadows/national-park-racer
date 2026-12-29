@@ -267,6 +267,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         let highDetail = isRace && trip.rendering == .high
         let site = kind == .explore ? state.exploreCode : "SKUL"
         sessionKind = kind
+        state.passage=nil
         state.beginOpening(kind)
         state.stack.removeAll()
         state.race = nil
@@ -298,6 +299,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                     let session = try RaceSession(code:code,driver:trip.driver,mode:mode,difficulty:trip.level,backRow:trip.lastRow,
                                                   rules: !rivals ? .boosts : RaceRules(rawValue:trip.rules) ?? .full,secondDriver:partner)
                     race = session
+                    state.passage=renderer?.ridge?.sailing
                     try await renderer?.startStage(session)
                     if let partner {
                         if passengerAudio == nil { passengerAudio = DriveAudio() }
@@ -880,6 +882,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         state.wantsPad = false
         let k = event.keyCode
         if event.isARepeat && (state.mode.live || ![123,124,125,126,0,1,2,13].contains(k)) { return }
+        if state.mode == .crossing && (k==53 || k==51) { state.input(.back); finishClock=0.001; neutral(); return }
         if outingKey(k) { return }
         switch state.mode {
         case .driving: if race != nil { raceAction(k) } else { visitAction(k) }
@@ -1152,6 +1155,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             if !menuTriggers[seat].contains(key) { reading.keys.remove(key) }
             else { reading.keys.insert(key) }
         }
+        if mode == .crossing { reading.combineDirections() }
         let repeatMenu = outings.panel != nil || (!mode.live && mode != .map && (mode != .paused || compact))
         let events = pad.edges.sample(reading,at:now,menu:repeatMenu)
         if outings.panel != nil {
@@ -1189,6 +1193,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                 if mode == .lobby { state.join(seat,key) }
                 else if mode == .paused && compact && key != .west && key != .north { state.input(key) }
                 else if mode == .paused { pausedPad(key,seat:seat) }
+                else if mode == .crossing { state.input(key); break }
                 else if mode == .studio { studioPad(key) }
                 else if mode == .map && key == .menu { mapAction(35) }
                 else if mode == .finish {
@@ -1429,12 +1434,21 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             second = controls(dt,now:now,seat:1)
         }
         if initial == .tester && state.mode != .tester { updatePadNames() }
+        if initial == .crossing && state.mode == .finish { finishClock=0.001; neutral() }
         let ending = state.mode == .finish && finishClock > 0 && finishClock < 3.25
         guard state.mode.live || ending, let renderer, let ground else { return }
         defer { race?.endPresentation() }
         let pose: PBPose
+        var sailing:FerryView?
         if let race {
-            if ending {
+            if state.mode == .crossing {
+                guard let view=state.advanceFerry(dt,scale:Float(race.route.scale),two:race.isSplit) else { return }
+                sailing=view
+                let way=Double(view.speed)/7.1
+                let air=RidgeGround.Ambience(wind:1.1+way*0.51,leaves:0,flow:0,shore:0.73-way*0.52,surf:0.32+way*0.58)
+                audio?.atmosphere(conditions:state.conditions,dt:dt,ridge:air)
+                pose=PBPose()
+            } else if ending {
                 finishClock += dt
                 if race.route.code == "GRCA" && finishClock >= 3.25 { audio?.pause() }
                 if finishClock > (race.route.code == "GRCA" || race.route.code == "BURR" || RaceScenic.hasArrival(race.route.code) ? 3.12 : 2.35) && state.victory { state.victory = false }
@@ -1447,7 +1461,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         renderer.conditions = state.conditions
         renderer.conditions.daybreak = visit?.daybreak ?? 1
         renderer.studioCue = state.mode == .studio ? state.studioCue : nil
-        renderer.finishTime = finishClock
+        renderer.finishTime = sailing.map { Double($0.seconds) } ?? finishClock
         camera.update(dt,pose:pose)
         camera.sight = outings.replay.active ? replaySight(pose):visit?.sight
         renderer.freestyle = outings.replay.active ? driver?.freestyle.hud ?? .init():outings.score
@@ -1534,7 +1548,8 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         do {
             var view = race == nil ? camera:raceCamera(camera,seat:0,rear:lookBack)
             if let race, race.hud.finished { view = .finishing(race,seat:0,extra:finishClock) }
-            if let race, race.isSplit {
+            if let race, sailing != nil { view = .racing(race.karts[0]) }
+            if let race, race.isSplit, sailing == nil {
                 var view2 = raceCamera(secondCamera,seat:1,rear:secondLook)
                 if race.secondHUD?.finished == true { view2 = .finishing(race,seat:1,extra:finishClock) }
                 let command=try renderer.split(race:race,cameras:[view,view2],ground:ground,target:drawable.texture,drawable:drawable)
@@ -1543,7 +1558,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                 let photo = wantPostcard ? Postcard.texture(drawable.texture) : nil
                 if wantPostcard && photo == nil { tell("Postcard unavailable"); wantPostcard = false }
                 let submitted=try renderer.render(pose:pose,camera:view,ground:ground,descriptor:descriptor,
-                                                  drawable:drawable,race:race,explore:state.explore,postcard:photo)
+                                                  drawable:drawable,race:race,explore:state.explore,postcard:photo,ferry:sailing)
                 if presentationRun != nil && submitted==nil { missedCommands+=1 }
                 if let command=submitted, let photo {
                     wantPostcard = false
@@ -1789,7 +1804,7 @@ extension GameView {
         }
         let trip=DesertDistrict.reviewTrip(args)
         let stages=args.contains("--stages") || trip != nil
-        var codes=trip?.visits.map(\.courseCode) ?? (stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"])
+        var codes=trip?.races ?? (stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"])
         if let i=args.firstIndex(of:"--course") {
             guard args.indices.contains(i+1),codes.contains(args[i+1]) else { throw ParkContentError.invalid("Unrecognized pacing course") }
             codes=[args[i+1]]

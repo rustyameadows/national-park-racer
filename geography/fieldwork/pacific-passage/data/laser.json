@@ -1,0 +1,306 @@
+{
+  "note": "2 m pixels, north up. Min/max non-noise, min class 2 and max classes 1/3/4/5 in 5 cm increments, -32768 void. Class 17 returns (decks) and the separate dia44 crest band are east/north millimetres from the respective study origin then NAVD88 millimetres and original class. Unclassified heights may include structures.",
+  "register": {
+    "pas43": {
+      "file": "pas43.laz",
+      "bytes": 51351994,
+      "sha256": "25f994a54ef4424aba5b8eaf7b2bf31575187871a66221cb4047a6ab401f5965",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_Western_WA_QL1_LiDAR_2016_B16/WA_Western_North_2016/LAZ/USGS_LPC_WA_Western_WA_QL1_LiDAR_2016_B16_q48122D6414.laz",
+      "provider": "USGS 3DEP lidar point cloud",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    },
+    "dia21": {
+      "file": "dia21.laz",
+      "bytes": 126386097,
+      "sha256": "24c2e1c8d65ce13614fc3aecbad252abb8c056870020d78b670c98d1a8a1267f",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_Western_WA_QL1_LiDAR_2016_B16/WA_Western_North_2016/LAZ/USGS_LPC_WA_Western_WA_QL1_LiDAR_2016_B16_q48121F1123.laz",
+      "provider": "USGS 3DEP lidar point cloud",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    },
+    "dia44": {
+      "file": "dia44.laz",
+      "bytes": 190815016,
+      "sha256": "a013b9575c72297e08526a0f8a5c9873267f74706e4661c3a03f264e846aba48",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_Western_WA_QL1_LiDAR_2016_B16/WA_Western_North_2016/LAZ/USGS_LPC_WA_Western_WA_QL1_LiDAR_2016_B16_q48121F2215.laz",
+      "provider": "USGS 3DEP lidar point cloud",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    },
+    "dia13": {
+      "file": "dia13.laz",
+      "bytes": 454661237,
+      "sha256": "45f2d790b5707ba619f3ad64eb49e20c7c89b58dc7cfeace34251356a560bf1f",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_Western_WA_QL1_LiDAR_2016_B16/WA_Western_North_2016/LAZ/USGS_LPC_WA_Western_WA_QL1_LiDAR_2016_B16_q48121F1115.laz",
+      "provider": "USGS 3DEP lidar point cloud",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    },
+    "hoh39": {
+      "file": "hoh39.laz",
+      "bytes": 112813425,
+      "sha256": "259dcd1ff9a3ccc2a15a9673c6415d26fb377b43a939ffa66e8aad01d5b966ab",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/Olympic_Peninsula_WA_QL_1_LiDAR/WA_Olympic_Peninsula_2013/LAZ/USGS_LPC_Olympic_Peninsula_WA_QL_1_LiDAR_10TDU300010.laz",
+      "provider": "USGS 3DEP lidar point cloud",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    },
+    "dia16": {
+      "file": "dia16.laz",
+      "bytes": 229134629,
+      "sha256": "d2eb79d760fc6bbcd7237b49cf8bb52eecf9ffb495a6d8241e221bbb355294ce",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_Western_WA_QL1_LiDAR_2016_B16/WA_Western_North_2016/LAZ/USGS_LPC_WA_Western_WA_QL1_LiDAR_2016_B16_q48121F1118.laz",
+      "provider": "USGS 3DEP lidar point cloud",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+    }
+  },
+  "surveys": {
+    "pas43": {
+      "file": "pas43.npz",
+      "bounds": [
+        525920,
+        5361300,
+        526705,
+        5362220
+      ],
+      "classes": {
+        "1": 6734158,
+        "2": 654223,
+        "7": 45578,
+        "9": 406824,
+        "10": 7519,
+        "17": 34486
+      },
+      "deck": 34486,
+      "water_p05_p50_p95": [
+        1.591,
+        1.64,
+        1.74
+      ],
+      "bytes": 782261,
+      "sha256": "19c5170356d8105e420ce2557bf40040e1f22b7e44f5c3a9a72a9cac102512ea",
+      "reference": "NAD83(HARN) / Washington South (ftUS) + NAVD88 height (ftUS)",
+      "verticalScale": 0.30480060960121924,
+      "points": 8742698,
+      "nativeBounds": [
+        [
+          1118034.12,
+          1127617.8900000001,
+          -110.2
+        ],
+        [
+          1121115.94,
+          1130219.28,
+          658.73
+        ]
+      ],
+      "units": "metres in NAD83 / UTM zone 10N and NAVD88"
+    },
+    "dia21": {
+      "file": "dia21.npz",
+      "bounds": [
+        639790,
+        5394480,
+        640380,
+        5395100
+      ],
+      "classes": {
+        "1": 3895432,
+        "2": 337413,
+        "7": 12547,
+        "9": 65893,
+        "10": 4805,
+        "17": 4857
+      },
+      "deck": 4857,
+      "water_p05_p50_p95": [
+        368.269,
+        368.309,
+        368.379
+      ],
+      "bytes": 334173,
+      "sha256": "f1edbd34a7d959f7724a0c7b928889c132336b99521eceb9b8f652e798e2e345",
+      "reference": "NAD83(HARN) / Washington South (ftUS) + NAVD88 height (ftUS)",
+      "verticalScale": 0.30480060960121924,
+      "points": 21141865,
+      "nativeBounds": [
+        [
+          1495397.86,
+          1224009.0,
+          565.03
+        ],
+        [
+          1498452.93,
+          1228593.8800000001,
+          3358.13
+        ]
+      ],
+      "units": "metres in NAD83 / UTM zone 10N and NAVD88"
+    },
+    "dia44": {
+      "file": "dia44.npz",
+      "bounds": [
+        636950,
+        5396750,
+        637865,
+        5397900
+      ],
+      "classes": {
+        "1": 9088755,
+        "2": 644003,
+        "7": 78353,
+        "9": 751831,
+        "10": 4924,
+        "17": 1196
+      },
+      "deck": 1196,
+      "water_p05_p50_p95": [
+        368.291,
+        368.348,
+        368.4
+      ],
+      "bytes": 1074442,
+      "sha256": "2c7d4da45e7ae1b95cb4b0dcfbc802687fc149be28a8a2902927fc997aa7ae1b",
+      "reference": "NAD83(HARN) / Washington South (ftUS) + NAVD88 height (ftUS)",
+      "verticalScale": 0.30480060960121924,
+      "points": 32236108,
+      "nativeBounds": [
+        [
+          1486407.85,
+          1233204.78,
+          44.550000000000004
+        ],
+        [
+          1489463.7,
+          1237791.97,
+          3860.9500000000003
+        ]
+      ],
+      "units": "metres in NAD83 / UTM zone 10N and NAVD88"
+    },
+    "dia13": {
+      "file": "dia13.npz",
+      "bounds": [
+        641540,
+        5397700,
+        642260,
+        5398440
+      ],
+      "classes": {
+        "1": 27930788,
+        "2": 1238316,
+        "7": 136205,
+        "9": 215480,
+        "10": 2672,
+        "17": 50151
+      },
+      "deck": 50151,
+      "water_p05_p50_p95": [
+        368.251,
+        368.309,
+        368.352
+      ],
+      "bytes": 1209655,
+      "sha256": "f4a04b23e6a51fdfec55974ef58f820e7d9e1827d4ea4e0aa62e5c6b9b74702d",
+      "reference": "NAD83(HARN) / Washington South (ftUS) + NAVD88 height (ftUS)",
+      "verticalScale": 0.30480060960121924,
+      "points": 74344635,
+      "nativeBounds": [
+        [
+          1501506.85,
+          1233091.11,
+          812.6
+        ],
+        [
+          1504559.1,
+          1237676.06,
+          6297.07
+        ]
+      ],
+      "units": "metres in NAD83 / UTM zone 10N and NAVD88"
+    },
+    "hoh39": {
+      "file": "hoh39.npz",
+      "bounds": [
+        430000,
+        5301000,
+        430870,
+        5301980
+      ],
+      "classes": {
+        "1": 17175222,
+        "2": 887778,
+        "7": 597363,
+        "9": 12499,
+        "10": 3245
+      },
+      "deck": 0,
+      "water_p05_p50_p95": [
+        182.09,
+        182.23,
+        183.31
+      ],
+      "bytes": 1086688,
+      "sha256": "0c9954f0f61ee1d9de061a422eb07a051fc04e3035770ab46a7214b16c2cc217",
+      "reference": "NAD83 / UTM zone 10N",
+      "verticalScale": 1.0,
+      "points": 21748664,
+      "nativeBounds": [
+        [
+          430000.0,
+          5301000.0,
+          175.72
+        ],
+        [
+          430999.99,
+          5301999.99,
+          1246.98
+        ]
+      ],
+      "units": "metres in NAD83 / UTM zone 10N and NAVD88",
+      "verticalSource": "https://www.fisheries.noaa.gov/inport/item/50175/full-list"
+    },
+    "dia16": {
+      "file": "dia16.npz",
+      "bounds": [
+        639630,
+        5396660,
+        640485,
+        5397440
+      ],
+      "classes": {
+        "1": 11420800,
+        "2": 987103,
+        "7": 40582,
+        "9": 331975,
+        "10": 3898
+      },
+      "deck": 0,
+      "water_p05_p50_p95": [
+        368.26,
+        368.3,
+        368.348
+      ],
+      "bytes": 558706,
+      "sha256": "c809cf4e641778b187bc4c27ba0e243f061ae37e5ddcede36a0b51020dc0548d",
+      "reference": "NAD83(HARN) / Washington South (ftUS) + NAVD88 height (ftUS)",
+      "verticalScale": 0.30480060960121924,
+      "points": 38287378,
+      "nativeBounds": [
+        [
+          1495432.84,
+          1228572.0,
+          547.0500000000001
+        ],
+        [
+          1498486.96,
+          1233157.49,
+          3400.81
+        ]
+      ],
+      "units": "metres in NAD83 / UTM zone 10N and NAVD88"
+    }
+  }
+}

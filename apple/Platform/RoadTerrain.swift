@@ -30,9 +30,10 @@ struct RoadTerrain: Sendable {
     private let study: Study
 
     init(_ place: RoadStudy, url: URL? = Bundle.main.url(forResource:"MojaveSurveys",withExtension:"bin")) throws {
-        let file=place.canyonCountry ? "CountrySurveys.bin":place.staircase ? "StaircaseSurveys.bin":place.california ? "CaliforniaSurveys.bin":place.arizona ? "ArizonaSurveys.bin":place.bend ? "BigBendSurveys.bin":place.island ? "IslandTimeSurveys.bin":"BlueRidgeSurveys.bin"
+        let file=place.passage ? "PassageSurveys.bin":place.canyonCountry ? "CountrySurveys.bin":place.staircase ? "StaircaseSurveys.bin":place.california ? "CaliforniaSurveys.bin":place.arizona ? "ArizonaSurveys.bin":place.bend ? "BigBendSurveys.bin":place.island ? "IslandTimeSurveys.bin":"BlueRidgeSurveys.bin"
         let source=place.ridge ? url?.deletingLastPathComponent().appendingPathComponent(file):url
-        let digest=place.canyonCountry ? "02e914308fa5136f75ad836afca23e6de194075a6af028598d628af8131e7586" :
+        let digest=place.passage ? "fcff9daee887dc3fd232d931b2c2252efbbe4f6166aa5c961b119c563aaa5a45" :
+                   place.canyonCountry ? "02e914308fa5136f75ad836afca23e6de194075a6af028598d628af8131e7586" :
                    place.staircase ? "d08a157037c878ce6fb939e702a3d9999737e68b10edbc281a39d74a461a0d8e" :
                    place.california ? "cc9292464fd7e5450146168ecc0717a6d588464a3efbbe103bc7d7ac9f8cb7e4" :
                    place.arizona ? "d05a115d5f3d53747e08f1e9d59c4f0f7aa562b86dbd9ab190759fa31df3c2d9" :
@@ -41,7 +42,7 @@ struct RoadTerrain: Sendable {
                    place.ridge ? "bfac872b804912b932b09b09f3dc1d017bda9f4495aeab85bc813b69c5b0279c" :
                                "065ad935d7d3b88a7151bcdc96baf410bb307de66557a350245b0d3a2ea9af01"
         guard let source, let bytes = try? Data(contentsOf:source,options:.mappedIfSafe),
-              bytes.count > 8, bytes.prefix(4) == Data((place.arizona || place.california || place.staircase || place.canyonCountry ? "PBA1":place.bend ? "PBT1":place.island ? "PBI1":place.ridge ? "PBR1":"PBM1").utf8),
+              bytes.count > 8, bytes.prefix(4) == Data((place.arizona || place.california || place.staircase || place.canyonCountry || place.passage ? "PBA1":place.bend ? "PBT1":place.island ? "PBI1":place.ridge ? "PBR1":"PBM1").utf8),
               SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined() == digest
         else { throw Issue.file }
         let end = 8+Int(bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset:4,as:UInt32.self) })

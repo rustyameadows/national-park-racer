@@ -1,0 +1,96 @@
+{
+  "percentiles": [
+    50,
+    90,
+    98,
+    100
+  ],
+  "units": "m",
+  "method": "5 m chainage on each line to the nearest WSDOT feature in the independent comparison. An agreement measure, not ground truth. No state vector geometry redistributed.",
+  "checks": {
+    "cascade": {
+      "register": "diaWSDOT",
+      "objectIds": [
+        258
+      ],
+      "inventory": {
+        "count": 2346,
+        "distance": [
+          1.191,
+          3.562,
+          5.406,
+          6.935
+        ],
+        "peakStation": 735.07
+      },
+      "fit": {
+        "count": 2343,
+        "distance": [
+          1.193,
+          2.501,
+          4.162,
+          6.051
+        ],
+        "peakStation": 11676.59
+      }
+    },
+    "strait": {
+      "register": "pasWSDOT",
+      "objectIds": [
+        258
+      ],
+      "inventory": {
+        "count": 1452,
+        "distance": [
+          1.546,
+          3.788,
+          9.618,
+          11.698
+        ],
+        "peakStation": 6396.44
+      },
+      "fit": {
+        "count": 1453,
+        "distance": [
+          1.271,
+          3.423,
+          6.718,
+          8.161
+        ],
+        "peakStation": 6504.66
+      }
+    },
+    "landing": {
+      "register": "praWSDOT",
+      "objectIds": [
+        13200,
+        24406,
+        20474,
+        83842,
+        145792,
+        155036,
+        132995
+      ],
+      "inventory": {
+        "count": 1383,
+        "distance": [
+          1.966,
+          3.542,
+          5.082,
+          10.828
+        ],
+        "peakStation": 3016.07
+      },
+      "fit": {
+        "count": 1379,
+        "distance": [
+          1.183,
+          2.611,
+          4.313,
+          8.704
+        ],
+        "peakStation": 3009.2
+      }
+    }
+  }
+}

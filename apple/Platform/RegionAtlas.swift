@@ -186,7 +186,8 @@ struct RegionChart: View {
                     guard box.minX>0,box.maxX<size.width,box.minY>32,box.maxY<size.height-28,
                           !labels.contains(where:{ $0.intersects(box) }) else { continue }
                     labels.append(box)
-                    let icon = Text(Image(systemName:"mountain.2.fill")).font(.system(size:15)).foregroundColor(pine)
+                    let symbol = atlas.landmarkTypes[peak.name] ?? .peak
+                    let icon = Text(Image(systemName:symbol.symbol)).font(.system(size:15)).foregroundColor(pine)
                     ctx.draw(icon,at:pt)
                     let label=CGRect(x:pt.x-65,y:pt.y-37,width:130,height:22)
                     ctx.fill(Path(roundedRect:label,cornerRadius:8),with:.color(pine.opacity(0.88)))

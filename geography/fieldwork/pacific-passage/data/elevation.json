@@ -1,0 +1,137 @@
+{
+  "n49w121": {
+    "file": "n49w121.tif",
+    "bytes": 460254841,
+    "sha256": "0641c47ed684ffa5cd50d25f80aff2b9fad91cc0e84b65ee3c7e900369e9eee7",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n49w121/USGS_13_n49w121_20250813.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "n49w122": {
+    "file": "n49w122.tif",
+    "bytes": 479441377,
+    "sha256": "f0c67d4ee5e2ee67e652bd512c590f609ce3c5766a6d38a23fd460abb6804d73",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n49w122/USGS_13_n49w122_20250813.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "n48w124": {
+    "file": "n48w124.tif",
+    "bytes": 491961949,
+    "sha256": "0ea4f6cc1858fab3d0a0616d21c42493706edce31f02cafcca750335ad01d4ba",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n48w124/USGS_13_n48w124_20261021.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "n48w125": {
+    "file": "n48w125.tif",
+    "bytes": 190963564,
+    "sha256": "2c6cbdd9a7daf8b0def0a019cf0cba3062813abaff13cc0d162024a6b026b9af",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n48w125/USGS_13_n48w125_20261021.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "n49w123": {
+    "file": "n49w123.tif",
+    "bytes": 354482800,
+    "sha256": "fec8c29431bf8ffa5e8a0f16288e906c571965f247038f6bd81805a9f3b0040d",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n49w123/USGS_13_n49w123_20240327.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "n49w124": {
+    "file": "n49w124.tif",
+    "bytes": 87446876,
+    "sha256": "cbfc7a739df9eff5a089959d0ffe651644d298ba26d4b553d9c7c04c093292d6",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n49w124/USGS_13_n49w124_20240327.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "n48w123": {
+    "file": "n48w123.tif",
+    "bytes": 415449258,
+    "sha256": "23ee8ea838076717326bdb3f6c9d349b3d241ca19d9fe8e92ee191ccd1cf3da0",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n48w123/USGS_13_n48w123_20261021.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x63y540": {
+    "file": "USGS_one_meter_x63y540_WA_Western_North_2016.tif",
+    "bytes": 346165603,
+    "sha256": "4b892a7221bc60f9b1ea55e700786bf526a769b4f9f71a1f6138ab1159bdf9a1",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_Western_North_2016/TIFF/USGS_one_meter_x63y540_WA_Western_North_2016.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x64y540": {
+    "file": "USGS_one_meter_x64y540_WA_Western_North_2016.tif",
+    "bytes": 247077133,
+    "sha256": "69e4bc360c885957023e17669e234221b1e6fd964194c154953f30c7f77599f9",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_Western_North_2016/TIFF/USGS_one_meter_x64y540_WA_Western_North_2016.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x52y537": {
+    "file": "USGS_one_meter_x52y537_WA_Western_North_2016.tif",
+    "bytes": 200859678,
+    "sha256": "84adef6e5f18a9f56af6d48d656170cf8031abfad1dc8fead90e9b74dd7da62b",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_Western_North_2016/TIFF/USGS_one_meter_x52y537_WA_Western_North_2016.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x42y531": {
+    "file": "USGS_one_meter_x42y531_WA_Olympic_Peninsula_2013.tif",
+    "bytes": 277130002,
+    "sha256": "d9f72b4602504a482b4cc94453e779f01753e28677bdcbd571b8db608997da98",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_Olympic_Peninsula_2013/TIFF/USGS_one_meter_x42y531_WA_Olympic_Peninsula_2013.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x43y531": {
+    "file": "USGS_one_meter_x43y531_WA_Olympic_Peninsula_2013.tif",
+    "bytes": 124119428,
+    "sha256": "afb9762e2ea7d219c07a7a0b59b155f1d1223971ec111a6a223c61b4342c9cf5",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_Olympic_Peninsula_2013/TIFF/USGS_one_meter_x43y531_WA_Olympic_Peninsula_2013.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "island": {
+    "file": "ned19_n48x50_w122x75_wa_puget_sound_2000.zip",
+    "bytes": 64728531,
+    "sha256": "613cce72ee51fdcfc43c672e6322cd5af6d376e3ea4d84671ff7a734eb89f41b",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/19/IMG/ned19_n48x50_w122x75_wa_puget_sound_2000.zip",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "fidalgo": {
+    "file": "ned19_n48x50_w122x75_wa_northpugetsound_2006.zip",
+    "bytes": 66917536,
+    "sha256": "f1aac5c4e66dfc31650726fe4057290cc4a103374bfd349766a87147bf2e5124",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/19/IMG/ned19_n48x50_w122x75_wa_northpugetsound_2006.zip",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "prairie": {
+    "file": "ned19_n48x25_w122x75_wa_puget_sound_2000.zip",
+    "bytes": 85996693,
+    "sha256": "fb8277799582b54e467b10103df8ba477ebe4c5263d818650e34ea916a9f4863",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/19/IMG/ned19_n48x25_w122x75_wa_puget_sound_2000.zip",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  }
+}

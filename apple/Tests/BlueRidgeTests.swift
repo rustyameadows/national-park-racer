@@ -57,6 +57,9 @@ private final class RidgeMemory: UserDefaults {
     // player sees them in a photo caption.
     static func photos(_ atlas:ParkAtlas) throws -> [String] {
         let goals:[String:(Int,Int,Float,Float,Float)] = [
+            "diab-colonial":(0,0,201,6,38), "diab-arm":(0,0,54,3,52), "diab-gates":(1,0,25,0,54), "diab-knob":(0,0,5,-8,48),
+            "decp-steel":(0,0,97,3,29), "decp-beach":(0,0,30,10,49), "decp-canoe":(1,0,142,0,53), "decp-goose":(0,0,327,-9,48),
+            "ebey-prairie":(0,0,115,-6,40), "ebey-hairpin":(1,0,131,-6,48), "ebey-light":(0,0,22,7,38), "ebey-keystone":(0,0,55,-2,56),
             "goos-meanders":(0,0,213,-16,51), "goos-crosscut":(1,0,318,-17,49), "goos-alhambra":(0,0,168,0,19), "goos-lamps":(2,0,9,-3,48),
             "vall-castle":(0,0,240,15,51), "vall-seven":(0,0,213,2,22), "vall-rooster":(1,0,353,4,27), "vall-shelf":(0,0,287,6,18),
             "moki-valley":(0,0,107,-6,29), "moki-tiers":(0,0,196,-38,45), "moki-gusts":(0,1,87,0,26), "moki-beyond":(1,0,142,-6,46),
@@ -706,21 +709,25 @@ private final class RidgeMemory: UserDefaults {
             }
         }
         let mesa=DesertDistrict.find(route.code)?.isCanyonCountry == true
-        if mesa {
+        let passage=DesertDistrict.find(route.code)?.isPassage == true
+        if mesa || passage {
             // Surveyed camera windows must open on the same metre as the
             // route and the HUD, for both Watch playback and live drawing.
             let windows:[String:[(Double,Double)]]=[
+                "DIAB":[(129,274),(4385,4513),(6589,6767)],
+                "DECP":[(3583,3699),(3855,4038),(5702,5842)],
+                "EBEY":[(1015,1184),(2697,2845),(3430,3592)],
                 "GOOS":[(153,296),(2871,3024),(3531,3700)],
                 "VALL":[(86,234),(8187,8369),(13284,13475)],
                 "MOKI":[(1156,1328),(2974,3147),(3848,3997)],
                 "NABR":[(864,1018),(5440,5610),(8597,8767)]
             ]
-            guard let rails=windows[route.code],let stage=route.stage else { return ["Missing stage cues"] }
+            guard let rails=windows[route.code] else { return ["Missing survey cues"] }
             for (a,b) in rails {
                 for m in [a-0.1,a+0.1,b-0.1,b+0.1] {
                     let d=route.chain(m)
                     guard abs(route.surveyMetres(at:d)-m)<1e-6,
-                          abs(stage.length_gps-route.remaining(d)-m)<1e-6 else {
+                          route.stage.map({ abs($0.length_gps-route.remaining(d)-m)<1e-6 }) ?? (route.code=="EBEY") else {
                         return ["\(route.code) mismatch at survey metre \(m)"]
                     }
                     for mode in [false,true] {
@@ -745,7 +752,7 @@ private final class RidgeMemory: UserDefaults {
             // intentionally leave the race. Test the sightline to the
             // opening or the first 90 m of the distant valley view.
             let target=shot.target/Float(route.scale)
-            let landmark=route.code=="NABR" || (route.code=="MOKI" && simd_distance(eye,target)>240)
+            let landmark=route.code=="NABR" || (route.code=="DIAB" && (m<330 || m>6000)) || (route.code=="MOKI" && simd_distance(eye,target)>240)
             for lane in landmark ? [0.0]:[-3.75,0,3.75] {
                 let aim=eye+simd_normalize(target-eye)*min(90,simd_distance(eye,target)*0.84)
                 let tip=landmark ? aim:route.point(d,lane:lane,y:0.92)/Float(route.scale)
@@ -758,7 +765,7 @@ private final class RidgeMemory: UserDefaults {
                 cuts[cuts.count-1].append(Ray(eye:eye,tip:tip,metres:m))
             }
         }
-        guard cuts.count==(mesa ? 3:route.code=="BURR" ? 5:4) else { return ["\(route.code) missing Watch cut"] }
+        guard cuts.count==((mesa || passage) ? 3:route.code=="BURR" ? 5:4) else { return ["\(route.code) missing Watch cut"] }
         func buffer<T>(_ key:String,_ type:T.Type) throws -> [T] {
             guard let block=t.manifest.geometry[key] else { throw ParkContentError.invalid(key) }
             return try content.load(block).withUnsafeBytes { Array($0.bindMemory(to:type)) }
@@ -920,6 +927,7 @@ private final class RidgeMemory: UserDefaults {
         let bend=CommandLine.arguments.contains("--big-bend")
         let canyon=CommandLine.arguments.contains("--grand-canyon")
         let california=CommandLine.arguments.contains("--california")
+        let passage=CommandLine.arguments.contains("--pacific-passage")
         let mesa=CommandLine.arguments.contains("--canyon-country")
         let staircase=CommandLine.arguments.contains("--grand-staircase")
         if staircase {
@@ -939,7 +947,7 @@ private final class RidgeMemory: UserDefaults {
                 issues.append("Redwood forest lap sound")
             }
         }
-        let visits=mesa ? DesertDistrict.canyonCountry:staircase ? DesertDistrict.staircase:california ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
+        let visits=passage ? DesertDistrict.passage:mesa ? DesertDistrict.canyonCountry:staircase ? DesertDistrict.staircase:california ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
         for d in visits {
             let atlas=try ParkAtlas(content:content,code:d.code)
             let g=try SkullRockGround(content:content,code:d.code)
@@ -1015,7 +1023,7 @@ private final class RidgeMemory: UserDefaults {
                 }
                 // A nearby challenge earned earlier can mask a competing HUD
                 // notice. Also start at each marker with a blank passport.
-                if d.isUtahPlateau {
+                if d.isUtahPlateau || d.isPassage {
                     let solo=try Drive(ground:g,defaults:nil)
                     solo.explore.installAtlas(atlas)
                     guard solo.explore.visitStop(stop.i) else {
@@ -1096,7 +1104,8 @@ private final class RidgeMemory: UserDefaults {
                 for stop in atlas.stops where stop.walk != nil {
                     walks+=1
                     driver.explore.walking=true
-                    let shared=(d.code=="GOOS" && [6,7,8,9,10,11].contains(stop.i)) ||
+                    let shared=(d.code=="DIAB" && stop.i==5) ||
+                        (d.code=="GOOS" && [6,7,8,9,10,11].contains(stop.i)) ||
                         (d.code=="VALL") || (d.code=="MOKI" && stop.i != 11) ||
                         (d.code=="NABR" && [1,3].contains(stop.i)) ||
                         (d.code=="HOGB" && [0,8,9,10].contains(stop.i)) ||
@@ -1115,7 +1124,8 @@ private final class RidgeMemory: UserDefaults {
                 }
                 if walks != ["WACA":3,"BONI":2,"WUPA":0,"GRCA":4,"BALD":5,"MEND":6,"PSUR":6,"LEOC":7,
                              "AMPH":12,"HOGB":9,"LCYN":9,"BURR":9,
-                             "GOOS":9,"VALL":11,"MOKI":10,"NABR":10][d.code] { issues.append(d.code+" missing paired arrivals") }
+                             "GOOS":9,"VALL":11,"MOKI":10,"NABR":10,
+                             "DIAB":4,"DECP":5,"EBEY":6][d.code] { issues.append(d.code+" missing paired arrivals") }
                 let away=SIMD2<Double>(3045,342)
                 if g.safe(away,walking:false) || g.safe(away,walking:true) { issues.append(d.code+" off-network landing") }
                 if d.code=="GRCA" {
@@ -1145,7 +1155,7 @@ private final class RidgeMemory: UserDefaults {
                 continue
             }
             let route=try RaceRoute(code:d.code,routes:routes)
-            if staircase || mesa { issues+=try watchClearance(route,terrain,content) }
+            if staircase || mesa || passage { issues+=try watchClearance(route,terrain,content) }
             if mesa { issues+=try checkDetail(route,terrain,content) }
             if d.code=="LEOC" {
                 func listener(_ metres:Double) -> RaceListener {
@@ -1214,11 +1224,14 @@ private final class RidgeMemory: UserDefaults {
                 if !g.deep([0,0]) || g.deep([-9,-87]) {issues.append("Lake water or island")}
             }
             if !d.hasStage {
-                let pickups=d.code=="ABBT" ? 16:d.code=="AKAK" ? 20:24
+                let pickups=d.code=="EBEY" ? 28:d.code=="ABBT" ? 16:d.code=="AKAK" ? 20:24
                 for split in [false,true] {
                     let race=try RaceSession(code:d.code,driver:0,mode:.watch,difficulty:1,backRow:split,routes:routes,itemSeed:41,rules:.full,secondDriver:split ? 1:nil)
                     if split { race.toggleAutomatic(seat:0);race.toggleAutomatic(seat:1) }
-                    for _ in 0..<21600 where !race.complete { _=race.step(1/60) }
+                    // A full 4.28-mile lap of the prairie takes nearly four
+                    // minutes. Check the finish and all pickups across three.
+                    let budget=d.code=="EBEY" ? 60*840:21600
+                    for _ in 0..<budget where !race.complete { _=race.step(1/60) }
                     print(d.code,split ? "split":"solo",race.hud.elapsed,"s",race.hud.laps)
                     if !race.complete || race.hud.laps.count != 3 || race.pickups.count != pickups || race.hud.pickups<1 ||
                         (split && race.secondHUD?.laps.count != 3) {issues.append(d.name+" lap count or pins")}
@@ -1227,7 +1240,7 @@ private final class RidgeMemory: UserDefaults {
         }
         if !issues.isEmpty {print(issues.joined(separator:"\n")); exit(1)}
         let total=visits.reduce(0) { $0+$1.stops }
-        print("PASS •",mesa ? "Canyon Country":staircase ? "The Grand Staircase":california ? "California Dreamin’":canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
-              "freestyle stamps,",island || bend || canyon || california || staircase || mesa ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
+        print("PASS •",passage ? "Pacific Passage":mesa ? "Canyon Country":staircase ? "The Grand Staircase":california ? "California Dreamin’":canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
+              "freestyle stamps,",passage ? 12:island || bend || canyon || california || staircase || mesa ? 16:13,"local photo briefs and repeat shots,",visits.count*5,"ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
     }
 }

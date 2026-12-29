@@ -1,6 +1,10 @@
-# PARKBOUND for Mac · 0.15.0
+# PARKBOUND for Mac · 0.16.0
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
+
+**For Pacific Passage**, press **M** or **Select** on the Zero 2. Pick **05 · Pacific Passage** and press **X** at **Diablo Lake**. Continue through Deception Pass and three laps at Ebey’s Landing. The ferry takes both drivers across to Port Townsend before the final race at the Hall of Mosses in Olympic National Park. The crossing is untimed.
+
+**Y** opens the selected park in Explore. At Diablo Lake take **Water to sky** from Thunder Arm to the overlook. At Deception Pass, walk to **Lighthouse Point** to find both bridges in one view. At Ebey’s Landing, start at **Admiralty Head** for the light station and coastal batteries.
 
 **For Canyon Country**, press **M** at the desk or **Select** on the 8BitDo Zero 2. Open **03 · Canyon Country**. Press **X** at Goosenecks State Park to start the trip. Finish on the rim above the San Juan, drive west under Castle Butte, climb Moki Dugway and take the three viewpoint turns at Natural Bridges. Each race has its own clock. In split screen both drivers carry separate times through all four stops.
 
@@ -51,9 +55,9 @@ The game runs offline on Apple silicon. This build includes 16 three-lap circuit
 Press **M at the desk** or click **Road trips**. From the Explore picker, use **Y** or the controller’s View button. M in the picker still opens the selected park map. With a controller at the desk, use RT to open the picker, then View.
 
 - Use ↑ / ↓ for a place and Return to open its itinerary. Use ← / → to browse nearby pages or change trips inside a route. Q / E or LB / RB switches between Road trips, Quick Race and Explore. Click a map pin to select a place. Use Escape or B to back out.
-- The US overview and ten regional maps show **40 itinerary stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race includes all 40 races. Eight trips have a complete sequence of four local races.
+- The US overview and ten regional maps show **40 itinerary stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race includes all 43 races. Nine trips have a complete sequence of four local races.
 - Start **Mojave Madness** at **Joshua Tree / Hidden Valley**. Select the next race at each finish to carry the clock through all four stops in solo or split screen. For a single stage choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Death Valley. From the itinerary, X starts a solo race and Y opens Explore. Press Return or A to view surveyed terrain. Move between landmarks with ← / → or LB / RB. Use ↑ / ↓, scroll, drag along the route or drag across the elevation profile to inspect a position. X switches between the route and its wider region. Y rotates the map. Escape or B returns to the same stop.
-- The Explore map shows 36 entries. Joshua Tree, Southern Utah, Olympic, Yosemite, the three Mojave districts and all four stops in each of California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas are playable. Big Bend National Park opens at Chisos Basin. The **Explore** picker groups 37 destinations into four pages. Joshua Tree has separate choices for Skull Rock, Jumbo Rocks and its park atlas. The third page includes Arizona at **22–25**, California Dreamin’ at **26–29** and The Grand Staircase at **30–33**. The last page covers Canyon Country at **34–37**. Keep moving left or right to cross between pages. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
+- The Explore map shows 39 entries. Joshua Tree, Southern Utah, Yosemite, the three Mojave districts and all four stops in each of Pacific Passage, California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas are playable. Big Bend National Park opens at Chisos Basin. The **Explore** picker groups 40 destinations into four pages. Joshua Tree has separate choices for Skull Rock, Jumbo Rocks and its park atlas. The third page includes Arizona at **22–25**, California Dreamin’ at **26–29** and The Grand Staircase at **30–33**. The last page covers Canyon Country at **34–37** and the Washington districts at **38–40**. Olympic retains its existing position. Keep moving left or right to cross between pages. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
 
 ## The desk and controllers
 
@@ -159,7 +163,7 @@ Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ 
 
 Press **Y** during Explore or pause and choose **Explore activities**. On a controller, pause and press the top face button. Keep exploring with Space or View. The six choices are Freestyle, Replay, Photographs, Lost & Found, Scenic drives and Road trips.
 
-Joshua Tree, Southern Utah, Amboy, Kelso, Artists Drive, California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas score freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Scoring is opt-in for Olympic and Yosemite.
+Joshua Tree, Southern Utah, Amboy, Kelso, Artists Drive, Diablo Lake, Deception Pass, Ebey’s Landing, California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas score freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Scoring is opt-in for Olympic and Yosemite.
 
 | Move | Keyboard | Controller |
 |---|---|---|
@@ -172,7 +176,7 @@ Joshua Tree, Southern Utah, Amboy, Kelso, Artists Drive, California Dreamin’, 
 | Rewind | Hold [ or choose Replay | Choose Replay, hold left or LT |
 | Retry your mark or last approach | ] | LB in replay or Y in Activities |
 
-A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. The passport gives hints for 476 discoveries. Joshua Tree has 20, Cedar Mesa has 10, Amboy has 12, Kelso has 11 and Artists Drive has 10. California Dreamin’ adds 66, Canyon Country 68, The Grand Staircase 68, Blue Ridge Run 38, Island Time 53, Grand Canyon Country 60 and Far West Texas 60. Press Return to reveal a challenge, then again to place a pin if it has a location.
+A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. The passport gives hints for 527 discoveries. Joshua Tree has 20, Cedar Mesa has 10, Amboy has 12, Kelso has 11 and Artists Drive has 10. California Dreamin’ adds 66, Pacific Passage 51, Canyon Country 68, The Grand Staircase 68, Blue Ridge Run 38, Island Time 53, Grand Canyon Country 60 and Far West Texas 60. Press Return to reveal a challenge, then again to place a pin if it has a location.
 
 **What you earn.** Landing a move triggers a driver reaction. Tap jump again in the air for a salute, or add steering for a roll if there is enough clearance. The live card shows airtime and distance, then briefly retains your landing measurements. New discoveries get a patch with the same design as their passport entry. A + count includes other stamps earned together. Banking shows the total and a trophy for a personal best even while a stamp is on screen. The saved rewards are passport stamps, each discovery’s best score and a park best. There is no currency, equipment shop or separate emote wheel.
 
@@ -259,7 +263,7 @@ Hidden Valley in Joshua Tree, Hall of Mosses in Olympic and Cook’s Meadow in Y
 
 Open **Lost & Found** with L or the radio. Select a hint or the station with Q / E, 6–9, a click or LB / RB. Return or A toggles tracking. Press **I** on the keyboard or **X** on the controller to start near the selected object or station. Cover the last few metres yourself to collect or return anything. K or Y toggles radio calls. Escape or B returns to the map.
 
-Hidden Valley and every stop in California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas have five visitor stories apiece. Open **Activities → Lost & Found**. Read the letter, reveal clues with X or track a case with Return. Y takes you to the search area. Find the item and bring it back to the ranger in person. Each completed case adds a named patch, a thank-you letter and a bonus stamp. This uses the same journal as ordinary finds.
+Hidden Valley, Diablo Lake, Deception Pass, Ebey’s Landing and every stop in California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas have five visitor stories apiece. Open **Activities → Lost & Found**. Read the letter, reveal clues with X or track a case with Return. Y takes you to the search area. Find the item and bring it back to the ranger in person. Each completed case adds a named patch, a thank-you letter and a bonus stamp. This uses the same journal as ordinary finds.
 
 The four Grand Canyon Country windows sit on the visitor loop at Walnut Canyon, the lava-flow turn at Sunset Crater, Loop Road near Doney at Wupatki and the Desert View parking loop at the South Rim. A walk and its parked kart share one active case.
 
@@ -403,9 +407,25 @@ xcrun --sdk macosx swiftc -O -parse-as-library apple/Tests/UHDReview.swift -o "$
 "$out/review" "$out" --desert
 ```
 
-Regional checks cover 25 Joshua Tree starts, ten Southern Utah starts, 33 arrivals in Amboy, Kelso and Death Valley, 38 Blue Ridge starts, 53 Island Time starts, 60 Grand Canyon Country starts, 60 Big Bend starts, 66 California Dreamin’ starts, 68 Grand Staircase starts and 68 Canyon Country starts. Flight tests exercise camera input, safe landings, undo, walking and postcards. Keep the window in focus for live checks. Controller snapshots test input handling. Use paired hardware to assess physical labels, rumble and disconnects.
+Regional checks cover 25 Joshua Tree starts, ten Southern Utah starts, 33 arrivals in Amboy, Kelso and Death Valley, 38 Blue Ridge starts, 53 Island Time starts, 60 Grand Canyon Country starts, 60 Big Bend starts, 66 California Dreamin’ starts, 68 Grand Staircase starts, 68 Canyon Country starts and 51 Pacific Passage starts. Flight tests exercise camera input, safe landings, undo, walking and postcards. Keep the window in focus for live checks. Controller snapshots test input handling. Use paired hardware to assess physical labels, rumble and disconnects.
 
 Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. Add `--stages` for point-to-point races or `--blue-ridge` for the full four-stop trip. On Macs that support Metal timestamp counters, add `--gpu-phases` to see vertex and fragment costs for each pass. Passes may overlap. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.
+
+### Checking Pacific Passage at 4K
+
+From the repository root, use the signed Release app and a fresh output directory. These checks run offscreen, including two simultaneous cameras, steady and moving views, both ends of the crossing, each race sector, the 12 new guides and the original Olympic finish.
+
+```sh
+app="$PWD/build/Parkbound.app"
+pass=$(mktemp -d)
+apple/Tests/PacificPassage4K.sh "$app" "$pass/park"
+"$app/Contents/MacOS/Parkbound" --menu-smoke "$pass/menu" --4k --pacific-passage
+"$app/Contents/MacOS/Parkbound" --menu-smoke "$pass/bests" --4k --pacific-passage --trip-bests
+python3 -B apple/Tools/ridge_cards.py "$pass/park/Angles" --app "$app" --pacific-passage --encode-only --compare
+python3 -B apple/Tools/check_coverage.py "$app" --require-pacific-passage
+```
+
+Use the final camera at Admiralty Head to check the top of each concrete platform during a pan. GPU timing in this run measures completed render work. Add `--display-only` to the script with another empty output folder to measure live presentation separately while the game is in front.
 
 ### Checking Canyon Country at 4K
 
@@ -422,7 +442,7 @@ apple/Tests/CanyonCountry4K.sh "$app" "$out/review"
 apple/Tests/CanyonCountry4K.sh "$app" "$out/display" --display-only
 ```
 
-To exercise saved bests, use the same signed app with a temporary profile. The test drives all eight complete trips in solo and split screen. It checks that the saved time belongs to one driver, rejects Watch handoffs for that seat, and reopens each itinerary with a decoded save. Add `--canyon-country` to check only Trip 03.
+To exercise saved bests, use the same signed app with a temporary profile. The test drives all nine complete trips in solo and split screen. It checks that the saved time belongs to one driver, rejects Watch handoffs for that seat, and reopens each itinerary with a decoded save. Add `--canyon-country` to check only Trip 03.
 
 ```sh
 "$app/Contents/MacOS/Parkbound" --menu-smoke "$out/records" --trip-bests --4k

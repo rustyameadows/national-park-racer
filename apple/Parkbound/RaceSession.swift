@@ -1033,6 +1033,7 @@ private let supplyRows: [String: [Double]] = [
     "ABBT":[0.045, 0.33, 0.635, 0.844],
     "AKAK":[0.044, 0.229, 0.384, 0.604, 0.857],
     "HILO":[0.043, 0.201, 0.362, 0.541, 0.718, 0.907],
+    "EBEY":[0.053, 0.218, 0.375, 0.463, 0.591, 0.784, 0.904],
     "MEND":[0.050, 0.200, 0.320, 0.512, 0.729, 0.893],
     "JOTR": [0.083, 0.185, 0.279, 0.357, 0.537, 0.611, 0.764, 0.875, 0.962],
     "BRCA": [0.02545, 0.09678, 0.15603, 0.19111, 0.25726, 0.32542, 0.38898, 0.46060, 0.53782,
@@ -1634,6 +1635,24 @@ struct RaceScenic {
         }
     }
     private static let passes: [String: [Rail]] = [
+        // The lake level and the dam use the same local datum as the
+        // highway. A fixed rail holds the distant shoreline while a
+        // relative one follows the kart onto the low bridge.
+        "DIAB": [
+            Rail(129,274,SIMD3(-1793,-207,-808),SIMD3(-1766,-221,-839),SIMD3(-1569,-253,-824),50,fixed:true),
+            Rail(4385,4513,SIMD3(-29,15,-29),SIMD3(-36,8,-27),SIMD3(3,6,-1),49),
+            Rail(6589,6767,SIMD3(891,-184,-409),SIMD3(923,-188,-410),SIMD3(412,-14,1265),38,fixed:true)
+        ],
+        "DECP": [
+            Rail(3583,3699,SIMD3(-38,20,21),SIMD3(-46,14,24),SIMD3(-2,2,-2),47),
+            Rail(3855,4038,SIMD3(-112,31,-31),SIMD3(-79,11,26),SIMD3(3,1,-1),39),
+            Rail(5702,5842,SIMD3(-17,11,22),SIMD3(-6,16,32),SIMD3(-3,1,2),49)
+        ],
+        "EBEY": [
+            Rail(1015,1184,SIMD3(23,9,12),SIMD3(36,16,-3),SIMD3(0,2,1),43),
+            Rail(2697,2845,SIMD3(-13,17,-14),SIMD3(-4,27,-26),SIMD3(3,2,3),50),
+            Rail(3430,3592,SIMD3(-21,13,14),SIMD3(-31,8,19),SIMD3(2,1,-2),43)
+        ],
         "GOOS": [
             Rail(153,296,SIMD3(18,8,35),SIMD3(-17,18,29),SIMD3(-5,1,1),46),
             Rail(2871,3024,SIMD3(24,12,-31),SIMD3(17,29,-54),SIMD3(-4,-3,6),52),
@@ -1655,6 +1674,9 @@ struct RaceScenic {
         ]
     ]
     private static let arrivals: [String: Rail] = [
+        "DIAB": Rail(1.36,3.07,SIMD3(903,-174,-427),SIMD3(923,-188,-410),SIMD3(412,-14,1265),38),
+        "DECP": Rail(1.36,3.07,SIMD3(-910,8,-564),SIMD3(-883,8,-560),SIMD3(-696,28,-520),50),
+        "EBEY": Rail(1.36,3.07,SIMD3(709,35,5309),SIMD3(717,34.5,5307),SIMD3(721,37.6,5273),30),
         "GOOS": Rail(1.36,3.07,SIMD3(1251,44,11283),SIMD3(1225,66,11295),SIMD3(638,-215,12169),52),
         "VALL": Rail(1.36,3.07,SIMD3(2027,91,801),SIMD3(2008,96,793),SIMD3(199,284,234),22),
         "MOKI": Rail(1.36,3.07,SIMD3(569,418,313),SIMD3(519,421,285),SIMD3(-56,231,229),47),
@@ -1700,7 +1722,7 @@ struct RaceScenic {
     static func shot(_ route: RaceRoute, _ d: Double, path: Int, anchor: SIMD3<Float>, continuous: Bool = false) -> RaceScenic? {
         guard d >= 0 && d < route.length else { return nil }
         let up = SIMD3<Float>(0, 1, 0)
-        let gps = route.surveyMetres(at:d,continuous:continuous)
+        let gps = route.surveyMetres(at:d,continuous:continuous || route.code=="EBEY")
         func cut(_ eye: SIMD3<Float>, _ target: SIMD3<Float>, _ fov: Float) -> RaceScenic {
             RaceScenic(eye: eye, target: target, fov: fov)
         }

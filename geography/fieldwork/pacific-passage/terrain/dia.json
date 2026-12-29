@@ -1,0 +1,104 @@
+{
+  "regional": {
+    "file": "dia-regional.tif",
+    "bounds": [
+      -8192,
+      -8192,
+      8192,
+      8192
+    ],
+    "shape": [
+      1025,
+      1025
+    ],
+    "pitch": 16,
+    "source": {
+      "n49w121": {
+        "posts": 7170,
+        "overlap": 0,
+        "p05_p50_p95_m": null
+      },
+      "n49w122": {
+        "posts": 1046734,
+        "overlap": 3279,
+        "p05_p50_p95_m": [
+          -2.236,
+          -0.007,
+          0.532
+        ]
+      }
+    },
+    "voids": 0,
+    "range_m": [
+      202.13748168945312,
+      2537.773193359375
+    ],
+    "bytes": 1239437,
+    "sha256": "ee8096cad9598c158cc07437637ec4ea2ccf2dbcd45e4b4020ab275499202c93"
+  },
+  "skyline": {
+    "file": "dia-skyline.tif",
+    "bounds": [
+      -32768,
+      -28672,
+      32768,
+      32768
+    ],
+    "shape": [
+      1921,
+      2049
+    ],
+    "pitch": 32,
+    "source": {
+      "n49w121": {
+        "posts": 1478338,
+        "overlap": 0,
+        "p05_p50_p95_m": null
+      },
+      "n49w122": {
+        "posts": 2462708,
+        "overlap": 4917,
+        "p05_p50_p95_m": [
+          -4.484,
+          -0.037,
+          3.434
+        ]
+      }
+    },
+    "voids": 0,
+    "range_m": [
+      71.11758422851562,
+      2790.5
+    ],
+    "bytes": 5267083,
+    "sha256": "8181ba059ac90ecf3cbd71f9242e3e398d6b8d25a9598ab3691b3b0d8bc04fb3"
+  },
+  "corridor": {
+    "file": "dia-corridor.npz",
+    "pitch": 2,
+    "shape": [
+      811,
+      65,
+      65
+    ],
+    "voids": 142548,
+    "source": {
+      "x63y540": {
+        "posts": 4356882,
+        "overlap": 0,
+        "p05_p50_p95_m": null
+      },
+      "x64y540": {
+        "posts": 3087351,
+        "overlap": 15618,
+        "p05_p50_p95_m": [
+          -0.046,
+          0.0,
+          0.322
+        ]
+      }
+    },
+    "sha256": "925d31fdb7bdc6d83ec6a6c66b116bc28811985a64861666df51aa593b30c534",
+    "bytes": 2214431
+  }
+}

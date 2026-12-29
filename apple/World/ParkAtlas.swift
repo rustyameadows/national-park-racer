@@ -141,9 +141,11 @@ struct ParkAtlas: @unchecked Sendable {
         func distantRelief(_ content:ParkContent,code:String) throws -> (CGImage,CGRect) {
             struct Header:Decodable { let horizon:RidgeGround.Manifest.Far }
             let f=try JSONDecoder().decode(Header.self,from:content.manifest(code+"-ridge")).horizon
-            guard f.valid, f.unit==0.0625 else {throw ParkContentError.invalid("Atlas horizon")}
+            let passage=DesertDistrict.find(code)?.isPassage == true
+            guard f.valid, f.unit==(passage ? 0.125 : 0.0625) else {throw ParkContentError.invalid("Atlas horizon")}
             let field=try content.load(f.field)
             let canyon=DesertDistrict.find(code)?.isArizona == true
+            let scale=Double(f.unit)*16
             let w=(f.width-1)/4,h=(f.depth-1)/4
             var values=[UInt8](repeating:0,count:w*h)
             field.withUnsafeBytes { raw in
@@ -153,8 +155,8 @@ struct ParkAtlas: @unchecked Sendable {
                         let i=(4*z+2)*f.width+(4*x+2)
                         let dx=Int(v[i+2])-Int(v[i-2])
                         let dz=Int(v[i+2*f.width])-Int(v[i-2*f.width])
-                        let shade=7.5+7.5*tanh((0.82*Double(dx)+0.57*Double(dz))*(3.8/2048))
-                        let tint=canyon
+                        let shade=7.5+7.5*tanh((0.82*Double(dx)+0.57*Double(dz))*(3.8*scale/2048))
+                        let tint=passage ? min(3,max(0,(Int(v[i])-32288)/2400)) : canyon
                             ? min(10,max(3,(Int(v[i])-9600)/3100))
                             : min(3,max(0,(Int(v[i])-31808)/4800))
                         values[z*w+x]=UInt8(16*tint+Int(shade.rounded()))
@@ -177,6 +179,29 @@ struct ParkAtlas: @unchecked Sendable {
             return image
         }
     }
+    // Keep semantic categories in the shared atlas. The Mac chooses
+    // SF Symbols here. Older sheets contain only untyped summits.
+    enum LandmarkType:String,Decodable,Sendable {
+        case peak, forest, water, coast, bridge, field, road, harbor, dam, light, ferry, fort, town, walk
+        var symbol:String {
+            switch self {
+            case .peak: "mountain.2.fill"
+            case .forest: "tree.fill"
+            case .water: "water.waves"
+            case .coast: "beach.umbrella.fill"
+            case .bridge: "road.lanes"
+            case .field: "leaf.fill"
+            case .road: "point.topleft.down.to.point.bottomright.curvepath"
+            case .harbor: "sailboat.fill"
+            case .dam: "water.waves.and.arrow.trianglehead.down"
+            case .light: "light.beacon.max.fill"
+            case .ferry: "ferry.fill"
+            case .fort: "building.columns.fill"
+            case .town: "building.2.fill"
+            case .walk: "figure.hiking"
+            }
+        }
+    }
     private struct Catalogue: Decodable {
         let paper:Paper?
         struct Route: Decodable {
@@ -187,12 +212,14 @@ struct ParkAtlas: @unchecked Sendable {
         let version:Int, code:String, sha256:String
         let stops:[Stop], camps:[Camp], guides:[Route], names:[String], lines:[Trace]
         let landmarks:[Landmark]?
+        let landmarkTypes:[String:LandmarkType]?
         let coarse:Int, bounds:SIMD4<Double>, utm:SIMD3<Double>
         let ridges:ParkBlock, cells:[String:ParkBlock]
     }
     let code: String
     let stops:[Stop], camps:[Camp], guides:[Guide], lines:[Line]
     let landmarks:[Landmark]
+    let landmarkTypes:[String:LandmarkType]
     let bounds:SIMD4<Double>, utm:SIMD3<Double>
     let outline:CGPath, extent:CGRect, relief:CGImage
     let backdrop:(image:CGImage,frame:CGRect)?
@@ -323,6 +350,11 @@ struct ParkAtlas: @unchecked Sendable {
         }
         self.content = content; self.code = d.code; stops = d.stops; camps = d.camps
         landmarks = d.landmarks ?? []
+        landmarkTypes = d.landmarkTypes ?? [:]
+        if district?.isPassage == true || d.landmarkTypes != nil {
+            guard landmarkTypes.count==landmarks.count,
+                  Set(landmarks.map(\.name))==Set(landmarkTypes.keys) else {throw error}
+        }
         bounds = d.bounds; utm = d.utm
         var byCamp = [String:[Int]]()
         for (i,camp) in d.camps.enumerated() { byCamp[camp.camp,default:[]].append(i) }
@@ -353,8 +385,9 @@ struct ParkAtlas: @unchecked Sendable {
             // of the campground. Validate that shortcut separately.
             let limit:Double = switch code {
             case "HOGB": 3800
+            case "DIAB": 1600 // Thunder Knob from Colonial Creek
             case "AMPH","BURR": 1200
-            default: district?.isCalifornia == true ? 1500 : 600
+            default: district?.isCalifornia == true || district?.isPassage == true ? 1500 : 600
             }
             return district?.hasWalkingStarts == true && walk.heading.isFinite &&
                 path.contains(CGPoint(x:walk.x,y:walk.z),using:.evenOdd) && simd_distance(walk.point,stop.point)<limit

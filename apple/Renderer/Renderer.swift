@@ -338,7 +338,7 @@ final class Renderer {
                 }
                 habitat = try pattern(assets.content.load(cover), code+" • Land cover", size: Int(district.bounds.z)/16, rows: Int(district.bounds.w)/16)
                 canopy = try pattern(assets.content.load(desert), code+" • Scrub and grasses", size: 512)
-                if district.isArizona || district.isCalifornia || district.isUtahPlateau {
+                if district.isArizona || district.isCalifornia || district.isPassage || district.isUtahPlateau {
                     guard let light = $0.manifest.geometry["flanks"] else {
                         throw ParkContentError.invalid("Missing wall light for "+code)
                     }
@@ -468,7 +468,7 @@ final class Renderer {
         let projection = camera.sight?.orthoWidth.map {
             // Fit the entire relief between the near and far planes, from
             // rim to riverbed or from the Coast Ranges to the Pacific.
-            studioProjection(width:$0,aspect:aspect,far:["GRCA","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR"].contains(ground.code) ? 3600 : 1000)
+            studioProjection(width:$0,aspect:aspect,far:["GRCA","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR","DIAB","DECP","EBEY"].contains(ground.code) ? 3600 : 1000)
         } ?? perspective(aspect:aspect,fov:fov)
         let clip = projection*view
         let sun = conditions.light(simd_length_squared(courseSun) > 0.2 ? normalize(courseSun) : normalize(V3(-0.87751,0.43048,0.21134)))
@@ -501,34 +501,40 @@ final class Renderer {
         return frame
     }
 
-    private func raceFrame(_ session: RaceSession, _ camera: Chase, aspect: Float, anchor: V3, seat: Int) -> Frame {
+    private func raceFrame(_ session: RaceSession, _ camera: Chase, aspect: Float, anchor: V3, seat: Int, ferry:FerryView?) -> Frame {
         let kart = session.karts[seat]
         let courseSun = conditions.light(self.courseSun)
         let hud = seat == 1 ? (session.secondHUD ?? session.hud) : session.hud
-        let cut = camera.finishShot ?? session.scenic
+        let cut = ferry.map { RaceScenic(eye:$0.eye,target:$0.target,fov:$0.fov) } ?? camera.finishShot ?? session.scenic
+        let column=ferry?.driver.columns.3
+        let position=column.map { V3($0.x,$0.y,$0.z) } ?? kart.position
         // Studio can project the original lap mesh onto its surveyed map.
         // All normal race views, including the finish, stay in perspective.
         let (eye,view,offset): (V3,Matrix,V3)
         if let sight = camera.sight, sight.orthoWidth != nil {
             (eye,view) = sight.view
-            offset = eye-kart.position
+            offset = eye-position
         } else {
-            (eye,view,offset) = cut.map { ($0.eye,lookAt($0.eye,$0.target),$0.eye-kart.position) } ?? camera.raceView(kart)
+            (eye,view,offset) = cut.map { ($0.eye,lookAt($0.eye,$0.target),$0.eye-position) } ?? camera.raceView(kart)
         }
         let standard: Float = 0.83 + min(0.095,Float(kart.speed)*0.002) + Float(hud.boost)*0.025 + min(0.33,max(0,1.34-aspect)*0.44)
         let fov = cut.map { $0.fov * .pi/180 } ?? (standard+(57 * Float.pi/180-standard)*camera.raceBlend)
         let clip = (camera.sight?.orthoWidth.map { studioProjection(width:$0,aspect:aspect) } ?? perspective(aspect:aspect,fov:fov))*view
         var f = Frame(viewProjection:clip,inverseViewProjection:clip.inverse,
                       sunView:sunlight(anchor,sun:courseSun,radius:91,staticRaceMapSize:shadows.width),
-                      closeView:sunlight(kart.position,sun:courseSun,radius:22),
+                      closeView:sunlight(position,sun:courseSun,radius:22),
                       model:matrix_identity_float4x4,eye:V4(eye,1),sun:V4(courseSun,0),
-                      kart:V4(kart.position,1),motion:.zero,
+                      kart:V4(position,1),motion:.zero,
                       leftRear:.zero,rightRear:.zero,leftFront:.zero,rightFront:.zero,
                       probeRect:probeRect,lens:V4(probeHeight,tan(fov/2),camera.distance,Float(kart.speed)))
         f.race = V4(courseData.x,courseData.y,Float(session.route.length),Float(session.raceTime))
         if session.route.isStage || ridge != nil {
-            f.eyeRemainder=V4(cut == nil ? offset-(eye-kart.position):.zero,1)
+            f.eyeRemainder=V4(cut == nil ? offset-(eye-position):.zero,1)
             f.bodyOffset=V4(-offset,1)
+        }
+        if let ferry {
+            f.lens.w=0
+            f.race.w=ferry.seconds
         }
         return f
     }
@@ -641,7 +647,7 @@ final class Renderer {
     func render(pose: PBPose, camera: Chase, ground: SkullRockGround, descriptor: MTLRenderPassDescriptor,
                 drawable: CAMetalDrawable? = nil, race: RaceSession? = nil, explore: ExploreSession? = nil,
                 seat: Int = 0, postcard: MTLTexture? = nil, pair:MTLCommandBuffer? = nil,
-                rivalLimit:Float = .infinity) throws -> MTLCommandBuffer? {
+                rivalLimit:Float = .infinity, ferry:FerryView? = nil) throws -> MTLCommandBuffer? {
         let eyeState = eyes[seat]
         // Each seat retains its own light grid. Switching to the other
         // driver's cached map during a recenter changes whole patches of shade.
@@ -683,14 +689,18 @@ final class Renderer {
             eyeState.film = try FilmTargets(device:device,width:color.width,height:color.height,samples:samples)
         }
         guard let film = eyeState.film else { throw ParkContentError.invalid("Offscreen surfaces") }
-        // All landscape casters are static. Reuse their high-resolution map across frames.
-        let pos = race?.karts[seat].position ?? pose.position
-        let model = race?.karts[seat].model ?? pose.model
+        // The ferry is the one moving landscape caster. Render it into
+        // reflections and refresh its shadow as it leaves the pier.
+        let wasSailing=ridge?.vesselPose != nil
+        ridge?.vesselPose=ferry?.vessel
+        let model = ferry?.driver ?? race?.karts[seat].model ?? pose.model
+        let pos = ferry.map { V3($0.driver.columns.3.x,$0.driver.columns.3.y,$0.driver.columns.3.z) }
+                  ?? race?.karts[seat].position ?? pose.position
         let focus = camera.sight?.shadowCenter ?? pos
-        let refresh = (sunAnchor.map { simd_distance($0,focus) > 14 } ?? true)
+        let refresh = ferry != nil || wasSailing || (sunAnchor.map { simd_distance($0,focus) > 14 } ?? true)
         let anchor = refresh ? focus : (sunAnchor ?? focus)
         let aspect = Float(color.width)/Float(color.height)
-        var f = race.map { raceFrame($0,camera,aspect:aspect,anchor:anchor,seat:seat) }
+        var f = race.map { raceFrame($0,camera,aspect:aspect,anchor:anchor,seat:seat,ferry:ferry) }
             ?? uniforms(pose:pose,camera:camera,ground:ground,aspect:aspect,anchor:anchor)
         if let district=ground.district { f.race.x = district.material }
         if let walkIndex { f.race = V4(Float(walkIndex+1),1,0,Float(pose.ticks)/120) }
@@ -698,7 +708,7 @@ final class Renderer {
         let seconds = race.map { $0.raceTime } ?? Double(pose.ticks)/120
         // In multisampled passes clock.w enables fractional foliage coverage. A
         // single-sample fallback must still discard transparent pixels.
-        f.clock = V4(Float(seconds+finishTime),Float(conditions.time),Float(conditions.phenomenon),samples > 1 ? 1:0)
+        f.clock = V4(ferry?.seconds ?? Float(seconds+finishTime),Float(conditions.time),Float(conditions.phenomenon),samples > 1 ? 1:0)
         if seat == 0 {
             let surface = race == nil && !studio ? Int(ground.surface(x:pose.x,z:pose.z)) : -1
             try acting.encode(command:command,pose:pose,race:race,coat:self.coat,secondCoat:secondCoat,
@@ -713,7 +723,7 @@ final class Renderer {
         }
         var snapshot = f
         snapshot.model = model
-        if let prior = eyeState.previous, let tick = previousTick, pose.ticks >= tick, pose.ticks-tick <= 16,
+        if ferry == nil, !wasSailing, let prior = eyeState.previous, let tick = previousTick, pose.ticks >= tick, pose.ticks-tick <= 16,
            simd_length(prior.eye-f.eye) < (race == nil ? 1.35:5.0), abs(prior.lens.z-f.lens.z)<0.45,
            (race == nil && f.race.x >= 0 || dot(direction(prior.viewProjection),direction(f.viewProjection))>0.85) {
             if f.eyeRemainder.w>0 && prior.eyeRemainder.w>0 {
@@ -741,7 +751,21 @@ final class Renderer {
         rider.bodyOffset=f.bodyOffset
         let eye = V3(f.eye.x,f.eye.y,f.eye.z)
         var rivals: [(GPUScene,Frame)] = []
-        if let race {
+        if let ferry, let race {
+            func park(_ car: inout Frame,_ model:Matrix) {
+                car.kart=model.columns.3
+                car.bodyOffset=model.columns.3-f.eye
+                car.bodyOffset.w=1
+                car.model=model
+                car.motion=V4(0,0,0,car.motion.w)
+            }
+            park(&rider,ferry.driver)
+            if let other=ferry.passenger,race.isSplit,let (mesh,wheels)=pack[race.karts[1].driver] {
+                var guest=driverFrame(f,kart:race.karts[1],hubs:wheels)
+                park(&guest,other)
+                rivals.append((mesh,guest))
+            }
+        } else if let race {
             // The next arm of the Fold can be 600 m ahead on the road
             // and only 175 m across the ravine. Cull in survey metres
             // before the per-seat frustum pass. Depth still tests each rim.
@@ -760,7 +784,7 @@ final class Renderer {
             let toPlayer = pos-eye
             let gap = V3(car.kart.x,car.kart.y,car.kart.z)-eye
             let along = dot(gap,toPlayer)/max(0.01,simd_length_squared(toPlayer))
-            if along < 0.84 && along > -0.32 && simd_length(gap-toPlayer*along) < 2.36 { return false }
+            if ferry == nil && along < 0.84 && along > -0.32 && simd_length(gap-toPlayer*along) < 2.36 { return false }
             let d = f.viewProjection * V4(car.kart.x,car.kart.y+1.15,car.kart.z,1)
             return d.w > -1.7 && abs(d.x) < d.w+5.5 && abs(d.y) < d.w+6.2
         }
@@ -806,7 +830,7 @@ final class Renderer {
         }
         var lake: MTLTexture?
         var waterPlane=SIMD2<Float>.zero
-        if let ridge, f.race.x == -6 || f.race.x == -10 || f.race.x == -13 {
+        if let ridge, f.race.x == -6 || f.race.x == -10 || f.race.x == -13 || f.race.x <= -24 {
             let k:Float=f.race.z>0 ? f.race.y:1
             let scale=Matrix(diagonal:V4(k,k,k,1))
             let localEye=eye/k
@@ -866,7 +890,16 @@ final class Renderer {
         // Analytic underbody occlusion supplements the directional shadow
         // in tree shade. One center and two in-plane axes per nearby kart.
         var footprint = [V4](repeating:.zero,count:25)
-        if let race {
+        if let ferry {
+            let cars=[ferry.driver]+(ferry.passenger.map { [$0] } ?? [])
+            footprint[0].x=Float(cars.count)
+            for (i,car) in cars.enumerated() {
+                let side=normalize(SIMD2(car.columns.0.x,car.columns.0.z))
+                footprint[i*2+1]=car.columns.3
+                footprint[i*2+1].w=0
+                footprint[i*2+2]=V4(side.x,side.y,-side.y,side.x)
+            }
+        } else if let race {
             var n = 0
             let shadowReach:Float = race.route.code == "BURR" ? 560 * Float(race.route.scale):45
             for kart in race.karts where kart.visible && kart.pose.lift < 1.65 &&
@@ -889,11 +922,15 @@ final class Renderer {
             // Desert ground uses the kart axes to project contact under
             // each wheel. Keep survey-only views free of an invisible car.
             var groundFrame=f
+            if let ferry {
+                groundFrame.model=ferry.vessel
+                groundFrame.motion=V4(0,0,ferry.speed,-1)
+            }
             if ridge != nil {
                 pass.setFragmentTexture(lake ?? stone,index:13)
                 if lake != nil {
                     groundFrame.bodyOffset.w = -1
-                    if f.race.x == -13 {
+                    if f.race.x == -13 || f.race.x <= -24 {
                         groundFrame.bodyOffset.x = waterPlane.x
                         groundFrame.bodyOffset.y = waterPlane.y
                     }
@@ -937,7 +974,7 @@ final class Renderer {
         pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
         if !camera.hideKart { maple.draw(pass,&rider,clip:f.viewProjection,glass:true) }
         if let race {
-            road?.drawItems(pass,race:race,eye:eye,seat:seat)
+            if ferry == nil { road?.drawItems(pass,race:race,eye:eye,seat:seat) }
         } else if !camera.hideKart && conditions.phenomenon == 0 { dust.draw(pass,pose:pose,hubs:hubs,ground:ground) }
         if conditions.phenomenon != 0 {
             pass.setVertexBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)

@@ -1,4 +1,4 @@
-# Park data coverage · Mac 0.15.0
+# Park data coverage · Mac 0.16.0
 
 ## Districts in this build
 
@@ -34,6 +34,13 @@ These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.jso
 | Valley of the Gods | VALL | 17 | 4 | 71,497 | 30.03 | 14.78 |
 | Moki Dugway | MOKI | 17 | 4 | 70,520 | 29.62 | 5.14 |
 | Natural Bridges National Monument | NABR | 17 | 4 | 69,074 | 29.01 | 9.10 |
+| Diablo Lake · Ross Lake NRA | DIAB | 17 | 4 | 50,540 | 21.22 | 7.14 |
+| Deception Pass State Park | DECP | 17 | 4 | 40,959 | 17.20 | 6.37 |
+| Ebey’s Landing National Historical Reserve | EBEY | 17 | 4 | 45,574 | 19.14 | 6.89 per lap |
+
+## Pacific Passage
+
+See the [Washington source register](../geography/fieldwork/pacific-passage/README.md) and [game measurements](../bible/measurements/passage-lines.json). Three new 16 km squares each contain 13 free starts and four guided drives. Fifteen of those free starts have a separate walking position. The dam and the two island spans have independent deck heights over the water. Wide mountain views use a 32 m grid with 1/8 m vertical steps. Check the fit with [the field verifier](../web/gpu/parks/pacific_passage/verify.py). The [ferry](World/Passage.swift) belongs to the final passage from EBEY to the original Olympic map. It takes no time from either player’s record.
 
 ## Canyon Country
 

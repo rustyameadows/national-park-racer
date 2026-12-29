@@ -512,6 +512,7 @@ import simd
                     if [ "AMBO":11,"KELS":5,"ARTD":6,"SHEN":0,"ABBT":0,"LINN":0,"SMKY":1,"AKAK":0,"HILO":0,"HAVO":0,"COCR":8,
                          "BOQU":4,"CHIS":1,"ROSS":3,"ELEN":1,"WACA":7,"BONI":3,"WUPA":7,"GRCA":10,
                          "AMPH":1,"HOGB":0,"LCYN":8,"BURR":0,
+                         "DIAB":0,"DECP":0,"EBEY":0,
                          "GOOS":0,"VALL":0,"MOKI":0,"NABR":11,
                          "BALD":8,"MEND":0,"PSUR":4,"LEOC":2 ][atlas.code] == i {
                         let goal=Freestyle.goals(for:atlas.code)[i]

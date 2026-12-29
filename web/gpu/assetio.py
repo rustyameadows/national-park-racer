@@ -25,7 +25,11 @@ ARIZONA = [key+'-ridge' for key in ('WACA','BONI','WUPA','GRCA')]
 CALIFORNIA = [key+'-ridge' for key in ('BALD','MEND','PSUR','LEOC')]
 STAIRCASE = [key+'-ridge' for key in ('AMPH','HOGB','LCYN','BURR')]
 CANYON_COUNTRY = [key+'-ridge' for key in ('GOOS','VALL','MOKI','NABR')]
-RIDGE = MOUNTAINS + ISLANDS + BIG_BEND + ARIZONA + CALIFORNIA + STAIRCASE + CANYON_COUNTRY
+PACIFIC_PASSAGE = [key+'-ridge' for key in ('DIAB','DECP','EBEY')]
+RIDGE_GROUPS = (MOUNTAINS, ISLANDS, BIG_BEND, ARIZONA, CALIFORNIA, STAIRCASE, CANYON_COUNTRY, PACIFIC_PASSAGE)
+RIDGE = [tag for group in RIDGE_GROUPS for tag in group]
+if len(RIDGE) != len(set(RIDGE)):
+    raise ValueError('A regional catalogue belongs to more than one road trip')
 TAGS = ['cast', 'textures', *PARKS, *STAGES, *RIDGE, 'JOTR-skull'] + [
     code + '-' + suffix for code in [*EXPLORE,'VOGS',*STAGES] for suffix in ('walk', 'region', 'stands', 'kit')]
 AUX = ['gauge'] + [p+'play' for p in PARKS+STAGES] + [

@@ -43,7 +43,10 @@ struct ExploreStop: Sendable {
         .init(code:"GOOS",title:"San Juan Rim",park:"Goosenecks State Park",note:"San Juan overlook, the east rim and the road to camp"),
         .init(code:"VALL",title:"Valley of the Gods",park:"Bears Ears National Monument",note:"Seven Sailors, Castle Butte and the view up to Moki Dugway"),
         .init(code:"MOKI",title:"Moki Dugway",park:"Cedar Mesa · Utah 261",note:"The switchbacks, Muley Point and the view back to the valley"),
-        .init(code:"NABR",title:"Bridge View Drive",park:"Natural Bridges National Monument",note:"Sipapu, Kachina and the walk under Owachomo Bridge")
+        .init(code:"NABR",title:"Bridge View Drive",park:"Natural Bridges National Monument",note:"Sipapu, Kachina and the walk under Owachomo Bridge"),
+        .init(code:"DIAB",title:"Diablo Lake",park:"Ross Lake National Recreation Area",note:"Thunder Arm, Colonial Creek and the overlook"),
+        .init(code:"DECP",title:"Deception Pass",park:"Deception Pass State Park",note:"Two bridges, Bowman Bay and West Beach"),
+        .init(code:"EBEY",title:"Ebey’s Landing",park:"Ebey’s Landing National Historical Reserve",note:"Prairie roads, bluff walks and the ferry landing")
     ]
 }
 
@@ -281,6 +284,9 @@ struct FieldJournal: Codable, Equatable {
         case "CHIS": "Chisos Basin"
         case "ROSS": "Sotol Vista"
         case "ELEN": "Santa Elena trailhead"
+        case "DIAB": "Thunder Knob"
+        case "DECP": "Cranberry Lake road"
+        case "EBEY": "Coupeville"
         case "GOOS": "Rim entrance"
         case "VALL": "East entrance"
         case "MOKI": "The foot"
@@ -337,6 +343,9 @@ struct FieldJournal: Codable, Equatable {
         case "MEND": first=[3,0,7]; patches=["Goat Island","Coast wind","Little Lake"]
         case "PSUR": first=[2,1,9]; patches=["Bixby Creek","Sea bend","Hurricane Point"]
         case "LEOC": first=[0,4,8]; patches=["Sequit Canyon","Coast road","Camp light"]
+        case "DIAB": first=[2,0,7]; patches=["Ridge frame","Thunder Knob","Launch bell"]
+        case "DECP": first=[3,6,1]; patches=["Lake blue","Bay glass","Twin spans"]
+        case "EBEY": first=[0,4,2]; patches=["Field hat","Tide line","Bluff light"]
         case "GOOS": first=[7,3,1]; patches=["Double bend","Raven","Blue enamel"]
         case "VALL": first=[3,0,6]; patches=["Seven sails","Red bow","Compass rose"]
         case "MOKI": first=[5,7,3]; patches=["Rattle","Switchback","Long view"]
@@ -1998,6 +2007,84 @@ extension ExploreSession {
                 clue:"Look along the North Beach road beside the walking start.",
                 thanks:"He says he was saving my spot.",patch:"Bear on the beach"),
         ],
+        "DIAB":[
+            RangerCase(site:0,kind:2,place:"Pyramid Peak",icon:"camera.fill",
+                title:"The last square",visitor:"Mara Feld",
+                letter:"There’s one picture left on the roll. I put my red camera down to see if the two peaks would fit inside my hands.",
+                clue:"At Pyramid Peak, check both sides of the shelf road where it turns south.",
+                thanks:"My son gets the last picture. He wants the whole mountain upside down.",patch:"Ridge frame"),
+            RangerCase(site:1,kind:0,place:"Thunder Knob",icon:"sun.max.fill",
+                title:"The short walk back",visitor:"Lou Chen",
+                letter:"Halfway up Thunder Knob my ears got cold. The hat with my fishing flies stuck in it never made it out of the car park.",
+                clue:"Go to the Thunder Knob trailhead and look along the road before the trail starts.",
+                thanks:"All three flies still there. The blue one’s my lucky one.",patch:"Thunder Knob"),
+            RangerCase(site:2,kind:7,place:"Colonial Creek",icon:"book.closed.fill",
+                title:"Listen for the bell",visitor:"Ike Brooks",
+                letter:"I was drawing the boats at Colonial Creek when my sister rang her bike bell. I ran to meet her with the pencil still in my hand.",
+                clue:"Search the campsite road at Colonial Creek, before the walk down to the water.",
+                thanks:"I filled in the last canoe and drew her ringing the bell.",patch:"Launch bell"),
+            RangerCase(site:3,kind:5,place:"The climb",icon:"cup.and.saucer.fill",
+                title:"Too hot to hold",visitor:"Nina Rao",
+                letter:"We stopped between the trees on the long climb. I set my mug on the roof to cool. It never made it to the overlook.",
+                clue:"Start at The climb. Check the shoulders on the uphill side of Thunder Arm.",
+                thanks:"One dent right where my thumb goes. Fits better now.",patch:"Enamel rim"),
+            RangerCase(site:4,kind:3,place:"Diablo Lake Overlook",icon:"binoculars.fill",
+                title:"Two pairs of eyes",visitor:"Ray Meyer",
+                letter:"Dad let me try his binoculars at the overlook. I could see a speck of a boat turn into two people in a canoe.",
+                clue:"Check the Diablo Lake Overlook parking loop, back from the path to the rock shelf.",
+                thanks:"Dad says I’m on boat watch for the rest of the trip.",patch:"Canoe watch")],
+        "DECP":[
+            RangerCase(site:0,kind:3,place:"Pass Lake",icon:"binoculars.fill",
+                title:"One more circle",visitor:"Jo Payne",
+                letter:"A bird kept making slow circles over Pass Lake. I ran back for the bird book and left my binoculars in the grass.",
+                clue:"Look beside the bend in the road at Pass Lake, on Fidalgo Island.",
+                thanks:"An osprey. There’s a little tick by its name now.",patch:"Lake blue"),
+            RangerCase(site:1,kind:6,place:"Bowman Bay",icon:"safari.fill",
+                title:"Wrong way round",visitor:"Alma Nye",
+                letter:"I was teaching my niece to find north by Bowman Bay. She got it right and I lost the compass while folding the map.",
+                clue:"Look along the lane at Bowman Bay before the footpath to the launch.",
+                thanks:"She’s put the compass on a string for me.",patch:"Bay glass"),
+            RangerCase(site:2,kind:1,place:"The long span",icon:"drop.fill",
+                title:"One for each bridge",visitor:"Bo Turner",
+                letter:"We take a sip at each end of a bridge. I tightened the cap on the Whidbey end and rode away without the bottle.",
+                clue:"At The long span, search the Whidbey end of the crossing where the road bends inland.",
+                thanks:"That’s the last time the canteen rides loose.",patch:"Twin spans"),
+            RangerCase(site:3,kind:11,place:"North Beach",icon:"teddybear.fill",
+                title:"Captain of the beach",visitor:"June Hall",
+                letter:"Our bear wanted to see the underside of the bridge. He likes the view from North Beach so much he stayed behind.",
+                clue:"Start at North Beach. Search near the road where we left the kart to walk down.",
+                thanks:"He’s back in the front seat, giving directions again.",patch:"Beach captain"),
+            RangerCase(site:4,kind:9,place:"West Beach",icon:"snowflake",
+                title:"Wind from the west",visitor:"Eli Vega",
+                letter:"We were comparing the waves on Cranberry Lake with the waves across the road. A gust lifted my wool cap right off.",
+                clue:"Go to West Beach. Check the parking lane between the lake and the strait.",
+                thanks:"I’ll pull it down over both ears this time.",patch:"West wind")],
+        "EBEY":[
+            RangerCase(site:0,kind:0,place:"Hill Road",icon:"sun.max.fill",
+                title:"Rows and rows",visitor:"Louise Dale",
+                letter:"I put my hat on the fence side of the kart at Hill Road. We got to counting the rows across the prairie and forgot it.",
+                clue:"Follow Hill Road west. Look by the roadside before the drop toward the bluff.",
+                thanks:"A straw brim makes a great shade for counting clouds too.",patch:"Field hat"),
+            RangerCase(site:1,kind:4,place:"Ebey’s Landing",icon:"backpack.fill",
+                title:"Dry for once",visitor:"Cal Ho",
+                letter:"It stopped raining just as we got to Ebey’s Landing. I took off my pack to get the towel and left the whole thing beside the road.",
+                clue:"Check the road at Ebey’s Landing where it reaches the beach, before the tight turn.",
+                thanks:"The towel’s still dry. I owe you one.",patch:"Tide line"),
+            RangerCase(site:2,kind:2,place:"Back to the fields",icon:"camera.fill",
+                title:"Looking behind us",visitor:"Wes Bell",
+                letter:"The best picture on the drive up was behind us. I stopped to look back at the bluff and left my camera on the bank.",
+                clue:"Start at Back to the fields. Follow the road a few paces each way above the beach turn.",
+                thanks:"The last frame has the whole beach in it.",patch:"Bluff light"),
+            RangerCase(site:3,kind:10,place:"Cook Road",icon:"takeoutbag.and.cup.and.straw.fill",
+                title:"Lunch in two parts",visitor:"Mae Allen",
+                letter:"We split a sandwich on Cook Road and saved the other half for the ferry. Now we’re missing the tin with the second half.",
+                clue:"Check the grassy edges of Cook Road where the lane looks across the fields.",
+                thanks:"We got our lunch back just in time for the boat.",patch:"Picnic stop"),
+            RangerCase(site:4,kind:7,place:"Admiralty Head",icon:"book.closed.fill",
+                title:"Count the windows",visitor:"Sam Ng",
+                letter:"I filled a whole page with little lighthouse windows. When we got back to the car park I set the book down to tie my shoe.",
+                clue:"Search the road at Admiralty Head where the walk to the lighthouse begins.",
+                thanks:"There’s room on the next page for the view from the ferry.",patch:"Lantern room")],
         "GOOS":[
             RangerCase(site:0,kind:7,place:"Far point",icon:"book.closed.fill",
                 title:"Both sides of the river",visitor:"Tess Lin",

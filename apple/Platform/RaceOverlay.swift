@@ -406,10 +406,12 @@ struct RaceOverlay: View {
                                      "SUCR":"Sunset Crater","GRCA":"South Rim",
                                      "MEND":"Mendocino","PSUR":"Point Sur","LEOC":"Leo Carrillo",
                                   "HOGB":"The Hogback","LCYN":"Long Canyon","BURR":"Burr Trail",
-                                  "GOOS":"San Juan Rim","VALL":"Valley of the Gods","MOKI":"Moki Dugway","NABR":"Bridge View Drive"]
+                                  "GOOS":"San Juan Rim","VALL":"Valley of the Gods","MOKI":"Moki Dugway","NABR":"Bridge View Drive",
+                                  "DIAB":"Diablo Lake","DECP":"Deception Pass","EBEY":"Ebey’s Landing"]
                         let destination=short[c.code] ?? c.title
                         // Leave the entire stop name visible in the five-button solo row.
-                        action(index,"Next · "+destination,"arrow.right")
+                        let sail=state.isCrossing(to:next)
+                        action(index,(sail ? "Ferry · ":"Next · ")+destination,sail ? "ferry.fill":"arrow.right")
                             .frame(minWidth:actions.count>4 && destination.count>12 ? 254:0)
                     case .explore: action(index,"Explore here","map.fill")
                     }

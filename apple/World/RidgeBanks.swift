@@ -11,6 +11,7 @@ extension RidgeGround {
     struct Banks: Sendable {
         private let density:Double
         let pacific,hasOpenings:Bool
+        private let tide:Double?
         private let vertices, indices: Data
         private let cells: [Int:[Int32]]
         // Nearby river surfaces in 184 m squares. This uses the same faces
@@ -26,9 +27,13 @@ extension RidgeGround {
         init(_ content: ParkContent, _ manifest: Manifest, ground:Area) throws {
             let waters=["BALD","MEND","PSUR","LEOC"].contains(manifest.code)
             let plateau=DesertDistrict.find(manifest.code)?.isUtahPlateau == true
+            let passage=DesertDistrict.find(manifest.code)?.isPassage == true
+            // Salt water in the Washington districts is 1.38 m in
+            // their local datum. Each inland lake has its own level.
+            tide=passage && manifest.code != "DIAB" ? 1.38 : nil
             hasOpenings=waters || plateau
-            let permitted:Set<Int> = plateau ? [7,18,33,42] : waters ? [18,42] : [7,30,32,33]
-            let factor=waters || plateau ? 0.25:1.0
+            let permitted:Set<Int> = passage ? [7] : plateau ? [7,18,33,42] : waters ? [18,42] : [7,30,32,33]
+            let factor=passage ? 0.03125 : waters || plateau ? 0.25:1.0
             density=factor
             pacific=waters
             let error=ParkContentError.invalid("Water and banks for "+manifest.code)
@@ -64,7 +69,7 @@ extension RidgeGround {
                                 low=simd_min(p,low)
                                 high=simd_max(p,high)
                             }
-                            guard (high-low).max()<32 else { throw error }
+                            guard (high-low).max() < (passage ? 513:32) else { throw error }
                             if material==42 {
                                 // One exposed vertex per four metres is enough for
                                 // the mix. The skirts below dry land stay silent.
@@ -107,8 +112,8 @@ extension RidgeGround {
         }
 
         func surface(_ p: Point,above bed: Double) -> (height: Double, kind: UInt8)? {
-            var h=bed
-            var kind: UInt8=0
+            var h=max(tide ?? -.infinity,bed)
+            var kind: UInt8=h>bed ? 80:0
             intersections(p) { y,material in
                 guard material != 18, y>h else { return }
                 h=y

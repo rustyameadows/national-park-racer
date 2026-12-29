@@ -144,17 +144,23 @@
         {
           "id": "diablo-lake",
           "name": "Diablo Lake, North Cascades",
-          "caption": {"place": "Ross Lake National Recreation Area · Washington", "compact": "Ross Lake NRA · WA", "title": "Diablo Lake", "x": 375, "y": 68, "width": 354}
+          "caption": {"place": "Ross Lake National Recreation Area · Washington", "compact": "Ross Lake NRA · WA", "title": "Diablo Lake", "x": 375, "y": 68, "width": 354},
+          "race": "DIAB",
+          "explore": "DIAB"
         },
         {
           "id": "deception-pass",
           "name": "Deception Pass",
-          "caption": {"place": "Deception Pass State Park · Washington", "compact": "Deception Pass SP · WA", "title": "Deception Pass", "x": 39, "y": 173, "width": 295}
+          "caption": {"place": "Deception Pass State Park · Washington", "compact": "Deception Pass SP · WA", "title": "Deception Pass", "x": 39, "y": 173, "width": 295},
+          "race": "DECP",
+          "explore": "DECP"
         },
         {
           "id": "ebeys-landing",
           "name": "Ebey’s Landing",
-          "caption": {"place": "Ebey’s Landing National Historical Reserve · Washington", "compact": "Ebey’s Landing Reserve · WA", "title": "Ebey’s Landing", "x": 374, "y": 258, "width": 362}
+          "caption": {"place": "Ebey’s Landing National Historical Reserve · Washington", "compact": "Ebey’s Landing Reserve · WA", "title": "Ebey’s Landing", "x": 374, "y": 258, "width": 362},
+          "race": "EBEY",
+          "explore": "EBEY"
         },
         {
           "id": "olympic",

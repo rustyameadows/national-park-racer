@@ -1,0 +1,528 @@
+{
+  "dia31": {
+    "file": "diaus-road31.json",
+    "bytes": 24385,
+    "sha256": "50a0e851abd3f3b3ebc717a26b7e1ca026be543bd220c7e95ce435d0f7e6cbb1",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/31/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 31",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      37020323,
+      37020324,
+      37020325,
+      37020328,
+      37020332,
+      37020334,
+      37020336,
+      37020337
+    ]
+  },
+  "dia32": {
+    "file": "diaus-road32.json",
+    "bytes": 72125,
+    "sha256": "1eee926b54653d5e0ef4a5e371e9dfe750d242c2f74fc20aee83ba80acb5461d",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 32",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      37020235,
+      37020236,
+      37020237,
+      37020238,
+      37020239,
+      37020240,
+      37020241,
+      37020242,
+      37020243,
+      37020244,
+      37020245,
+      37020246,
+      37020247,
+      37020248,
+      37020267,
+      37020322,
+      37020326,
+      37020327,
+      37020329,
+      37020330,
+      37020331,
+      37020333
+    ]
+  },
+  "dia37": {
+    "file": "diaus-road37.json",
+    "bytes": 319168,
+    "sha256": "4aeca41d0f4790cc8fe03c71eaca465bbc63347093ab40b8bc477386b19a7684",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 37",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      2796327,
+      2796468,
+      2796479,
+      2796591,
+      2796594,
+      2796599,
+      2796623,
+      2801133,
+      2801135,
+      2801139
+    ]
+  },
+  "pas31": {
+    "file": "pasus-road31.json",
+    "bytes": 39887,
+    "sha256": "3f63921ec5d8e8adb9727c154b9f949ab30dbc262e2af7078573d5925da193fc",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/31/query?geometry=-122.708%2C48.365%2C-122.562%2C48.446&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 31",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      1191266,
+      5711629,
+      6544926,
+      7182815,
+      13312097,
+      13439476,
+      13566884,
+      14716241,
+      14776731,
+      14843740,
+      15993591,
+      19068239,
+      20862665,
+      22271452,
+      26944740
+    ]
+  },
+  "pas32": {
+    "file": "pasus-road32.json",
+    "bytes": 695117,
+    "sha256": "d239cd28d4c6399289530c896308ba307f6412a005495cccc5b4d0fb602b6e7d",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=-122.708%2C48.365%2C-122.562%2C48.446&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 32",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      555921,
+      1446208,
+      3355151,
+      4246284,
+      4373780,
+      7565905,
+      10502179,
+      14333431,
+      20923566,
+      22271850,
+      25603509,
+      26756752,
+      28038202,
+      28296284,
+      28553296,
+      29000128,
+      29196127,
+      30800447,
+      32672504
+    ]
+  },
+  "pas37": {
+    "file": "pasus-road37.json",
+    "bytes": 632308,
+    "sha256": "6ec5e940469671496484bc35c9fd078a690475a76f637a5c1549e67af4565782",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-122.708%2C48.365%2C-122.562%2C48.446&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 37",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      2862773,
+      2862775,
+      2862776,
+      2862778,
+      2862779,
+      2862780,
+      2862781,
+      2862782,
+      2862783,
+      2862784,
+      2862785,
+      2862827,
+      2865108,
+      2865109,
+      2865110,
+      2865111,
+      2865116,
+      2865117,
+      2865118,
+      2865121,
+      2865131,
+      2865132,
+      2879933,
+      2879948,
+      2879971,
+      2879978
+    ]
+  },
+  "pra32": {
+    "file": "praus-road32.json",
+    "bytes": 2131553,
+    "sha256": "195cedf1904053ca42acb91566146e49de1b4ab0c9e76c997484a0ce629aebc6",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=-122.777%2C48.130%2C-122.597%2C48.249&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 32",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      37019377,
+      37019379,
+      37019380,
+      37019385,
+      37019386,
+      37019398,
+      37019430,
+      37019437,
+      37019439,
+      37019451,
+      37019471,
+      37019488,
+      37019505,
+      37019521,
+      37019525,
+      37019526,
+      37019527,
+      37019528,
+      37019529,
+      37019533,
+      37019540,
+      37019541,
+      37019569
+    ]
+  },
+  "pra37": {
+    "file": "praus-road37.json",
+    "bytes": 271744,
+    "sha256": "9c57b601d72bbc45bd14bfb639d78b1a24cc1b4607f2da96a8590247c27366a4",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-122.777%2C48.130%2C-122.597%2C48.249&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 37",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      2795300,
+      2795303,
+      2795304,
+      2795306,
+      2795390,
+      2879655,
+      2879662,
+      2879666,
+      2879667,
+      2879670,
+      2879671,
+      2879675,
+      2879678,
+      2879683,
+      2879687,
+      2879688
+    ]
+  },
+  "pra34": {
+    "file": "praus-road34.json",
+    "bytes": 2824,
+    "sha256": "222e2f89820ae95b4bf62718f22fad715d2c18631431932a455c2f5591d2d073",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/34/query?geometry=-122.777%2C48.130%2C-122.597%2C48.249&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 34",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      25943784,
+      37019345
+    ]
+  },
+  "hoh37": {
+    "file": "hohus-road37.json",
+    "bytes": 34831,
+    "sha256": "60ff49c720b3eeeb51fe15845291d153c44511337ec86f72a2baf587f87654d6",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-123.98%2C47.84%2C-123.9%2C47.9&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 37",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      2795585,
+      2795669,
+      2795730,
+      2795731,
+      2795732,
+      2795733,
+      2795734,
+      2795735,
+      2795736,
+      2800745,
+      2800746
+    ]
+  },
+  "hoh32": {
+    "file": "hohus-road32.json",
+    "bytes": 37558,
+    "sha256": "1164c39682e9e5e4b936d97bd2ac499b0e2f42ac6f86d7f49404851b937462b2",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=-123.98%2C47.84%2C-123.9%2C47.9&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS The National Map · Transportation layer 32",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      37048878,
+      37048883,
+      37048886,
+      37048888,
+      37048891
+    ]
+  },
+  "diagnis": {
+    "file": "diagnis",
+    "bytes": 2663,
+    "sha256": "3d5f88e8b2efbc88ef9ed1c22d5af3f7a542a452d0b8ae38a5adaaff263a41e6",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/5/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS Geographic Names Information System",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      45789,
+      116801,
+      150610,
+      235762
+    ]
+  },
+  "diagnis7": {
+    "file": "diagnis7",
+    "bytes": 1931,
+    "sha256": "62799084d0aa6f9dbdb44e94affa4f7d746694a030e6adaf02bdd6fc5cab90db",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/7/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS Geographic Names Information System",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      30482,
+      131681
+    ]
+  },
+  "diagnis6": {
+    "file": "diagnis6",
+    "bytes": 7319,
+    "sha256": "159a6961968a786d6d478ebf52c55e4eb3d7f6191eefca13a6c4c723363a1ad9",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/6/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS Geographic Names Information System",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      56031,
+      56032,
+      79991
+    ]
+  },
+  "pasgnis": {
+    "file": "pasgnis",
+    "bytes": 11128,
+    "sha256": "96cb042ca182071a693d032b52fefcc4786770c0a87c3e6c2d2e3b3c98bfddf6",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/5/query?geometry=-122.708%2C48.365%2C-122.562%2C48.446&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS Geographic Names Information System",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      45802,
+      45812,
+      117437,
+      157879,
+      195538,
+      235735
+    ]
+  },
+  "pasgnis7": {
+    "file": "pasgnis7",
+    "bytes": 5920,
+    "sha256": "5feffb218a0a3381b899d4a39911257d356af78cf8bfc17678896f05878592cb",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/7/query?geometry=-122.708%2C48.365%2C-122.562%2C48.446&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS Geographic Names Information System",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      21824,
+      71910,
+      93304
+    ]
+  },
+  "pragnis": {
+    "file": "pragnis",
+    "bytes": 4492,
+    "sha256": "20e63f2289dd82475745f43caab4f24ff0ad4a280e7393176337aa889b1754e2",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/5/query?geometry=-122.777%2C48.130%2C-122.597%2C48.249&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS Geographic Names Information System",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      25661,
+      209270,
+      210309
+    ]
+  },
+  "pragnis7": {
+    "file": "pragnis7",
+    "bytes": 2858,
+    "sha256": "9b6a97283cd241fb4388bb060d4c067bf16a43d69bd60be13ca3f72df749a1b0",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/7/query?geometry=-122.777%2C48.130%2C-122.597%2C48.249&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS Geographic Names Information System",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      93990
+    ]
+  },
+  "hohgnis6": {
+    "file": "hohgnis6",
+    "bytes": 1134,
+    "sha256": "bd84a13b7f8dc2fe4039c0bea3ed1869e10ae8a0cf85aa5967aaadd0340c21ef",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/6/query?geometry=-123.98%2C47.84%2C-123.9%2C47.9&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS Geographic Names Information System",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      55990
+    ]
+  },
+  "diahyd12": {
+    "file": "diahyd12",
+    "bytes": 519798,
+    "sha256": "f9ca448fd125f4c29b66477fd8629c6fab6116acec5889c2d1a80e0320418f8b",
+    "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS National Hydrography Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      3211407,
+      3976089,
+      5420365,
+      6143595,
+      6505899,
+      6741726
+    ]
+  },
+  "diahyd9": {
+    "file": "diahyd9",
+    "bytes": 30732,
+    "sha256": "3c3d63c63560ec6bef4b93fc09145e2abb0f2ca9d7013a95fe8efc2af2fc59b5",
+    "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS National Hydrography Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      9137767
+    ]
+  },
+  "diahyd6": {
+    "file": "diahyd6",
+    "bytes": 368177,
+    "sha256": "0663ac557740ecd1b1640817b96791c52afe3d1e940edec3fae8fd1382835dfc",
+    "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS National Hydrography Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      12807955
+    ]
+  },
+  "paswater": {
+    "file": "paswater",
+    "bytes": 103082,
+    "sha256": "267f4dc99e68deb3256dfb5b07cfbf5395637f33e51f5313efd18e3ce888800c",
+    "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12/query?geometry=-122.708%2C48.365%2C-122.562%2C48.446&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=AREASQKM+%3C+60&outFields=%2A&f=geojson&maxAllowableOffset=8e-06",
+    "provider": "USGS National Hydrography Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      2883117,
+      3003805,
+      5053797
+    ]
+  },
+  "pashyd9": {
+    "file": "pashyd9",
+    "bytes": 7057515,
+    "sha256": "bc94b8f818622f81df3385fad6514d309c60e7e949d0159f92e577514b94c9d5",
+    "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9/query?geometry=-122.708%2C48.365%2C-122.562%2C48.446&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS National Hydrography Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      9075185,
+      9075205,
+      9136938,
+      9137944,
+      9137945
+    ]
+  },
+  "prahyd9": {
+    "file": "prahyd9",
+    "bytes": 7292610,
+    "sha256": "79ad012a4673a6729ebdae474ec71cdb02ec7ad7d6c9e5700c00ab6f83202984",
+    "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9/query?geometry=-122.777%2C48.130%2C-122.597%2C48.249&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS National Hydrography Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      9075172,
+      9075173,
+      9136938,
+      9137956
+    ]
+  },
+  "prawater": {
+    "file": "prawater",
+    "bytes": 47929,
+    "sha256": "701ffda41c62f68c6ee2f36b3a431b361c0edfe2f6887f14d1804f16911631be",
+    "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12/query?geometry=-122.777%2C48.130%2C-122.597%2C48.249&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=AREASQKM+%3C+60&outFields=%2A&f=geojson&maxAllowableOffset=8e-06",
+    "provider": "USGS National Hydrography Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      2287968
+    ]
+  },
+  "hohhyd9": {
+    "file": "hohhyd9",
+    "bytes": 1404319,
+    "sha256": "a2ed44b35f201d093203a9c35154dfde6296eadcb144e4fe0f07886a79cea7b9",
+    "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9/query?geometry=-123.98%2C47.84%2C-123.9%2C47.9&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "USGS National Hydrography Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+    "ids": [
+      185655
+    ]
+  },
+  "diaWSDOT": {
+    "file": "diawa-parallel1.json",
+    "bytes": 441040,
+    "sha256": "29b3fdc79532f79815147368aa4859cbd9e1ec2fe45c3c347b4b878d1fd606d4",
+    "url": "https://data.wsdot.wa.gov/arcgis/rest/services/Shared/WSDOTPublicRoads/MapServer/1/query?geometry=-121.166%2C48.636%2C-121.052%2C48.742&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "Washington State Department of Transportation · public roads",
+    "accessed": "2026-12-29",
+    "usage": "Comparison only. Raw state inventory omitted. Consult WSDOT data terms before reuse."
+  },
+  "pasWSDOT": {
+    "file": "paswa-parallel1.json",
+    "bytes": 441040,
+    "sha256": "29b3fdc79532f79815147368aa4859cbd9e1ec2fe45c3c347b4b878d1fd606d4",
+    "url": "https://data.wsdot.wa.gov/arcgis/rest/services/Shared/WSDOTPublicRoads/MapServer/1/query?geometry=-122.708%2C48.365%2C-122.562%2C48.446&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "Washington State Department of Transportation · public roads",
+    "accessed": "2026-12-29",
+    "usage": "Comparison only. Raw state inventory omitted. Consult WSDOT data terms before reuse."
+  },
+  "praWSDOT": {
+    "file": "prawa-parallel6.json",
+    "bytes": 301233,
+    "sha256": "d44365e7b058ce6d376ec67234ed01b53daf99c6880fdd867c8d2a92e5c9fe63",
+    "url": "https://data.wsdot.wa.gov/arcgis/rest/services/Shared/WSDOTPublicRoads/MapServer/6/query?geometry=-122.777%2C48.130%2C-122.597%2C48.249&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "provider": "Washington State Department of Transportation · public roads",
+    "accessed": "2026-12-29",
+    "usage": "Comparison only. Raw state inventory omitted. Consult WSDOT data terms before reuse."
+  }
+}

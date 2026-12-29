@@ -98,6 +98,7 @@ struct RoadRegion: Sendable {
               [.init(-102.91,29.191),.init(-103.30,29.27),.init(-103.46,29.212),.init(-103.61,29.165)])
     ]
     static let courses: [String:RoadLocation] = [
+        "DIAB":all[4].stops[0], "DECP":all[4].stops[1], "EBEY":all[4].stops[2],
         "JOTR":all[0].stops[0], "OLYM":all[4].stops[3], "YOSE":all[7].stops[2],
         "BRCA":all[3].stops[0], "GRSM":all[5].stops[3], "REDW":all[1].stops[0],
         "GOOS":all[2].stops[0], "VALL":all[2].stops[1], "MOKI":all[2].stops[2], "NABR":all[2].stops[3],
@@ -226,8 +227,12 @@ struct RoadRegion: Sendable {
             Pin(name:d.name,detail:d.park+"  ·  Utah",point:RoadRegion.all[2].stops[i],
                 race:d.courseCode,explore:d.code,route:2)
         }
+        let washington=DesertDistrict.passage.enumerated().map { i,d in
+            Pin(name:d.name,detail:d.park+"  ·  Washington",point:RoadRegion.all[4].stops[i],
+                race:d.courseCode,explore:d.code,route:4)
+        }
         let inland=areas+deserts+mountains+islands
-        pages=[trips,courses,inland+texas+arizona+pacific+staircase+country]
+        pages=[trips,courses,inland+texas+arizona+pacific+staircase+country+washington]
     }
     /// A new start and timing grid at each destination. The catalog owns
     /// the sequence and the link between existing laps and separate Explore districts.
@@ -383,7 +388,7 @@ struct RoadTripsView: View {
     private var art:Int {
         if let i=route ?? current.route { return i }
         let code=current.race ?? current.explore ?? ""
-        return ["GOOS":2,"VALL":2,"MOKI":2,"NABR":2,"VOGS":2,"JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"AMPH":3,"HOGB":3,"LCYN":3,"BURR":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
+        return ["DIAB":4,"DECP":4,"EBEY":4,"GOOS":2,"VALL":2,"MOKI":2,"NABR":2,"VOGS":2,"JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"AMPH":3,"HOGB":3,"LCYN":3,"BURR":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
                 "AKAK":6,"HILO":6,"HAVO":6,"COCR":6,"BOQU":9,"CHIS":9,"ROSS":9,"ELEN":9,
                 "WACA":8,"BONI":8,"WUPA":8,"GRCA":8,"REDW":1,"BALD":1,"MEND":1,"PSUR":1,"LEOC":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
     }

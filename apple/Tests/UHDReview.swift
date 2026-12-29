@@ -272,10 +272,11 @@ import ImageIO
         }
     }
 
-    static func checkStages(_ dir:URL, ridge:Bool=false, island:Bool=false, bend:Bool=false, canyon:Bool=false, california:Bool=false, staircase:Bool=false, mesa:Bool=false) throws {
+    static func checkStages(_ dir:URL, ridge:Bool=false, island:Bool=false, bend:Bool=false, canyon:Bool=false, california:Bool=false, staircase:Bool=false, mesa:Bool=false, passage:Bool=false) throws {
         var sections=[String](),split=[String]()
         let courses: [(String,Int)]
-        if mesa { courses = [("GOOS",8),("VALL",10),("MOKI",10),("NABR",10)] }
+        if passage { courses = [("DIAB",9),("DECP",11),("EBEY",8),("OLYM",8)] }
+        else if mesa { courses = [("GOOS",8),("VALL",10),("MOKI",10),("NABR",10)] }
         else if staircase { courses = [("BRCA",8),("HOGB",9),("LCYN",9),("BURR",9)] }
         else if california { courses = [("REDW",8),("MEND",8),("PSUR",10),("LEOC",11)] }
         else if canyon { courses = [("WACA",7),("SUCR",8),("WUPA",7),("GRCA",7)] }
@@ -296,12 +297,16 @@ import ImageIO
             if code=="HOGB" { sections+=["River","River-Drive","Crest","Crest-Drive"].map { code+"-"+$0 } }
             if code=="LCYN" { sections+=["Narrows","Narrows-Drive","Wingate","Wingate-Drive"].map { code+"-"+$0 } }
             if code=="BURR" { sections+=["Lip","Lip-Drive","Return","Return-Drive","Shelf","Shelf-Drive","Flag","Climb","Fold"].map { code+"-"+$0 } }
-            if let cuts=["GOOS":["Elbow","Overlook","Rim"],"VALL":["Castle","Wash","Shelf"],
+            if code=="DIAB" { sections += ["DIAB-Shelf","DIAB-Approach"] }
+            if code=="DECP" { sections.append("DECP-Island") }
+            if code=="EBEY" { sections.append("EBEY-Hill") }
+            if let cuts=["DIAB":["Dam","Arm","Overlook"],"DECP":["Canoe","Long","Lake"],
+                         "EBEY":["Farm","Bluff","Beach"],"GOOS":["Elbow","Overlook","Rim"],"VALL":["Castle","Wash","Shelf"],
                          "MOKI":["FirstTurn","Valley","Cap"],"NABR":["Sipapu","Kachina","Owachomo"]][code] {
                 sections+=cuts.flatMap { [code+"-"+$0,code+"-"+$0+"-Drive"] }
                 sections+=["Flag","Climb","Arrival"].map { code+"-"+$0 }
             }
-            let names = ["BRCA","ABBT","GRSM","AKAK","HILO","SUCR","REDW","MEND"].contains(code)
+            let names = ["EBEY","OLYM","BRCA","ABBT","GRSM","AKAK","HILO","SUCR","REDW","MEND"].contains(code)
                 ? ["Grid","Lap","FirstFinish","Flag","Finish"]:["Grid","Lead","Separated","FirstFinish","Results"]
             split += names.map { "Split-"+code+"-"+$0 }
         }
@@ -328,7 +333,8 @@ import ImageIO
                                   "WACA":(15,16),"BONI":(15,16),"WUPA":(15,16),"GRCA":(15,16),
                                   "BALD":(15,16),"MEND":(15,16),"PSUR":(18,19),"LEOC":(18,19),
                                   "AMPH":(17,18),"HOGB":(17,18),"LCYN":(17,18),"BURR":(17,18),
-                                  "GOOS":(17,19),"VALL":(17,19),"MOKI":(17,19),"NABR":(17,20)][code] else {
+                                  "GOOS":(17,19),"VALL":(17,19),"MOKI":(17,19),"NABR":(17,20),
+                                  "DIAB":(17,19),"DECP":(17,19),"EBEY":(17,19)][code] else {
             throw Failure("Unknown district "+code)
         }
         var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll","Rooster-Air"]:[code+"-Stamp",code+"-Passport"]
@@ -339,7 +345,7 @@ import ImageIO
             if i<starts {
                 names += ["Drive","HUD","Atlas","Menu"].map { prefix+$0 }
                 if ["BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR",
-                    "GOOS","VALL","MOKI","NABR"].contains(code), i>=starts-4 { names.append(prefix+"Guide") }
+                    "GOOS","VALL","MOKI","NABR","DIAB","DECP","EBEY"].contains(code), i>=starts-4 { names.append(prefix+"Guide") }
                 let walks=["WACA":[8,9,10],"BONI":[4,5],"GRCA":[6,7,9,10],
                            "BALD":[1,2,3,4,7],"MEND":[1,2,3,5,9,10],"PSUR":[1,4,7,10,11,12],"LEOC":[5,7,9,10,11,12,13],
                            "AMPH":[0,1,2,3,4,5,6,7,8,9,10,12],
@@ -349,7 +355,8 @@ import ImageIO
                            "GOOS":[0,1,2,6,7,8,9,10,11],
                            "VALL":[0,1,2,3,5,6,7,8,9,11,12],
                            "MOKI":[0,1,3,4,5,6,7,8,9,11],
-                           "NABR":[0,1,2,3,5,6,8,9,10,11]]
+                           "NABR":[0,1,2,3,5,6,8,9,10,11],
+                           "DIAB":[3,4,5,10],"DECP":[2,3,4,8,9],"EBEY":[4,5,6,7,11,12]]
                 if walks[code]?.contains(i)==true { names.append(prefix+"Walk") }
                 names += variants.map { prefix+"Road-"+$0 }
             }
@@ -451,6 +458,10 @@ import ImageIO
         }
         if CommandLine.arguments.count>3,CommandLine.arguments[2]=="--frames" {
             try checkFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),Array(CommandLine.arguments.dropFirst(3)))
+            return
+        }
+        if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--pacific-passage" {
+            try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),passage:true)
             return
         }
         if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--canyon-country" {
