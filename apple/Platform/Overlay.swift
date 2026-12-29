@@ -135,8 +135,7 @@ struct Overlay: View {
     private func tripArrival(_ leg:Dashboard.TripLeg) -> some View {
         let exploring = state.opening == .explore
         let c=leg.course
-        let place=leg.trip.stops[leg.index].placeStudy?.area ?? (leg.trip.id=="mojave-madness" ?
-            ["Joshua Tree National Park","Mojave Trails National Monument","Mojave National Preserve","Death Valley National Park"][leg.index]+" · California":c.region)
+        let place=leg.trip.stops[leg.index].caption.place
         let image=exploring ? state.exploreArt : (c.code=="GRSM" ? "SMKY-2.webp":c.photo)
         let detail=exploring ? c.title+"  ·  "+state.visitModes[state.visitMode] :
             (c.isStage ? "Stage" : "3 laps")+"  ·  "+c.trail

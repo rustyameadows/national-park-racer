@@ -1335,11 +1335,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             neutral(atRim:atRim)
             if atRim { audio?.fadeAir() }
             audio?.event("finish")
-            if scored,let t = [current.bestLap,session.secondHUD?.bestLap].compactMap({$0}).min(),t < (state.trip.best[state.course.code] ?? .infinity) {
-                state.trip.best[state.course.code] = t
-                state.saveTrip(state.trip)
-                state.best = true
-            }
+            state.recordFinish(scored:scored)
             finishClock = 0.001
             state.victory = true
             state.screen(.finish)

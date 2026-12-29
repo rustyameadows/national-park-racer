@@ -100,14 +100,20 @@ import GameController
                 if atlas.route != nil {
                     let box=marks[i].box
                     precondition(!box.isEmpty && sheet.contains(box))
-                    if let route=atlas.route, (1...3).contains(route) {
-                        let place=RoadStudy(rawValue:data.trips[route].stops[i].id)!
-                        precondition(atlas.pins[i].placeStudy==place && place.area.hasSuffix(route != 1 ? " · Utah":" · California"))
-                        precondition(marks[i].label==place.title && box.height>=44)
+                    if let route=atlas.route {
+                        let stop=data.trips[route].stops[i], caption=stop.caption
+                        precondition(caption.place.contains(" · ") && caption.compact.contains(" · "))
+                        precondition(!caption.title.isEmpty && marks[i].label==caption.title && box==caption.box)
+                        if stop.id=="goosenecks" {
+                            precondition(caption.detail(for:stop.name,short:false)=="San Juan Rim · Utah")
+                        }
+                        if stop.id=="peaks-of-otter" {
+                            precondition(caption.place=="Blue Ridge Parkway · Virginia" && caption.title==stop.name)
+                        }
                         precondition(!marks.contains(where:{ box.insetBy(dx:-18,dy:-18).contains($0.center) }))
                         precondition(!marks.prefix(i).contains(where:{ $0.box.intersects(box) }))
                         // Check the full stroke running between adjacent shields.
-                        let clearance=box.insetBy(dx:-5,dy:-5)
+                        let clearance=box.insetBy(dx:-8,dy:-8)
                         for (a,b) in zip(marks,marks.dropFirst()) {
                             let dx=b.center.x-a.center.x, dy=b.center.y-a.center.y
                             let steps=Int(ceil(hypot(dx,dy)))
@@ -125,6 +131,8 @@ import GameController
             }
         }
         precondition(atlas.pins.count==10 && data.trips.count==10)
+        let keys=data.trips.filter(\.isComplete).flatMap { [$0.recordKey(split:false),$0.recordKey(split:true)] }
+        precondition(Set(keys).count==keys.count && Set(keys).isDisjoint(with:Course.all.map(\.code)))
         let series=["SHEN","ABBT","LINN","GRSM"]
         for i in series.indices {
             let actions=atlas.tripFinish(series[i])

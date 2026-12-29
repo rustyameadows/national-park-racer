@@ -55,6 +55,127 @@ import SwiftUI
         func capture(_ name:String,small:Bool=false) throws {
             try render(Overlay(state:state),name,small:small)
         }
+        // Time four player-input races in the real stop order. Use an
+        // in-memory save, including when the results button changes course.
+        func checkBests(_ trip:RoadCatalog.Trip) throws {
+            sample() // Begin with every button released.
+            let trips=state.outings.trips
+            guard let page=trips.catalog?.trips.firstIndex(where:{ $0.id==trip.id }) else {
+                throw ParkContentError.invalid(trip.name)
+            }
+            let codes=trip.stops.compactMap(\.race)
+            state.trip=Trip()
+            state.trip.best["JOTR"]=0.25 // a pre-existing lap that must survive
+            state.trip.secondDriver=1
+            state.trip.autoGas=true
+            var saved=Data()
+            state.saveTrip={ saved=(try? JSONEncoder().encode($0)) ?? Data() }
+            defer { state.saveTrip={ _ in } }
+            for split in [false,true] {
+                state.screen(.desk)
+                state.splitSetup=split
+                state.trip.course=Course.all.firstIndex { $0.code==codes[0] }!
+                var totals=[0.0,0.0],fastestLegs=0.0
+                let key=trip.recordKey(split:split)
+                for (i,code) in codes.enumerated() {
+                    try check(state.course.code==code,"Course after Next "+code)
+                    state.beginOpening(.launchRace)
+                    let session=try RaceSession(code:code,driver:0,itemSeed:41,rules:.full,secondDriver:split ? 1:nil)
+                    if split {
+                        let second=Dashboard(trip:Trip())
+                        second.trip.driver=1
+                        second.seat=1
+                        state.secondary=second
+                    } else { state.secondary=nil }
+                    state.screen(.driving)
+                    state.best=false
+                    var gas=PBInput()
+                    gas.throttle=1
+                    let limit=Int(10*(session.route.length*Double(session.route.lapCount)/9+195))
+                    // Reverse the departure order so that no one driver's
+                    // overall time equals the sum of the faster legs.
+                    for tick in 0..<limit where !session.complete {
+                        let hold=split && tick<(i==0 ? 570:220)
+                        session.step(0.1,hold && i%2==0 ? PBInput():gas,
+                                     second:hold && i%2==1 ? PBInput():gas)
+                    }
+                    try check(session.complete,"Human inputs ran out of road on "+code)
+                    state.order=session.standings
+                    state.race=session.hud
+                    state.secondary?.race=session.secondHUD
+                    totals[0]+=session.hud.elapsed
+                    totals[1]+=session.secondHUD?.elapsed ?? 0
+                    fastestLegs+=min(session.hud.elapsed,session.secondHUD?.elapsed ?? .infinity)
+                    state.recordFinish(scored:true)
+                    state.screen(.finish)
+                    if i<3 {
+                        try check(state.trip.best[key]==nil && state.tripBestSeat==nil,"Early best at "+code)
+                        request=nil
+                        for _ in 0..<3 { button(pad.rightShoulder) }
+                        button(pad.buttonA)
+                        try check(request == .launchRace,"Next on "+code+" at "+String(state.focus)+" with "+String(describing:request))
+                    }
+                }
+                let winner=split && totals[1]<totals[0] ? 1:0
+                let best=totals[winner]
+                try check(!split || fastestLegs<best,"Split times must use one driver's entire run")
+                try check(state.tripBestSeat==winner && state.trip.best[key]==best,"New trip best "+trip.name)
+                try capture(trip.id+(split ? "-split-best":"-solo-best"),small:true)
+                let restored=try JSONDecoder().decode(Trip.self,from:saved)
+                try check(restored.valid && restored.best[key]==best && restored.best["JOTR"]==0.25,"Save "+trip.name)
+                state.recordFinish(scored:true)
+                try check(state.tripBestSeat==nil && state.trip.best[key]==best,"Tied time")
+                state.race?.elapsed+=60
+                state.secondary?.race?.elapsed+=60
+                state.recordFinish(scored:true)
+                try check(state.tripBestSeat==nil && state.trip.best[key]==best,"Slower retry")
+                state.screen(.desk)
+                state.trip=restored
+                try check(state.tripTimes?.races==1 && state.trip.best[key]==best,"Leave results and reload")
+                print("PASS •",trip.name,split ? "split":"solo","• P"+String(winner+1),raceTime(best))
+            }
+            state.splitSetup=false
+            state.secondary=nil
+            state.race=nil
+            trips.reset()
+            trips.openTrip(page)
+            state.outings.panel = .roads
+            try check(trips.route==page && [false,true].allSatisfy({ state.trip.best[trip.recordKey(split:$0)] != nil }),"Trip directory")
+            try capture(trip.id+"-bests",small:true)
+            trips.reset()
+            state.outings.panel=nil
+            // Force a manual takeover midway through a different split
+            // attempt. An assisted faster driver cannot beat the other seat.
+            state.screen(.desk)
+            state.splitSetup=true
+            state.trip=Trip()
+            state.trip.course=Course.all.firstIndex { $0.code==codes[0] }!
+            state.secondary=Dashboard(trip:Trip())
+            for (index,code) in codes.enumerated() {
+                state.beginOpening(.launchRace)
+                let race=try RaceSession(code:code,driver:0,secondDriver:1)
+                if index==1 { race.toggleAutomatic(); race.toggleAutomatic() }
+                var first=race.hud,second=race.secondHUD!
+                first.finished=true
+                first.elapsed=60
+                second.finished=true
+                second.elapsed=75
+                state.race=first
+                state.secondary?.race=second
+                state.recordFinish(scored:true)
+                state.screen(.finish)
+                if index<3 { state.focus=3; state.input(.accept) }
+            }
+            let splitKey=trip.recordKey(split:true)
+            try check(state.tripBestSeat==1 && state.trip.best[splitKey]==300,"Keep the unassisted player")
+            state.screen(.desk)
+            state.trip.best[splitKey]=nil
+            state.recordFinish(scored:true)
+            try check(state.tripBestSeat==nil && state.trip.best[splitKey]==nil,"One race is not a full trip")
+            state.splitSetup=false
+            state.secondary=nil
+            state.race=nil
+        }
         func verifyTrip(_ trip:RoadCatalog.Trip) throws {
             sample() // Start from a released controller, including standalone series checks.
             let districts=trip.stops.compactMap(\.explore)
@@ -166,6 +287,8 @@ import SwiftUI
                     state.order=session.standings
                     try check(!split || state.tripTimes==nil,"Wait for second driver")
                     state.secondary?.race=session.secondHUD
+                    state.recordFinish(scored:split)
+                    try check(state.trip.best[trip.recordKey(split:split)]==nil && state.tripBestSeat==nil,"Watch cannot claim a best")
                     state.screen(.finish)
                     a+=session.hud.elapsed
                     b+=session.secondHUD?.elapsed ?? 0
@@ -204,6 +327,27 @@ import SwiftUI
         }
         let completeTrips=state.outings.trips.catalog?.trips.filter(\.isComplete) ?? []
         let tripID=CommandLine.arguments.contains("--mojave") ? "mojave-madness" : DesertDistrict.reviewTrip(CommandLine.arguments)?.id
+        let itinerariesOnly=CommandLine.arguments.contains("--itineraries")
+        if itinerariesOnly {
+            let atlas=state.outings.trips
+            guard let catalog=atlas.catalog else { throw ParkContentError.invalid("Missing trips") }
+            state.outings.panel = .roads
+            for (i,trip) in catalog.trips.enumerated() {
+                atlas.select(i)
+                atlas.input(.accept)
+                try check(atlas.route==i && atlas.pins.allSatisfy { $0.caption != nil },trip.name)
+                try capture(String(format:"Trip %02d",i+1))
+                atlas.input(.back)
+            }
+            print("PASS •",catalog.trips.count,"regional itineraries")
+            return
+        }
+        if CommandLine.arguments.contains("--trip-bests") {
+            let selection=completeTrips.filter { tripID==nil || $0.id==tripID }
+            try check(!selection.isEmpty,"Missing record tests")
+            for trip in selection { try checkBests(trip) }
+            return
+        }
         if let id=tripID {
             guard let trip=completeTrips.first(where:{ $0.id==id }) else { throw ParkContentError.invalid("Missing trip "+id) }
             let atlas=state.outings.trips
@@ -242,7 +386,7 @@ import SwiftUI
             road.select(i); road.input(.accept)
             try check(road.route == i && road.pins.count == 4,"regional itinerary")
             try capture(String(format:"Trip %02d",i+1))
-            if let study=road.selected.placeStudy, uhd {
+            if uhd, let study=road.study(at:0), study.canyonCountry || study.staircase || study.california {
                 let region=study.canyonCountry ? "Canyon-Country":study.staircase ? "Staircase":"California"
                 road.input(.rt)
                 try check(road.showingSources,region+" map credits")

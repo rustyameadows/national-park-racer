@@ -41,7 +41,7 @@ struct RaceHUD {
     var isStage: Bool { remainingMetres != nil }
     var lap = 1, place = 1, total = 1, boosts = 1, countdown = 3
     var elapsed = 0.0, drift = 0.0, boost = 0.0, progress = 0.0, speed = 0.0
-    var finished = false, watching = false
+    var finished = false, watching = false, usedAutomatic = false
     var laps = [Double]()
     var bank = 1.0, drafting = false, driftLevel = 0, go = false
     var bestLap: Double? { laps.min() }
@@ -515,6 +515,9 @@ final class RaceSession {
     private(set) var rules: RaceRules
     var touring = false
     private var automatic = [Bool]()
+    // A player can hand over one seat, then take it back before the line.
+    // Keep that history separate from the current controller and auto gas.
+    private var usedAutomatic = [Bool]()
     private(set) var mode: RaceMode
     private(set) var hud = RaceHUD()
     private(set) var secondHUD: RaceHUD?
@@ -628,6 +631,7 @@ final class RaceSession {
         previous = Array(repeating: 0, count: field.count)
         seats = Array(repeating: SeatInput(), count: isSplit ? 2 : 1)
         automatic = Array(repeating: mode == .watch, count: seats.count)
+        usedAutomatic = automatic
         resetItems()
         release()
         publish()
@@ -654,6 +658,7 @@ final class RaceSession {
     func toggleAutomatic(seat: Int = 0) {
         guard seats.indices.contains(seat), !field[seat].finish.isFinite else { return }
         automatic[seat].toggle()
+        if automatic[seat] { usedAutomatic[seat]=true }
         if !isSplit && mode != .timeTrial { mode = automatic[seat] ? .watch : .race }
         let held = seats[seat].input
         seats[seat] = SeatInput()
@@ -1002,6 +1007,7 @@ final class RaceSession {
         hud.finished = finished
         hud.elapsed = finished ? player.finish : elapsed
         hud.watching = automatic[seat]
+        hud.usedAutomatic = usedAutomatic[seat]
         hud.countdown = max(0, (countdownTicks - ticks + 59) / 60)
         hud.go = ticks >= countdownTicks && ticks < countdownTicks + 45
         hud.progress = finished ? 1 : route.wrapped(max(0, player.station + nose)) / route.length

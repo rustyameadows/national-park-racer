@@ -373,10 +373,14 @@ struct RaceOverlay: View {
                     let full=clock?.races==leg.trip.stops.count
                     Image(systemName:full ? "flag.checkered":(["far-west-texas","mojave-madness","canyon-country"].contains(leg.trip.id) ? "sun.horizon.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill")).foregroundStyle(amber)
                     Text(leg.trip.name.uppercased()).tracking(1.3)
-                    Text(full ? "Complete":leg.label).foregroundStyle(mint)
+                    if let seat=state.tripBestSeat,full {
+                        Text(state.splitSetup ? "P\(seat+1) trip best":"New trip best").foregroundStyle(mint)
+                    } else {
+                        Text(full ? "Complete":leg.label).foregroundStyle(mint)
+                    }
                     Spacer()
                     if let clock,clock.races>1 {
-                        Text(String(clock.races)+" races"+(clock.watched ? " · Watch":""))
+                        Text(String(clock.races)+" races"+(clock.watched && state.tripBestSeat==nil ? " · Watch":""))
                         Text((clock.second == nil ? "":"P1  ")+raceTime(clock.first))
                             .font(racing(20)).monospacedDigit().foregroundStyle(amber)
                         if let second=clock.second {

@@ -306,7 +306,8 @@ enum Screen: Equatable {
     }
     struct TripTimes {
         let tripID:String, index:Int, races:Int, first:Double, second:Double?
-        let watched:Bool
+        let firstWatched, secondWatched:Bool
+        var watched:Bool { firstWatched || secondWatched }
     }
     private var previousTrip:TripTimes?
 
@@ -333,14 +334,41 @@ enum Screen: Equatable {
     var tripTimes:TripTimes? {
         guard let leg=tripLeg(.launchRace), let race, race.finished,
               !splitSetup || secondary?.race?.finished==true else { return nil }
-        let other=secondary?.race
+        let other=splitSetup ? secondary?.race:nil
         let prior=previousTrip.flatMap {
             $0.tripID==leg.trip.id && $0.index+1==leg.index && ($0.second != nil)==(other != nil) ? $0:nil
         }
         return TripTimes(tripID:leg.trip.id,index:leg.index,races:(prior?.races ?? 0)+1,
                           first:(prior?.first ?? 0)+race.elapsed,
                           second:other.map { (prior?.second ?? 0)+$0.elapsed },
-                          watched:prior?.watched==true || race.watching || other?.watching==true)
+                          firstWatched:prior?.firstWatched==true || race.usedAutomatic || race.watching,
+                          secondWatched:prior?.secondWatched==true || other?.usedAutomatic==true || other?.watching==true)
+    }
+    // One time per person for the whole route. Only compare the two
+    // complete runs, never a sum of the faster driver on each leg.
+    private(set) var tripBestSeat:Int?
+    func recordFinish(scored:Bool) {
+        tripBestSeat=nil
+        guard scored,let race,race.finished,!splitSetup || secondary?.race?.finished==true else { return }
+        var changed=false
+        if let lap=[race.bestLap,secondary?.race?.bestLap].compactMap({$0}).min(),
+           lap < (trip.best[course.code] ?? .infinity) {
+            trip.best[course.code]=lap
+            best=true
+            changed=true
+        }
+        if let total=tripTimes, let leg=tripLeg(.launchRace),leg.trip.isComplete,
+           total.index==leg.trip.stops.count-1, total.races==leg.trip.stops.count {
+            let key=leg.trip.recordKey(split:splitSetup)
+            for (seat,time) in [total.first,total.second].enumerated() {
+                guard let time, time.isFinite, time>0, time<86400, time < (trip.best[key] ?? .infinity),
+                      !(seat==0 ? total.firstWatched:total.secondWatched) else { continue }
+                trip.best[key]=time
+                tripBestSeat=seat
+                changed=true
+            }
+        }
+        if changed { saveTrip(trip) }
     }
     var disconnected = false
     var padName: String?
@@ -482,6 +510,7 @@ enum Screen: Equatable {
     }
     func screen(_ new: Screen, _ index: Int = 0) {
         if new == .desk { previousTrip=nil }
+        if new != .finish { tripBestSeat=nil }
         pointer = NSEvent.mouseLocation; mode = new; focus = index
     }
     func open(_ new: Screen, _ index: Int = 0) {

@@ -72,6 +72,7 @@ if [[ ${1:-} == --metal ]]; then
   "$executable" --visit-smoke "$out/Visits" --4k
   "$executable" --split-smoke "$out/Split" --4k
   "$executable" --menu-smoke "$out/Menu" --4k
+  "$executable" --menu-smoke "$out/Records" --trip-bests --4k
   "$executable" --race-smoke "$out/Stability" --4k --stability --all-courses
   /usr/bin/python3 -B Tests/test-stability.py "$out/Stability/stability.json" --all-courses --4k
   "$executable" --race-smoke "$out/Races" --4k --all-courses

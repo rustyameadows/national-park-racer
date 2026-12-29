@@ -132,58 +132,13 @@ export function imageLocation(src){
   return sites[code]?.location;
 }
 
-// Layout boxes on each native 754 × 486 sheet. Pin positions remain exactly
-// as drawn by the game. The optional shorter line identifies a trail or a
-// landmark when the stop already names its parent park.
-const labels={
-  'joshua-tree':[84,365,278,'Hidden Valley'],
-  'amboy-crater':[76,302,326],
-  'kelso-dunes':[457,239,279],
-  'artists-drive':[16,67,280,'Artists Drive'],
-  redwood:[316,57,333,'Lady Bird Johnson Grove'],
-  'mendocino-headlands':[324,145,325,'Heeser Drive'],
-  'point-sur':[402,277,302,'Highway 1'],
-  'leo-carrillo':[161,377,259,'Mulholland to North Beach'],
-
-  goosenecks:[106,370,244,'San Juan Rim'],
-  'valley-of-the-gods':[455,266,283],
-  'moki-dugway':[131,297,213],
-  'natural-bridges':[359,68,326,'Bridge View Drive'],
-  'bryce-canyon':[24,334,275,'Navajo Loop'],
-  hogback:[35,163,382,'The Hogback'],
-  'long-canyon':[309,106,382,'Long Canyon'],
-  'burr-trail-switchbacks':[466,224,274,'Burr Trail Switchbacks'],
-
-  'diablo-lake':[375,68,354,'Diablo Lake'],
-  'deception-pass':[39,173,295],
-  'ebeys-landing':[374,258,362],
-  olympic:[186,329,269,'Hall of Mosses'],
-  'skyline-drive':[447,18,286,'Skyline Drive'],
-  'peaks-of-otter':[521,177,221],
-  'linn-cove-viaduct':[12,317,267],
-  'great-smoky-mountains':[188,395,366,'Fighting Creek Nature Trail'],
-
-  'akaka-falls':[111,45,251],
-  'hilo-bay':[447,104,263],
-  'hawaii-volcanoes':[12,309,293,'Crater Rim Drive'],
-  'chain-of-craters':[96,379,298],
-  sequoia:[162,392,259],
-  'kings-canyon':[144,333,282],
-  'yosemite-valley':[14,102,258],
-  'tioga-pass':[378,66,262],
-
-  'walnut-canyon':[76,371,324],
-  'sunset-crater':[23,301,375,'Lava Flow Trail'],
-  wupatki:[458,191,278],
-  'grand-canyon-south-rim':[313,67,310,'South Rim'],
-  'boquillas-canyon':[495,178,243],
-  'chisos-basin':[248,133,233],
-  'ross-maxwell':[276,254,261],
-  'santa-elena-canyon':[24,310,247]
-};
+// The itinerary map and the Mac share captions and hit boxes. Retain
+// the independent park lookup to catch a label attached to the wrong pin.
 export function stopContext(stop){
-  const [x,y,w,mapName=stop.name]=labels[stop.id];
+  const {place:location,compact,title:mapName,x,y,width}=stop.caption;
   const place=byStop.get(stop.id);
-  const mapLocation=stop.id==='ebeys-landing'?place.park+' · '+place.abbr:place.location;
-  return {...place,captionBox:[x,y,w],mapName,mapLocation};
+  assert.equal(location,place.location,stop.id+' park and state');
+  assert.equal(compact,place.compact,stop.id+' compact park and state');
+  const mapLocation=stop.id==='ebeys-landing'?place.park+' · '+place.abbr:location;
+  return {...place,captionBox:[x,y,width],mapName,mapLocation};
 }

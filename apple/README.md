@@ -130,6 +130,10 @@ Release the accelerator and hold the brake at rest to reverse. Hold both pedals 
 
 At results, move between **Race again**, **Race setup** and **Return to desk** with the arrow keys or controller shoulders. Mojave Madness, California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas add the next race where available and **Explore here** in solo play. Return confirms your selection. W starts another run under your control. F2 restarts the current mode. In a solo session, G starts a new Watch race. I switches items on or off before the next run when the rules allow it. The best lap for each course is saved locally when a player-started race or time trial finishes. Both split seats are eligible. Starting in Watch keeps that run out of the records even if you take over.
 
+**Full trip bests** appear on the itinerary after your first complete run. Start at stop 1, then choose **Next** at each finish. Your total includes every lap of all four races. Travel between stops is untimed. A retry replaces the current race. Returning to the desk ends the current attempt and keeps the fastest completed time.
+
+The game saves separate solo and split-screen bests. Each driver has to drive all four races to qualify. If one seat switches to Watch, the other can still set a record. Auto gas is fine. In split screen the faster qualifying total wins, even if the other driver beat it on one or more legs. Course records are tracked separately.
+
 ## Two players on one Mac
 
 Choose **Split screen → Choose players** after setting the course, rules, grid and conditions. Gold drives on the left and mint on the right, alongside ten rivals. Use two controllers, one shared keyboard or a mix. The cards show each seat’s device. With one controller, the other player gets WASD and the mouse on either side. The table below applies when both players share a keyboard.
@@ -412,6 +416,12 @@ app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app
 out=$(mktemp -d)
 apple/Tests/CanyonCountry4K.sh "$app" "$out/review"
 apple/Tests/CanyonCountry4K.sh "$app" "$out/display" --display-only
+```
+
+To exercise saved bests, use the same signed app with a temporary profile. The test drives all eight complete trips in solo and split screen. It checks that the saved time belongs to one driver, rejects Watch handoffs for that seat, and reopens each itinerary with a decoded save. Add `--canyon-country` to check only Trip 03.
+
+```sh
+"$app/Contents/MacOS/Parkbound" --menu-smoke "$out/records" --trip-bests --4k
 ```
 
 The split pass checks five held scenes and then runs four sequences of 120 consecutive frames per race. `SplitMotion` contains the raw GPU times in milliseconds, both road positions and the simulation ticks. At the grid the second driver waits a minute before leaving. The last sequence follows the second driver while the first is at the finish. For this pass alone, run `"$app/Contents/MacOS/Parkbound" --split-smoke "$out/moving" --canyon-country --4k --profile`. The separate display pass is the one that measures live frame rates.

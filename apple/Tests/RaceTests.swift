@@ -78,6 +78,11 @@ struct RaceTests {
         race.reset()
         precondition(race.hud.pickups == 0 && race.secondHUD?.pickups == 0 && race.effects.isEmpty)
         precondition(race.hud.countdown == 3 && race.secondHUD?.countdown == 3)
+        race.toggleAutomatic(seat:1)
+        race.toggleAutomatic(seat:1)
+        precondition(!race.hud.usedAutomatic && race.secondHUD?.usedAutomatic == true && race.secondHUD?.watching == false)
+        race.reset()
+        precondition(!race.hud.usedAutomatic && race.secondHUD?.usedAutomatic == false)
         precondition(race.karts[0].pose.ticks == 0 && race.karts[1].pose.ticks == 0)
         print("Split grid, independent trigger, hop and item queues, release and reset passed")
     }
@@ -167,7 +172,7 @@ struct RaceTests {
         precondition(race.hud.speed > 10 && race.karts[0].station > 0)
         let before = race.karts[0]
         race.takeOver()
-        precondition(race.mode == .race && !race.hud.watching && race.karts[0].position == before.position)
+        precondition(race.mode == .race && race.hud.usedAutomatic && !race.hud.watching && race.karts[0].position == before.position)
         let trial = try RaceSession(code: "JOTR", mode: .timeTrial, routes: root)
         precondition(trial.hud.total == 1 && trial.hud.place == 1)
         var input = PBInput()

@@ -7,20 +7,37 @@ enum RoadAction: Equatable {
 }
 
 struct RoadCatalog: Decodable, Sendable {
+    // The local book draws the same 754 × 486 sheets. Keep the two
+    // caption lines and the hit rectangle with each stop's stable ID.
+    struct Caption: Decodable, Sendable {
+        let place, compact, title:String
+        let x, y, width:Double
+        var box:CGRect { CGRect(x:x,y:y,width:width,height:48) }
+        // If the stop already spells out the park, give the second
+        // line to the local landmark instead of repeating the park.
+        func detail(for stop:String,short:Bool) -> String {
+            let label=short ? compact : place
+            guard let park=place.components(separatedBy:" · ").first,
+                  stop==park || stop.hasPrefix(park+","),
+                  let state=label.components(separatedBy:" · ").last else { return label }
+            return title+" · "+state
+        }
+    }
     struct Stop: Decodable, Sendable {
         let id, name: String
         let race, explore: String?
-        // The Pacific and Utah studies carry full park and state labels. Keep
-        // the catalog stop name and the name of the race independent.
-        var placeStudy: RoadStudy? {
-            guard let study=RoadStudy(rawValue:id), study.california || study.staircase || study.canyonCountry else { return nil }
-            return study
-        }
+        let caption:Caption
     }
     struct Trip: Decodable, Sendable {
         let id, name: String
         let stops: [Stop]
         var isComplete:Bool { stops.count==4 && stops.allSatisfy { $0.race != nil && $0.explore != nil } }
+        // Course keys are four letters. Namespace the four-race clock and
+        // include the lineup so that a changed itinerary gets its own best.
+        func recordKey(split:Bool) -> String {
+            let route=stops.compactMap(\.race).joined(separator:"-")
+            return "trip/"+id+"/"+route+(split ? "/split":"/solo")
+        }
     }
     struct Area: Decodable, Sendable {
         let id, name, stage: String
@@ -45,51 +62,40 @@ struct RoadLocation: Sendable {
 struct RoadRegion: Sendable {
     let id, place, note: String
     let stops: [RoadLocation]
-    let names: [String]
-    init(_ id: String, _ place: String, _ note: String, _ points: [RoadLocation], _ names: [String]) {
-        self.id=id; self.place=place; self.note=note; self.stops=points; self.names=names
+    init(_ id: String, _ place: String, _ note: String, _ points: [RoadLocation]) {
+        self.id=id; self.place=place; self.note=note; self.stops=points
     }
     static let all: [RoadRegion] = [
         .init("mojave-madness","Mojave Desert · California",
               "From the granite of Hidden Valley to a volcanic cone, singing dunes and the painted hills of Death Valley.",
-              [.init(-116.17,34.01),.init(-115.79,34.55),.init(-115.71,34.89),.init(-116.80,36.36)],
-              ["Hidden Valley","Amboy Crater","Kelso Dunes","Artists Drive"]),
+              [.init(-116.17,34.01),.init(-115.79,34.55),.init(-115.71,34.89),.init(-116.80,36.36)]),
         .init("california-dreamin","California coast",
               "Follow the Pacific south from the redwoods, past Point Sur’s lighthouse and on to the beaches of Malibu.",
-              [.init(-124.02,41.30),.init(-123.81,39.31),.init(-121.90,36.31),.init(-118.93,34.045)],
-              ["Redwood","Mendocino","Point Sur","Leo Carrillo"]),
+              [.init(-124.02,41.30),.init(-123.81,39.31),.init(-121.90,36.31),.init(-118.93,34.045)]),
         .init("canyon-country","Southeastern Utah",
               "Look up at Cedar Mesa from the valley floor, then climb the switchbacks for a view of the road below.",
-              [.init(-109.92693,37.17443),.init(-109.85091,37.31562),.init(-109.93749,37.27371),.init(-110.01382,37.58523)],
-              ["Goosenecks","Valley of the Gods","Moki Dugway","Natural Bridges"]),
+              [.init(-109.92693,37.17443),.init(-109.85091,37.31562),.init(-109.93749,37.27371),.init(-110.01382,37.58523)]),
         .init("grand-staircase","Southern Utah",
               "Cross the narrow ridge of the Hogback, slip between sandstone walls and descend the Waterpocket Fold.",
-              [.init(-112.1661,37.6227),.init(-111.4153,37.8317),.init(-111.2758,37.8807),.init(-111.0255,37.8505)],
-              ["Bryce Canyon","The Hogback","Long Canyon","Burr Trail"]),
+              [.init(-112.1661,37.6227),.init(-111.4153,37.8317),.init(-111.2758,37.8807),.init(-111.0255,37.8505)]),
         .init("pacific-passage","Washington",
               "Trace the saltwater passages of Whidbey Island. The ferry to Port Townsend comes before the Olympic rainforest.",
-              [.init(-121.12,48.71),.init(-122.65,48.405),.init(-122.70,48.196),.init(-123.934,47.86)],
-              ["Diablo Lake","Deception Pass","Ebey’s Landing","Olympic"]),
+              [.init(-121.12,48.71),.init(-122.65,48.405),.init(-122.70,48.196),.init(-123.934,47.86)]),
         .init("blue-ridge-run","Virginia · North Carolina · Tennessee",
               "A fall drive above the morning fog, through the bends of Linn Cove and down into the Smokies.",
-              [.init(-78.47,38.557),.init(-79.60,37.446),.init(-81.81,36.089),.init(-83.54,35.686)],
-              ["Skyline Drive","Peaks of Otter","Linn Cove","Great Smoky Mountains"]),
+              [.init(-78.47,38.557),.init(-79.60,37.446),.init(-81.81,36.089),.init(-83.54,35.686)]),
         .init("island-time","Hawaiʻi Island",
               "Start in the spray of a rainforest waterfall. Climb from Hilo Bay to the volcano and follow the lava to the sea.",
-              [.init(-155.153,19.85),.init(-155.08,19.735),.init(-155.26,19.421),.init(-155.09,19.296)],
-              ["ʻAkaka Falls","Hilo Bay","Volcanoes","Chain of Craters"]),
+              [.init(-155.153,19.85),.init(-155.08,19.735),.init(-155.26,19.421),.init(-155.09,19.296)]),
         .init("high-sierra","Sierra Nevada · California",
               "Trade the shade of the giant sequoias for the granite walls of Yosemite and the open sky at Tioga Pass.",
-              [.init(-118.75,36.56),.init(-118.674,36.795),.init(-119.59,37.745),.init(-119.258,37.91)],
-              ["Sequoia","Kings Canyon","Yosemite Valley","Tioga Pass"]),
+              [.init(-118.75,36.56),.init(-118.674,36.795),.init(-119.59,37.745),.init(-119.258,37.91)]),
         .init("grand-canyon-country","Northern Arizona",
               "Black lava, open grasslands and a final bend in the pines. Save the first glimpse of the canyon for the finish.",
-              [.init(-111.51,35.172),.init(-111.5194,35.3626),.init(-111.3701,35.5202),.init(-111.9876,35.9976)],
-              ["Walnut Canyon","Sunset Crater","Wupatki","South Rim"]),
+              [.init(-111.51,35.172),.init(-111.5194,35.3626),.init(-111.3701,35.5202),.init(-111.9876,35.9976)]),
         .init("far-west-texas","Big Bend National Park · Texas",
               "Climb from the Rio Grande to the Chisos Basin, then follow the desert road toward Santa Elena at dusk.",
-              [.init(-102.91,29.191),.init(-103.30,29.27),.init(-103.46,29.212),.init(-103.61,29.165)],
-              ["Boquillas Canyon","Chisos Basin","Ross Maxwell","Santa Elena"])
+              [.init(-102.91,29.191),.init(-103.30,29.27),.init(-103.46,29.212),.init(-103.61,29.165)])
     ]
     static let courses: [String:RoadLocation] = [
         "JOTR":all[0].stops[0], "OLYM":all[4].stops[3], "YOSE":all[7].stops[2],
@@ -132,7 +138,7 @@ struct RoadRegion: Sendable {
         let point: RoadLocation
         let race, explore: String?
         let route: Int?
-        var placeStudy: RoadStudy? = nil
+        var caption: RoadCatalog.Caption? = nil
         var playable: Bool { race != nil || explore != nil }
     }
     let catalog: RoadCatalog?
@@ -244,7 +250,7 @@ struct RoadRegion: Sendable {
         return catalog.trips[route].stops.enumerated().map { i,s in
             let race=s.race, explore=s.explore
             let detail = race.flatMap { c in Course.all.first { $0.code==c }?.trail } ?? (s.explore == "VOGS" ? "Cedar Mesa  ·  Explore":"Proposed stop")
-            return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:race,explore:explore,route:nil,placeStudy:s.placeStudy)
+            return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:race,explore:explore,route:nil,caption:s.caption)
         }
     }
     var selected: Pin { pins[index] }
@@ -499,16 +505,39 @@ struct RoadTripsView: View {
         }.padding(17).frame(width:378,height:614,alignment:.topLeading)
             .background(rtPine.opacity(0.91),in:RoundedRectangle(cornerRadius:19))
     }
-    private var regionalNote: some View {
+    private func storedTime(_ trip:RoadCatalog.Trip,split:Bool) -> Double? {
+        guard trip.isComplete,let t=state.trip.best[trip.recordKey(split:split)],
+              t.isFinite,t>0,t<86400 else { return nil }
+        return t
+    }
+    @ViewBuilder private var regionalNote: some View {
+        let journey=route.flatMap { trips.catalog?.trips[$0] }
+        let solo=journey.flatMap { storedTime($0,split:false) }
+        let split=journey.flatMap { storedTime($0,split:true) }
         VStack(alignment:.leading,spacing:7) {
-            let n=pins.filter(\.playable).count
-            Text(n==0 ? "Route preview":"\(n) of 4 stops playable").font(rtTitle(21)).foregroundStyle(rtGold)
-            Text(trips.study(at:1)?.ridge == true ? "Four local races. Travel between stops is untimed. Rotate each terrain map or choose Explore to start on a trail." :
-                 trips.study(at:1) != nil ? "Start at Hidden Valley. Choose Next at each finish to carry your time to Death Valley." :
-                n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
-                "Play an available stop on its own. The full four-race cup is still a proposal.")
-                .font(rtFace(15)).foregroundStyle(rtCream.opacity(0.89)).fixedSize(horizontal:false,vertical:true)
+            if solo != nil || split != nil {
+                Label("Full trip bests",systemImage:"stopwatch.fill")
+                    .font(rtTitle(21)).foregroundStyle(rtGold)
+                HStack(spacing:16) {
+                    if let solo { bestTime("Solo",solo) }
+                    if let split { bestTime("Split screen",split) }
+                }
+            } else {
+                let n=pins.filter(\.playable).count
+                Text(n==0 ? "Route preview":"\(n) of 4 stops playable").font(rtTitle(21)).foregroundStyle(rtGold)
+                Text(trips.study(at:1)?.ridge == true ? "Four local races. Travel between stops is untimed. Rotate each terrain map or choose Explore to start on a trail." :
+                     trips.study(at:1) != nil ? "Start at Hidden Valley. Choose Next at each finish to carry your time to Death Valley." :
+                    n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
+                    "Play an available stop on its own. The full four-race cup is still a proposal.")
+                    .font(rtFace(15)).foregroundStyle(rtCream.opacity(0.89)).fixedSize(horizontal:false,vertical:true)
+            }
         }.padding(13).frame(maxWidth:.infinity,alignment:.leading).background(rtNight.opacity(0.62),in:RoundedRectangle(cornerRadius:13))
+    }
+    private func bestTime(_ label:String,_ time:Double) -> some View {
+        VStack(alignment:.leading,spacing:2) {
+            Text(label).font(rtFace(14)).foregroundStyle(rtMint)
+            Text(raceTime(time)).font(rtTitle(23)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.77)
+        }.frame(maxWidth:.infinity,alignment:.leading)
     }
     private func row(_ p:RoadTrips.Pin,_ i:Int)->some View {
         let active=trips.index==i
@@ -524,8 +553,15 @@ struct RoadTripsView: View {
                     Text(p.name).font(rtFace(compact ? 16:17)).lineLimit(route != nil ? 2:1)
                         .minimumScaleFactor(0.79).multilineTextAlignment(.leading)
                     if route != nil {
-                        Text(p.playable ? (p.race == nil ? "Explore":p.explore == nil ? "Quick Race":"Quick Race   ·   Explore"):trips.study(at:i) != nil ? "Terrain preview":"Proposed")
-                            .font(rtFace(13)).foregroundStyle(active ? rtInk:p.playable ? rtMint:rtCream.opacity(0.74)).lineLimit(1)
+                        if let caption=p.caption, p.race != nil && p.explore != nil {
+                            ViewThatFits(in:.horizontal) {
+                                Text(caption.detail(for:p.name,short:false)).fixedSize()
+                                Text(caption.detail(for:p.name,short:true)).lineLimit(1).minimumScaleFactor(0.85)
+                            }.font(rtFace(13)).foregroundStyle(active ? rtInk:rtMint)
+                        } else {
+                            Text(p.playable ? (p.race == nil ? "Explore":p.explore == nil ? "Quick Race":"Quick Race   ·   Explore"):trips.study(at:i) != nil ? "Terrain preview":"Proposed")
+                                .font(rtFace(13)).foregroundStyle(active ? rtInk:p.playable ? rtMint:rtCream.opacity(0.74)).lineLimit(1)
+                        }
                     }
                 }
                 Spacer(minLength:1)
@@ -543,7 +579,7 @@ struct RoadTripsView: View {
             }.padding(.horizontal,10).frame(height:height).frame(maxWidth:.infinity)
                 .foregroundStyle(active ? rtNight:rtCream)
                 .background(active ? rtGold:rtNight.opacity(0.49),in:RoundedRectangle(cornerRadius:10)).contentShape(Rectangle())
-        }.accessibilityLabel(p.name+(p.playable ? ", playable":""))
+        }.accessibilityLabel(p.name+(p.caption.map { ", "+$0.place } ?? "")+(p.playable ? ", playable":""))
     }
     private var selection: some View {
         HStack(spacing:16) {

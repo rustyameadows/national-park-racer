@@ -8,24 +8,28 @@
         {
           "id": "joshua-tree",
           "name": "Joshua Tree / Hidden Valley",
+          "caption": {"place": "Joshua Tree National Park · California", "compact": "Joshua Tree NP · CA", "title": "Hidden Valley", "x": 84, "y": 365, "width": 278},
           "race": "JOTR",
           "explore": "JOTR"
         },
         {
           "id": "amboy-crater",
           "name": "Amboy Crater",
+          "caption": {"place": "Mojave Trails National Monument · California", "compact": "Mojave Trails NM · CA", "title": "Amboy Crater", "x": 69, "y": 302, "width": 326},
           "race": "AMBO",
           "explore": "AMBO"
         },
         {
           "id": "kelso-dunes",
           "name": "Kelso Dunes",
+          "caption": {"place": "Mojave National Preserve · California", "compact": "Mojave Preserve · CA", "title": "Kelso Dunes", "x": 457, "y": 239, "width": 279},
           "race": "KELS",
           "explore": "KELS"
         },
         {
           "id": "artists-drive",
           "name": "Artists Drive, Death Valley",
+          "caption": {"place": "Death Valley National Park · California", "compact": "Death Valley NP · CA", "title": "Artists Drive", "x": 16, "y": 67, "width": 280},
           "race": "ARTD",
           "explore": "ARTD"
         }
@@ -38,24 +42,28 @@
         {
           "id": "redwood",
           "name": "Redwood National and State Parks",
+          "caption": {"place": "Redwood National and State Parks · California", "compact": "Redwood Nat’l & State Parks · CA", "title": "Lady Bird Johnson Grove", "x": 316, "y": 57, "width": 333},
           "race": "REDW",
           "explore": "BALD"
         },
         {
           "id": "mendocino-headlands",
           "name": "Mendocino Headlands",
+          "caption": {"place": "Mendocino Headlands State Park · California", "compact": "Mendocino Headlands SP · CA", "title": "Heeser Drive", "x": 324, "y": 145, "width": 325},
           "race": "MEND",
           "explore": "MEND"
         },
         {
           "id": "point-sur",
           "name": "Point Sur, Big Sur",
+          "caption": {"place": "Point Sur State Historic Park · California", "compact": "Point Sur SHP · CA", "title": "Highway 1", "x": 412, "y": 277, "width": 302},
           "race": "PSUR",
           "explore": "PSUR"
         },
         {
           "id": "leo-carrillo",
           "name": "Leo Carrillo State Park, Malibu",
+          "caption": {"place": "Leo Carrillo State Park · California", "compact": "Leo Carrillo SP · CA", "title": "Mulholland to North Beach", "x": 161, "y": 377, "width": 259},
           "race": "LEOC",
           "explore": "LEOC"
         }
@@ -68,24 +76,28 @@
         {
           "id": "goosenecks",
           "name": "Goosenecks State Park",
+          "caption": {"place": "Goosenecks State Park · Utah", "compact": "Goosenecks SP · UT", "title": "San Juan Rim", "x": 106, "y": 370, "width": 244},
           "race": "GOOS",
           "explore": "GOOS"
         },
         {
           "id": "valley-of-the-gods",
           "name": "Valley of the Gods",
+          "caption": {"place": "Bears Ears National Monument · Utah", "compact": "Bears Ears NM · UT", "title": "Valley of the Gods", "x": 455, "y": 266, "width": 283},
           "race": "VALL",
           "explore": "VALL"
         },
         {
           "id": "moki-dugway",
           "name": "Moki Dugway",
+          "caption": {"place": "Cedar Mesa · UT 261 · Utah", "compact": "Cedar Mesa · UT", "title": "Moki Dugway", "x": 131, "y": 297, "width": 213},
           "race": "MOKI",
           "explore": "MOKI"
         },
         {
           "id": "natural-bridges",
           "name": "Natural Bridges National Monument",
+          "caption": {"place": "Natural Bridges National Monument · Utah", "compact": "Natural Bridges NM · UT", "title": "Bridge View Drive", "x": 359, "y": 68, "width": 326},
           "race": "NABR",
           "explore": "NABR"
         }
@@ -98,24 +110,28 @@
         {
           "id": "bryce-canyon",
           "name": "Bryce Canyon",
+          "caption": {"place": "Bryce Canyon National Park · Utah", "compact": "Bryce Canyon NP · UT", "title": "Navajo Loop", "x": 24, "y": 334, "width": 275},
           "race": "BRCA",
           "explore": "AMPH"
         },
         {
           "id": "hogback",
           "name": "The Hogback on Scenic Byway 12",
+          "caption": {"place": "Grand Staircase-Escalante National Monument · Utah", "compact": "Grand Staircase-Escalante NM · UT", "title": "The Hogback", "x": 12, "y": 161, "width": 374},
           "race": "HOGB",
           "explore": "HOGB"
         },
         {
           "id": "long-canyon",
           "name": "Long Canyon on Burr Trail",
+          "caption": {"place": "Grand Staircase-Escalante National Monument · Utah", "compact": "Grand Staircase-Escalante NM · UT", "title": "Long Canyon", "x": 309, "y": 106, "width": 382},
           "race": "LCYN",
           "explore": "LCYN"
         },
         {
           "id": "burr-trail-switchbacks",
           "name": "Burr Trail Switchbacks, Capitol Reef",
+          "caption": {"place": "Capitol Reef National Park · Utah", "compact": "Capitol Reef NP · UT", "title": "Burr Trail Switchbacks", "x": 466, "y": 232, "width": 274},
           "race": "BURR",
           "explore": "BURR"
         }
@@ -127,19 +143,23 @@
       "stops": [
         {
           "id": "diablo-lake",
-          "name": "Diablo Lake, North Cascades"
+          "name": "Diablo Lake, North Cascades",
+          "caption": {"place": "Ross Lake National Recreation Area · Washington", "compact": "Ross Lake NRA · WA", "title": "Diablo Lake", "x": 375, "y": 68, "width": 354}
         },
         {
           "id": "deception-pass",
-          "name": "Deception Pass"
+          "name": "Deception Pass",
+          "caption": {"place": "Deception Pass State Park · Washington", "compact": "Deception Pass SP · WA", "title": "Deception Pass", "x": 39, "y": 173, "width": 295}
         },
         {
           "id": "ebeys-landing",
-          "name": "Ebey’s Landing"
+          "name": "Ebey’s Landing",
+          "caption": {"place": "Ebey’s Landing National Historical Reserve · Washington", "compact": "Ebey’s Landing Reserve · WA", "title": "Ebey’s Landing", "x": 374, "y": 258, "width": 362}
         },
         {
           "id": "olympic",
           "name": "Olympic",
+          "caption": {"place": "Olympic National Park · Washington", "compact": "Olympic NP · WA", "title": "Hall of Mosses", "x": 186, "y": 347, "width": 269},
           "race": "OLYM",
           "explore": "OLYM"
         }
@@ -152,24 +172,28 @@
         {
           "id": "skyline-drive",
           "name": "Skyline Drive, Shenandoah",
+          "caption": {"place": "Shenandoah National Park · Virginia", "compact": "Shenandoah NP · VA", "title": "Skyline Drive", "x": 447, "y": 18, "width": 286},
           "race": "SHEN",
           "explore": "SHEN"
         },
         {
           "id": "peaks-of-otter",
           "name": "Peaks of Otter",
+          "caption": {"place": "Blue Ridge Parkway · Virginia", "compact": "Blue Ridge Parkway · VA", "title": "Peaks of Otter", "x": 521, "y": 202, "width": 221},
           "race": "ABBT",
           "explore": "ABBT"
         },
         {
           "id": "linn-cove-viaduct",
           "name": "Linn Cove Viaduct",
+          "caption": {"place": "Blue Ridge Parkway · North Carolina", "compact": "Blue Ridge Parkway · NC", "title": "Linn Cove Viaduct", "x": 12, "y": 299, "width": 267},
           "race": "LINN",
           "explore": "LINN"
         },
         {
           "id": "great-smoky-mountains",
           "name": "Great Smoky Mountains",
+          "caption": {"place": "Great Smoky Mountains National Park · Tennessee", "compact": "Great Smoky Mountains NP · TN", "title": "Fighting Creek Nature Trail", "x": 192, "y": 402, "width": 366},
           "race": "GRSM",
           "explore": "SMKY"
         }
@@ -182,24 +206,28 @@
         {
           "id": "akaka-falls",
           "name": "ʻAkaka Falls",
+          "caption": {"place": "ʻAkaka Falls State Park · Hawaiʻi", "compact": "ʻAkaka Falls SP · HI", "title": "ʻAkaka Falls", "x": 111, "y": 45, "width": 251},
           "race": "AKAK",
           "explore": "AKAK"
         },
         {
           "id": "hilo-bay",
           "name": "Hilo Bay",
+          "caption": {"place": "Liliʻuokalani Gardens, Hilo · Hawaiʻi", "compact": "Liliʻuokalani Gardens · HI", "title": "Hilo Bay", "x": 447, "y": 104, "width": 263},
           "race": "HILO",
           "explore": "HILO"
         },
         {
           "id": "hawaii-volcanoes",
           "name": "Hawaiʻi Volcanoes",
+          "caption": {"place": "Hawaiʻi Volcanoes National Park · Hawaiʻi", "compact": "Hawaiʻi Volcanoes NP · HI", "title": "Crater Rim Drive", "x": 12, "y": 309, "width": 293},
           "race": "HAVO",
           "explore": "HAVO"
         },
         {
           "id": "chain-of-craters",
           "name": "Chain of Craters Road",
+          "caption": {"place": "Hawaiʻi Volcanoes National Park · Hawaiʻi", "compact": "Hawaiʻi Volcanoes NP · HI", "title": "Chain of Craters Road", "x": 96, "y": 397, "width": 298},
           "race": "COCR",
           "explore": "COCR"
         }
@@ -211,21 +239,25 @@
       "stops": [
         {
           "id": "sequoia",
-          "name": "Sequoia"
+          "name": "Sequoia",
+          "caption": {"place": "Sequoia National Park · California", "compact": "Sequoia NP · CA", "title": "Sequoia", "x": 162, "y": 392, "width": 259}
         },
         {
           "id": "kings-canyon",
-          "name": "Kings Canyon"
+          "name": "Kings Canyon",
+          "caption": {"place": "Kings Canyon National Park · California", "compact": "Kings Canyon NP · CA", "title": "Kings Canyon", "x": 136, "y": 333, "width": 282}
         },
         {
           "id": "yosemite-valley",
           "name": "Yosemite Valley",
+          "caption": {"place": "Yosemite National Park · California", "compact": "Yosemite NP · CA", "title": "Yosemite Valley", "x": 14, "y": 102, "width": 258},
           "race": "YOSE",
           "explore": "YOSE"
         },
         {
           "id": "tioga-pass",
-          "name": "Tioga Pass"
+          "name": "Tioga Pass",
+          "caption": {"place": "Yosemite National Park · California", "compact": "Yosemite NP · CA", "title": "Tioga Pass", "x": 378, "y": 66, "width": 262}
         }
       ]
     },
@@ -236,24 +268,28 @@
         {
           "id": "walnut-canyon",
           "name": "Walnut Canyon",
+          "caption": {"place": "Walnut Canyon National Monument · Arizona", "compact": "Walnut Canyon NM · AZ", "title": "Walnut Canyon", "x": 76, "y": 385, "width": 324},
           "race": "WACA",
           "explore": "WACA"
         },
         {
           "id": "sunset-crater",
           "name": "Sunset Crater Volcano",
+          "caption": {"place": "Sunset Crater Volcano National Monument · Arizona", "compact": "Sunset Crater Volcano NM · AZ", "title": "Lava Flow Trail", "x": 23, "y": 301, "width": 375},
           "race": "SUCR",
           "explore": "BONI"
         },
         {
           "id": "wupatki",
           "name": "Wupatki",
+          "caption": {"place": "Wupatki National Monument · Arizona", "compact": "Wupatki NM · AZ", "title": "Wupatki", "x": 464, "y": 186, "width": 278},
           "race": "WUPA",
           "explore": "WUPA"
         },
         {
           "id": "grand-canyon-south-rim",
           "name": "Grand Canyon South Rim",
+          "caption": {"place": "Grand Canyon National Park · Arizona", "compact": "Grand Canyon NP · AZ", "title": "South Rim", "x": 313, "y": 49, "width": 310},
           "race": "GRCA",
           "explore": "GRCA"
         }
@@ -266,24 +302,28 @@
         {
           "id": "boquillas-canyon",
           "name": "Boquillas Canyon",
+          "caption": {"place": "Big Bend National Park · Texas", "compact": "Big Bend NP · TX", "title": "Boquillas Canyon", "x": 495, "y": 178, "width": 243},
           "race": "BOQU",
           "explore": "BOQU"
         },
         {
           "id": "chisos-basin",
           "name": "Chisos Basin",
+          "caption": {"place": "Big Bend National Park · Texas", "compact": "Big Bend NP · TX", "title": "Chisos Basin", "x": 248, "y": 133, "width": 233},
           "race": "CHIS",
           "explore": "CHIS"
         },
         {
           "id": "ross-maxwell",
           "name": "Ross Maxwell Scenic Drive",
+          "caption": {"place": "Big Bend National Park · Texas", "compact": "Big Bend NP · TX", "title": "Ross Maxwell Scenic Drive", "x": 282, "y": 274, "width": 261},
           "race": "ROSS",
           "explore": "ROSS"
         },
         {
           "id": "santa-elena-canyon",
           "name": "Santa Elena Canyon",
+          "caption": {"place": "Big Bend National Park · Texas", "compact": "Big Bend NP · TX", "title": "Santa Elena Canyon", "x": 24, "y": 310, "width": 247},
           "race": "ELEN",
           "explore": "ELEN"
         }

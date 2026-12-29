@@ -130,57 +130,11 @@ struct RoadMarker {
                 }
                 if found { break }
             }
-            placed.append(RoadMarker(index:i,anchor:at,center:center,label:"",box:.zero))
+            let caption=pin.caption
+            placed.append(RoadMarker(index:i,anchor:at,center:center,
+                                     label:caption?.title ?? pin.name,box:caption?.box ?? .zero))
         }
-        guard let route else { return placed }
-        var labeled=[RoadMarker]()
-        for marker in placed {
-            let site=pins[marker.index].placeStudy
-            let label=site?.title ?? RoadRegion.all[route].names[marker.index]
-            let width=max(Double(label.count)*7.65+25,Double(site?.area.count ?? 0)*6.5+20)
-            let height=site == nil ? 28.0 : 46.0, p=marker.center
-            if let site, site.canyonCountry {
-                // The drive doubles back to the southwest at Moki.
-                // Alternate captions so both gravel roads stay visible.
-                let west=site == .moki || site == .goosenecks
-                let x=west ? p.x-width-30 : p.x+30
-                let box=CGRect(x:x,y:p.y-height/2,width:width,height:height)
-                labeled.append(RoadMarker(index:marker.index,anchor:marker.anchor,center:p,label:label,box:box))
-                continue
-            }
-            // Three shields on the same bench. Hang the park names off
-            // either side of the ridge, leaving the chain of turns visible.
-            if let site, site.staircase {
-                let x:Double, y:Double
-                switch site {
-                case .hogback: x=p.x-width-33; y=p.y-26
-                case .longCanyon: x=min(744-width,p.x-width/3); y=p.y-66
-                default: x=p.x-width/2; y=p.y+51
-                }
-                let box=CGRect(x:x,y:y-height/2,width:width,height:height)
-                labeled.append(RoadMarker(index:marker.index,anchor:marker.anchor,center:p,label:label,box:box))
-                continue
-            }
-            // The wider park captions sit inland until the last turn,
-            // where the compass is on the right.
-            let direction = (p.x > 377 ? 1.0 : -1.0) * (site == nil ? 1.0 : -1.0)
-            // The last leg runs diagonally through the lower corners
-            // of a centred caption. Give the route a wider margin there.
-            let gap = site == .pointSur || site == .carrillo ? 38.0 : 22.0
-            var best=CGRect.zero
-            outer: for side in [direction,-direction] {
-                for dy in [0.0,-32,32,-59,59] {
-                    let x = p.x+side*(width/2+gap)
-                    let box = CGRect(x:max(10,min(744-width,x-width/2)),y:p.y-height/2+dy,width:width,height:height)
-                    if !sheet.insetBy(dx:6,dy:6).contains(box) { continue }
-                    if placed.contains(where:{ box.insetBy(dx:-18,dy:-18).contains($0.center) }) { continue }
-                    if labeled.contains(where:{ box.insetBy(dx:-5,dy:-4).intersects($0.box) }) { continue }
-                    best=box; break outer
-                }
-            }
-            labeled.append(RoadMarker(index:marker.index,anchor:marker.anchor,center:p,label:label,box:best))
-        }
-        return labeled
+        return placed
     }
     var body: some View {
         let pins=trips.pins, route=trips.route, active=trips.index
@@ -190,7 +144,7 @@ struct RoadMarker {
             Canvas { c,_ in
                 Self.base(&c,project)
                 if let route {
-                    Self.itinerary(&c,route,project)
+                    Self.itinerary(&c,route,project,marks)
                 } else {
                     Self.countryside(&c,project)
                 }
@@ -199,13 +153,11 @@ struct RoadMarker {
                 }
                 for m in marks {
                     if !m.box.isEmpty {
-                        c.fill(Path(roundedRect:m.box,cornerRadius:7),with:.color(m.index==active ? deep:cream.opacity(0.98)))
+                        c.fill(Path(roundedRect:m.box,cornerRadius:7),with:.color(m.index==active ? deep:cream))
                         let ink=m.index==active ? cream:deep
-                        if let site=pins[m.index].placeStudy {
-                            text(&c,site.area,P(x:m.box.midX,y:m.box.midY-9),ink,12)
+                        if let caption=pins[m.index].caption {
+                            text(&c,caption.place,P(x:m.box.midX,y:m.box.midY-9),ink,12)
                             text(&c,m.label,P(x:m.box.midX,y:m.box.midY+8),ink,15)
-                        } else {
-                            text(&c,m.label,P(x:m.box.midX,y:m.box.midY),ink,14)
                         }
                     }
                 }
@@ -220,8 +172,8 @@ struct RoadMarker {
                     RoadShield(number:i+1,selected:i==active,available:page == .explore && route == nil ? pins[i].explore != nil:pins[i].playable,
                                route:route != nil || page == .explore)
                         .frame(width:42,height:44).contentShape(Rectangle())
-                }.position(marker.center).help(pins[i].placeStudy?.area ?? pins[i].name)
-                    .accessibilityLabel(pins[i].placeStudy.map { $0.area+", "+$0.title } ?? pins[i].name)
+                }.position(marker.center).help(pins[i].caption?.place ?? pins[i].name)
+                    .accessibilityLabel(pins[i].caption.map { $0.place+", "+$0.title } ?? pins[i].name)
                 if !marker.box.isEmpty {
                     Color.clear.contentShape(Rectangle()).frame(width:marker.box.width,height:marker.box.height)
                         .onTapGesture { trips.select(i) }.position(x:marker.box.midX,y:marker.box.midY)
@@ -330,7 +282,7 @@ struct RoadMarker {
         for p in [P(x:650,y:322),P(x:432,y:437)] { boat(&c,p,16) }
         for p in [P(x:72,y:380),P(x:87,y:371),P(x:102,y:385)] { mountain(&c,p,13,true) }
     }
-    private static func itinerary(_ c:inout Ink,_ route:Int,_ f:RoadProjection) {
+    private static func itinerary(_ c:inout Ink,_ route:Int,_ f:RoadProjection,_ marks:[RoadMarker]) {
         let region=RoadRegion.all[route], points=region.stops.map { f($0) }
         // Printed schematic. A dashed line records stop order only.
         let features:[[(Double,Double,String)]] = [
@@ -339,7 +291,7 @@ struct RoadMarker {
             [(-109.57,37.622,"Blanding"),(-109.55,37.36,"Comb Ridge"),(-110.2,37.46,"Cedar Mesa"),(-110.2,37.08,"San Juan River")],
             [(-112.01,38.06,"Dixie National Forest"),(-111.6,37.77,"Escalante"),(-111.22,37.53,"Escalante Canyons"),(-110.90,38.10,"Capitol Reef")],
             [(-123.36,48.43,"Victoria"),(-122.33,47.6,"Seattle"),(-124.31,48.34,"Strait of Juan de Fuca"),(-120.91,48.06,"Cascades")],
-            [(-80.05,38.1,"West Virginia"),(-79.32,36.48,"Piedmont"),(-82.55,35.60,"Asheville"),(-84.35,36.55,"Tennessee")],
+            [(-80.62,38.1,"West Virginia"),(-79.32,36.48,"Piedmont"),(-82.55,35.60,"Asheville"),(-84.51,35.94,"Tennessee")],
             [(-155.62,19.82,"Mauna Kea"),(-155.60,19.48,"Mauna Loa"),(-154.66,19.53,"Pacific Ocean")],
             [(-119.8,36.74,"Fresno"),(-118.93,37.64,"Mammoth Lakes"),(-118.37,37.34,"Bishop"),(-120.16,37.94,"Sierra Nevada")],
             [(-112.44,35.25,"Williams"),(-111.65,35.20,"Flagstaff"),(-112.5,36.13,"Grand Canyon"),(-110.72,35.76,"Painted Desert")],
@@ -348,31 +300,37 @@ struct RoadMarker {
         for (lon,lat,name) in features[route] {
             let p=f(L(lon,lat))
             guard sheet.insetBy(dx:61,dy:45).contains(p), !points.contains(where:{hypot($0.x-p.x,$0.y-p.y)<63}) else { continue }
-            // The itinerary runs right through the city. Keep its dot in
-            // place and set its name over the water, clear of the dashes.
-            if region.id=="grand-staircase", name=="Escalante" {
-                dot(&c,deep,p,3)
-                text(&c,name,P(x:p.x,y:p.y+20),deep.opacity(0.82),14,italic:true)
-            } else if region.id=="canyon-country", name=="Blanding" || name=="Comb Ridge" {
-                // Leave the two Utah captions below these place names on both map layers.
-                text(&c,name,P(x:p.x,y:p.y-(name=="Blanding" ? 19 : 12)),deep.opacity(0.82),14,italic:true)
-            } else if region.id=="california-dreamin", name=="San Francisco" {
-                dot(&c,deep,p,3)
-                text(&c,name,P(x:p.x-69,y:p.y),deep.opacity(0.82),14,italic:true)
-            } else {
-                text(&c,name,p,deep.opacity(0.82),14,italic:true)
+            // Keep geographic anchors fixed. Only shift the lettering.
+            var at=p
+            switch name {
+            case "Escalante": at.y+=20
+            case "San Francisco": at.x-=69
+            case "Blanding": at.y-=19
+            case "Comb Ridge", "Painted Desert": at.y-=12
+            case "Seattle": at.y+=11
+            case "Rio Grande": at.y+=27
+            case "Strait of Juan de Fuca": at.y+=9
+            default: break
             }
+            let label=Text(name).font(.custom("Lato-HeavyItalic",fixedSize:14)).foregroundColor(deep.opacity(0.82))
+            let ink=c.resolve(label)
+            let size=ink.measure(in:sheet.size)
+            let bounds=CGRect(x:at.x-size.width/2,y:at.y-size.height/2,width:size.width,height:size.height)
+            guard !marks.contains(where:{ bounds.insetBy(dx:-3,dy:-3).intersects($0.box) }) else { continue }
+            if name=="Escalante" || name=="San Francisco" { dot(&c,deep,p,3) }
+            c.draw(ink,at:at)
         }
         let stamps:[[(Double,Double)]] = [
             [(0.12,0.3),(0.86,0.65),(0.28,0.79)],[(0.2,0.45),(0.875,0.295),(0.86,0.51)],
             [(0.19,0.31),(0.80,0.38),(0.30,0.59)],[(0.08,0.48),(0.87,0.70),(0.44,0.83)],
-            [(0.19,0.42),(0.85,0.59),(0.36,0.88)],[(0.72,0.77),(0.22,0.32),(0.84,0.52)],
+            [(0.19,0.42),(0.84,0.72),(0.36,0.88)],[(0.72,0.77),(0.22,0.32),(0.87,0.59)],
             [(0.78,0.37),(0.19,0.37),(0.75,0.75)],[(0.73,0.66),(0.23,0.37),(0.2,0.67)],
-            [(0.15,0.4),(0.78,0.37),(0.74,0.77)],[(0.18,0.30),(0.73,0.2),(0.40,0.40)]
+            [(0.15,0.4),(0.77,0.33),(0.74,0.77)],[(0.18,0.30),(0.73,0.2),(0.40,0.40)]
         ]
         for (i,stamp) in stamps[route].enumerated() {
             let at=P(x:stamp.0*754,y:stamp.1*486)
-            if points.contains(where:{ hypot($0.x-at.x,$0.y-at.y)<72 }) { continue }
+            if points.contains(where:{ hypot($0.x-at.x,$0.y-at.y)<72 }) ||
+                marks.contains(where:{ $0.box.insetBy(dx:-15,dy:-10).contains(at) }) { continue }
             if [0,2,3,8,9].contains(route) {
                 if i==0 { butte(&c,at,31); butte(&c,P(x:at.x+24,y:at.y),18) }
                 else { mountain(&c,at,16,false) }
