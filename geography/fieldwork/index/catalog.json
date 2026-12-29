@@ -16,7 +16,7 @@
       "explore": "Olympic",
       "evidence": "geography/tour/routes/OLYM.json",
       "detail": "geography/explore/olym.md",
-      "groups": ["common", "race", "explore", "tour", "walk", "regional", "olympic", "circuit", "cartography"],
+      "groups": ["common", "race", "explore", "tour", "walk", "regional", "olympic", "passage-hoh", "circuit", "cartography"],
       "aliases": ["Olympic National Park", "Hoh", "Hoh Rain Forest", "Hurricane Hill", "Hurricane Ridge", "Mora Road", "Sol Duc", "Kalaloch", "Lake Crescent", "Rialto Beach", "Elwha Valley", "Hall of Mosses in the Hoh Rain Forest", "Hall of Mosses Trail", "Hoh Road", "Sol Duc Falls Trail", "Sol Duc Falls", "Olympic Hall of Mosses", "Hoh Rainforest", "Olympic Peninsula"]
     },
     "YOSE": {
@@ -36,6 +36,39 @@
       "detail": "web/gpu/parks/cedar/README.md",
       "groups": ["common", "explore", "streamed", "desert", "cedar", "cartography"],
       "aliases": ["Valley East", "Dugway Summit", "Southern Loop", "Utah", "Valley of the Gods East", "Valley of the Gods Southern Loop"]
+    },
+    "DIAB": {
+      "name": "Ross Lake National Recreation Area",
+      "race": "Diablo Lake",
+      "explore": "Diablo Lake",
+      "district": "DIAB",
+      "area": "diablo-lake",
+      "evidence": "docs/road-trips/research/diablo-lake/brief.md",
+      "detail": "web/gpu/parks/pacific_passage/README.md",
+      "groups": ["common", "race", "pacific-passage", "cartography", "diablo-lake"],
+      "aliases": ["North Cascades", "Ross Lake", "Diablo Dam", "Thunder Knob", "Thunder Arm", "Colonial Creek", "North Cascades Highway", "Skagit River"]
+    },
+    "DECP": {
+      "name": "Deception Pass State Park",
+      "race": "Deception Pass",
+      "explore": "Deception Pass",
+      "district": "DECP",
+      "area": "deception-pass",
+      "evidence": "docs/road-trips/research/deception-pass/brief.md",
+      "detail": "web/gpu/parks/pacific_passage/README.md",
+      "groups": ["common", "race", "pacific-passage", "cartography", "deception-pass"],
+      "aliases": ["Canoe Pass", "Pass Island", "Goose Rock", "Cranberry Lake", "Rosario Head", "Bowman Bay", "West Beach", "North Whidbey Island", "Fidalgo Island"]
+    },
+    "EBEY": {
+      "name": "Ebey’s Landing National Historical Reserve",
+      "race": "Ebey’s Landing",
+      "explore": "Ebey’s Landing",
+      "district": "EBEY",
+      "area": "ebeys-landing",
+      "evidence": "docs/road-trips/research/ebeys-landing/brief.md",
+      "detail": "web/gpu/parks/pacific_passage/README.md",
+      "groups": ["common", "race", "pacific-passage", "cartography", "ebeys-landing"],
+      "aliases": ["Ebey’s Prairie", "Central Whidbey Island", "Admiralty Head", "Fort Casey", "Keystone Harbor", "Engle Road", "Coupeville", "Port Townsend", "Admiralty Inlet"]
     },
     "GOOS": {
       "name": "Goosenecks State Park",
@@ -431,6 +464,28 @@
     }
   },
   "groups": {
+    "passage-hoh": {
+      "read": ["docs/road-trips/research/olympic/brief.md", "docs/road-trips/research/trip/pacific-passage/brief.md", "geography/fieldwork/pacific-passage/README.md"],
+      "evidence": ["geography/fieldwork/pacific-passage/imagery/hoh-*", "geography/fieldwork/pacific-passage/terrain/hoh*", "geography/fieldwork/pacific-passage/plates/evh*", "geography/fieldwork/pacific-passage/maps/olympic.*", "geography/fieldwork/pacific-passage/data/*", "geography/fieldwork/pacific-passage/profiles/*"],
+      "build": ["geography/fieldwork/pacific-passage/*.py", "web/gpu/parks/pacific_passage/crossing.py"]
+    },
+    "pacific-passage": {
+      "read": ["geography/fieldwork/pacific-passage/README.md", "docs/road-trips/research/trip/pacific-passage/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/pacific_passage/README.md", "geography/fieldwork/pacific-passage/plates/README.md"],
+      "build": ["geography/fieldwork/pacific-passage/*.py", "geography/fieldwork/pacific-passage/requirements.txt", "web/gpu/parks/pacific_passage/*.py", "web/gpu/parks/pacific_passage/requirements.txt", "web/gpu/parks/pacific_passage/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "web/gpu/parks/grand_canyon/exposure.py", "web/gpu/parks/island_time/furniture.py"],
+      "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/PassageSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Staircase.h", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift", "apple/Renderer/Film.metal", "apple/Platform/VisitCamera.swift", "apple/Platform/Outings.swift", "apple/Parkbound/Conditions.swift", "apple/Parkbound/RaceSession.swift", "apple/Renderer/CanyonCountry.h", "apple/World/Passage.swift", "apple/Renderer/Passage.h"],
+      "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/PacificPassage4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
+      "evidence": ["geography/fieldwork/pacific-passage/study.json", "geography/fieldwork/pacific-passage/data/*", "geography/fieldwork/pacific-passage/profiles/*", "geography/fieldwork/pacific-passage/maps/{area}*", "geography/fieldwork/pacific-passage/maps/network.geojson", "geography/fieldwork/pacific-passage/maps/layers.json", "geography/fieldwork/pacific-passage/maps/*-relief.webp", "geography/fieldwork/pacific-passage/maps/sea-channel.webp", "geography/fieldwork/pacific-passage/maps/dia-basin.webp", "geography/fieldwork/pacific-passage/maps/pas-sound.webp", "geography/fieldwork/pacific-passage/maps/pra-reserve.webp", "geography/fieldwork/pacific-passage/maps/hoh-river.webp", "geography/fieldwork/pacific-passage/imagery/register.json"],
+      "bible": ["bible/README.md", "bible/WORLD.md", "bible/src/passage.mjs", "bible/src/local-trip.mjs", "bible/tools/local_layers.py", "bible/measurements/pacific-passage-gpu.json", "bible/movies/pacific-passage.mp4", "bible/src/route-maps.mjs", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/places.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/graphics.mjs", "bible/content/sound.mjs", "bible/measurements/passage*.json", "bible/atlas/pacific-passage*.webp", "bible/assets/menus/trip-05.webp", "bible/assets/menus/{area}-*.webp", "bible/assets/menus/{lower}-*.webp", "bible/assets/passage/{lower}-*.webp", "bible/assets/passage/stages-{lower}-*.webp", "bible/movies/pacific-passage.mp4", "bible/tools/RidgeFilm.swift", "bible/tools/RaceSound.swift", "bible/tools/Studio.swift", "bible/tools/guide_maps.py", "bible/tools/measure-render.mjs", "bible/tools/check-bend.js", "bible/tools/movies.sh", "bible/src/local-sheets.mjs", "bible/src/locations.mjs", "bible/src/profile.mjs", "bible/src/race-views.mjs", "bible/content/course-notes.mjs", "bible/content/art.mjs", "bible/content/together.mjs", "bible/measurements/pacific-passage-*.json", "bible/assets/menus/pacific-passage-stamps.webp", "bible/assets/passage/split-{lower}-*.webp", "bible/assets/races/{lower}-motion.webp", "bible/tools/measure-ridge.mjs", "bible/tools/export.mjs", "bible/tools/check-field.js", "bible/tools/check-atlas.js", "bible/assets/passage/angles-{lower}-*.webp"]
+    },
+    "diablo-lake": {
+      "evidence": ["geography/fieldwork/pacific-passage/terrain/dia*", "geography/fieldwork/pacific-passage/imagery/dia-*", "geography/fieldwork/pacific-passage/plates/evd*", "geography/fieldwork/pacific-passage/plates/arch332*", "geography/fieldwork/pacific-passage/plates/loc*", "geography/fieldwork/pacific-passage/terrain/legacy/*"]
+    },
+    "deception-pass": {
+      "evidence": ["geography/fieldwork/pacific-passage/terrain/pas*", "geography/fieldwork/pacific-passage/imagery/pas-*", "geography/fieldwork/pacific-passage/plates/evp*", "geography/fieldwork/pacific-passage/plates/arch45*", "geography/fieldwork/pacific-passage/plates/arch46*", "geography/fieldwork/pacific-passage/terrain/returns/*"]
+    },
+    "ebeys-landing": {
+      "evidence": ["geography/fieldwork/pacific-passage/terrain/pra*", "geography/fieldwork/pacific-passage/imagery/pra-*", "geography/fieldwork/pacific-passage/plates/eve*", "geography/fieldwork/pacific-passage/plates/evt*", "geography/fieldwork/pacific-passage/imagery/sea-*", "geography/fieldwork/pacific-passage/terrain/sea*"]
+    },
     "canyon-country": {
       "read": ["geography/fieldwork/canyon-country/README.md", "docs/road-trips/research/trip/canyon-country/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/canyon_country/README.md", "geography/fieldwork/canyon-country/plates/README.md", "geography/fieldwork/cedar-mesa/README.md"],
       "build": ["geography/fieldwork/canyon-country/*.py", "geography/fieldwork/canyon-country/requirements.txt", "web/gpu/parks/canyon_country/*.py", "web/gpu/parks/canyon_country/requirements.txt", "web/gpu/parks/canyon_country/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "web/gpu/parks/grand_canyon/botany.py", "web/gpu/parks/island_time/furniture.py"],

@@ -33,7 +33,7 @@ export const cast = drivers.map((d,i)=>{
     art,study,stats:tunes[i],tempo:tempo[i],parts:d.parts,shapes:d.shapes.reduce((n,s)=>n+s[2],0)};
 });
 export const trips = json('docs/road-trips/catalog.json').trips;
-const districts = id=>Object.fromEntries(trips.find(t=>t.id===id).stops.map(s=>{
+const districts = (id,classic)=>Object.fromEntries(trips.find(t=>t.id===id).stops.filter(s=>s.explore!==classic).map(s=>{
   const chart = json('web/gpu/bundles/'+s.explore+'-ridge.json');
   assert.equal(chart.code,s.explore);
   assert.equal(chart.atlas.code,s.explore);
@@ -45,11 +45,12 @@ export const texas=districts('far-west-texas');
 export const canyon=districts('grand-canyon-country');
 export const california=districts('california-dreamin');
 export const staircase=districts('grand-staircase');
+export const passage=districts('pacific-passage','OLYM');
 export const mesa=districts('canyon-country');
 export const mesaDisplay=existsSync(resolve(here,'measurements/canyon-country-4k.json'));
 export const staircaseDisplay=existsSync(resolve(here,'measurements/grand-staircase-4k.json'));
 export const californiaDisplay=existsSync(resolve(here,'measurements/california-dreamin-4k.json'));
-export const regions={...ridge,...islands,...canyon,...texas,...california,...staircase,...mesa};
+export const regions={...ridge,...islands,...canyon,...texas,...california,...staircase,...passage,...mesa};
 // Historic circuits and their Explore districts use separate survey frames.
 export const staircaseRaces=Object.fromEntries(trips.find(t=>t.id==='grand-staircase')
   .stops.map(({race,explore})=>[race,staircase[explore]]));
@@ -116,7 +117,7 @@ function challenges(key){
 export const passports = [['Joshua Tree','goals','JOTR'],['Southern Utah','utahGoals','VOGS'],['Amboy Crater','amboyGoals','AMBO'],
   ['Kelso Dunes','kelsoGoals','KELS'],['Artists Drive','artistsGoals','ARTD'],['Skyline Drive','skylineGoals','SHEN'],
   ['Peaks of Otter','otterGoals','ABBT'],['Linn Cove','linnGoals','LINN'],['Great Smoky Mountains','smokiesGoals','SMKY'],
-  ...Object.entries({...islands,...canyon,...texas,...california,...staircase,...mesa}).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals',code])].map(([name,key,code])=>({name,code,goals:challenges(key)}));
+  ...Object.entries({...islands,...canyon,...texas,...california,...staircase,...passage,...mesa}).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals',code])].map(([name,key,code])=>({name,code,goals:challenges(key)}));
 export const stampCount=passports.reduce((n,p)=>n+p.goals.length,0);
 
 const visits = read('apple/Parkbound/ExploreSession.swift');
@@ -141,13 +142,14 @@ const briefsFor=packs=>Object.entries(packs).map(([code,pack])=>{
   const territory=camera.split('case "'+code+'":')[1].split(/case "|default:/)[0];
   const briefs=[...territory.matchAll(/add\("([^"]+)","([^"]+)","([^"]+)","[^"]+",(\d+)(?:,radius:\d+)?\)/g)]
     .map(([,id,title,description,stop])=>({id,title,description,stop:pack.atlas.stops[+stop].name}));
-  assert.equal(briefs.length,code==='ABBT'||islands[code]||texas[code]||canyon[code]||california[code]||staircase[code]||mesa[code]?4:3,code);
+  assert.equal(briefs.length,code==='ABBT'||islands[code]||texas[code]||canyon[code]||california[code]||staircase[code]||passage[code]||mesa[code]?4:3,code);
   assert.equal(cases.filter(c=>c.code===code).length,5);
   return {code,area:pack.name,briefs};
 });
 
 export const ridgeBriefs=briefsFor(ridge);
 export const islandBriefs=briefsFor(islands);
+export const passageBriefs=briefsFor(passage);
 export const mesaBriefs=briefsFor(mesa);
 export const staircaseBriefs=briefsFor(staircase);
 export const californiaBriefs=briefsFor(california);

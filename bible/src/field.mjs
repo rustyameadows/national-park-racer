@@ -38,9 +38,10 @@ const caption={
 const credit=keys=>`<div class="survey-credits">Photograph${keys.length>1?'s':''} · ${keys.map(k=>`<a href="${esc(images[k].page)}" target="_blank" rel="noreferrer">${esc(images[k].title)} ${icon('out')}</a>`).join(' · ')}</div>`;
 export function seriesIntro(t,cards={}){
   return `<nav class="field-itinerary" aria-label="Four races and Explore areas">${t.stops.map(s=>{
-      const p=stops[s.id];
-      return `<a href="/${s.key}/"><div><img src="/images/parks/${s.explore}.webp" width="3840" height="2160" loading="lazy" alt="${esc(s.course.trail)}"></div>
-        ${parkLine(s.location,s.name)}<small>${num(s.n)} &nbsp; ${s.course.stage?'Stage':'Circuit'} · ${regions[s.explore].atlas.stops.length} starts</small>
+      const p=stops[s.id],area=regions[s.explore];
+      const still=area?'parks/'+s.explore:'flight/'+s.explore.toLowerCase()+'-air';
+      return `<a href="/${s.key}/"><div><img src="/images/${still}.webp" width="3840" height="2160" loading="lazy" alt="${esc(s.course.trail)}"></div>
+        ${parkLine(s.location,s.name)}<small>${num(s.n)} &nbsp; ${s.course.stage?'Stage':'Circuit'} · ${area?area.atlas.stops.length+' starts':'Walking loop'}</small>
         <strong>${esc(s.id==='skyline-drive'?'Skyline Drive':s.name)}&nbsp;${icon('next')}</strong>
         <span>${esc(cards[s.explore]??p.card)}</span></a>`;
     }).join('')}</nav>`;

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {trips,islands,texas,canyon,california,staircase,mesa,here,route} from '../src/game.mjs';
+import {trips,islands,texas,canyon,california,staircase,passage,mesa,here,route} from '../src/game.mjs';
 import {angles,cameraHash} from '../src/island-angles.mjs';
 
 const [dir,revision,mode]=process.argv.slice(2);
@@ -14,15 +14,16 @@ const bend=mode==='--big-bend';
 const arizona=mode==='--grand-canyon';
 const coast=mode==='--california';
 const stairs=mode==='--grand-staircase';
+const passageTrip=mode==='--pacific-passage';
 const country=mode==='--canyon-country';
-const cameraFile=country?'canyon_country':stairs?'staircase':coast?'california':arizona?'grand_canyon':bend?'big_bend':null;
-assert(island||bend||arizona||coast||stairs||country||mode===undefined);
-const prefix=country?'mesa':stairs?'staircase':coast?'california':arizona?'canyon':bend?'bend':'island';
-const packs=country?mesa:stairs?staircase:coast?california:arizona?canyon:bend?texas:islands;
+const cameraFile=passageTrip?'pacific_passage':country?'canyon_country':stairs?'staircase':coast?'california':arizona?'grand_canyon':bend?'big_bend':null;
+assert(island||bend||arizona||coast||stairs||passageTrip||country||mode===undefined);
+const prefix=passageTrip?'passage':country?'mesa':stairs?'staircase':coast?'california':arizona?'canyon':bend?'bend':'island';
+const packs=passageTrip?passage:country?mesa:stairs?staircase:coast?california:arizona?canyon:bend?texas:islands;
 const raceOnly=process.argv.includes('--frames-only');
-assert(!raceOnly||island||bend||arizona||coast||stairs||country);
-const id=country?'canyon-country':stairs?'grand-staircase':coast?'california-dreamin':arizona?'grand-canyon-country':bend?'far-west-texas':island?'island-time':'blue-ridge-run';
-assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time|--big-bend|--grand-canyon|--california|--grand-staircase|--canyon-country] [--frames-only]');
+assert(!raceOnly||island||bend||arizona||coast||stairs||passageTrip||country);
+const id=passageTrip?'pacific-passage':country?'canyon-country':stairs?'grand-staircase':coast?'california-dreamin':arizona?'grand-canyon-country':bend?'far-west-texas':island?'island-time':'blue-ridge-run';
+assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time|--big-bend|--grand-canyon|--california|--grand-staircase|--pacific-passage|--canyon-country] [--frames-only]');
 const read=name=>readFileSync(resolve(dir,name),'utf8');
 const profile=read('profile.log'),split=read('split.log');
 const device=profile.match(/^Metal • (.+) • 3840 × 2160 • 4 Watch races$/m)?.[1];
@@ -48,7 +49,7 @@ const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   return {code,solo,split:{frames:n,p50,p90}};
 });
 const record={revision,device,width:3840,height:2160,races};
-if(country&&!raceOnly){
+if((passageTrip||country)&&!raceOnly){
   const log=read('split-motion.log');
   assert(log.includes('PASS • 4 moving split profiles'));
   record.splitMotion=order.flatMap(code=>{
@@ -86,7 +87,7 @@ if(stairs){
   const fold={revision,tick:best.tick,candidates:best.total,rivals};
   writeFileSync(new URL('../measurements/staircase-fold.json',import.meta.url),JSON.stringify(fold,null,2)+'\n');
 }
-if(island||bend||arizona||coast||stairs||country){
+if(island||bend||arizona||coast||stairs||passageTrip||country){
   // Every guide is profiled over its departure. Never infer a frame rate
   // for the whole journey or the display from these command-buffer times.
   record.guides=[];
@@ -111,7 +112,7 @@ if(island||bend||arizona||coast||stairs||country){
       assert(row&&/^\d+ m remaining$/.test(row.slice(prefix.length)),name);
       return [name,parseInt(row.slice(prefix.length),10)];
     })};
-    if(raceOnly)continue;
+    if(raceOnly||(passageTrip&&code==='OLYM'))continue;
     const log=read(code+'.log');
     const {atlas}=packs[code];
     assert(log.includes('PASS • '+atlas.stops.length+' '+packs[code].name+' starts'));
@@ -155,7 +156,7 @@ if(island||bend||arizona||coast||stairs||country){
   if(raceOnly)process.exit(0);
   writeFileSync(new URL('../measurements/'+prefix+'-explore-motion.json',import.meta.url),JSON.stringify(stability,null,2)+'\n');
 }
-if(coast||stairs||country){
+if(coast||stairs||passageTrip||country){
   // Replace the existing lap in place, then append new races once.
   const all=new URL('../measurements/races-4k.json',import.meta.url);
   const rows=JSON.parse(readFileSync(all,'utf8'));

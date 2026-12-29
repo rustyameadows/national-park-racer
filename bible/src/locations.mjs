@@ -65,6 +65,9 @@ const sites={
   MORA:site('Mount Rainier National Park','WA'),
   LAVO:site('Lassen Volcanic National Park','CA')
 };
+sites.DIAB=sites['diablo-lake'];
+sites.DECP=sites['deception-pass'];
+sites.EBEY=sites['ebeys-landing'];
 sites.GOOS=sites.goosenecks;
 sites.VALL=sites['valley-of-the-gods'];
 sites.MOKI=sites['moki-dugway'];
@@ -104,11 +107,11 @@ export const stopLocation=id=>byStop.get(id).location;
 // menu captures and recordings of multiple races have no single park.
 const surveyCodes={amboy:'AMBO',kelso:'KELS',artists:'ARTD'};
 export function imageLocation(src){
-  if(/^\/(?:coast|mesa)\/maps\//.test(src)){
+  if(/^\/(?:coast|passage|mesa)\/maps\//.test(src)){
     const id=src.split('/').at(-1).split('.')[0].replace(/-options$/,'');
     if(byStop.has(id))return stopLocation(id);
   }
-  const angle=src.match(/^mesa\/angles-([a-z]{4})-/);
+  const angle=src.match(/^(?:passage|mesa)\/angles-([a-z]{4})-/);
   if(angle)return locationFor(angle[1].toUpperCase());
   if(src==='arrivals/MOKI-11'||/^mesa\/moki-11-(?:vista|walk)/.test(src))return locationFor('muley-point');
   if(src.startsWith('staircase/dawn-'))return locationFor('LCYN');
@@ -128,7 +131,7 @@ export function imageLocation(src){
   if(survey)return locationFor(surveyCodes[survey[1]]);
   const menu=src.match(/^menus\/(.+)-(?:region|stage)$/);
   if(menu)return stopLocation(menu[1]);
-  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|california|staircase|mesa|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
+  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|california|staircase|passage|mesa|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
   return sites[code]?.location;
 }
 

@@ -2,11 +2,11 @@
 
 [Overview](http://127.0.0.1:4178/world/) · [Itineraries](http://127.0.0.1:4178/world/map/) · [Races](http://127.0.0.1:4178/world/courses/) · [Explore](http://127.0.0.1:4178/world/areas/) · [Field comparisons](http://127.0.0.1:4178/world/real-places/)
 
-[Researching a place](http://127.0.0.1:4178/world/field-guide/) · [Archive](http://127.0.0.1:4178/world/archive/) · [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) · [Island Time](http://127.0.0.1:4178/world/trips/island-time/) · [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/) · [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/) · [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) · [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) · [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/)
+[Researching a place](http://127.0.0.1:4178/world/field-guide/) · [Archive](http://127.0.0.1:4178/world/archive/) · [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) · [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/) · [Island Time](http://127.0.0.1:4178/world/trips/island-time/) · [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/) · [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/) · [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) · [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) · [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/)
 
 ## What counts as a stop
 
-The atlas has its own reading order outside the sixty numbered pages. Four index pages cover courses, Explore, the research method and the archive. The atlas also has ten itinerary pages, forty playable race pages and six map previews. Thirty-four race pages also serve as itinerary stops. The other six races open from Quick Race. The map previews belong to Pacific Passage and High Sierra. Each of those trips has one playable stop.
+The atlas has its own reading order outside the sixty numbered pages. Four index pages cover courses, Explore, the research method and the archive. The atlas also has ten itinerary pages, 43 playable race pages and three previews. There are 37 race stops across the ten trips. Six other races open from Quick Race. High Sierra has the existing Cook’s Meadow circuit and three map previews.
 
 The [catalog](../docs/road-trips/catalog.json) sets the order. The native [road trip menu](../apple/Platform/RoadTrips.swift) and [survey overrides](../apple/Platform/RoadSurvey.swift) determine which activities actually open. The [trip document](../docs/Parkbound-Road-Trips-and-Destinations.md) supplies the intent for previews. Mojave Madness, California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas each link four local races through the finish screen. Each destination starts a fresh clock. The game keeps a running total per seat. Players can choose any single race or visit.
 
@@ -45,6 +45,17 @@ Use the [Blue Ridge Run package](../geography/fieldwork/blue-ridge/README.md) as
 For a new landscape, extend the study manifest and [catalogue](../geography/fieldwork/index/catalog.json) where appropriate. Keep a survey separate from the playable catalogue. Connect the trip and stops to their papers and permitted assets. Preserve an alternative and a separate Explore study. Verify a clean build, an exact-position link and a source lookup. The guide and archive belong to the unnumbered World atlas.
 
 The Blue Ridge field photographs keep their [credits and original dimensions](../geography/fieldwork/blue-ridge/data/photos.json). Air photos are [USDA NAIP via USGS](../geography/fieldwork/blue-ridge/data/rasters.json). Shaded relief uses [3DEP bare earth](../geography/fieldwork/blue-ridge/terrain/grids.json). Read the [method and limits](../geography/fieldwork/blue-ridge/METHOD.md) before interpreting them. These are real-world study images, separate from the game captures.
+
+## Pacific Passage
+
+[Washington · Trip 05](http://127.0.0.1:4178/world/trips/pacific-passage/#stops) opens on the game map. Satellite and relief show four separate local sheets. Each has its own distance bar. Select a stop to see the lap or stage, local forecast and profile.
+
+- [Ross Lake National Recreation Area](http://127.0.0.1:4178/world/courses/diab/) follows the North Cascades Highway from Diablo Dam to the upper overlook. Compare the curved dam face with the view along the crest in the Library of Congress collection.
+- [Deception Pass State Park](http://127.0.0.1:4178/world/courses/decp/) crosses Canoe Pass, Pass Island and the long bridge before turning towards Cranberry Lake and West Beach.
+- [Ebey’s Landing National Historical Reserve](http://127.0.0.1:4178/world/courses/ebey/) loops from the farms to the shore. The trip continues with a shared, untimed [ferry crossing](http://127.0.0.1:4178/world/trips/pacific-passage/#crossing-admiralty-inlet).
+- [Olympic National Park](http://127.0.0.1:4178/world/courses/olym/) keeps its original Hall of Mosses race and ranger station. Its photo pairs show the forest from different positions. The camera maps on the other courses use recorded game viewpoints.
+
+The [field archive](../geography/fieldwork/pacific-passage/README.md) includes the measured courses, eight alternate studies, stereo film shot locations through the [distance record](measurements/passage-sound.json) and the source photography. The [4K tests](http://127.0.0.1:4178/graphics/quality/#pacific-passage-at-4k) cover solo, split screen, all twelve guides and 57 camera pans.
 
 ## Canyon Country
 

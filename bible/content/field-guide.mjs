@@ -11,6 +11,9 @@ const directory=home+'index/README.md';
 const joshua=home+'index/joshua-tree.md';
 const ridge=home+'blue-ridge/';
 const island=home+'island-time/';
+const passage=home+'pacific-passage/';
+const passageTrip=routes.find(t=>t.id==='pacific-passage');
+export const passageAliases=JSON.parse(read(passage+'study.json')).tripAliases;
 const county=home+'canyon-country/';
 const mesaTrip=routes.find(t=>t.id==='canyon-country');
 export const mesaAliases=JSON.parse(read(county+'study.json')).tripAliases;
@@ -75,7 +78,7 @@ const inputs=`<figure class="archive-lookup" id="lookup">
   <div class="archive-total" role="status"></div>
   <div class="archive-results">
     <div class="archive-sites" hidden></div>
-    ${browse('Parks & landscapes',Object.entries(parks).filter(([key])=>![...islandTrip.stops,...west.stops,...coastTrip.stops,...stairTrip.stops,...mesaTrip.stops,...canyonTrip.stops].some(s=>s.race===key)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'en')).map(park))}
+    ${browse('Parks & landscapes',Object.entries(parks).filter(([key])=>![...islandTrip.stops,...west.stops,...coastTrip.stops,...stairTrip.stops,...passageTrip.stops,...mesaTrip.stops,...canyonTrip.stops].some(s=>s.race===key)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'en')).map(park))}
     ${browse('Inside Joshua Tree',Object.entries(topics).map(landmark))}
     ${browse('Blue Ridge Run',trip.stops.map(stop))}
     ${browse('Island Time',islandTrip.stops.map(s=>{
@@ -90,6 +93,13 @@ const inputs=`<figure class="archive-lookup" id="lookup">
       return section(code,s.name,[...p.aliases,coastTrip.name,...coastAliases,'California',p.race,p.explore,s.explore,s.location],
         code+' · Stop '+s.n,[related(s.key,'Open course'),related(s.key+'#explore-paths','Explore paths'),related(s.key+'#explore-views','Photographs'),
           related(s.key+'#route-study','Compare routes'),file(coast+'maps/'+s.id+'.geojson','Map'),
+          file('docs/road-trips/research/'+s.id+'/brief.md','Study')],s.location);
+    }))}
+    ${browse(passageTrip.name,passageTrip.stops.map(s=>{
+      const code=s.race,p=parks[code];
+      return section(code,s.name,[...p.aliases,passageTrip.name,...passageAliases,"Washington",p.race,p.explore,s.explore,s.location],
+        code+' · Stop '+s.n,[related(s.key,'Open course'),...(code==='OLYM'?[]:[related(s.key+'#explore-paths','Explore paths'),related(s.key+'#explore-views','Photographs')]),
+          related(s.key+'#route-study','Compare routes'),file(passage+'maps/'+s.id+'.geojson','Map'),
           file('docs/road-trips/research/'+s.id+'/brief.md','Study')],s.location);
     }))}
     ${browse(mesaTrip.name,mesaTrip.stops.map(s=>{
@@ -124,14 +134,14 @@ const inputs=`<figure class="archive-lookup" id="lookup">
   </div>
 </figure>`;
 export const archive={...page('world/archive','Park research archive',
-  `${nPlaces} places in the game, including the four local races and Explore areas in Canyon Country, Utah. Open a place to see its references, tools and game files.`,
+  `${nPlaces} places in the game. Open a place to see its references, tools and game files.`,
   inputs,
   h('Tracing a park',
     `${link('world/courses/jotr','Joshua Tree')} has one race and ${registers.starts.length} Explore starts. Its ${nSites} campsite labels belong to ${nCamps} campgrounds. Each map label has a separate arrival on the road.`,
     media('places/skul-drive','Skull Rock · The road approach in the Mac game'),
     'A record can identify a file that lived in a survey cache. The published source, date, credit and fingerprint are the way back to that file. Some collections allow study only. The archive keeps their references.',
     group(...directoryLinks)),
-  [directory,joshua,county+'README.md',county+'study.json',stairs+'README.md',stairs+'study.json',arizona+'README.md',arizona+'study.json',bend+'README.md',bend+'imagery/overview.json',island+'README.md',island+'data/register.json',home+'index/catalog.json',home+'index/lookup.py',ridge+'study.json',home+'README.md',method]),kind:'Index'};
+  [directory,joshua,passage+'README.md',passage+'study.json',county+'README.md',county+'study.json',stairs+'README.md',stairs+'study.json',arizona+'README.md',arizona+'study.json',bend+'README.md',bend+'imagery/overview.json',island+'README.md',island+'data/register.json',home+'index/catalog.json',home+'index/lookup.py',ridge+'study.json',home+'README.md',method]),kind:'Index'};
 
 export const fieldGuide={...page('world/field-guide','Researching a place',
   'A park study follows a road or trail from its first survey to the view behind the kart. It also records where a player can stop, get out and find a different view.',

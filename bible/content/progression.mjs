@@ -1,4 +1,4 @@
-import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs,californiaBriefs,staircaseBriefs,mesaBriefs} from '../src/game.mjs';
+import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs,californiaBriefs,staircaseBriefs,passageBriefs,mesaBriefs} from '../src/game.mjs';
 import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug,parkLine} from '../src/blocks.mjs';
 import {locationFor} from '../src/locations.mjs';
 
@@ -56,6 +56,10 @@ export default [
         ['ridge/abbt-abbt-stamp','Peaks of Otter · A freestyle stamp in Explore.'],
         ['island/cocr-cocr-stamp','Wave Break · A combo on the coast below Hōlei Pali.']]),
       `<div class="folds">${passports.map(passport).join('')}</div>`),
+    h('Pacific Passage',
+      'Drive east above Diablo Lake. Jump, tap jump again without steering to wave, then land to earn Lake Hello. Each of the three road areas has its own set of seventeen stamps.',
+      gallery([['passage/diab-diab-stamp','Lake Hello · Landing the wave'],['passage/diab-diab-passport','Diablo Lake · The stamp in the passport'],
+        ['menus/pacific-passage-stamps','Washington · The road areas in the passport']])),
     h('Canyon Country',
       'At San Juan overlook, jump on the bend. Tap jump again in the air without steering to wave. Land on the road to earn Two Bends. The passport keeps the score from the run that earned it.',
       gallery([['mesa/goos-goos-stamp','San Juan overlook · Two Bends on landing'],
@@ -108,6 +112,10 @@ export default [
       'At the grove, point straight up through the branches, then look down from the footbridge at the road you just drove. At Point Sur, return after dark. Start on the Lantern room walk and narrow the lens until the lamp fills the frame.',
       gallery([['california/bald-02-vista-golden','Lady Bird Johnson Grove · The footbridge from below'],['california/psur-11-vista-night','Point Sur · Facing the lantern room at night']]),
       `<div class="folds">${californiaBriefs.map(assignments).join('')}</div>`),
+    h('Pacific Passage assignments',
+      'Frame the peaks above Diablo Lake. At Deception Pass try the bridge from both above and below. On Whidbey Island the subjects include the lantern room and the ferry passage.',
+      gallery([['passage/diab-10-vista-golden','Diablo Lake overlook'],['passage/decp-05-vista-golden','The arch at Canoe Pass'],['passage/ebey-11-vista-night','The tower at Admiralty Head']]),
+      `<div class="folds">${passageBriefs.map(assignments).join('')}</div>`),
     h('Canyon Country assignments',
       'At San Juan overlook, look southwest and tip the camera down far enough to catch both bends of the river. At Castle Butte, tip it up to put the top of the tower against the sky. On the Dugway, climb above the upper turns and look straight down at the road.',
       gallery([['mesa/goos-00-walk','One river twice · The view from the rim'],['mesa/vall-00-vista-golden','Above the walls · Castle Butte from below']]),
@@ -138,6 +146,9 @@ export default [
         ['Hidden Valley','Desert sun, Rock garden, Joshua tree',locationFor('JOTR')],
         ['Hall of Mosses','Sword fern, Old growth, Raindrop',locationFor('OLYM')],
         ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River',locationFor('YOSE')],
+        ['Thunder Knob','Ridge frame, Thunder Knob, Launch bell',locationFor('DIAB')],
+        ['Cranberry Lake road','Lake blue, Bay glass, Twin spans',locationFor('DECP')],
+        ['Coupeville','Field hat, Tide line, Bluff light',locationFor('EBEY')],
         ['Rim entrance','Double bend, Raven, Blue enamel',locationFor('GOOS')],
         ['East entrance','Seven sails, Red bow, Compass rose',locationFor('VALL')],
         ['The foot','Rattle, Switchback, Long view',locationFor('MOKI')],

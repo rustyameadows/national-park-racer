@@ -8,10 +8,15 @@ async page=>{
   const coast=new URL(page.url()).pathname==='/world/trips/california-dreamin/';
   const stairs=new URL(page.url()).pathname==='/world/trips/grand-staircase/';
   const mesa=new URL(page.url()).pathname==='/world/trips/canyon-country/';
-  const windowsByStop=coast||stairs||mesa;
-  const series=mesa?'canyon-country':stairs?'grand-staircase':coast?'california-dreamin':az?'grand-canyon-country':'far-west-texas';
+  const local={
+    'pacific-passage':{id:'passage',state:'Washington',classic:'olym',circuits:['ebey','olym'],
+      parks:['Ross Lake National Recreation Area','Deception Pass State Park','Ebey’s Landing National Historical Reserve','Olympic National Park'],
+      stops:{diab:[19,3],decp:[23,4],ebey:[17,4],olym:[17,0]}}
+  }[new URL(page.url()).pathname.split('/')[3]];
+  const windowsByStop=!!local||coast||stairs||mesa;
+  const series=local?new URL(page.url()).pathname.split('/')[3]:mesa?'canyon-country':stairs?'grand-staircase':coast?'california-dreamin':az?'grand-canyon-country':'far-west-texas';
   const trip='trips/'+series+'/';
-  const codes=mesa?['goos','vall','moki','nabr']:stairs?['brca','hogb','lcyn','burr']:coast?['redw','mend','psur','leoc']:az?['waca','sucr','wupa','grca']:['boqu','chis','ross','elen'];
+  const codes=local?Object.keys(local.stops):mesa?['goos','vall','moki','nabr']:stairs?['brca','hogb','lcyn','burr']:coast?['redw','mend','psur','leoc']:az?['waca','sucr','wupa','grca']:['boqu','chis','ross','elen'];
   const errors=[],report={series,maps:0,frames:0,starts:0,photographs:0,lines:0,guides:0,reverse:0,bookmarks:0};
   let width,place;
   const check=(ok,what)=>{if(!ok)errors.push([width,place,what])};
@@ -38,7 +43,7 @@ async page=>{
   page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])});
   for(width of [3840,390,1100]){
     await page.setViewportSize({width,height:width===3840?2160:880});
-    if(az||windowsByStop){
+    if(!local&&(az||windowsByStop)){
       place='/graphics/light/';
       await visit(place);
       for(const [site,light] of mesa?[['Under Owachomo','night']]:stairs?[['Slickrock camp','night']]:coast?[['Point Sur','night']]:[['Skull Rock','night'],['Cinder Hills','golden hour']]){
@@ -83,13 +88,19 @@ async page=>{
       })),'24 frame timing strips with 64 samples each');
       await fits('live measurements');
     }
+    if(local){
+      await visit('/graphics/quality/#'+local.id+'-split-motion');
+      const panel=page.locator('#'+local.id+'-split-motion');
+      if(!await panel.evaluate(el=>el.open))await panel.locator('summary').click();
+      check(await panel.locator('tbody tr').count()===16,'split timing');
+    }
     place=trip;
     await visit(trip);
     const positions=await page.locator('.field-itinerary a').evaluateAll(a=>a.map(x=>x.pathname));
     check(positions.join()===codes.map(c=>'/world/courses/'+c+'/').join(),'stage order');
     for(const mode of ['game',az||windowsByStop?'satellite':'aerial','relief']){
       await page.locator('[data-map="'+mode+'"]').click();
-      const map=page.locator((mesa?'#mesa-':stairs?'#staircase-':coast?'#coast-':az?'#canyon-':'#bend-')+mode);
+      const map=page.locator((local?'#'+local.id+'-':mesa?'#mesa-':stairs?'#staircase-':coast?'#coast-':az?'#canyon-':'#bend-')+mode);
       const windows=windowsByStop&&mode!=='game';
       const pins=map.locator(windows?'.coast-window':'.plate svg a');
       check(await map.isVisible()&&await pins.count()===4,mode);
@@ -97,26 +108,26 @@ async page=>{
       const dots=map.locator('.pin-list a');
       for(let j=0;j<4;j++){
         const row=dots.nth(j);
-        const park=mesa?['Goosenecks State Park','Bears Ears National Monument','Cedar Mesa · UT 261','Natural Bridges National Monument'][j]:stairs?['Bryce Canyon National Park','Grand Staircase-Escalante National Monument','Grand Staircase-Escalante National Monument','Capitol Reef National Park'][j]:coast?['Redwood National and State Parks','Mendocino Headlands State Park','Point Sur State Historic Park','Leo Carrillo State Park'][j]:az?['Walnut Canyon National Monument','Sunset Crater Volcano National Monument','Wupatki National Monument','Grand Canyon National Park'][j]+' · Arizona':'Big Bend National Park · Texas';
-        check((await row.textContent()).includes(park)&&(!windowsByStop||(await row.textContent()).includes(stairs||mesa?'Utah':'California'))&&
+        const park=local?local.parks[j]:mesa?['Goosenecks State Park','Bears Ears National Monument','Cedar Mesa · UT 261','Natural Bridges National Monument'][j]:stairs?['Bryce Canyon National Park','Grand Staircase-Escalante National Monument','Grand Staircase-Escalante National Monument','Capitol Reef National Park'][j]:coast?['Redwood National and State Parks','Mendocino Headlands State Park','Point Sur State Historic Park','Leo Carrillo State Park'][j]:az?['Walnut Canyon National Monument','Sunset Crater Volcano National Monument','Wupatki National Monument','Grand Canyon National Park'][j]+' · Arizona':'Big Bend National Park · Texas';
+        check((await row.textContent()).includes(park)&&(!windowsByStop||(await row.textContent()).includes(local?local.state:stairs||mesa?'Utah':'California'))&&
           (await pins.nth(j).getAttribute('aria-label')).includes(park),mode+' park '+j);
         await row.hover();
         check(await pins.nth(j).evaluate(a=>a.classList.contains('focus-pin')),mode+' focus '+j);
       }
       if(windows){
-        check(await pins.evaluateAll(async (els,[mode,circuits])=>{
+        check(await pins.evaluateAll(async (els,[mode,circuits,isLap])=>{
           for(const [i,el] of els.entries()){
             const svg=el.querySelector('svg');
             const image=new Image();
             image.src=svg.querySelector('image').getAttribute('href');
             await image.decode();
-            if(!image.naturalWidth||svg.querySelectorAll('rect').length!==Number(i>=circuits))return false;
-            if(mode==='relief'&&!image.src.endsWith(i<circuits?'-circuit.webp':'-relief.webp'))return false;
+            if(!image.naturalWidth||svg.querySelectorAll('rect').length!==Number(isLap?!isLap[i]:i>=circuits))return false;
+            if(mode==='relief'&&!image.src.endsWith(!isLap&&i<circuits?'-circuit.webp':'-relief.webp'))return false;
             const label=svg.querySelector('text').getBoundingClientRect(),r=svg.getBoundingClientRect();
             if(label.left<r.left||label.bottom>r.bottom||label.right>r.right)return false;
           }
           return true;
-        },[mode,mesa?0:stairs?1:2]),mode+' four local course layers');
+        },[mode,mesa?0:stairs?1:2,local?codes.map(c=>local.circuits.includes(c)):null]),mode+' four local course layers');
       }else{
         const plate=map.locator('.plate');
         await plate.locator('img').evaluate(el=>el.decode());
@@ -238,7 +249,7 @@ async page=>{
         report.grids=(report.grids||0)+1;
       }
       const race=page.locator('#profile'),camera=race.locator('.race-scenes');
-      const total=mesa?(place==='goos'?17:21):stairs?(place==='brca'?17:19):coast?{redw:17,mend:17,psur:21,leoc:23}[place]:place==='ross'?13:place==='sucr'?17:15;
+      const total=local?local.stops[place][0]:mesa?(place==='goos'?17:21):stairs?(place==='brca'?17:19):coast?{redw:17,mend:17,psur:21,leoc:23}[place]:place==='ross'?13:place==='sucr'?17:15;
       const district=place==='brca'?'amph':place==='redw'?'bald':place==='sucr'?'boni':place;
       const stations=await race.evaluate(e=>{
         const rows=JSON.parse(e.dataset.samples);
@@ -255,81 +266,83 @@ async page=>{
       }
       await race.locator('[data-course-layer="satellite"]').click();
       await race.locator('[data-sample]').last().click();
-      check(await race.locator('.station').textContent()===(['sucr','redw','mend','brca'].includes(place)?'End of lap':'Finish'),'finish');
+      check(await race.locator('.station').textContent()===(local?.circuits.includes(place)||['sucr','redw','mend','brca'].includes(place)?'End of lap':'Finish'),'finish');
       await fits('race');
       await restore(race,['at','plan']);
-      const starts=page.locator('#starts-'+district);
-      await starts.locator('summary').click();
-      const links=starts.locator('a[data-arrival]');
-      const arrivals=stairs||mesa?17:['psur','leoc'].includes(place)?18:15;
-      check(await links.count()===arrivals,'starts');
-      for(let j=0;j<arrivals;j++){
-        const a=links.nth(j);
-        await a.click();
-        const v=page.locator('#viewer');
-        await v.waitFor({state:'visible'});
-        const url=await v.locator('img').getAttribute('src');
-        check(url.endsWith('/'+district.toUpperCase()+'-'+j+'.webp'),'arrival '+j);
-        await page.keyboard.press('Escape');
-        await v.waitFor({state:'hidden'});
-        check(await a.evaluate(el=>el===document.activeElement),'return to start '+j);
-        report.starts++;
-      }
-      await starts.locator('summary').click();
-      const board=page.locator('#explore-paths');
-      for(let j=arrivals-4;j<arrivals;j++){
-        const button=board.locator('[data-guide-stop="'+j+'"]');
-        await button.click();
-        const length=Number(await button.getAttribute('data-total'));
-        check(await board.locator('[data-travel]').textContent()===await button.locator('strong').textContent(),'guide '+j);
-        await board.locator('[data-focus="area"]').click();
-        await fits('area '+j);
-        const pinInfo=await board.locator('.guide-pin:visible').evaluateAll(xs=>xs.map(x=>{
-          const r=x.getBoundingClientRect();return [r.x,r.y,r.width];
-        }));
-        check(pinInfo.length===arrivals-4&&pinInfo.every(([x,y,w],i)=>pinInfo.slice(i+1).every(([u,v,d])=>Math.max(Math.abs(x-u),Math.abs(y-v))>=(w+d)*.5)),'visible free starts '+j);
-        await board.locator('[data-surface="satellite"]').click();
-        await board.locator('[data-focus="close"]').click();
-        const input=board.locator('input');
-        await input.fill((length*.41).toFixed(2));
-        check(Math.abs(Number(await board.getAttribute('data-distance'))-.41*length)<.015,'guide distance '+j);
-        await fits('guide '+j);
-        report.guides++;
-      }
-      const keys=['guide','focus','surface','distance'];
-      await restore(board,keys);
-      if(['boqu','elen','sucr','wupa','hogb','burr'].includes(place)){
-        const start=await point(board);
-        for(let n=0;n<2;n++){
-          await board.locator('.guide-back').click();
-          const other=place==='hogb'?'burr':place==='burr'?'hogb':place==='sucr'?'wupa':place==='wupa'?'sucr':place==='boqu'?'elen':'boqu';
-          await page.waitForURL(u=>u.pathname===positions[codes.indexOf(n?place:other)]&&u.hash==='#explore-paths');
-          await board.waitFor({state:'visible'});
-          const [x,y]=await point(board);
-          check(Math.hypot(start[0]-x,start[1]-y)<.72&&await board.getAttribute('data-focus')==='close'&&
-            await board.getAttribute('data-surface')==='satellite','same spot in reverse');
-          report.reverse++;
+      if(place!==local?.classic){
+        const starts=page.locator('#starts-'+district);
+        await starts.locator('summary').click();
+        const links=starts.locator('a[data-arrival]');
+        const arrivals=local||stairs||mesa?17:['psur','leoc'].includes(place)?18:15;
+        check(await links.count()===arrivals,'starts');
+        for(let j=0;j<arrivals;j++){
+          const a=links.nth(j);
+          await a.click();
+          const v=page.locator('#viewer');
+          await v.waitFor({state:'visible'});
+          const url=await v.locator('img').getAttribute('src');
+          check(url.endsWith('/'+district.toUpperCase()+'-'+j+'.webp'),'arrival '+j);
+          await page.keyboard.press('Escape');
+          await v.waitFor({state:'hidden'});
+          check(await a.evaluate(el=>el===document.activeElement),'return to start '+j);
+          report.starts++;
         }
+        await starts.locator('summary').click();
+        const board=page.locator('#explore-paths');
+        for(let j=arrivals-4;j<arrivals;j++){
+          const button=board.locator('[data-guide-stop="'+j+'"]');
+          await button.click();
+          const length=Number(await button.getAttribute('data-total'));
+          check(await board.locator('[data-travel]').textContent()===await button.locator('strong').textContent(),'guide '+j);
+          await board.locator('[data-focus="area"]').click();
+          await fits('area '+j);
+          const pinInfo=await board.locator('.guide-pin:visible').evaluateAll(xs=>xs.map(x=>{
+            const r=x.getBoundingClientRect();return [r.x,r.y,r.width];
+          }));
+          check(pinInfo.length===arrivals-4&&pinInfo.every(([x,y,w],i)=>pinInfo.slice(i+1).every(([u,v,d])=>Math.max(Math.abs(x-u),Math.abs(y-v))>=(w+d)*.5)),'visible free starts '+j);
+          await board.locator('[data-surface="satellite"]').click();
+          await board.locator('[data-focus="close"]').click();
+          const input=board.locator('input');
+          await input.fill((length*.41).toFixed(2));
+          check(Math.abs(Number(await board.getAttribute('data-distance'))-.41*length)<.015,'guide distance '+j);
+          await fits('guide '+j);
+          report.guides++;
+        }
+        const keys=['guide','focus','surface','distance'];
+        await restore(board,keys);
+        if(['boqu','elen','sucr','wupa','hogb','burr'].includes(place)){
+          const start=await point(board);
+          for(let n=0;n<2;n++){
+            await board.locator('.guide-back').click();
+            const other=place==='hogb'?'burr':place==='burr'?'hogb':place==='sucr'?'wupa':place==='wupa'?'sucr':place==='boqu'?'elen':'boqu';
+            await page.waitForURL(u=>u.pathname===positions[codes.indexOf(n?place:other)]&&u.hash==='#explore-paths');
+            await board.waitFor({state:'visible'});
+            const [x,y]=await point(board);
+            check(Math.hypot(start[0]-x,start[1]-y)<.72&&await board.getAttribute('data-focus')==='close'&&
+              await board.getAttribute('data-surface')==='satellite','same spot in reverse');
+            report.reverse++;
+          }
+        }
+        const pairs=page.locator('#explore-views');
+        const count=local?local.stops[place][1]:mesa?{goos:4,vall:4,moki:5,nabr:6}[place]:coast?(place==='psur'?6:5):az?{waca:3,sucr:4,wupa:3,grca:5}[place]:5;
+        for(let j=0;j<count;j++){
+          if(await pairs.locator('select').isVisible())await pairs.locator('select').selectOption({index:j});
+          else await pairs.locator('[data-visit]').nth(j).click();
+          const scene=pairs.locator('[data-scene]:visible');
+          const cam=scene.locator('.game-camera');
+          await cam.locator('summary').click();
+          check(await cam.locator('svg').first().isVisible()&&await cam.getAttribute('data-camera')===district.toUpperCase(),'camera '+j);
+          const a=cam.locator('a[data-arrival]');
+          const href=await a.getAttribute('href');
+          await a.click();
+          await page.locator('#viewer').waitFor({state:'visible'});
+          check((await page.locator('#viewer img').getAttribute('src')).toLowerCase().endsWith('/'+href.slice(7)+'.webp'),'camera target '+j);
+          await page.keyboard.press('Escape');
+          await fits('photo '+j);
+          report.photographs++;
+        }
+        await restore(pairs,['point']);
       }
-      const pairs=page.locator('#explore-views');
-      const count=mesa?{goos:4,vall:4,moki:5,nabr:6}[place]:coast?(place==='psur'?6:5):az?{waca:3,sucr:4,wupa:3,grca:5}[place]:5;
-      for(let j=0;j<count;j++){
-        if(await pairs.locator('select').isVisible())await pairs.locator('select').selectOption({index:j});
-        else await pairs.locator('[data-visit]').nth(j).click();
-        const scene=pairs.locator('[data-scene]:visible');
-        const cam=scene.locator('.game-camera');
-        await cam.locator('summary').click();
-        check(await cam.locator('svg').first().isVisible()&&await cam.getAttribute('data-camera')===district.toUpperCase(),'camera '+j);
-        const a=cam.locator('a[data-arrival]');
-        const href=await a.getAttribute('href');
-        await a.click();
-        await page.locator('#viewer').waitFor({state:'visible'});
-        check((await page.locator('#viewer img').getAttribute('src')).toLowerCase().endsWith('/'+href.slice(7)+'.webp'),'camera target '+j);
-        await page.keyboard.press('Escape');
-        await fits('photo '+j);
-        report.photographs++;
-      }
-      await restore(pairs,['point']);
       if(place==='redw'){
         for(const mode of ['visit','lap','air','both']){
           await page.locator('[aria-controls="grove-'+mode+'"]').click();

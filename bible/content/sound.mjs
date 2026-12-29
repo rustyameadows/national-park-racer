@@ -114,6 +114,10 @@ export default [
         ['island_vents.m4a','Steam vents','A short, low hiss near the summit vents.'],
         ['island_surf.m4a','Pacific surf','Waves below the road at the edge of the lava shelf.']
       ])),
+    h('Pacific Passage',
+      'On the road to Diablo Lake, the sound of the trees recedes at Thunder Arm. The game samples the distance to water beneath the deck even when the tyres are dry.',
+      'At Deception Pass the current rises below the bridges. Beside Cranberry Lake the same stretch of asphalt carries the softer sound of fresh water. Listen for the surf again on the beach road at Ebey’s Landing.',
+      gallery([['passage/stages-diab-arm-drive','Thunder Arm · Lake water'],['passage/stages-decp-long-drive','Deception Pass · Current below the deck'],['passage/stages-ebey-beach-drive','Ebey’s Landing · Surf beside the road']])),
     h('Canyon Country',
       `At ${link('world/courses/goos#rim-camp','Rim camp')} the river fills the view, but it’s too far below to hear. The wind rises as the camera clears the tent. Follow the bank close to the water with the free camera to pick up the current.`,
       `In ${link('world/trips/canyon-country#four-races-in-motion','Four races in motion')}, listen for the change to gravel at three seconds. The tires stay on gravel through the Moki hairpin. At nine seconds the road returns to pavement and the wind falls away. In Explore, set rain and walk under Owachomo. The drops soften and the sound of your steps comes back from the rock.`,
@@ -157,5 +161,5 @@ export default [
         ['return','Return','The ranger receives the bag.'],
         ['patch','Patch','A journal patch or a newly discovered Freestyle stamp.']
       ])),
-    [engine,events,'apple/World/RidgeSound.swift','bible/measurements/mesa-sound.json','bible/measurements/mesa-sunrise.json','bible/measurements/staircase-sound.json','bible/measurements/staircase-sunrise.json','apple/Tools/ridge_ambience.py','apple/Tools/island_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
+    [engine,events,'apple/World/RidgeSound.swift','bible/measurements/passage-sound.json','bible/measurements/mesa-sound.json','bible/measurements/mesa-sunrise.json','bible/measurements/staircase-sound.json','bible/measurements/staircase-sunrise.json','apple/Tools/ridge_ambience.py','apple/Tools/island_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
 ];

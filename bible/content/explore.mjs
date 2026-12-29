@@ -1,5 +1,5 @@
 import {guideLink} from '../src/guide-maps.mjs';
-import {cases,ridge,islands,texas,canyon,california,staircase,mesa,picker} from '../src/game.mjs';
+import {cases,ridge,islands,texas,canyon,california,staircase,passage,mesa,picker} from '../src/game.mjs';
 import {locationFor} from '../src/locations.mjs';
 import {page,section as h,link,media,gallery,video,facts,table,fold,esc,p,columns} from '../src/blocks.mjs';
 
@@ -56,6 +56,12 @@ const roam=page('explore/free-roam','Free roam & scenic drives',
       ['menus/cocr-visit','Chain of Craters · Choose a starting point.'],
       ['island/cocr-00-hud','Kealakomo · Drive out to the end of the deck.']
     ])),
+  h('Pacific Passage',
+    `On ${link('world/trips/pacific-passage','Pacific Passage')}, the three areas before Olympic have ${visitCount(passage)}. Try ${guideLink('DIAB','Water to sky')} to follow the climb from Thunder Arm. On the coast, ${guideLink('DECP','Island crossing')} takes in both bridges.`,
+    gallery([['passage/diab-00-atlas','Diablo Lake · Trailheads and road starts'],['passage/diab-13-guide','Through the Cascades · The climb east'],['passage/diab-14-guide','Water to sky · Along the reservoir'],
+      ['passage/decp-13-guide','Island crossing · Approaching the pass'],['passage/decp-16-guide','To the beach · The park road']]),
+    `On Whidbey Island, take ${guideLink('EBEY','To the ferry')} to see the road from the fields to Keystone Harbor. Board the ferry from the race results during the trip. The last area, Hall of Mosses, has its own short walk.`,
+    gallery([['passage/ebey-13-guide','Around the prairie · The circuit'],['passage/ebey-15-guide','Beach to town · Inland from the shore'],['passage/ebey-14-guide','To the ferry · South across the reserve'],['passage/ebey-12-walk','Keystone Harbor · The water’s edge'],['flight/olym-ground','Hall of Mosses · Ranger station']])),
   h('Canyon Country',
     `${mesaShortcut}The four stops on ${link('world/trips/canyon-country','Canyon Country')} have ${visitCount(mesa)}. Start on ${guideLink('GOOS','The rim road')} above the San Juan or take ${guideLink('GOOS','From rim to valley')} to the junction below Cedar Mesa.`,
     gallery([
@@ -238,7 +244,7 @@ const lost=page('explore/lost-and-found','Lost & Found',
     ['places/olym-find','Hall of Mosses · A find near the station.']
   ]),
   h('Following the radio',
-    `Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run adds ${hidingPlaces(ridge)}, Island Time adds ${hidingPlaces(islands)}, California Dreamin’ adds ${hidingPlaces(california)}, The Grand Staircase adds ${hidingPlaces(staircase)}, Canyon Country adds ${hidingPlaces(mesa)}, Grand Canyon Country adds ${hidingPlaces(canyon)} and Far West Texas adds ${hidingPlaces(texas)}. Each stop has its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.`,
+    `Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run adds ${hidingPlaces(ridge)}, Island Time adds ${hidingPlaces(islands)}, California Dreamin’ adds ${hidingPlaces(california)}, The Grand Staircase adds ${hidingPlaces(staircase)}, Canyon Country adds ${hidingPlaces(mesa)}, Pacific Passage adds ${hidingPlaces(passage)}, Grand Canyon Country adds ${hidingPlaces(canyon)} and Far West Texas adds ${hidingPlaces(texas)}. Each stop has its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.`,
     'Choose Start nearby with I or X to travel to the search area. Walk or drive the last few metres through the gold ring. Teal marks the ranger’s request. The bag travels with you until you reach the window. A requested item adds a bonus stamp.'),
   h('Letters from visitors',
     'Open Activities and choose Lost & Found to read a visitor’s letter. X reveals the clue, Return tracks it and Y takes you to the search area. The visitor letters below use the wording in the Fieldbook.',
@@ -248,6 +254,8 @@ const lost=page('explore/lost-and-found','Lost & Found',
       ['ridge/smky-returned','Sugarlands · Handing it in at the window.']]),
     'Lani Kato lost her binoculars while watching Kahūnā Falls. The letter sends you back to the smaller of the two falls. Take the binoculars to the park entrance to earn Sharp eyes.',
     gallery([['island/akak-letter','Two white threads · Lani’s letter.'],['island/akak-found','Kahūnā Falls · Picking up the binoculars.'],['island/akak-returned','Park entrance · The return.']]),
+    'Mara Feld set down her red camera to frame the peaks with her hands. Look along the road at Pyramid Peak. Bring the camera to Thunder Knob for the Ridge frame patch.',
+    gallery([['passage/diab-letter','The last square · Mara’s letter'],['passage/diab-found','Pyramid Peak · The red camera'],['passage/diab-returned','Thunder Knob · Returning the camera']]),
     'Tess Lin drew the San Juan from both sides of a bend. Find her sketchbook at Far point in Goosenecks State Park. Bring it back to Rim entrance for the Double bend patch.',
     gallery([['mesa/goos-letter','Both sides of the river · Tess’s letter'],['mesa/goos-found','Far point · Finding the sketchbook'],['mesa/goos-returned','Rim entrance · Back at the ranger window']]),
     'Nell Hart filled a page with the changing shadow of Thor’s Hammer. Look for the sketchbook along the parking loop, then return to Sunset Point to collect the Capstone patch.',

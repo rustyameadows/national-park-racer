@@ -5,6 +5,7 @@
   "tripAliases": [
     "Washington road trip",
     "Puget Sound",
+    "Whidbey Island",
     "Washington 05",
     "North Cascades to Olympic"
   ],
@@ -121,6 +122,7 @@
       "surveys"
     ],
     "data/legacy.json": [
+      "metadata",
       "register",
       "surveys"
     ],

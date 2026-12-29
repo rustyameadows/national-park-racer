@@ -8,7 +8,7 @@ import './build.mjs';
 import {routes,areas,stops,courseKey} from './src/atlas.mjs';
 import {locationFor} from './src/locations.mjs';
 import {esc,locationLine,parkLine} from './src/blocks.mjs';
-import {courses,read,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,mesa,mesaDisplay} from './src/game.mjs';
+import {courses,read,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,passage,mesa,mesaDisplay} from './src/game.mjs';
 import {terrain,bendNames,bryceRelief} from './src/route-maps.mjs';
 import {createHash} from 'node:crypto';
 
@@ -103,7 +103,7 @@ for(const t of routes){
   checkSheet(directory,t);
   assert(html.includes('href="/atlas/'+t.id+'.webp"'),t.id+' original sheet');
   const lists=html.split('<ol class="pin-list">').slice(1).map(list=>list.split('</ol>')[0]);
-  assert.equal(lists.length,['canyon-country','grand-staircase','california-dreamin','island-time','grand-canyon-country','far-west-texas'].includes(t.id)?3:1,t.id+' map keys');
+  assert.equal(lists.length,['pacific-passage','canyon-country','grand-staircase','california-dreamin','island-time','grand-canyon-country','far-west-texas'].includes(t.id)?3:1,t.id+' map keys');
   for(const s of t.stops){
     const link='href="/'+s.key+'/"',line=parkLine(s.location,s.name);
     const [x,y,w]=s.captionBox;
@@ -373,6 +373,57 @@ assert(morningMix[0][0]===0&&morningMix.at(-1)[0]===1);
 assert(stairTrip.includes('/sound/environment/#the-grand-staircase'));
 assert(bodyOf('sound/environment').includes('/world/trips/grand-staircase/#four-races-in-motion'));
 assert(bodyOf('graphics/quality').includes('id="the-grand-staircase-at-4k"'));
+// Road trips which include an existing walking circuit use the same
+// survey controls at every stop but only the new roads have guide data.
+const localStudies=[
+  {districts:passage,folder:'passage',slug:'pacific-passage',classic:'OLYM',
+   charts:{DIAB:'dia-basin',DECP:'pas-sound',EBEY:'pra-reserve',OLYM:['hoh-mosses','hoh-river','hoh-river']},
+   photos:{DIAB:3,DECP:4,EBEY:4},counts:{DIAB:19,DECP:23,EBEY:17,OLYM:17},pans:57}
+];
+for(const local of localStudies){
+  const {districts,folder,slug,classic,charts,counts,pans}=local;
+  const file=p=>JSON.parse(read('geography/fieldwork/'+slug+'/'+p+'.json'));
+  const metric=k=>JSON.parse(read('bible/measurements/'+k+'.json'));
+  const plan=file('profiles/options'),images=file('data/photos').photos,layers=file('maps/layers'),sheets=file('imagery/register').sheets;
+  const frames=metric(folder+'-frames'),lines=metric(folder+'-lines').courses,overhead=metric(folder+'-plans');
+  const gpu=metric(slug+'-gpu'),mix=metric(folder+'-sound'),trip=bodyOf('world/trips/'+slug);
+  const list=routes.find(t=>t.id===slug).stops.map(s=>s.race);
+  assert.deepEqual(Object.keys(charts),list);
+  assert.deepEqual(Object.keys(lines),list.filter(k=>k!==classic));
+  assert.deepEqual(Object.keys(districts),Object.keys(lines));
+  for(const thing of [frames.views,plan,overhead])assert.deepEqual(Object.keys(thing),list);
+  assert.equal(frames.revision,gpu.revision);
+  assert.equal(gpu.sweeps.length,pans);
+  assert.equal(gpu.guides.length,12);
+  assert.equal(gpu.splitMotion.length,16);
+  for(const [i,w] of gpu.splitMotion.entries()){
+    assert.equal(w.code,list[Math.floor(i/4)]);
+    assert.equal(w.name,['Grid','Lead','Separated','FirstFinish'][i%4]);
+    assert(w.gpuUs.length===120&&w.gpuUs.every(n=>Number.isInteger(n)&&n>0));
+  }
+  assert(bodyOf('graphics/quality').includes('id="'+folder+'-split-motion"'));
+  assert.equal(mix.length,720);
+  assert.deepEqual(trip.match(/data-film-stations="([,\d]+)"/)[1].split(',').map(Number),mix.map(([d])=>Math.round(d)));
+  for(const [i,row] of mix.entries()){
+    assert(row.length===7&&row.every(n=>Number.isFinite(n)&&n>=0)&&row[1]>0,slug+' sound '+i);
+    if(i%180)assert(row[0]>mix[i-1][0]&&row[0]-mix[i-1][0]<1,slug+' film '+i);
+  }
+  for(const code of list){
+    const {key}=stops.find(s=>s.race===code),html=bodyOf(key),sheet=charts[code];
+    assert.equal(frames.views[code].frames.length,counts[code]);
+    const names=Array.isArray(sheet)?sheet:[sheet,sheet,sheet];
+    const line=code===classic?{[code]:{heights_m:plan[code][0].profile.map(r=>r[4])}}:lines;
+    checkSurvey(code,code,html,names,names[0].slice(0,3),folder,plan,layers,sheets,line);
+    if(code===classic){
+      assert(trip.includes('flight/'+code.toLowerCase()+'-air.webp'));
+      assert(html.includes('data-overhead="" href="/images/'+folder+'/'+code.toLowerCase()+'-plan.webp"'));
+      assert.equal(html.match(/data-stations="([^"]+)"/)[1].split(',').length,counts[code]);
+      assert(html.includes('/'+folder+'/plates/'));
+    }
+  }
+  Object.assign(local,{images,sheets,layers,trip,frames,lines,overhead});
+}
+
 // Canyon Country uses separate race clocks and a common coordinate frame.
 // The two drives that join the valley and the shelf share only part of a road.
 const mesaFile=p=>JSON.parse(read('geography/fieldwork/canyon-country/'+p));
@@ -437,7 +488,7 @@ for(const [key,scene] of [['sipapu','br152'],['kachina','br11'],['owachomo','br1
 }
 assert(bodyOf('sound/environment').includes('/world/trips/canyon-country/#four-races-in-motion'));
 assert(bodyOf('graphics/quality').includes('id="canyon-country-at-4k"'));
-for(const [slug,folder,trip] of [['canyon-country','mesa',mesaTrip],['california-dreamin','california',coastTrip],['grand-staircase','staircase',stairTrip]]){
+for(const [slug,folder,trip] of [...localStudies.map(s=>[s.slug,s.folder,s.trip]),['canyon-country','mesa',mesaTrip],['california-dreamin','california',coastTrip],['grand-staircase','staircase',stairTrip]]){
   assert.equal((trip.match(/class="coast-window"/g)||[]).length,8);
   for(const s of routes.find(t=>t.id===slug).stops){
     const courseGrid=bodyOf(s.key).split('id="grid-weather"')[1]?.split('</details>')[0];
@@ -447,7 +498,7 @@ for(const [slug,folder,trip] of [['canyon-country','mesa',mesaTrip],['california
     const tiles=trip.split('<a class="coast-window" href="/'+s.key+'/"').slice(1).map(v=>v.split('</a>')[0]);
     assert.equal(tiles.length,2);
     const map=terrain(s.race);
-    assert(tiles[0].includes('/'+map.folder+'/'+map.file)&&tiles[1].includes(s.course.stage?'-relief.webp':'-circuit.webp'));
+    assert(tiles[0].includes('/'+map.folder+'/'+map.file)&&tiles[1].includes(s.course.stage||localStudies.some(d=>d.slug===slug)?'-relief.webp':'-circuit.webp'));
     for(const tile of tiles){
       assert(tile.includes(esc(s.compact))&&tile.includes(esc(s.location))&&tile.includes(esc(s.course.trail)));
       const [x,y,w,h]=tile.match(/<image href="[^"]+" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/).slice(1).map(Number);
@@ -647,10 +698,12 @@ const collections=[
   [canyon,'canyon','canyon',canyonTrip,canyonPhotos.photos,canyonTimed,canyonLines,canyonOverhead],
   [california,'california','coast',coastTrip,coastPhotos,coastTimed,coastLines,coastOverhead],
   [staircase,'staircase','staircase',stairTrip,stairPhotos,stairTimed,stairLines,stairOverhead],
+  ...localStudies.map(s=>[s.districts,s.folder,s.folder,s.trip,s.images,s.frames,s.lines,s.overhead]),
   [mesa,'mesa','mesa',mesaTrip,mesaPhotos,mesaTimed,mesaLines,mesaOverhead]
 ];
 for(const [collection,folder,region,series,library,views,lines,plansForRace] of collections)
 for(const [code,{atlas}] of Object.entries(collection)){
+  const local=localStudies.find(s=>s.districts===collection);
   const isBend=collection===texas,isCanyon=collection===canyon,isCoast=collection===california,isStair=collection===staircase,isMesa=collection===mesa;
   const images='/images/'+folder+'/';
   const {key,id,race}=stops.find(s=>s.explore===code);
@@ -662,7 +715,7 @@ for(const [code,{atlas}] of Object.entries(collection)){
   assert(html.includes('src="'+images+'stages-'+race.toLowerCase()+'-'),code);
   if(lines){
     assert.equal(raceViews.trace,lines[race].trace_sha256);
-    assert.equal(atlas.stops.length,isStair||isMesa?17:['PSUR','LEOC'].includes(code)?18:15);
+    assert.equal(atlas.stops.length,isStair||isMesa||local?17:['PSUR','LEOC'].includes(code)?18:15);
     assert.equal(atlas.guides.length,4);
     assert(html.includes('/'+region+'/maps/'+id+'.webp'));
   }
@@ -671,7 +724,7 @@ for(const [code,{atlas}] of Object.entries(collection)){
   const timed=JSON.parse(html.match(/data-samples="([^"]+)"/)[1]);
   const indices=JSON.parse(html.match(/data-stations="([^"]+)"/)[1]);
   const shots=raceViews.frames;
-  assert.equal(shots.length,isMesa?(code==='GOOS'?17:21):isStair?(race==='BRCA'?17:19):isCoast?({REDW:17,MEND:17,PSUR:21,LEOC:23})[race]:isCanyon?(race==='SUCR'?17:15):isBend?(code==='ROSS'?13:15):(courses.find(c=>c.code===code).stage?13:17));
+  assert.equal(shots.length,local?local.counts[code]:isMesa?(code==='GOOS'?17:21):isStair?(race==='BRCA'?17:19):isCoast?({REDW:17,MEND:17,PSUR:21,LEOC:23})[race]:isCanyon?(race==='SUCR'?17:15):isBend?(code==='ROSS'?13:15):(courses.find(c=>c.code===code).stage?13:17));
   assert.equal(indices.length,shots.length);
   for(const [n,k] of indices.entries()){
     assert(k>0&&k<timed.length-1&&(!n||indices[n-1]<k),code+' race frame order');
@@ -743,7 +796,8 @@ for(const [code,{atlas}] of Object.entries(collection)){
     assert(rendered.has(name),name);
     assert(readFileSync(join(base,'images/arrivals',name)).equals(readFileSync(join('../web/ui/art/places',name))),name);
   }
-  const pairs=Object.entries(library).filter(([k,r])=>isCanyon||isCoast||isStair||isMesa?r.code===code&&html.includes('data-scene="'+k+'"'):r.stop===id);
+  const pairs=Object.entries(library).filter(([k,r])=>isCanyon||isCoast||isStair||isMesa||local?r.code===code&&html.includes('data-scene="'+k+'"'):r.stop===id);
+  if(local)assert.equal(pairs.length,local.photos[code],code+' photo pairs');
   if(isMesa)assert.equal(pairs.length,{GOOS:4,VALL:4,MOKI:5,NABR:6}[code],code+' photo pairs');
   if(isStair)assert.equal(pairs.length,5,code+' photo pairs');
   if(isCoast)assert.equal(pairs.length,code==='PSUR'?6:5,code+' photo pairs');
@@ -762,6 +816,7 @@ for(const [code,{atlas}] of Object.entries(collection)){
     assert(credit&&html.includes(escTitle(credit)),code+' photo credit '+name);
   }
   assert.equal(html.match(/data-choice=/g)?.length,code==='GRCA'||code==='PSUR'||code==='LCYN'?4:3,code);
+  if(local)continue;
   if(isMesa){mesaOptions(code,race,html);continue;}
   if(isStair){stairOptions(code,race,html);continue;}
   if(isCoast){coastOptions(code,race,html);continue;}
@@ -778,7 +833,7 @@ for(const [code,{atlas}] of Object.entries(collection)){
     assert(part.includes('/island/maps/'+code+'-color.webp')&&part.includes('/island/maps/'+code+'-relief.webp'));
   }
 }
-const allowedLinks=new Set(['https://gis.utah.gov/products/sgid/transportation/road-centerlines/',...Object.values(mesaPhotos).flatMap(p=>[p.page,p.terms]),'https://gis.utah.gov/documentation/policy/license/#disclaimer','https://creativecommons.org/licenses/by/4.0/',...Object.values(stairPhotos).flatMap(p=>[p.page,p.terms]),...Object.values(coastPhotos).flatMap(p=>[p.page,p.terms]),canyonPhotos.policy,...Object.values(canyonPhotos.photos).map(p=>p.page),...[...Object.values(photosByName),...Object.values(bendPhotos)].flatMap(p=>[p.page,p.license]),...Object.values(plates).map(p=>p.page),...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
+const allowedLinks=new Set([...localStudies.flatMap(s=>Object.values(s.images).flatMap(p=>[p.page,p.terms])),'https://gis.utah.gov/products/sgid/transportation/road-centerlines/',...Object.values(mesaPhotos).flatMap(p=>[p.page,p.terms]),'https://gis.utah.gov/documentation/policy/license/#disclaimer','https://creativecommons.org/licenses/by/4.0/',...Object.values(stairPhotos).flatMap(p=>[p.page,p.terms]),...Object.values(coastPhotos).flatMap(p=>[p.page,p.terms]),canyonPhotos.policy,...Object.values(canyonPhotos.photos).map(p=>p.page),...[...Object.values(photosByName),...Object.values(bendPhotos)].flatMap(p=>[p.page,p.license]),...Object.values(plates).map(p=>p.page),...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
 for(const [path,{html,ids}] of pages){
   for(const [,attribute,uri] of html.matchAll(/\b(href|poster|src|data-carving)="([^"]+)"/g)){
     const u=new URL(uri,host+path);
@@ -834,15 +889,16 @@ for(const key of assets){
     assert.deepEqual(webp(bytes(file,64)),[3840,2160],key); photos++;
   }else if(key.startsWith('/paths/')){
     const code=key.slice('/paths/'.length,-4);
-    const {atlas}=islands[code]??texas[code]??canyon[code]??california[code]??staircase[code]??mesa[code],buf=bytes(file,30);
+    const {atlas}=islands[code]??texas[code]??canyon[code]??california[code]??staircase[code]??passage[code]??mesa[code],buf=bytes(file,30);
     const step=atlas.paper.step;
     assert.deepEqual([buf.readUInt32BE(16),buf.readUInt32BE(20),buf[25]],
       [atlas.bounds[2]/step,atlas.bounds[3]/step,3]);
     assert(readFileSync(file).equals(readFileSync(join('.work',key))));
-  }else if(key.startsWith('/mesa/')||key.startsWith('/staircase/')||key.startsWith('/bend/')||key.startsWith('/canyon/')||key.startsWith('/coast/')){
+  }else if(localStudies.some(s=>key.startsWith('/'+s.folder+'/'))||key.startsWith('/mesa/')||key.startsWith('/staircase/')||key.startsWith('/bend/')||key.startsWith('/canyon/')||key.startsWith('/coast/')){
+    const data=localStudies.find(s=>key.startsWith('/'+s.folder+'/'));
     const isMesa=key.startsWith('/mesa/'),isStair=key.startsWith('/staircase/'),isCanyon=key.startsWith('/canyon/'),isCoast=key.startsWith('/coast/');
     const [,,kind,name]=key.split('/'),tag=name.slice(0,-5);
-    const [plates,source,layers]=isMesa?[mesaPhotos,mesaSheets,mesaMaps]:isStair?[stairPhotos,stairSheets,stairMaps]:isCoast?[coastPhotos,coastSheets,coastMaps]:
+    const [plates,source,layers]=data?[data.images,data.sheets,data.layers]:isMesa?[mesaPhotos,mesaSheets,mesaMaps]:isStair?[stairPhotos,stairSheets,stairMaps]:isCoast?[coastPhotos,coastSheets,coastMaps]:
       isCanyon?[canyonPhotos.photos,canyonSheets,canyonMaps]:[bendPhotos,sheets,bendMaps];
     const record=(kind==='plates'?plates:kind==='imagery'?source:layers)[tag];
     if(record){
@@ -850,8 +906,8 @@ for(const key of assets){
       assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),digest,key);
       assert.deepEqual(webp(bytes(file,64)),kind==='plates'?record.webp_size:[...record.shape].reverse(),key);
     }else{
-      assert(kind==='maps'&&stops.some(s=>s.id===tag&&(isMesa?mesa[s.explore]:isStair?staircase[s.explore]:isCoast?california[s.explore]:isCanyon?canyon[s.explore]:texas[s.race])),key);
-      assert.deepEqual(webp(bytes(file,64)),[3840,isCanyon||isCoast||isStair||isMesa?2304:2880],key);
+      assert(kind==='maps'&&stops.some(s=>s.id===tag&&(data?data.charts[s.race]:isMesa?mesa[s.explore]:isStair?staircase[s.explore]:isCoast?california[s.explore]:isCanyon?canyon[s.explore]:texas[s.race])),key);
+      assert.deepEqual(webp(bytes(file,64)),[3840,isCanyon||isCoast||isStair||isMesa||data?2304:2880],key);
     }
   }else if(key.startsWith('/island/')){
     const [,,kind,name]=key.split('/');
@@ -879,7 +935,7 @@ for(const key of assets){
       else assert.deepEqual(webp(bytes(file,64)),[record.width,record.height],key);
     }else{
       const code=key.split('/').at(-1).split('.')[0].toUpperCase();
-      const raster=code==='BRCA'?bryceRelief:code==='SUCR'||code==='REDW'?JSON.parse(read('geography/tour/terrain/'+code+'/info.json')).rgb:terrain(code);
+      const raster=code==='BRCA'?bryceRelief:code==='SUCR'||code==='REDW'||localStudies.some(s=>s.classic===code)?JSON.parse(read('geography/tour/terrain/'+code+'/info.json')).rgb:terrain(code);
       assert.deepEqual(webp(bytes(file,64)),[raster.width,raster.height],key);
     }
   }else if(key.startsWith('/movies/')){
@@ -887,7 +943,7 @@ for(const key of assets){
     const pos=buf.indexOf('avc1',64);
     assert(pos!==-1&&buf.indexOf('moov')<buf.indexOf('mdat'),key+' needs a streamable H.264 movie');
     assert.deepEqual([buf.readUInt16BE(pos+28),buf.readUInt16BE(pos+30)],[3840,2160],key);
-    if(key==='/movies/canyon-country.mp4'||key==='/movies/rim-sunrise.mp4'||key==='/movies/grand-staircase.mp4'||key==='/movies/slickrock-sunrise.mp4'||key==='/movies/california-dreamin.mp4'||key==='/movies/grandview.mp4'||key==='/movies/grand-canyon-country.mp4'){
+    if(localStudies.some(s=>key==='/movies/'+s.slug+'.mp4')||key==='/movies/canyon-country.mp4'||key==='/movies/rim-sunrise.mp4'||key==='/movies/grand-staircase.mp4'||key==='/movies/slickrock-sunrise.mp4'||key==='/movies/california-dreamin.mp4'||key==='/movies/grandview.mp4'||key==='/movies/grand-canyon-country.mp4'){
       assert(statSync(file).size<100_000_000,key+' file size');
       const audio=buf.indexOf('mp4a',64),hasMix=key!=='/movies/grand-canyon-country.mp4';
       assert.equal(audio!==-1,hasMix,key+' soundtrack');
@@ -912,6 +968,9 @@ verifyUsage('references','/references');
 verifyUsage('movies','/movies');
 verifyUsage('music','/sound');
 execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/races-4k.json','--4k','--all-courses'],{stdio:'inherit'});
+for(const s of localStudies)for(const code of Object.keys(s.districts)){
+  execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/'+s.folder+'-explore-motion.json','--4k','--district',code],{stdio:'inherit'});
+}
 for(const code of Object.keys(mesa)){
   execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/mesa-explore-motion.json','--4k','--district',code],{stdio:'inherit'});
 }

@@ -1,4 +1,4 @@
-import {read,route,ridge,islands,texas,canyonRaces,californiaRaces,staircaseRaces,mesa} from './game.mjs';
+import {read,route,ridge,islands,texas,canyonRaces,californiaRaces,staircaseRaces,passage,mesa} from './game.mjs';
 import assert from 'node:assert/strict';
 
 // East and south in metres from each game's local origin. All backdrops
@@ -53,7 +53,21 @@ export const stairSheets={
   BURR:['ctr','fold','post','muley','strike','floor','drop','turns']
 };
 export const bryceRelief={file:'brca.webp',left:-500,top:-600,width:1300,height:1500,step:1};
+export const passageSheets={"DIAB":["dia-basin","dia-gorge","dia-dam","dia-arm","dia-dual"],"DECP":["pas-sound","pas-north","pas-lake","pas-bridges","pas-beach"],"EBEY":["pra-reserve","pra-bluff","pra-landing","pra-engle","pra-wayside","pra-barns","pra-ferry"],"OLYM":["hoh-mosses"]};
+export const passageCredit='USDA FSA · NAIP · Washington 2023. Grey marks offshore gaps';
+export const passageLayers=JSON.parse(read('geography/fieldwork/pacific-passage/maps/layers.json'));
+export const passageWindows=JSON.parse(read('geography/fieldwork/pacific-passage/imagery/register.json')).sheets;
+export const passageOrigin=code=>code==='OLYM'?[430240,5301520,189]:passage[code].utm;
+
 export function terrain(code){
+  if(passageSheets[code]){
+    const layer=passageLayers[passageSheets[code][0]]??passageWindows[passageSheets[code][0]];
+    const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=layer;
+    const [e,n]=passageOrigin(code);
+    assert(Math.abs(width*step-east+west)<.01 && Math.abs(height*step-north+south)<.01);
+    return {file,folder:'passage/'+(passageLayers[passageSheets[code][0]]?'maps':'imagery'),aerial:true,step,width,height,
+      left:west-e,top:n-north,credit:passageCredit};
+  }
   if(mesa[code]){
     const key=({GOOS:'san-juan',VALL:'gods',MOKI:'cedar',NABR:'bridges'})[code];
     const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=mesaLayers['mes-'+key];

@@ -54,20 +54,20 @@ struct Studio {
             try checkGrandview(at:dest,device:device,pass:pass,target:target)
             return
         }
-        if args.contains("--mesa-film") || args.contains("--staircase-film") || args.contains("--california-film") || args.contains("--grandview-film") || args.contains("--ridge-film") || args.contains("--island-film") || args.contains("--texas-film") || args.contains("--canyon-film") {
-            try recordRidge(at:dest,device:device,pass:pass,target:target,islands:args.contains("--island-film"),texas:args.contains("--texas-film"),canyon:args.contains("--canyon-film"),california:args.contains("--california-film"),staircase:args.contains("--staircase-film"),mesa:args.contains("--mesa-film"),approach:args.contains("--grandview-film"))
+        if args.contains("--passage-film") || args.contains("--mesa-film") || args.contains("--staircase-film") || args.contains("--california-film") || args.contains("--grandview-film") || args.contains("--ridge-film") || args.contains("--island-film") || args.contains("--texas-film") || args.contains("--canyon-film") {
+            try recordRidge(at:dest,device:device,pass:pass,target:target,islands:args.contains("--island-film"),texas:args.contains("--texas-film"),canyon:args.contains("--canyon-film"),california:args.contains("--california-film"),staircase:args.contains("--staircase-film"),passage:args.contains("--passage-film"),mesa:args.contains("--mesa-film"),approach:args.contains("--grandview-film"))
             return
         }
-        if args.contains("--mesa-plans") || args.contains("--staircase-plans") || args.contains("--california-plans") || args.contains("--island-plans") || args.contains("--texas-plans") || args.contains("--canyon-plans") {
+        if args.contains("--passage-plans") || args.contains("--mesa-plans") || args.contains("--staircase-plans") || args.contains("--california-plans") || args.contains("--island-plans") || args.contains("--texas-plans") || args.contains("--canyon-plans") {
             try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
             struct Plan:Decodable { let x,z,y,width:Float }
-            let name=args.contains("--mesa-plans") ? "mesa":args.contains("--staircase-plans") ? "staircase":args.contains("--california-plans") ? "california":args.contains("--canyon-plans") ? "canyon":args.contains("--texas-plans") ? "bend":"island"
+            let name=args.contains("--passage-plans") ? "passage":args.contains("--mesa-plans") ? "mesa":args.contains("--staircase-plans") ? "staircase":args.contains("--california-plans") ? "california":args.contains("--canyon-plans") ? "canyon":args.contains("--texas-plans") ? "bend":"island"
             let config=URL(fileURLWithPath:"bible/measurements/"+name+"-plans.json")
             let plans=try JSONDecoder().decode([String:Plan].self,from:Data(contentsOf:config))
             for code in plans.keys.sorted() {
                 try autoreleasepool {
                     guard let p=plans[code],p.width>0 else { throw ParkContentError.invalid(code) }
-                    if code=="SUCR" || code=="REDW" || code=="BRCA" {
+                    if code=="SUCR" || code=="REDW" || code=="OLYM" || code=="BRCA" {
                         // Each original lap has its own origin and scale.
                         // BONI, BALD and AMPH are separate drives.
                         let assets=try DriveAssets.load(driver:0,course:code)

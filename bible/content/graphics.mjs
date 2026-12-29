@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {courses,trips,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,mesa,mesaDisplay} from '../src/game.mjs';
+import {courses,trips,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,passage,mesa,mesaDisplay} from '../src/game.mjs';
 import {courseKey} from '../src/atlas.mjs';
 import {angles,cameraHash} from '../src/island-angles.mjs';
 import {page,section as h,link,esc,media,gallery,video,facts,columns,table,fold,parkLine,comparison} from '../src/blocks.mjs';
@@ -93,7 +93,7 @@ function frameStrip({displayUs},ceiling){
     <path stroke="#999" stroke-width="1" d="M0 ${y(1e6/30)}H128"/></svg>`;
 }
 
-function movingSplit(data){
+function movingSplit(data,prefix){
   const keys=['Grid','Lead','Separated','FirstFinish'];
   const names=['Start','Second start','Both driving','First finish'];
   const cells=data.splitMotion;
@@ -111,32 +111,35 @@ function movingSplit(data){
     '<p>The first driver starts with the pack. The second waits a minute. The next two views follow both drivers on different sections of the road, then one driver on the road while the other waits at the finish.</p>'+
     '<p>Each row covers 120 consecutive frames of both cameras together. The last column counts frames where drawing alone took longer than the 33.3 ms available at 30 fps. This pass runs offscreen with Metal validation off.</p>'+
     table(['Scene','Median','95th','Peak','Over 33.3 ms'],rows,'Split-screen GPU time in milliseconds','numbers'),
-    false,'mesa-split-motion');
+    false,prefix+'-split-motion');
 }
 
 function regionalTimings(prefix){
-  const county=prefix==='mesa',stairs=prefix==='staircase',coast=prefix==='california',arizona=prefix==='canyon',bend=prefix==='bend',regional=arizona||bend||coast||stairs||county;
-  const places=county?mesa:stairs?staircase:coast?california:arizona?canyon:bend?texas:islands,trip=county?'canyon-country':stairs?'grand-staircase':coast?'california-dreamin':arizona?'grand-canyon-country':bend?'far-west-texas':'island-time';
+  const extended={
+    passage:{places:passage,trip:'pacific-passage',extra:{DIAB:['Diablo Dam'],DECP:['North Beach camp'],EBEY:['Admiralty Head']}}
+  }[prefix];
+  const county=prefix==='mesa',stairs=prefix==='staircase',coast=prefix==='california',arizona=prefix==='canyon',bend=prefix==='bend',regional=!!extended||arizona||bend||coast||stairs||county;
+  const places=extended?.places??(county?mesa:stairs?staircase:coast?california:arizona?canyon:bend?texas:islands),trip=extended?.trip??(county?'canyon-country':stairs?'grand-staircase':coast?'california-dreamin':arizona?'grand-canyon-country':bend?'far-west-texas':'island-time');
   const series=trips.find(t=>t.id===trip),toRace=code=>series.stops.find(s=>s.explore===code).race;
-  const cameraFile=county?'canyon_country':stairs?'staircase':coast?'california':arizona?'grand_canyon':'big_bend';
+  const cameraFile=extended?trip.replaceAll('-','_'):county?'canyon_country':stairs?'staircase':coast?'california':arizona?'grand_canyon':'big_bend';
   const proxies=regional&&readFileSync(new URL('../../web/gpu/parks/'+cameraFile+'/cameras.json',import.meta.url));
   const cameras=regional?Object.entries(JSON.parse(proxies)).flatMap(([code,shots])=>{
     const {atlas,name}=places[code];
-    const additional=county?({GOOS:['Above the bend'],VALL:['Facing the Dugway'],MOKI:['The full climb'],NABR:['Below Sipapu','Below Kachina']})[code]:[];
+    const additional=extended?extended.extra[code]:county?({GOOS:['Above the bend'],VALL:['Facing the Dugway'],MOKI:['The full climb'],NABR:['Below Sipapu','Below Kachina']})[code]:[];
     assert.equal(shots.length,atlas.stops.length+1+additional.length);
     return shots.map((a,i)=>{
       const key=code+'-'+String(i).padStart(2,'0');
-      if(i>atlas.stops.length)return {key,frame:'mesa/angles-'+key.toLowerCase()+'-view',name:additional[i-atlas.stops.length-1]};
-      return {key,frame:atlas.stops[i]?'arrivals/'+code+'-'+i:'parks/'+code,name:atlas.stops[i]?.name??name};
+      if(i>atlas.stops.length)return {key,frame:prefix+'/angles-'+key.toLowerCase()+'-view',name:additional[i-atlas.stops.length-1]};
+      return {key,frame:extended&&i===atlas.stops.length?prefix+'/angles-'+key.toLowerCase()+'-view':atlas.stops[i]?'arrivals/'+code+'-'+i:'parks/'+code,name:atlas.stops[i]?.name??name};
     });
   }):angles.map(a=>({...a,frame:'island/'+a.frame}));
   const read=name=>JSON.parse(readFileSync(new URL('../measurements/'+name+'.json',import.meta.url)));
   const data=read(trip+'-gpu'),motion=read(prefix+'-explore-motion');
-  assert.deepEqual(data.races.map(s=>s.code),Object.keys(places).map(toRace));
+  assert.deepEqual(data.races.map(s=>s.code),series.stops.map(s=>s.race));
   assert(data.width===3840&&data.height===2160&&/^[a-f0-9]{40}$/.test(data.revision));
   const departure=(code,i,name)=>parkLine(locationFor(code))+link(courseKey(toRace(code))+'#image-'+code.toLowerCase()+'-'+i,name);
   const racing=data.races.map(({code,solo,split})=>[
-    parkLine(locationFor(code))+link(courseKey(code),places[series.stops.find(s=>s.race===code).explore].name),solo.p50.toFixed(1),solo.p90.toFixed(1),
+    parkLine(locationFor(code))+link(courseKey(code),series.stops.find(s=>s.race===code).name),solo.p50.toFixed(1),solo.p90.toFixed(1),
     split.p50.toFixed(1),split.p90.toFixed(1)
   ]);
   const tours=data.guides.map(({code,stop,name,frames,p50,p95,p99})=>{
@@ -151,7 +154,7 @@ function regionalTimings(prefix){
     assert(a?.pairs===16&&b?.pairs===32,key);
     return [departure(code,i,name),a.over12.toFixed(3)+'%',b.over12.toFixed(3)+'%',b.over32.toFixed(3)+'%'];
   }));
-  assert(tours.length===16&&still.length===Object.values(places).reduce((n,p)=>n+p.atlas.stops.length,0)&&motion.length===still.length*2);
+  assert(tours.length===Object.values(places).reduce((n,p)=>n+p.atlas.guides.length,0)&&still.length===Object.values(places).reduce((n,p)=>n+p.atlas.stops.length,0)&&motion.length===still.length*2);
   assert.equal(data.cameraHash,regional?createHash('sha256').update(proxies).digest('hex'):cameraHash);
   assert.deepEqual(data.sweeps.map(s=>s.code),cameras.map(a=>a.key));
   const frames=cameras.map(({frame,name},i)=>{
@@ -195,7 +198,7 @@ function regionalTimings(prefix){
     `Each of the ${link('world/trips/'+trip,'four races')} was measured on ${esc(data.device)} at 3840 × 2160. Lower times leave more of the 33.3 ms frame budget at 30 fps for other work. These timings cover Metal drawing offscreen. They exclude the interface and display.`,
     'Solo covers 120 frames near the start. Split covers both cameras together, sampled from the grid to the finish with Metal validation enabled. The 90th percentile is the time that nine frames in ten stayed within.',
     table(['Course','Solo median','Solo 90th','Split median','Split 90th'],racing,'GPU time per frame in milliseconds','numbers'),
-    '<div class="folds">'+display+(county?movingSplit(data):'')+(arizona?grandviewTiming(read):'')+fold('Guided drives · '+tours.length,
+    '<div class="folds">'+display+(county||extended?movingSplit(data,prefix):'')+(arizona?grandviewTiming(read):'')+fold('Guided drives · '+tours.length,
       '<p>GPU time in milliseconds for the first 120 frames of each guide. Follow the name to the starting view.</p>'+
       table(['Guide','Median','95th','99th'],tours,'Guided starts at 4K','numbers'),false,prefix+'-guide-timing')+
     fold('Background stability · '+still.length+' starts',
@@ -313,6 +316,9 @@ export default [
         ['texas/ross-03-road-local','Double back · Dust above the road cut'],
         ['texas/elen-06-road-local','Terlingua Creek · River mist']
       ])),
+    h('Pacific Passage',
+      'The slope on the far side of Diablo Lake fades into mist. The rain at Deception Pass leaves the bridge deck glossy. At Ebey’s Landing, sea fog can hide the next barn.',
+      gallery([['passage/diab-00-road-local','Diablo Lake · Mountain mist'],['passage/decp-00-road-local','Deception Pass · Channel rain'],['passage/ebey-00-road-local','Ebey’s Prairie · Sea fog']])),
     h('Canyon Country',
       'Wind moves across the exposed rim at Goosenecks. Dust cuts the contrast between the nearer towers and the far cliffs in the valley. At Natural Bridges, look for the wet road under a bright sky.',
       gallery([
@@ -374,6 +380,7 @@ export default [
       `<div class="folds">${fold('4K measurements by course',
         '<p>Share of the sampled pixels that changed by more than 12 or 32 levels on a 0–255 brightness scale. The figures come from the renderer before video compression.</p>'+
         table(['Course','Still >12','Moving >12','Moving >32'],courses.map(row),'Native 4K background differences','numbers'))}</div>`),
+    regionalTimings('passage'),
     regionalTimings('mesa'),
     regionalTimings('staircase'),
     regionalTimings('california'),
@@ -390,6 +397,6 @@ export default [
       'Native keeps the window’s shape up to 3840 × 2160. It starts at 30 fps for five million pixels or more, and at 60 fps below that. The game measures groups of 30 frames and steps up after two groups with enough room. Compatible high-refresh screens also offer 40 fps.',
       'The video plays on a fixed 60 fps timeline. Live frame rate depends on the scene and display. Race simulation runs at 60 updates a second and Explore driving at 120.',
       media('menus/4k-settings','Trip settings · A 3840 × 2160 window with Native up to 4K selected.')),
-    ['apple/Tests/CanyonCountry4K.sh','bible/measurements/canyon-country-gpu.json','bible/measurements/mesa-explore-motion.json',...(mesaDisplay?['bible/measurements/canyon-country-4k.json']:[]),
+    ['apple/Tests/PacificPassage4K.sh','bible/measurements/pacific-passage-gpu.json','bible/measurements/passage-explore-motion.json','apple/Tests/CanyonCountry4K.sh','bible/measurements/canyon-country-gpu.json','bible/measurements/mesa-explore-motion.json',...(mesaDisplay?['bible/measurements/canyon-country-4k.json']:[]),
       'apple/Tests/GrandStaircase4K.sh','bible/measurements/grand-staircase-gpu.json','bible/measurements/staircase-explore-motion.json',...(staircaseDisplay?['bible/measurements/grand-staircase-4k.json']:[]),'apple/Tests/California4K.sh','bible/measurements/california-dreamin-gpu.json',...(californiaDisplay?['bible/measurements/california-dreamin-4k.json']:[]),'bible/measurements/california-explore-motion.json','apple/Tests/GrandCanyon4K.sh','bible/measurements/grand-canyon-country-gpu.json','bible/measurements/grand-canyon-country-4k.json','bible/tools/measure-ridge.mjs','bible/measurements/canyon-explore-motion.json','bible/tools/GrandviewReview.swift','bible/measurements/grandview-lift.json','apple/Tests/BigBend4K.sh','bible/measurements/far-west-texas-gpu.json','bible/measurements/bend-explore-motion.json','apple/Tests/BlueRidge4K.sh','apple/Tests/IslandTime4K.sh','bible/measurements/island-time-gpu.json','bible/measurements/island-views.json','bible/measurements/island-explore-motion.json','apple/Platform/DisplayCadence.swift','apple/Platform/Application.swift',r+'Film.metal','apple/Parkbound/RaceVerification.swift','apple/Tests/test-stability.py','apple/Parkbound/RaceMovie.swift','apple/README.md'])
 ];

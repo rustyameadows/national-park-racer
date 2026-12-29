@@ -509,8 +509,9 @@ import ImageIO
         let island=series=="--island-film"
         let texas=series=="--texas-film"
         let staircase=series=="--staircase-film"
+        let passage=series=="--passage-film"
         let country=series=="--mesa-film"
-        let fourStops=series=="--california-film" || staircase || country
+        let fourStops=series=="--california-film" || staircase || passage || country
         let canyon=series=="--canyon-film"
         let rim=series=="--rim-film"
         let sunrise=series=="--sunrise-film" || rim
@@ -518,11 +519,11 @@ import ImageIO
         let ridge=series=="--ridge-film" || island || texas || canyon || fourStops || sunrise || approach
         let browser=ridge && CommandLine.arguments.count==4
         guard desert || ridge || CommandLine.arguments.count == 2 else {
-            throw Failure("Supply a film directory, --desert, --ridge-film, --island-film, --texas-film, --canyon-film, --california-film, --staircase-film, --mesa-film, --rim-film, --sunrise-film or --grandview-film [browser.mp4], --utah or --district CODE")
+            throw Failure("Supply a film directory, --desert, --ridge-film, --island-film, --texas-film, --canyon-film, --california-film, --staircase-film, --passage-film, --mesa-film, --rim-film, --sunrise-film or --grandview-film [browser.mp4], --utah or --district CODE")
         }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
         var expected=(sunrise ? 16 : fourStops || canyon ? 12 : ridge ? 10 : desert ? 24 : 11)*60
-        let file = rim ? "Rim-Sunrise.mp4" : country ? "Canyon-Country.mp4" : sunrise ? "Slickrock-Sunrise.mp4" : staircase ? "Grand-Staircase.mp4" : fourStops ? "California-Dreamin.mp4" : approach ? "Grandview-score.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
+        let file = rim ? "Rim-Sunrise.mp4" : passage ? "Pacific-Passage.mp4" : country ? "Canyon-Country.mp4" : sunrise ? "Slickrock-Sunrise.mp4" : staircase ? "Grand-Staircase.mp4" : fourStops ? "California-Dreamin.mp4" : approach ? "Grandview-score.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
         let asset = AVURLAsset(url:browser ? URL(fileURLWithPath:CommandLine.arguments[3]):dir.appendingPathComponent(file))
         if approach {
             let distances=try JSONDecoder().decode([Double].self,from:Data(contentsOf:dir.appendingPathComponent("Grandview.json")))

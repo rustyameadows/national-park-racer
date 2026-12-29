@@ -36,7 +36,10 @@
       {"box":[0,0,0,0],"center":[232.509,167.344],"detail":"Goosenecks State Park  ·  Utah","explore":"GOOS","name":"San Juan Rim","race":"GOOS"},
       {"box":[0,0,0,0],"center":[268.531,190.123],"detail":"Bears Ears National Monument  ·  Utah","explore":"VALL","name":"Valley of the Gods","race":"VALL"},
       {"box":[0,0,0,0],"center":[284.524,262.239],"detail":"Cedar Mesa · UT 261  ·  Utah","explore":"MOKI","name":"Moki Dugway","race":"MOKI"},
-      {"box":[0,0,0,0],"center":[238.508,314.578],"detail":"Natural Bridges National Monument  ·  Utah","explore":"NABR","name":"Bridge View Drive","race":"NABR"}
+      {"box":[0,0,0,0],"center":[238.508,314.578],"detail":"Natural Bridges National Monument  ·  Utah","explore":"NABR","name":"Bridge View Drive","race":"NABR"},
+      {"box":[0,0,0,0],"center":[122.938,26.041],"detail":"Ross Lake National Recreation Area  ·  Washington","explore":"DIAB","name":"Diablo Lake","race":"DIAB"},
+      {"box":[0,0,0,0],"center":[105.751,70.467],"detail":"Deception Pass State Park  ·  Washington","explore":"DECP","name":"Deception Pass","race":"DECP"},
+      {"box":[0,0,0,0],"center":[63.254,82.824],"detail":"Ebey’s Landing National Historical Reserve  ·  Washington","explore":"EBEY","name":"Ebey’s Landing","race":"EBEY"}
     ]
   },
   "blue-ridge-run": {
@@ -107,7 +110,10 @@
       {"box":[0,0,0,0],"center":[272.086,292.664],"detail":"San Juan Rim  ·  2.64 mi","explore":"GOOS","name":"Goosenecks","race":"GOOS"},
       {"box":[0,0,0,0],"center":[178.712,148.812],"detail":"Castle Butte to Cedar Mesa  ·  9.19 mi","explore":"VALL","name":"Valley of the Gods","race":"VALL"},
       {"box":[0,0,0,0],"center":[298.701,225.368],"detail":"Utah 261  ·  3.19 mi","explore":"MOKI","name":"Moki Dugway","race":"MOKI"},
-      {"box":[0,0,0,0],"center":[142.288,316.271],"detail":"Bridge View Drive  ·  5.65 mi","explore":"NABR","name":"Natural Bridges","race":"NABR"}
+      {"box":[0,0,0,0],"center":[142.288,316.271],"detail":"Bridge View Drive  ·  5.65 mi","explore":"NABR","name":"Natural Bridges","race":"NABR"},
+      {"box":[0,0,0,0],"center":[136.935,24.142],"detail":"North Cascades Highway  ·  4.44 mi","explore":"DIAB","name":"Diablo Lake","race":"DIAB"},
+      {"box":[0,0,0,0],"center":[66.069,80.394],"detail":"West Beach  ·  3.96 mi","explore":"DECP","name":"Deception Pass","race":"DECP"},
+      {"box":[0,0,0,0],"center":[35.461,44.032],"detail":"Prairie loop  ·  4.28 mi","explore":"EBEY","name":"Ebey’s Landing","race":"EBEY"}
     ]
   },
   "far-west-texas": {
@@ -167,9 +173,9 @@
   "pacific-passage": {
     "note": "Trace the saltwater passages of Whidbey Island. The ferry to Port Townsend comes before the Olympic rainforest.",
     "pins": [
-      {"box":[375,68,354,48],"center":[593,144.95],"detail":"Proposed stop","name":"Diablo Lake, North Cascades"},
-      {"box":[39,173,295,48],"center":[358.117,215.315],"detail":"Proposed stop","name":"Deception Pass"},
-      {"box":[374,258,362,48],"center":[350.441,263.533],"detail":"Proposed stop","name":"Ebey’s Landing"},
+      {"box":[375,68,354,48],"center":[593,144.95],"detail":"North Cascades Highway  ·  4.44 mi","explore":"DIAB","name":"Diablo Lake, North Cascades","race":"DIAB"},
+      {"box":[39,173,295,48],"center":[358.117,215.315],"detail":"West Beach  ·  3.96 mi","explore":"DECP","name":"Deception Pass","race":"DECP"},
+      {"box":[374,258,362,48],"center":[350.441,263.533],"detail":"Prairie loop  ·  4.28 mi","explore":"EBEY","name":"Ebey’s Landing","race":"EBEY"},
       {"box":[186,347,269,48],"center":[161,341.05],"detail":"Hall of Mosses","explore":"OLYM","name":"Olympic","race":"OLYM"}
     ]
   },

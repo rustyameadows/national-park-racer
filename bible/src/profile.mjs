@@ -1,4 +1,4 @@
-import {read,route,texas,canyonRaces,californiaRaces,staircaseRaces,mesa} from './game.mjs';
+import {read,route,texas,canyonRaces,californiaRaces,staircaseRaces,passage,mesa} from './game.mjs';
 import {raceViews} from './race-views.mjs';
 import {terrain} from './route-maps.mjs';
 import {createHash} from 'node:crypto';
@@ -8,8 +8,8 @@ import {locationFor} from './locations.mjs';
 import assert from 'node:assert/strict';
 
 const measurements=(area,id)=>JSON.parse(read('bible/measurements/'+area+'-'+id+'.json'));
-const plans={...measurements('island','plans'),...measurements('bend','plans'),...measurements('canyon','plans'),...measurements('california','plans'),...measurements('staircase','plans'),...measurements('mesa','plans')};
-const views={...measurements('island','frames').views,...measurements('bend','frames').views,...measurements('canyon','frames').views,...measurements('california','frames').views,...measurements('staircase','frames').views,...measurements('mesa','frames').views};
+const plans={...measurements('island','plans'),...measurements('bend','plans'),...measurements('canyon','plans'),...measurements('california','plans'),...measurements('staircase','plans'),...measurements('passage','plans'),...measurements('mesa','plans')};
+const views={...measurements('island','frames').views,...measurements('bend','frames').views,...measurements('canyon','frames').views,...measurements('california','frames').views,...measurements('staircase','frames').views,...measurements('passage','frames').views,...measurements('mesa','frames').views};
 const round=v=>+v.toFixed(2);
 const line=rows=>'M'+rows.map(r=>r.join(',')).join(' ');
 const miles=m=>(m/1609.344).toFixed(2);
@@ -18,14 +18,28 @@ const feet=m=>Math.round(m/.3048);
 export function routeView(c){
   const {samples,stage,metres,length,scale}=route(c.code);
   const t=terrain(c.code);
-  const group=mesa[c.code]?'mesa':staircaseRaces[c.code]?'staircase':californiaRaces[c.code]?'california':canyonRaces[c.code]?'canyon':texas[c.code]?'texas':'island';
+  const group=passage[c.code]||c.code==='OLYM'?'passage':mesa[c.code]?'mesa':staircaseRaces[c.code]?'staircase':californiaRaces[c.code]?'california':canyonRaces[c.code]?'canyon':texas[c.code]?'texas':'island';
   const x=samples.map(s=>s.x),z=samples.map(s=>s.z),y=samples.map(s=>s.y);
   const [x0,x1,z0,z1,y0,y1]=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z),Math.min(...y),Math.max(...y)];
   const high=y.indexOf(y1),low=y.indexOf(y0);
+  const plan=plans[c.code];
+  // The game view and survey must cover the same rectangle. Preserve
+  // the original framing when a short aerial already limits the crop.
   const size=Math.max(x1-x0,(z1-z0)*1.28)*1.22;
-  const w=Math.min(size,t.width*t.step),h=Math.min(size/1.28,t.height*t.step);
-  const left=Math.min(Math.max((x0+x1-w)/2,t.left),t.left+t.width*t.step-w);
-  const top=Math.min(Math.max((z0+z1-h)/2,t.top),t.top+t.height*t.step-h);
+  let w=Math.min(size,t.width*t.step),h=Math.min(size/1.28,t.height*t.step);
+  const crop=()=>[Math.min(Math.max((x0+x1-w)/2,t.left),t.left+t.width*t.step-w),
+    Math.min(Math.max((z0+z1-h)/2,t.top),t.top+t.height*t.step-h)];
+  let [left,top]=crop();
+  if(plan){
+    const dw=plan.width,dh=dw*9/16;
+    // Leave room for rounding the camera centre in the capture log.
+    const fit=Math.min(1,(dw-2*Math.abs(left+w/2-plan.x))/w,(dh-2*Math.abs(top+h/2-plan.z))/h);
+    if(fit<1){
+      const scale=fit-.001;
+      left+=w*(1-scale)/2;top+=h*(1-scale)/2;
+      w*=scale;h*=scale;
+    }
+  }
   // Mark the exact extrema, start, finish and the first timed sample of
   // each sector even when subsampling a straight for the screen.
   const indices=stage?stage.sectors.map(v=>samples.findIndex(s=>s.station>=v)):[];
@@ -72,7 +86,6 @@ export function routeView(c){
   const path=line(rows.map(r=>r.slice(0,2))),profile=line(rows.map(r=>r.slice(2,4)));
   const marks=indices.map(i=>order.indexOf(i));
   const names=stage?.titles??[];
-  const plan=plans[c.code];
   let game='',layers='';
   const credit=esc(t.credit??(t.aerial?'USDA NAIP aerial via USGS The National Map':'Shaded relief from game terrain'));
   if(plan){
@@ -83,7 +96,7 @@ export function routeView(c){
     game=`<image data-overhead="" href="/images/${group}/${c.code.toLowerCase()}-plan.webp" x="${round((x-left)*px)}" y="${round((z-top)*px)}" width="${round(dw*px)}" height="${round(dh*px)}" preserveAspectRatio="none"/>`;
     layers=`<div class="switch" role="group" aria-label="Race map layer">
       <button type="button" data-course-layer="game" aria-pressed="true">Game</button>
-      <button type="button" data-course-layer="satellite" aria-pressed="false">${mesa[c.code]||staircaseRaces[c.code]||californiaRaces[c.code]||texas[c.code]||canyonRaces[c.code]?'Aerial':'Satellite'}</button>
+      <button type="button" data-course-layer="satellite" aria-pressed="false">${passage[c.code]||c.code==='OLYM'||mesa[c.code]||staircaseRaces[c.code]||californiaRaces[c.code]||texas[c.code]||canyonRaces[c.code]?'Aerial':'Satellite'}</button>
     </div>`;
   }
   const map=`<svg class="course-plan" role="img" aria-label="${esc(c.trail)} · ${c.stage?'Starting grid to finish':'One lap from the starting line'}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">

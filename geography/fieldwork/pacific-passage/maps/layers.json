@@ -1,0 +1,192 @@
+{
+  "dia-basin": {
+    "file": "dia-basin.webp",
+    "bounds": [
+      633600,
+      5391600,
+      644400,
+      5400600
+    ],
+    "pitch": 4,
+    "shape": [
+      2250,
+      2700
+    ],
+    "sources": [
+      "imagery/dia-basin.tif"
+    ],
+    "sha256": "e0b4d3b69cdb5783976d0295e4b8eb17ede0e709fcb016bcafc9e1d7443a6f48",
+    "masked": 0
+  },
+  "pas-sound": {
+    "file": "pas-sound.webp",
+    "bounds": [
+      521700,
+      5357100,
+      532500,
+      5366100
+    ],
+    "pitch": 4,
+    "shape": [
+      2250,
+      2700
+    ],
+    "sources": [
+      "imagery/pas-sound.tif"
+    ],
+    "sha256": "6f6d2dfc0eddb752ca210558f1b87657a9d10b6f1eaac245e93fc344e933037c",
+    "masked": 494496
+  },
+  "pra-reserve": {
+    "file": "pra-reserve.webp",
+    "bounds": [
+      517500,
+      5332500,
+      528300,
+      5343300
+    ],
+    "pitch": 4,
+    "shape": [
+      2700,
+      2700
+    ],
+    "sources": [
+      "imagery/pra-reserve.tif"
+    ],
+    "sha256": "28ee482ff669288aada144e112620cc1a5b700633d08f0120c834cbe69e23440",
+    "masked": 0
+  },
+  "hoh-river": {
+    "file": "hoh-river.webp",
+    "bounds": [
+      427800,
+      5299200,
+      433200,
+      5304600
+    ],
+    "pitch": 3,
+    "shape": [
+      1800,
+      1800
+    ],
+    "sources": [
+      "imagery/hoh-river.tif"
+    ],
+    "sha256": "01e8ad7c3018160b7b743e6e233ad1bfe7d6753e0bf82cd86b235948b501363e",
+    "masked": 0
+  },
+  "sea-channel": {
+    "file": "sea-channel.webp",
+    "bounds": [
+      516000,
+      5327100,
+      525600,
+      5336700
+    ],
+    "pitch": 6,
+    "shape": [
+      1600,
+      1600
+    ],
+    "sources": [
+      "imagery/sea-channel.tif"
+    ],
+    "sha256": "b6b2ffda3cb4677809783fc0aae4f96debecb0984fc36c311ec049f6a5a4a032",
+    "masked": 0
+  },
+  "dia-relief": {
+    "file": "dia-relief.webp",
+    "bounds": [
+      630808,
+      5388308,
+      647192,
+      5404692
+    ],
+    "pitch": 16,
+    "shape": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "terrain/dia-regional.tif",
+      "terrain/dia-skyline.tif"
+    ],
+    "sha256": "b5b0c82bce389e6846aca42e0f750b74df84c9c2cd35ac3788da055630d68a5b"
+  },
+  "pas-relief": {
+    "file": "pas-relief.webp",
+    "bounds": [
+      518808,
+      5352808,
+      535192,
+      5369192
+    ],
+    "pitch": 16,
+    "shape": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "terrain/pas-regional.tif",
+      "terrain/pas-skyline.tif"
+    ],
+    "sha256": "525af772100d667ad15dc15f22b98bdb623d95f3d05b6f746d522cb261421c57"
+  },
+  "pra-relief": {
+    "file": "pra-relief.webp",
+    "bounds": [
+      514808,
+      5331308,
+      531192,
+      5347692
+    ],
+    "pitch": 16,
+    "shape": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "terrain/pra-regional.tif",
+      "terrain/pra-skyline.tif"
+    ],
+    "sha256": "061f16aba6ef9e72e8012264abc179d5d6b08159da8d76e47a2d4aab43d8a6b5"
+  },
+  "hoh-relief": {
+    "file": "hoh-relief.webp",
+    "bounds": [
+      422048,
+      5293328,
+      438432,
+      5309712
+    ],
+    "pitch": 16,
+    "shape": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "terrain/hoh-regional.tif",
+      "terrain/hoh-skyline.tif"
+    ],
+    "sha256": "8f4cc786b9639e6ca9c8c781fd76311481abfc1bc767518e41854b884e51e12d"
+  },
+  "sea-relief": {
+    "file": "sea-relief.webp",
+    "bounds": [
+      510208,
+      5323008,
+      526592,
+      5339392
+    ],
+    "pitch": 16,
+    "shape": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "terrain/sea-regional.tif",
+      "terrain/sea-skyline.tif"
+    ],
+    "sha256": "86e1d42213233952a5942ca5b973a413a81d86afb5a6af6b4dc9d71a1b053412"
+  }
+}

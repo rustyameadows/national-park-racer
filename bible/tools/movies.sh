@@ -3,13 +3,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p movies
-if [[ "${1:-}" == "--mesa-master" || "${1:-}" == "--rim-master" || "${1:-}" == "--sunrise-master" || "${1:-}" == "--staircase-master" || "${1:-}" == "--california-master" ]]; then
+if [[ "${1:-}" == "--passage-master" || "${1:-}" == "--mesa-master" || "${1:-}" == "--rim-master" || "${1:-}" == "--sunrise-master" || "${1:-}" == "--staircase-master" || "${1:-}" == "--california-master" ]]; then
     # The Mac capture writes HEVC and 800 stereo samples per frame.
     # Copy the picture without decoding or scaling it.
     folder="${2:?Supply the film directory}"
     master="$folder/California-Dreamin.mp4"
     stem=Coast
-    if [[ $1 == --mesa-master ]]; then
+    if [[ $1 == --passage-master ]]; then
+        master="$folder/Pacific-Passage.mp4"
+        stem=Passage
+    elif [[ $1 == --mesa-master ]]; then
         master="$folder/Canyon-Country.mp4"
         stem=Mesa
     elif [[ $1 == --rim-master ]]; then
@@ -36,7 +39,7 @@ compress() {
       -colorspace bt709 -color_trc bt709 -color_primaries bt709 ".work/$output.mp4"
     mv ".work/$output.mp4" "movies/$output.mp4"
 }
-if [[ "${1:-}" == "--mesa-only" || "${1:-}" == "--rim-only" || "${1:-}" == "--sunrise-only" || "${1:-}" == "--staircase-only" || "${1:-}" == "--california-only" || "${1:-}" == "--canyon-only" || "${1:-}" == "--grandview-only" ]]; then
+if [[ "${1:-}" == "--passage-only" || "${1:-}" == "--mesa-only" || "${1:-}" == "--rim-only" || "${1:-}" == "--sunrise-only" || "${1:-}" == "--staircase-only" || "${1:-}" == "--california-only" || "${1:-}" == "--canyon-only" || "${1:-}" == "--grandview-only" ]]; then
     # Allocate a single budget over the whole drive. The moving pines and
     # broken lava need more bits than the hold above the rim. Keep both
     # passes at 4K60 and compare every frame to the original HEVC capture.
@@ -48,7 +51,12 @@ if [[ "${1:-}" == "--mesa-only" || "${1:-}" == "--rim-only" || "${1:-}" == "--su
     gop=60
     tuning='aq-mode=2:aq-strength=0.9:qcomp=0.46:deblock=-1,-1'
     audio=(-an)
-    if [[ $1 == --mesa-only ]]; then
+    if [[ $1 == --passage-only ]]; then
+        input="${2:-.work/studio/Pacific-Passage.mp4}"
+        stem=passage
+        name=pacific-passage
+        audio=(-map 0:v:0 -map 0:a:0 -c:a copy)
+    elif [[ $1 == --mesa-only ]]; then
         input="${2:-.work/studio/Canyon-Country.mp4}"
         stem=mesa
         name=canyon-country
@@ -140,7 +148,7 @@ NODE
     }
     check_frames psnr_y 38 ".work/$stem.psnr"
     check_frames All .96 ".work/$stem.ssim"
-    if [[ $name == canyon-country || $name == rim-sunrise || $name == grandview || $name == slickrock-sunrise || $name == grand-staircase || $name == california-dreamin ]]; then
+    if [[ $name == pacific-passage || $name == canyon-country || $name == rim-sunrise || $name == grandview || $name == slickrock-sunrise || $name == grand-staircase || $name == california-dreamin ]]; then
         # A video re-encode must preserve the original AAC samples.
         mix_hash() {
             "${FFMPEG:-ffmpeg}" -v error -i "$1" -map 0:a:0 -c:a copy -f hash -hash sha256 -
