@@ -57,6 +57,9 @@ private final class RidgeMemory: UserDefaults {
     // player sees them in a photo caption.
     static func photos(_ atlas:ParkAtlas) throws -> [String] {
         let goals:[String:(Int,Int,Float,Float,Float)] = [
+            "sequ-sherman":(0,0,21,32,67), "sequ-meadow":(1,0,304,1,54), "sequ-summit":(0,0,168,-3,64), "sequ-portal":(0,0,62,2,56),
+            "kica-dome":(0,0,338,19,51), "kica-sentinel":(1,0,100,9,43), "kica-roaring":(0,0,189,9,55), "kica-span":(0,0,84,2,53),
+            "tiog-pothole":(0,0,101,2,54), "tiog-lembert":(1,0,74,3,47), "tiog-dana":(0,0,108,6,54), "tiog-shore":(0,0,39,-4,56),
             "diab-colonial":(0,0,201,6,38), "diab-arm":(0,0,54,3,52), "diab-gates":(1,0,25,0,54), "diab-knob":(0,0,5,-8,48),
             "decp-steel":(0,0,97,3,29), "decp-beach":(0,0,30,10,49), "decp-canoe":(1,0,142,0,53), "decp-goose":(0,0,327,-9,48),
             "ebey-prairie":(0,0,115,-6,40), "ebey-hairpin":(1,0,131,-6,48), "ebey-light":(0,0,22,7,38), "ebey-keystone":(0,0,55,-2,56),
@@ -710,10 +713,14 @@ private final class RidgeMemory: UserDefaults {
         }
         let mesa=DesertDistrict.find(route.code)?.isCanyonCountry == true
         let passage=DesertDistrict.find(route.code)?.isPassage == true
-        if mesa || passage {
+        let sierra=DesertDistrict.find(route.code)?.isSierra == true
+        if mesa || passage || sierra {
             // Surveyed camera windows must open on the same metre as the
             // route and the HUD, for both Watch playback and live drawing.
             let windows:[String:[(Double,Double)]]=[
+                "SEQU":[(707,815),(3724,3858),(6708,6812)],
+                "KICA":[(983,1127),(2765,2907),(8655,8771)],
+                "TIOG":[(2138,2326),(4538,4680),(13697,13860)],
                 "DIAB":[(129,274),(4385,4513),(6589,6767)],
                 "DECP":[(3583,3699),(3855,4038),(5702,5842)],
                 "EBEY":[(1015,1184),(2697,2845),(3430,3592)],
@@ -752,7 +759,7 @@ private final class RidgeMemory: UserDefaults {
             // intentionally leave the race. Test the sightline to the
             // opening or the first 90 m of the distant valley view.
             let target=shot.target/Float(route.scale)
-            let landmark=route.code=="NABR" || (route.code=="DIAB" && (m<330 || m>6000)) || (route.code=="MOKI" && simd_distance(eye,target)>240)
+            let landmark=(route.code=="SEQU" && m>6600) || route.code=="NABR" || (route.code=="DIAB" && (m<330 || m>6000)) || (route.code=="MOKI" && simd_distance(eye,target)>240)
             for lane in landmark ? [0.0]:[-3.75,0,3.75] {
                 let aim=eye+simd_normalize(target-eye)*min(90,simd_distance(eye,target)*0.84)
                 let tip=landmark ? aim:route.point(d,lane:lane,y:0.92)/Float(route.scale)
@@ -765,7 +772,7 @@ private final class RidgeMemory: UserDefaults {
                 cuts[cuts.count-1].append(Ray(eye:eye,tip:tip,metres:m))
             }
         }
-        guard cuts.count==((mesa || passage) ? 3:route.code=="BURR" ? 5:4) else { return ["\(route.code) missing Watch cut"] }
+        guard cuts.count==((mesa || passage || sierra) ? 3:route.code=="BURR" ? 5:4) else { return ["\(route.code) missing Watch cut"] }
         func buffer<T>(_ key:String,_ type:T.Type) throws -> [T] {
             guard let block=t.manifest.geometry[key] else { throw ParkContentError.invalid(key) }
             return try content.load(block).withUnsafeBytes { Array($0.bindMemory(to:type)) }
@@ -780,7 +787,8 @@ private final class RidgeMemory: UserDefaults {
                 if any(mid+half .< lo) || any(mid-half .> hi) { continue }
                 let first=Int(rows[j]),start=Int(rows[j+2])
                 let material=positions[Int(indices[first])*8+7].bitPattern & 65535
-                guard material==46 || material==18 else { continue }
+                let tree=sierra && (material==0 || material==1 || material==53)
+                guard material==46 || material==18 || tree else { continue }
                 for instance in start..<(start+Int(rows[j+3])) {
                     let mat=instance*4
                     func point(_ n:Int) -> P {
@@ -792,13 +800,129 @@ private final class RidgeMemory: UserDefaults {
                         let a=point(f),b=point(f+1),c=point(f+2)
                         if any(simd_min(a,simd_min(b,c)) .> hi) || any(simd_max(a,simd_max(b,c)) .< lo) { continue }
                         if let hit=rays.first(where:{$0.hits(a,b,c)}) {
-                            return ["\(route.code) Watch obscured by stone \(instance) at \(hit.metres) m"]
+                            return ["\(route.code) Watch obscured by \(tree ? "tree":"stone") \(instance) at \(hit.metres) m"]
                         }
                     }
                 }
             }
         }
         print("PASS •",route.code,cuts.count,"Watch cuts •",cuts.reduce(0){$0+$1.count},"clear sightlines")
+        return []
+    }
+
+    @MainActor static func tunnelLog(_ g:SkullRockGround, _ t:RidgeGround, _ route:RaceRoute) throws -> [String] {
+        let log=TunnelLog.self
+        let lane=route.chain(log.station)
+        let q=SIMD3<Double>(route.point(lane))/route.scale
+        guard simd_distance(SIMD2(q.x,q.z),log.center)<0.21,
+              abs(TunnelLog.lane(route,lane,4.28)/route.scale-1.7488)<0.001 else {
+            return ["SEQU route missed the opening \(q)"]
+        }
+        var scans=0
+        for i in -16...16 {
+            for j in -24...24 {
+                let at=log.center+log.direction*(Double(i)*0.1)+log.right*(Double(j)*0.1)
+                let y=t.sample(at).h
+                let under=t.flightSpace(at,eye:y+1.6)
+                let over=t.flightSpace(at,eye:y+4.9)
+                let roof=log.roof(log.local(at))
+                guard under.land,!over.land,over.roof == .infinity,over.base>y+roof+0.44,
+                      abs(under.base-y)<0.001,abs(under.roof-y+0.16-roof)<0.001 else {
+                    return ["SEQU camera or landing under Tunnel Log at \(i), \(j)"]
+                }
+                scans+=1
+            }
+        }
+        let d=try Drive(ground:g,defaults:nil)
+        var passes=0,high=0.0,headroom=10.0
+        for sign in [-1.0,1.0] {
+            for across in [-1.14,0,1.14] {
+                for jump in [false,true] {
+                    let at=log.center+log.right*across-log.direction*(sign*6.22)
+                    let yaw=atan2(sign*log.direction.x,-sign*log.direction.y)
+                    guard d.relocate(at,heading:yaw) else {return ["SEQU departure \(at)"]}
+                    var input=PBInput(),eye=Lookout()
+                    eye.reset(heading:yaw,kart:true)
+                    _=d.step(1/60,PBInput())
+                    if jump {
+                        input.jump=1
+                        for _ in 0..<55 {d.step(1/60,input)}
+                        guard d.pose.charge>0.99 else {return ["SEQU jump did not fully charge"]}
+                    }
+                    var inside=0,escaped=false,peak=0.0
+                    input.jump=0
+                    input.throttle=1
+                    input.boost=1
+                    for _ in 0..<160 {
+                        let body=d.step(1/60,input)
+                        let pos=log.local([body.x-10320,body.z-1800])
+                        if abs(pos.x)<1.64 {
+                            inside+=1
+                            peak=max(peak,body.lift)
+                            if abs(pos.y)>log.half-0.52 || body.lift+1.45>log.roof([pos.x,abs(pos.y)+0.47])+0.01 {
+                                return ["SEQU kart intersects cut \(pos) \(body.lift)"]
+                            }
+                        }
+                        eye.frame(body,dt:1/60,ground:g)
+                        let camera=SIMD3<Double>(eye.eye)
+                        let point=SIMD2(camera.x,camera.z)
+                        let local=log.local(point)
+                        if abs(local.x)<1.72 {
+                            let space=t.sample(point).h+log.roof(local)-camera.y
+                            headroom=min(headroom,space)
+                            if space<0.11 || abs(local.y)>log.half-0.14 {return ["SEQU chase hits log \(camera) \(space)"]}
+                        }
+                        if pos.x*sign>7.18 {escaped=true;break}
+                    }
+                    if !escaped || inside<2 || (jump && peak<0.12) {return ["SEQU failed crossing \(sign) \(across) \(inside) \(peak)"]}
+                    passes+=1
+                    high=max(high,peak)
+                }
+            }
+        }
+        print("PASS • SEQU Tunnel Log •",passes,"drives, both directions •",scans,"flight pairs • peak",high,"m • camera margin",headroom,"m")
+        return []
+    }
+
+    @MainActor static func sierraFinishes(_ code:String, _ routes:URL) throws -> [String] {
+        for split in [false,true] {
+            let race=try RaceSession(code:code,driver:0,mode:.watch,difficulty:1,backRow:split,routes:routes,
+                                     itemSeed:41,rules:.full,secondDriver:split ? 1:nil)
+            if split {race.toggleAutomatic(seat:0);race.toggleAutomatic(seat:1)}
+            let route=race.route
+            let bound=Int((route.length/12+90)*60)
+            var through=Set<Int>(), frames=0
+            for _ in 0..<bound {
+                if race.complete {break}
+                _=race.step(1/60)
+                if code=="SEQU" {
+                    for (i,kart) in race.karts.enumerated() where abs(route.surveyMetres(at:kart.station)-TunnelLog.station)<1.72 {
+                        let local=SIMD3<Double>(kart.position)/route.scale
+                        let point=TunnelLog.local([local.x,local.z])
+                        guard abs(kart.lane)/route.scale<1.758,abs(point.y)<2.0 else {
+                            return ["SEQU rider \(i) outside bore \(point)"]
+                        }
+                        through.insert(i)
+                        var chase=Chase()
+                        chase.yaw=kart.heading
+                        chase.orbit=0
+                        let camera=SIMD3<Double>(chase.raceView(kart,route:route).0)/route.scale
+                        let p=TunnelLog.local([camera.x,camera.z])
+                        if abs(p.x)<1.76 && (abs(p.y)>2.45 || camera.y > -55.034+0.077*p.x+0.004*p.x*p.x+TunnelLog.roof(p)-0.105) {
+                            return ["SEQU race camera hit \(i) \(camera)"]
+                        }
+                        frames+=1
+                    }
+                }
+            }
+            print(code,split ? "split":"solo",race.hud.elapsed,"s",race.hud.laps,"pickup count",race.pickups.count,
+                  "riders under log",through.count,"frames",frames)
+            if !race.complete || race.hud.laps.count != 1 || (split && race.secondHUD?.laps.count != 1)
+                || race.pickups.count != (code=="TIOG" ? 32:28) || race.hud.pickups<1 ||
+                (code=="SEQU" && through.count != race.karts.count) {
+                return [code+" stage finish, pins or tunnel \(race.hud.laps) \(race.hud.pickups) \(race.karts.count)"]
+            }
+        }
         return []
     }
 
@@ -927,6 +1051,7 @@ private final class RidgeMemory: UserDefaults {
         let bend=CommandLine.arguments.contains("--big-bend")
         let canyon=CommandLine.arguments.contains("--grand-canyon")
         let california=CommandLine.arguments.contains("--california")
+        let sierra=CommandLine.arguments.contains("--high-sierra")
         let passage=CommandLine.arguments.contains("--pacific-passage")
         let mesa=CommandLine.arguments.contains("--canyon-country")
         let staircase=CommandLine.arguments.contains("--grand-staircase")
@@ -947,7 +1072,7 @@ private final class RidgeMemory: UserDefaults {
                 issues.append("Redwood forest lap sound")
             }
         }
-        let visits=passage ? DesertDistrict.passage:mesa ? DesertDistrict.canyonCountry:staircase ? DesertDistrict.staircase:california ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
+        let visits=sierra ? DesertDistrict.highSierra:passage ? DesertDistrict.passage:mesa ? DesertDistrict.canyonCountry:staircase ? DesertDistrict.staircase:california ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
         for d in visits {
             let atlas=try ParkAtlas(content:content,code:d.code)
             let g=try SkullRockGround(content:content,code:d.code)
@@ -1023,7 +1148,7 @@ private final class RidgeMemory: UserDefaults {
                 }
                 // A nearby challenge earned earlier can mask a competing HUD
                 // notice. Also start at each marker with a blank passport.
-                if d.isUtahPlateau || d.isPassage {
+                if d.isUtahPlateau || d.usesHighHorizon {
                     let solo=try Drive(ground:g,defaults:nil)
                     solo.explore.installAtlas(atlas)
                     guard solo.explore.visitStop(stop.i) else {
@@ -1104,7 +1229,10 @@ private final class RidgeMemory: UserDefaults {
                 for stop in atlas.stops where stop.walk != nil {
                     walks+=1
                     driver.explore.walking=true
-                    let shared=(d.code=="DIAB" && stop.i==5) ||
+                    let shared=(d.code=="SEQU" && [5,10].contains(stop.i)) ||
+                        (d.code=="KICA" && [5,7,8,9,10,11].contains(stop.i)) ||
+                        (d.code=="TIOG" && [1,12].contains(stop.i)) ||
+                        (d.code=="DIAB" && stop.i==5) ||
                         (d.code=="GOOS" && [6,7,8,9,10,11].contains(stop.i)) ||
                         (d.code=="VALL") || (d.code=="MOKI" && stop.i != 11) ||
                         (d.code=="NABR" && [1,3].contains(stop.i)) ||
@@ -1125,7 +1253,7 @@ private final class RidgeMemory: UserDefaults {
                 if walks != ["WACA":3,"BONI":2,"WUPA":0,"GRCA":4,"BALD":5,"MEND":6,"PSUR":6,"LEOC":7,
                              "AMPH":12,"HOGB":9,"LCYN":9,"BURR":9,
                              "GOOS":9,"VALL":11,"MOKI":10,"NABR":10,
-                             "DIAB":4,"DECP":5,"EBEY":6][d.code] { issues.append(d.code+" missing paired arrivals") }
+                             "DIAB":4,"DECP":5,"EBEY":6,"SEQU":10,"KICA":10,"TIOG":10][d.code] { issues.append(d.code+" missing paired arrivals") }
                 let away=SIMD2<Double>(3045,342)
                 if g.safe(away,walking:false) || g.safe(away,walking:true) { issues.append(d.code+" off-network landing") }
                 if d.code=="GRCA" {
@@ -1155,7 +1283,9 @@ private final class RidgeMemory: UserDefaults {
                 continue
             }
             let route=try RaceRoute(code:d.code,routes:routes)
-            if staircase || mesa || passage { issues+=try watchClearance(route,terrain,content) }
+            if staircase || mesa || passage || sierra { issues+=try watchClearance(route,terrain,content) }
+            if d.code=="SEQU" {issues+=try tunnelLog(g,terrain,route)}
+            if sierra {issues+=try sierraFinishes(d.code,routes)}
             if mesa { issues+=try checkDetail(route,terrain,content) }
             if d.code=="LEOC" {
                 func listener(_ metres:Double) -> RaceListener {
@@ -1240,7 +1370,7 @@ private final class RidgeMemory: UserDefaults {
         }
         if !issues.isEmpty {print(issues.joined(separator:"\n")); exit(1)}
         let total=visits.reduce(0) { $0+$1.stops }
-        print("PASS •",passage ? "Pacific Passage":mesa ? "Canyon Country":staircase ? "The Grand Staircase":california ? "California Dreamin’":canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
-              "freestyle stamps,",passage ? 12:island || bend || canyon || california || staircase || mesa ? 16:13,"local photo briefs and repeat shots,",visits.count*5,"ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
+        print("PASS •",sierra ? "High Sierra":passage ? "Pacific Passage":mesa ? "Canyon Country":staircase ? "The Grand Staircase":california ? "California Dreamin’":canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
+              "freestyle stamps,",sierra || passage ? 12:island || bend || canyon || california || staircase || mesa ? 16:13,"local photo briefs and repeat shots,",visits.count*5,"ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
     }
 }

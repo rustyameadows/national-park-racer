@@ -527,6 +527,63 @@ extension Freestyle {
         stamp("burr-valley-floor","Valley Floor","Follow the road north along the Fold.",.longJump,[18858.322,2282.448],70),
         stamp("burr-last-look","Last Look","Wave on the return drive across the Staircase.",.salute,[21550.754,4670.598],43),
     ]
+    static let sequGoals: [Goal] = [
+        stamp("sequ-grove-hello","Grove Hello","Wave at the first bend into Giant Forest.",.salute,[977.479,-2573.984],52),
+        stamp("sequ-treetops","Treetops","Hop on the highway near the Sherman trail.",.air,[1043.671,-2124.054],57),
+        stamp("sequ-understory","Understory","Slide through the turn at the Congress Trail parking area.",.drift,[1256.817,-2598.412],46),
+        stamp("sequ-meadow-roll","Meadow Roll","Roll past the edge of Round Meadow.",.roll,[-528.777,-452.094],69),
+        stamp("sequ-side-door","Side Door","Slide into the turn by the museum.",.drift,[-970.911,-397.287],63),
+        stamp("sequ-above-the-bends","Above the Bends","Boost off the road beside Amphitheater Point.",.boostJump,[-1756.344,2645.487],55),
+        stamp("sequ-low-gear","Low Gear","Get up to speed before the first uphill bend.",.sprint,[-863.098,4061.633],98),
+        stamp("sequ-stone-salute","Stone Salute","Wave at the foot of Moro Rock.",.salute,[-231.888,1583.893],44),
+        stamp("sequ-wood-grain","Wood Grain","Hold a slide around the forest loop.",.drift,[-23.788,1434.341],65),
+        stamp("sequ-thread-the-needle","Thread the Needle","Build speed on the approach to Tunnel Log.",.sprint,[82.237,1012.98],82),
+        stamp("sequ-around-the-outside","Around the Outside","Take the curve around the fallen tree.",.drift,[150.792,944.509],48),
+        stamp("sequ-clearing","Clearing","Leave the ground at the Crescent Meadow parking loop.",.air,[1266.635,728.722],41),
+        stamp("sequ-cabin-call","Cabin Call","Wave by the start of the walk toward Tharp’s Log.",.salute,[1130.206,798.654],43),
+        stamp("sequ-redwood-rhythm","Redwood Rhythm","Land twice on the top stretch of Generals Highway.",.double,[1033.027,-2775.673],89),
+        stamp("sequ-hairpin-link","Hairpin Link","Connect the first bends on the long drive uphill.",.combo,[-798.14,4386.959],113),
+        stamp("sequ-sun-shaft","Sun Shaft","Flip on the approach to the fallen giant.",.flip,[-790.068,255.72],67),
+        stamp("sequ-last-light","Last Light","Keep a line going as the return drive begins.",.combo,[971.241,829.345],112),
+    ]
+    static let kicaGoals: [Goal] = [
+        stamp("kica-end-of-the-road","End of the Road","Wave on the way west from Road’s End.",.salute,[4690.966,-288.061],45),
+        stamp("kica-water-skipper","Water Skipper","Hop by the path down to Muir Rock.",.air,[4957.523,-361.473],46),
+        stamp("kica-dome-roll","Dome Roll","Roll along the road below North Dome.",.roll,[4909.175,-353.852],61),
+        stamp("kica-over-the-fence","Meadow Hop","Boost and lift off by the Zumwalt Meadow turn.",.boostJump,[3659.534,-299.182],72),
+        stamp("kica-creek-skip","Creek Skip","Build a long jump on the approach to Granite Creek.",.longJump,[3312.366,-9.712],71),
+        stamp("kica-sentinel-watch","Sentinel Watch","Wave at the bend facing Grand Sentinel.",.salute,[2116.27,362.882],55),
+        stamp("kica-whitewater","Whitewater","Slide into the turn at Roaring River Falls.",.drift,[1487.93,783.016],67),
+        stamp("kica-moraine-turn","Moraine Turn","Start a slide on the campground road.",.drift,[-1891.41,608.825],62),
+        stamp("kica-into-the-grove","Into the Grove","Accelerate along the lodge road toward the river.",.sprint,[-2917.381,41.382],81),
+        stamp("kica-south-fork-turn","South Fork Turn","Catch the bend on the north bank.",.drift,[-2589.98,8.405],49),
+        stamp("kica-tent-poles","Tent Poles","Hop on the Sentinel loop.",.air,[-2892.966,-118.25],43),
+        stamp("kica-bank-to-bank","Bank to Bank","Get airborne along North Side Road.",.boostJump,[1476.062,448.329],93),
+        stamp("kica-river-run","River Run","Use two boosts on the climb from Lewis Creek.",.shifts,[-5000.592,-1223.859],105),
+        stamp("kica-canyon-echo","Canyon Echo","Link moves on the approach from the east.",.combo,[-5004.596,-1226.855],106),
+        stamp("kica-below-the-wall","Below the Wall","Take the first stretch under the high walls.",.flip,[3807.715,-265.847],82),
+        stamp("kica-north-bank","North Bank","Jump along the road north of the river.",.longJump,[-4126.86,-837.953],72),
+        stamp("kica-southbound","Southbound","Build a line on the approach to the crossing.",.combo,[-4573.906,-1134.371],109),
+    ]
+    static let tiogGoals: [Goal] = [
+        stamp("tiog-dome-hello","Dome Hello","Wave as the meadows come into view.",.salute,[-6774.621,325.028],47),
+        stamp("tiog-golden-mile","Golden Mile","Pick up speed along the grass at Tuolumne Meadows.",.sprint,[-5038.955,1231.744],91),
+        stamp("tiog-old-road-roll","Old Road Roll","Roll beside the start of the lodge walk.",.roll,[-4197.494,1436.41],78),
+        stamp("tiog-springboard","Springboard","Pop up at the end of the Soda Springs approach.",.air,[-3747.338,715.863],48),
+        stamp("tiog-river-air","River Air","Launch on the approach to the Tuolumne bridge.",.longJump,[-2869.532,1056.743],99),
+        stamp("tiog-granite-slide","Granite Slide","Hold the turn onto the road below Lembert Dome.",.drift,[-2723.543,875.043],64),
+        stamp("tiog-trail-mix","Trail Mix","Roll along the little road to the Dog Lake trailhead.",.roll,[-1415.964,810.616],63),
+        stamp("tiog-coast-to-crest","Coast to Crest","Boost into the air by the Pacific Crest Trail.",.boostJump,[-2645.117,917.702],69),
+        stamp("tiog-fork-shift","Fork Shift","Use two boosts on the climb beside Dana Fork.",.shifts,[228.951,549.359],107),
+        stamp("tiog-sky-flip","Sky Flip","Flip over the road through Dana Meadows.",.flip,[5465.016,-543.665],86),
+        stamp("tiog-high-saddle","High Saddle","Wave where the Gaylor Lakes walk begins.",.salute,[5794.63,-2507.429],47),
+        stamp("tiog-the-divide","The Divide","Slide into the descent from the pass.",.drift,[5808.895,-2591.16],68),
+        stamp("tiog-last-lake","Last Lake","Hop along the loop above Tioga Lake.",.air,[6085.555,-3895.546],54),
+        stamp("tiog-mountain-double","Mountain Double","Land twice on the road into the meadows.",.double,[-6863.662,321.991],99),
+        stamp("tiog-thin-air","Thin Air","Connect moves at the start of the climb.",.combo,[-2287.202,912.311],121),
+        stamp("tiog-over-the-top","Over the Top","Roll on the way down the east side.",.roll,[4715.12,38.229],84),
+        stamp("tiog-westward","Westward","Lift off with boost on the return to Tuolumne.",.boostJump,[5793.066,-2501.636],115),
+    ]
     static let diabGoals: [Goal] = [
         stamp("diab-lake-hello","Lake Hello","Wave as you head east above Diablo Lake.",.salute,[-1398.751,-479.604],48),
         stamp("diab-spillway","Spillway","Pick up speed on the approach to Diablo Dam.",.sprint,[-1614.21,-691.788],86),
@@ -705,6 +762,9 @@ extension Freestyle {
         case "BALD": baldGoals
         case "MEND": mendGoals
         case "PSUR": psurGoals
+        case "SEQU": sequGoals
+        case "KICA": kicaGoals
+        case "TIOG": tiogGoals
         case "DIAB": diabGoals
         case "DECP": decpGoals
         case "EBEY": ebeyGoals

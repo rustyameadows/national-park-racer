@@ -6,6 +6,10 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Local game bible](bible/README.md) · [Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
 
+## High Sierra on Mac
+
+At the desk, press **M** or **Select** on the Zero 2. Pick **08 · High Sierra** and start at **Sequoia** with **X**. Race through Tunnel Log, follow the South Fork in Kings Canyon, lap Cook’s Meadow in Yosemite Valley and climb Tioga Pass. Choose **Y** on any stop to explore at your own pace. Transfers are untimed. [Route maps and sources](geography/fieldwork/high-sierra/README.md) · [Recreate the three stages](web/gpu/parks/high_sierra/README.md)
+
 ## Pacific Passage on Mac
 
 Open the desk map with **M** or **Select** on the Zero 2. Choose **05 · Pacific Passage**. Start at Diablo Lake to race all four stops in sequence, including the untimed ferry between Ebey’s Landing and Olympic. **X** starts a race. **Y** opens Explore. [Washington maps and studies](geography/fieldwork/pacific-passage/README.md) · [Mac controls](apple/README.md)

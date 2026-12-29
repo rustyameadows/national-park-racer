@@ -26,7 +26,8 @@ CALIFORNIA = [key+'-ridge' for key in ('BALD','MEND','PSUR','LEOC')]
 STAIRCASE = [key+'-ridge' for key in ('AMPH','HOGB','LCYN','BURR')]
 CANYON_COUNTRY = [key+'-ridge' for key in ('GOOS','VALL','MOKI','NABR')]
 PACIFIC_PASSAGE = [key+'-ridge' for key in ('DIAB','DECP','EBEY')]
-RIDGE_GROUPS = (MOUNTAINS, ISLANDS, BIG_BEND, ARIZONA, CALIFORNIA, STAIRCASE, CANYON_COUNTRY, PACIFIC_PASSAGE)
+HIGH_SIERRA = [key+'-ridge' for key in ('SEQU','KICA','TIOG')]
+RIDGE_GROUPS = (MOUNTAINS, ISLANDS, BIG_BEND, ARIZONA, CALIFORNIA, STAIRCASE, CANYON_COUNTRY, PACIFIC_PASSAGE, HIGH_SIERRA)
 RIDGE = [tag for group in RIDGE_GROUPS for tag in group]
 if len(RIDGE) != len(set(RIDGE)):
     raise ValueError('A regional catalogue belongs to more than one road trip')

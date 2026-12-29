@@ -1,6 +1,6 @@
 # High Sierra · California
 
-[Trip 08](../../../docs/road-trips/research/trip/high-sierra/brief.md) · [Study register](study.json) · [Network](maps/network.geojson) · [Camera positions](profiles/sightlines.json) · [Photo credits](plates/README.md)
+[Playable stages and Explore](../../../web/gpu/parks/high_sierra/README.md) · [Trip 08](../../../docs/road-trips/research/trip/high-sierra/brief.md) · [Study register](study.json) · [Network](maps/network.geojson) · [Camera positions](profiles/sightlines.json) · [Photo credits](plates/README.md)
 
 Three parks, four local races. Select a map to see the line against the aerial, two alternatives and a height profile. The Sequoia–Kings Canyon transfer, the move to Yosemite and the climb between the two Yosemite stops happen off the clock.
 

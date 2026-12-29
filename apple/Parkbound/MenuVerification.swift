@@ -242,12 +242,12 @@ import simd
                     try check(board.stamp==(i+width<d.stops ? i+width:i%width),"Passport down "+d.code)
                     board.input(.up)
                     try check(board.stamp==i,"Passport up "+d.code)
-                    if d.isUtahPlateau || d.isPassage {
+                    if d.isUtahPlateau || d.usesHighHorizon {
                         try check(RangerStamp.hasArtwork(board.cards[i].id),"Missing icon "+board.cards[i].id)
                     }
                 }
             }
-            if (series.first?.isUtahPlateau == true || series.first?.isPassage == true) && uhd {
+            if (series.first?.isUtahPlateau == true || series.first?.usesHighHorizon == true) && uhd {
                 // Artwork proof, without creating a fictitious save or scores.
                 let art=VStack(alignment:.leading,spacing:72) {
                     ForEach(series,id:\.code) { d in
@@ -264,7 +264,7 @@ import simd
                     }
                 }.frame(maxWidth:.infinity,maxHeight:.infinity)
                     .background(Color(red:1,green:0.975,blue:0.873))
-                let title=series.first?.isPassage==true ? "Pacific Passage":series.first?.isCanyonCountry==true ? "Canyon Country":"Staircase"
+                let title=series.first?.isSierra==true ? "High Sierra":series.first?.isPassage==true ? "Pacific Passage":series.first?.isCanyonCountry==true ? "Canyon Country":"Staircase"
                 try render(art,title+" Stamps")
             }
             for i in codes.indices {
@@ -398,53 +398,24 @@ import simd
             for trip in selection { try checkBests(trip) }
             return
         }
-        if let id=tripID {
-            guard let trip=completeTrips.first(where:{ $0.id==id }) else { throw ParkContentError.invalid("Missing trip "+id) }
-            let atlas=state.outings.trips
-            guard let page=atlas.catalog?.trips.firstIndex(where:{ $0.id==id }) else { throw ParkContentError.invalid(id) }
-            state.outings.panel = .roads
-            atlas.select(page)
-            atlas.input(.accept)
-            try check(atlas.route==page && atlas.selected.race==trip.stops[0].race,"Trip start")
-            try capture(String(format:"Trip %02d",page+1))
-            atlas.reset()
-            state.outings.panel=nil
-            try verifyTrip(trip)
-            return
-        }
-        for i in 0..<12 {
-            for file in ["kart_\(i).webp","face_\(i).webp"] {
-                try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(file)) != nil,file)
-            }
-        }
-        for c in Course.all {
-            try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(c.photo)) != nil,c.title)
-        }
-        sample()
-        try capture("Desk")
         let road = state.outings.trips
         var destination:RoadAction?
-        road.onAction = { destination = $0 }
-        state.outings.panel = .roads
-        try check(road.catalog != nil && road.pins.count == 10,"bundled road trips")
-        try capture("United States")
-        let catalogStops=road.catalog?.trips.flatMap(\.stops) ?? []
-        let races=catalogStops.compactMap(\.race)
-        let visits=Set(catalogStops.compactMap(\.explore)).union(road.catalog!.areas.compactMap(\.explore))
-        var available=[String]()
-        for i in 0..<10 {
+        // A trip-only run must exercise exactly the same lenses and map
+        // constraints as the full desk. Race and Explore use separate gates.
+        func verifyMap(_ i:Int) throws -> [String] {
+            var available=[String]()
             road.select(i); road.input(.accept)
-            try check(road.route == i && road.pins.count == 4,"regional itinerary")
+            try check(road.route == i && road.pins.count == 4 && road.stop == 0,"regional itinerary")
             try capture(String(format:"Trip %02d",i+1))
-            if uhd, let study=road.study(at:0), study.passage || study.canyonCountry || study.staircase || study.california {
-                let region=study.passage ? "Pacific-Passage":study.canyonCountry ? "Canyon-Country":study.staircase ? "Staircase":"California"
+            if uhd, let study=road.study(at:0), study.sierra || study.passage || study.canyonCountry || study.staircase || study.california {
+                let region=study.sierra ? "High-Sierra":study.passage ? "Pacific-Passage":study.canyonCountry ? "Canyon-Country":study.staircase ? "Staircase":"California"
                 road.input(.rt)
                 try check(road.showingSources,region+" map credits")
                 try capture(region+"-Sources")
                 road.input(.back)
                 try check(!road.showingSources && road.route==i,"Return from "+region+" credits")
                 road.select(study.passage ? 2:3)
-                try capture(study.passage ? "Pacific-Passage-Prairie":study.canyonCountry ? "Canyon-Country-Bridges":study.staircase ? "Staircase-Switchbacks":"California-North-Beach")
+                try capture(study.sierra ? "High-Sierra-Pass":study.passage ? "Pacific-Passage-Prairie":study.canyonCountry ? "Canyon-Country-Bridges":study.staircase ? "Staircase-Switchbacks":"California-North-Beach")
             }
             for j in 0..<4 {
                 road.select(j); destination=nil
@@ -458,7 +429,7 @@ import simd
                     try autoreleasepool {
                         destination=nil
                         road.input(.accept)
-                        guard let survey=road.survey else { throw ParkContentError.invalid("Missing terrain preview") }
+                        guard let survey=road.survey else { throw ParkContentError.invalid("Missing terrain preview at \(chosen.name) on trip \(i+1)") }
                         try check(survey.place.rawValue == road.catalog?.trips[i].stops[j].id,"Wrong study")
                         for wide in [false,true] {
                             if wide { road.input(.west) }
@@ -484,6 +455,42 @@ import simd
                 }
             }
             road.input(.back)
+            return available
+        }
+        if let id=tripID {
+            guard let trip=completeTrips.first(where:{ $0.id==id }),
+                  let page=road.catalog?.trips.firstIndex(where:{ $0.id==id }) else {
+                throw ParkContentError.invalid("Missing trip "+id)
+            }
+            state.outings.panel = .roads
+            road.onAction = { destination = $0 }
+            let codes=try verifyMap(page)
+            try check(codes==trip.stops.compactMap(\.race),"Trip race order")
+            road.reset(); road.onAction = { _ in }
+            state.outings.panel=nil
+            try verifyTrip(trip)
+            return
+        }
+        for i in 0..<12 {
+            for file in ["kart_\(i).webp","face_\(i).webp"] {
+                try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(file)) != nil,file)
+            }
+        }
+        for c in Course.all {
+            try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(c.photo)) != nil,c.title)
+        }
+        sample()
+        try capture("Desk")
+        road.onAction = { destination = $0 }
+        state.outings.panel = .roads
+        try check(road.catalog != nil && road.pins.count == 10,"bundled road trips")
+        try capture("United States")
+        let catalogStops=road.catalog?.trips.flatMap(\.stops) ?? []
+        let races=catalogStops.compactMap(\.race)
+        let visits=Set(catalogStops.compactMap(\.explore)).union(road.catalog!.areas.compactMap(\.explore))
+        var available=[String]()
+        for i in 0..<10 {
+            available.append(contentsOf:try verifyMap(i))
         }
         try check(available==races && Set(races).isSubset(of:Set(Course.all.map(\.code))),"existing races on itineraries")
         road.input(.right)

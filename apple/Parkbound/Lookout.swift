@@ -484,6 +484,14 @@ struct Lookout {
             }
             var at = center-look*arm
             at.y = max(at.y,floorAt(TrailPoint(at.x,at.z))+0.20)
+            if ground.code=="SEQU" {
+                let adjusted=TunnelLog.chase(at,focus:center)
+                if adjusted != at {
+                    let delta=center-adjusted
+                    angle=atan2(delta.y,simd_length(TrailPoint(delta.x,delta.z)))
+                    at=adjusted
+                }
+            }
             exactEye = at
             let ahead = !manual && !rear ? pose.steer*fast*0.069 : 0
             direction = V3(ray(angleH+ahead,bounded(angle+0.013,-1.465,0.53)))

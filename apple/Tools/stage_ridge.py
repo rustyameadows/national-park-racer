@@ -6,7 +6,7 @@ import json
 import shutil
 import re
 
-CODES = ("SHEN", "ABBT", "LINN", "SMKY", "AKAK", "HILO", "HAVO", "COCR", "BOQU", "CHIS", "ROSS", "ELEN", "WACA", "BONI", "WUPA", "GRCA", "BALD", "MEND", "PSUR", "LEOC", "AMPH", "HOGB", "LCYN", "BURR", "GOOS", "VALL", "MOKI", "NABR", "DIAB", "DECP", "EBEY")
+CODES = ("SHEN", "ABBT", "LINN", "SMKY", "AKAK", "HILO", "HAVO", "COCR", "BOQU", "CHIS", "ROSS", "ELEN", "WACA", "BONI", "WUPA", "GRCA", "BALD", "MEND", "PSUR", "LEOC", "AMPH", "HOGB", "LCYN", "BURR", "GOOS", "VALL", "MOKI", "NABR", "DIAB", "DECP", "EBEY", "SEQU", "KICA", "TIOG")
 
 
 def source(root):
@@ -66,7 +66,24 @@ def routes(root,dest):
         write(dest,code,race["profile"])
 
 
+def checked_surveys(repo):
+    """Verify the previews against the exact checksums the Mac reader accepts."""
+    reader = (repo / "apple/Platform/RoadTerrain.swift").read_text()
+    entries = re.findall(r'"(\w+Surveys\.bin)"\s*:\s*"([0-9a-f]{64})"', reader)
+    expected = dict(entries)
+    assets = sorted((repo / "apple/Assets").glob("*Surveys.bin"))
+    if not assets or len(expected) != len(entries) or set(expected) != {p.name for p in assets}:
+        raise ValueError("RoadTerrain.surveyDigests must cover each survey file exactly once")
+    for path in assets:
+        data = path.read_bytes()
+        if digest(data) != expected[path.name]:
+            raise ValueError(f"{path.name} differs from RoadTerrain.surveyDigests. Verify the map export and update the reader before packaging.")
+        yield path.name, data
+
+
 def deploy(repo,dest):
+    for name, _ in checked_surveys(repo):
+        print("Parkbound • verified", name)
     src=source(repo)
     desk=dest.parent/"Desk"
     def project(item):

@@ -1,4 +1,4 @@
-# Park data coverage · Mac 0.16.0
+# Park data coverage · Mac 0.17.0
 
 ## Districts in this build
 
@@ -37,6 +37,30 @@ These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.jso
 | Diablo Lake · Ross Lake NRA | DIAB | 17 | 4 | 50,540 | 21.22 | 7.14 |
 | Deception Pass State Park | DECP | 17 | 4 | 40,959 | 17.20 | 6.37 |
 | Ebey’s Landing National Historical Reserve | EBEY | 17 | 4 | 45,574 | 19.14 | 6.89 per lap |
+| Sequoia National Park | SEQU | 17 | 4 | 77,022 | 32.35 | 8.28 |
+| Kings Canyon National Park | KICA | 17 | 4 | 79,509 | 33.39 | 11.77 |
+| Tioga Pass · Yosemite National Park | TIOG | 17 | 4 | 88,731 | 37.27 | 15.83 |
+
+## 0.17 release coverage
+
+[The Mac audit](Tools/check_coverage.py) reports 81 source catalogues. The app stages 28 intact and 47 with selected fields. Six wider regional catalogues remain outside the app, the region, kit and stands for each of Yosemite Valley and Olympic. Cook’s Meadow and Hall of Mosses retain their existing local races and walks. Tioga Pass streams its own district. Launching the valley does not open Tioga Road.
+
+Of 17,730 distinct packed pages, the native reader references 8,960 pages (2,220,520,969 of 2,477,272,782 bytes). All staged pages match and there are no orphaned files. The source page count also includes original race, atlas and guide data that the Mac reads as converted files. [Staging](Tools/stage_ridge.py) and the [audit](Tools/check_coverage.py) verify these separately. The optional `--require-full` check requires all source pages and verbatim catalogues, so it still fails.
+
+Run after building the signed Release app in a clean checkout.
+
+```sh
+python3 -B apple/Tools/check_coverage.py --source HEAD --require-clean \
+  --require-joshua-tree --require-utah --require-mojave --require-canyon-country \
+  --require-blue-ridge --require-island-time --require-big-bend --require-grand-canyon \
+  --require-california --require-grand-staircase --require-pacific-passage --require-high-sierra
+```
+
+## High Sierra
+
+Trip 08 keeps Cook’s Meadow in Yosemite Valley as its third race. The other three stops each add a 16 km square, 13 free starts, four drives and ten walking arrivals. Distances in the guide column include repeated road in the reverse direction. The climb up Tioga ends inside Yosemite. The road down to Tioga Lake continues into Inyo National Forest in Explore.
+
+See the [source archive](../geography/fieldwork/high-sierra/README.md), [three stage profiles](../bible/measurements/sierra-lines.json) and [generator](../web/gpu/parks/high_sierra/README.md). Ground and race rendering share their bridge heights. The log opening, local jumps, chase camera and Watch use the same trunk position. Distinct contacts under the arch keep an airborne kart below the ceiling.
 
 ## Pacific Passage
 

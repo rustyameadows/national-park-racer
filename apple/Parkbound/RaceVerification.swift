@@ -586,6 +586,10 @@ extension RaceVerification {
         // crossings, with the live pursuit camera after its settling frames.
         let landmarks:[(String,Double)]
         switch code {
+        case "SEQU": landmarks=[("Grove",759),("Meadow",3791),("Approach",6740),("Trunk",6762.32),
+                                ("Exit",6771),("Cleared",6785)]
+        case "KICA": landmarks=[("Zumwalt",1055),("Sentinel",2833),("Roaring",3586),("Fork",8720)]
+        case "TIOG": landmarks=[("Grass",2222),("River",4609),("Dome",5411),("Dana",13778),("Crest",15755)]
         case "DIAB": landmarks=[("Dam",197),("Shelf",1920),("Approach",4205),("Arm",4436),("Overlook",6675)]
         case "DECP": landmarks=[("Canoe",3640),("Island",3749),("Long",3935),("Lake",5772)]
         case "EBEY": landmarks=[("Farm",1102),("Bluff",2760),("Beach",3505),("Hill",3842)]
@@ -644,7 +648,8 @@ extension RaceVerification {
                 print(name,"•",hud.section ?? "lap \(hud.lap)","•",Int(hud.remainingMetres ?? max(0,distance-kart.station)/route.scale),"m remaining")
             }
         }
-        let compare=["DIAB-Dam","DIAB-Arm","DIAB-Overlook","DECP-Canoe","DECP-Long","DECP-Lake",
+        let compare=["SEQU-Grove","SEQU-Meadow","SEQU-Approach","SEQU-Trunk","SEQU-Exit","SEQU-Cleared","KICA-Zumwalt","KICA-Sentinel","KICA-Fork",
+                     "TIOG-Grass","TIOG-River","TIOG-Dana","DIAB-Dam","DIAB-Arm","DIAB-Overlook","DECP-Canoe","DECP-Long","DECP-Lake",
                      "EBEY-Farm","EBEY-Bluff","EBEY-Beach","PSUR-Bixby","LEOC-Point","MEND-Bluff",
                      "HOGB-River","HOGB-Crest","LCYN-Narrows","LCYN-Wingate",
                      "GOOS-Elbow","GOOS-Overlook","GOOS-Rim","VALL-Castle","VALL-Wash","VALL-Shelf",

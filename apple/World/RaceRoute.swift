@@ -362,3 +362,12 @@ struct RaceBranch: Sendable {
         return rows[i] + (rows[i + 1] - rows[i]) * Float(t - Double(i))
     }
 }
+
+extension TunnelLog {
+    static func lane(_ route:RaceRoute, _ d:Double, _ normal:Double) -> Double {
+        guard route.code=="SEQU" else { return normal }
+        let offset=abs(route.surveyMetres(at:d)-station)
+        let limit=(half-0.842)*route.scale
+        return limit+(normal-limit)*ease(offset,4.1,36)
+    }
+}

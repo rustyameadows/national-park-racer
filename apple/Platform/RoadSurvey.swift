@@ -20,6 +20,9 @@ enum RoadStudy: String, CaseIterable, Sendable {
 
     case diablo = "diablo-lake", deception = "deception-pass", ebeys = "ebeys-landing"
 
+    case sequoia = "sequoia", kings = "kings-canyon", tioga = "tioga-pass"
+
+    var sierra:Bool { (34...36).contains(index) }
     var passage:Bool { (31...33).contains(index) }
     var index:Int { Self.allCases.firstIndex(of:self)! }
     var island:Bool { (7...10).contains(index) }
@@ -29,7 +32,7 @@ enum RoadStudy: String, CaseIterable, Sendable {
     var staircase:Bool { (23...26).contains(index) }
     var canyonCountry:Bool { (27...30).contains(index) }
     var ridge:Bool { index>=3 }
-    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR","DIAB","DECP","EBEY"][index] }
+    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR","DIAB","DECP","EBEY","SEQU","KICA","TIOG"][index] }
     var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive","Skyline Drive","Abbott Lake","Linn Cove Viaduct","Fighting Creek",
         "ʻAkaka Falls","Hilo Bay","Crater Rim Drive","Chain of Craters Road",
         "Boquillas Canyon","Chisos Basin","Ross Maxwell Scenic Drive","Santa Elena Canyon",
@@ -37,7 +40,8 @@ enum RoadStudy: String, CaseIterable, Sendable {
         "Lady Bird Johnson Grove","Heeser Drive","Highway 1","Mulholland to North Beach",
         "Navajo Loop","The Hogback","Long Canyon","Burr Trail Switchbacks",
         "San Juan Rim","Valley of the Gods","Moki Dugway","Bridge View Drive",
-        "Diablo Lake","Deception Pass","Ebey’s Landing"][index] }
+        "Diablo Lake","Deception Pass","Ebey’s Landing",
+        "Sequoia","Kings Canyon","Tioga Pass"][index] }
     var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park",
         "Shenandoah National Park","Peaks of Otter · Blue Ridge Parkway","Grandfather Mountain · Blue Ridge Parkway",
         "Great Smoky Mountains · Sugarlands Explore trail",
@@ -52,12 +56,14 @@ enum RoadStudy: String, CaseIterable, Sendable {
         "Bryce Canyon National Park · Utah","Grand Staircase–Escalante National Monument · Utah","Grand Staircase–Escalante National Monument · Utah","Capitol Reef National Park · Utah",
         "Goosenecks State Park · Utah","Bears Ears National Monument · Utah","Cedar Mesa · UT 261 · Utah","Natural Bridges National Monument · Utah",
         "Ross Lake National Recreation Area · Washington","Deception Pass State Park · Washington",
-        "Ebey’s Landing National Historical Reserve · Washington"][index] }
-    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38,1.38,0.42,-0.41,0.15,-0.3,0.56,1.36,2.27,0.37,-0.54,0.92,1.29,1.77,2.57,-1.94,1.88,2.47,1.83,2.58][index] }
-    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79,2.69,1.67,1.93,1.18,2.47,2.86,1.37,1.61,2.4,1.63,1.62,1.78,1.81,2.23,1.37,1.63,1.87,2.05,2.13][index] }
-    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6,2.1,2.3,2.3,1.77,2.21,2.66,1.84,1.97,2.14,1.81,1.94,1.77,2.1,2.1,2.1,2.1,2.12,2.08,2.23][index] }
-    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4,2,1,4,4,1,1,4,3,1,3,3,2,3,3,2,3,3,3,2][index] }
-    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32][index] }
+        "Ebey’s Landing National Historical Reserve · Washington",
+        "Sequoia National Park · California","Kings Canyon National Park · California",
+        "Yosemite National Park · California"][index] }
+    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38,1.38,0.42,-0.41,0.15,-0.3,0.56,1.36,2.27,0.37,-0.54,0.92,1.29,1.77,2.57,-1.94,1.88,2.47,1.83,2.58,1.32,2.49,2.17][index] }
+    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79,2.69,1.67,1.93,1.18,2.47,2.86,1.37,1.61,2.4,1.63,1.62,1.78,1.81,2.23,1.37,1.63,1.87,2.05,2.13,1.63,1.26,1.51][index] }
+    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6,2.1,2.3,2.3,1.77,2.21,2.66,1.84,1.97,2.14,1.81,1.94,1.77,2.1,2.1,2.1,2.1,2.12,2.08,2.23,1.48,1.2,1.47][index] }
+    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4,2,1,4,4,1,1,4,3,1,3,3,2,3,3,2,3,3,3,2,2,3,4][index] }
+    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32][index] }
 
     struct Stop: Sendable {
         let distance: Float
@@ -324,6 +330,36 @@ enum RoadStudy: String, CaseIterable, Sendable {
              Stop(4987,"West Beach turn","Turn right off the highway into the park."),
              Stop(5680,"Cranberry Lake","Keep the lake on the left."),
              Stop(6373,"West Beach","The race ends on the approach to the shore.")]
+        case .sequoia:
+            [Stop(0,"Generals Highway","Descend from the Wolverton junction into Giant Forest."),
+             Stop(742,"General Sherman","The short path from the highway leads to the foot of the tree."),
+             Stop(1605,"Giant Forest","Link the bends beneath the canopy."),
+             Stop(3788,"Round Meadow","A clearing opens off the highway."),
+             Stop(4200,"Giant Forest Museum","Leave the highway for the Crescent Meadow road."),
+             Stop(5805,"Through the grove","Hold the inside of the narrow turns."),
+             Stop(6355,"Moro Rock turn","The loop road leads to the summit steps in Explore."),
+             Stop(6766,"Tunnel Log","Aim down the centre of the opening in the fallen tree."),
+             Stop(8278,"Crescent Meadow","The path to Tharp’s Log starts beyond the finish.")]
+        case .kings:
+            [Stop(0,"Road’s End","Follow the river down the canyon."),
+             Stop(1074,"Zumwalt Meadow","A footbridge crosses the South Fork here."),
+             Stop(1633,"Granite Creek","The side stream cuts under the byway."),
+             Stop(2827,"Grand Sentinel","Look back up the valley from the bend."),
+             Stop(3589,"Roaring River Falls","A short path leads from the road to the pool."),
+             Stop(7128,"Moraine","Pass the turn into the campground."),
+             Stop(8435,"Cedar Grove","Take the turn off the byway for the lodge."),
+             Stop(8720,"South Fork","Cross the river and turn west along the north bank."),
+             Stop(11772,"Lewis Creek","The finish sits at the western end of North Side Road.")]
+        case .tioga:
+            [Stop(0,"Tioga Road","Start at the western end of the meadows."),
+             Stop(522,"Pothole Dome","Look for the smooth granite above the road."),
+             Stop(2215,"Tuolumne Meadows","Follow the long bend below Cathedral Peak."),
+             Stop(3097,"Old Tioga Road","Cross the meadow on foot in Explore to find the stone lodge."),
+             Stop(4610,"Tuolumne River","Cross the bridge below Lembert Dome."),
+             Stop(5420,"Lembert Dome","The road begins the climb to the pass."),
+             Stop(7838,"Dana Fork","Trace the river uphill through the pines."),
+             Stop(13778,"Dana Meadows","The high slopes of Mount Dana rise above the grass."),
+             Stop(15832,"Tioga Pass","Finish at the crest. In Explore the road drops east to Tioga Lake.")]
         case .ebeys:
             [Stop(0,"Engle Road","Start south across the open prairie."),
              Stop(1710,"Hill Road","Turn right for the coast. The ferry road goes straight."),

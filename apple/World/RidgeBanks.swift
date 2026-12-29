@@ -26,14 +26,15 @@ extension RidgeGround {
 
         init(_ content: ParkContent, _ manifest: Manifest, ground:Area) throws {
             let waters=["BALD","MEND","PSUR","LEOC"].contains(manifest.code)
+            let sierra=DesertDistrict.find(manifest.code)?.isSierra == true
             let plateau=DesertDistrict.find(manifest.code)?.isUtahPlateau == true
             let passage=DesertDistrict.find(manifest.code)?.isPassage == true
             // Salt water in the Washington districts is 1.38 m in
             // their local datum. Each inland lake has its own level.
             tide=passage && manifest.code != "DIAB" ? 1.38 : nil
             hasOpenings=waters || plateau
-            let permitted:Set<Int> = passage ? [7] : plateau ? [7,18,33,42] : waters ? [18,42] : [7,30,32,33]
-            let factor=passage ? 0.03125 : waters || plateau ? 0.25:1.0
+            let permitted:Set<Int> = passage ? [7] : sierra ? [7,42] : plateau ? [7,18,33,42] : waters ? [18,42] : [7,30,32,33]
+            let factor=passage ? 0.03125 : waters || plateau || sierra ? 0.25:1.0
             density=factor
             pacific=waters
             let error=ParkContentError.invalid("Water and banks for "+manifest.code)

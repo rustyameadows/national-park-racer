@@ -246,12 +246,16 @@
         {
           "id": "sequoia",
           "name": "Sequoia",
-          "caption": {"place": "Sequoia National Park · California", "compact": "Sequoia NP · CA", "title": "Sequoia", "x": 162, "y": 392, "width": 259}
+          "caption": {"place": "Sequoia National Park · California", "compact": "Sequoia NP · CA", "title": "Sequoia", "x": 162, "y": 392, "width": 259},
+          "race": "SEQU",
+          "explore": "SEQU"
         },
         {
           "id": "kings-canyon",
           "name": "Kings Canyon",
-          "caption": {"place": "Kings Canyon National Park · California", "compact": "Kings Canyon NP · CA", "title": "Kings Canyon", "x": 136, "y": 333, "width": 282}
+          "caption": {"place": "Kings Canyon National Park · California", "compact": "Kings Canyon NP · CA", "title": "Kings Canyon", "x": 136, "y": 333, "width": 282},
+          "race": "KICA",
+          "explore": "KICA"
         },
         {
           "id": "yosemite-valley",
@@ -263,7 +267,9 @@
         {
           "id": "tioga-pass",
           "name": "Tioga Pass",
-          "caption": {"place": "Yosemite National Park · California", "compact": "Yosemite NP · CA", "title": "Tioga Pass", "x": 378, "y": 66, "width": 262}
+          "caption": {"place": "Yosemite National Park · California", "compact": "Yosemite NP · CA", "title": "Tioga Pass", "x": 378, "y": 66, "width": 262},
+          "race": "TIOG",
+          "explore": "TIOG"
         }
       ]
     },

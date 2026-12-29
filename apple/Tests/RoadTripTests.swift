@@ -51,6 +51,14 @@ import GameController
         }
         for district in districts {
             let code=district.code
+            if trip==7 && code=="TIOG" {
+                precondition(atlas.selected.race=="YOSE" && atlas.selected.explore=="YOSE")
+                press(gc.buttonY)
+                press(gc.buttonX)
+                precondition(received == [.race("YOSE"),.explore("YOSE")])
+                received.removeAll()
+                next()
+            }
             precondition(atlas.selected.race==district.courseCode && atlas.selected.explore==code)
             press(gc.buttonB)
             guard let survey=atlas.survey else { fatalError("No terrain preview") }
@@ -91,6 +99,7 @@ import GameController
         testPad(atlas,trip:4,districts:DesertDistrict.passage)
         testPad(atlas,trip:5,districts:DesertDistrict.blueRidge)
         testPad(atlas,trip:6,districts:DesertDistrict.islandTime)
+        testPad(atlas,trip:7,districts:DesertDistrict.highSierra)
         testPad(atlas,trip:8,districts:DesertDistrict.grandCanyon)
         testPad(atlas,trip:9,districts:DesertDistrict.bigBend)
         var actions=[RoadAction]()
@@ -164,6 +173,14 @@ import GameController
             precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="grand-canyon-country")
             precondition(actions.next.map { Course.all[$0].code }==arizona.dropFirst(i+1).first?.courseCode)
         }
+        let sierra=["SEQU","KICA","YOSE","TIOG"]
+        precondition(data.trips.allSatisfy(\.isComplete))
+        precondition(DesertDistrict.highSierra.map(\.courseCode)==sierra.filter { $0 != "YOSE" })
+        for (i,code) in sierra.enumerated() {
+            let actions=atlas.tripFinish(code)
+            precondition(actions.explore==code && atlas.series(explore:code)?.id=="high-sierra")
+            precondition(actions.next.map { Course.all[$0].code }==sierra.dropFirst(i+1).first)
+        }
         let washington=["DIAB","DECP","EBEY","OLYM"]
         precondition(DesertDistrict.passage.map(\.courseCode)==Array(washington.prefix(3)))
         for (i,code) in washington.enumerated() {
@@ -236,13 +253,14 @@ import GameController
                             let ocean=Int(((256.0 + 0.78)*8).rounded())
                             precondition(values.allSatisfy { Int($0 & 32767)>=ocean })
                         }
-                        precondition(survey.marks.first==0 && survey.marks.last==survey.terrain.route.count-1)
+                        precondition(survey.marks.first==0 && survey.marks.last==survey.terrain.route.count-1,
+                                         "\(expected) missing route endpoint, length \(survey.distance)")
                         precondition(zip(survey.marks,survey.marks.dropFirst()).allSatisfy { $0<$1 })
                         for point in survey.terrain.route {
                             let x=Int((point.x-grid.x0)/grid.pitch), z=Int((point.z-grid.z0)/grid.pitch)
                             precondition((0..<grid.width).contains(x) && (0..<grid.height).contains(z))
                             let code=values[z*grid.width+x] & 32767
-                            let delta=Float(code)/(expected.arizona || expected.california || expected.staircase || expected.canyonCountry || expected.passage ? 8:expected.ridge ? 10:20)-256-point.y
+                            let delta=Float(code)/(expected.arizona || expected.california || expected.staircase || expected.canyonCountry || expected.passage || expected.sierra ? 8:expected.ridge ? 10:20)-256-point.y
                             // The ground is above the tunnel and below the viaduct.
                             let bore=expected == .skyline && (805...1300).contains(point.w)
                             let bridges:[ClosedRange<Float>]=[234...375,1015...1160,1248...1393,2018...2445,3000...3115]
@@ -251,10 +269,15 @@ import GameController
                             let creek=expected == .falls && ((248...284).contains(point.w) || (576...604).contains(point.w))
                             let arch=expected == .pointSur &&
                                 ((705...861).contains(point.w) || (1720...1950).contains(point.w))
+                            // The height preview draws the incised bed under three spans.
+                            // Project the inventory abutments onto the westbound race axis.
+                            let kingsDeck=expected == .kings && ((2944...2988).contains(point.w) ||
+                                (3667...3701).contains(point.w) || (8668...8754).contains(point.w))
                             let canal=expected == .deception &&
                                 ((3558...3730).contains(point.w) || (3774...4105).contains(point.w))
                             let arm=expected == .diablo && (4404...4481).contains(point.w)
                             precondition(code>0 && (abs(delta)<grid.pitch*2 ||
+                                (kingsDeck && delta<0 && delta > -8.65) ||
                                 (canal && delta<0 && delta > -63) || (arm && delta<0 && delta > -9) || (arch && delta<0 && delta > -87) ||
                                 (bore && delta >= 0 && delta < 58) || (span && delta <= 0 && delta > -26) ||
                                 (creek && delta<0 && delta > -8)),
@@ -277,9 +300,9 @@ import GameController
             }
             if atlas.route != nil { test(.map,nil) }
         }
-        precondition(playable.count==37 && exploration==["JOTR","OLYM","YOSE","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR","DIAB","DECP","EBEY"])
+        precondition(playable.count==40 && exploration==["JOTR","OLYM","YOSE","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR","DIAB","DECP","EBEY","SEQU","KICA","TIOG"])
         test(.rb,nil)
-        precondition(atlas.pins.count==43)
+        precondition(atlas.pins.count==46)
         markers()
         for (i,c) in Course.all.enumerated() {
             atlas.select(i); test(.accept,.race(c.code))
@@ -287,7 +310,7 @@ import GameController
         }
         test(.right,nil)
         markers()
-        precondition(atlas.pins.count==39)
+        precondition(atlas.pins.count==42)
         for (i,p) in atlas.pins.enumerated() {
             atlas.select(i)
             precondition(atlas.directoryRange.contains(i) && atlas.directoryRange.count<=14)

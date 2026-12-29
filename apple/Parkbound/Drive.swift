@@ -117,6 +117,11 @@ final class Drive {
             guard let context else { return 0 }
             return Int32(Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().ground.surface(x:x,z:z,floorY:h))
         }
+        if ground.code=="SEQU" {
+            PBExploreSetHeadroomQuery(active) { _, x, z in
+                TunnelLog.permittedLift([x-10320,z-1800])
+            }
+        }
         explore.driver = self
         guard reset() else { throw ParkContentError.invalid("The visit start is not on supported ground") }
     }
@@ -256,7 +261,7 @@ extension Chase {
     static func racing(_ kart: RaceKart) -> Chase {
         Chase(orbit:0,elevation:0.286,distance:7.1,yaw:kart.heading,keepOrbit:true)
     }
-    func raceView(_ kart: RaceKart) -> (V3, Matrix, V3) {
+    func raceView(_ kart: RaceKart,route:RaceRoute? = nil) -> (V3, Matrix, V3) {
         let a = yaw + remainder(kart.heading-yaw,2 * .pi)*raceBlend + orbit
         let f = V3(sin(a),0,-cos(a))
         let slope = Float(kart.pose.pitch)*cos(orbit)
@@ -267,6 +272,11 @@ extension Chase {
         let offset=center+boom
         let eye=kart.position+offset
         let direction=(f*2.8+V3(0,0.25+slope*1.95,0))*(1-raceBlend)-boom
+        if let route,route.code=="SEQU" {
+            let at=TunnelLog.chase(SIMD3<Double>(eye)/route.scale,focus:SIMD3<Double>(kart.position)/route.scale)
+            let corrected=V3(at*route.scale)
+            return (corrected,lookAlong(corrected,direction+(eye-corrected)),corrected-kart.position)
+        }
         return (eye,lookAlong(eye,direction),offset)
     }
 }

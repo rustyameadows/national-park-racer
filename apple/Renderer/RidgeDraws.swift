@@ -40,6 +40,7 @@ final class RidgeDraws {
     let sailing: FerryPath?
     var vesselPose: simd_float4x4?
     private let lake: Lake?
+    private let basins:[(V3,V3)]
     private let waterLevel: Float
     private let mountainHeight: Float
     private let volcanicRelief: Bool
@@ -133,7 +134,7 @@ final class RidgeDraws {
         }
         waterLevel=passage ? (m.code == "DIAB" ? -271.7 : 1.38) : m.code == "HILO" ? 0.125 : -0.5
         mountainHeight=m.horizon.unit*32768+1
-        if m.code == "ABBT" || m.code == "HILO" || district.isBend || passage {
+        if m.code == "ABBT" || m.code == "HILO" || district.isBend || passage || m.code=="TIOG" {
             func target(_ format:MTLPixelFormat) throws -> MTLTexture {
                 let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,width:1280,height:720,mipmapped:false)
                 spec.usage = format == .depth32Float ? [.renderTarget]:[.renderTarget,.shaderRead]
@@ -149,7 +150,7 @@ final class RidgeDraws {
         // Both cameras share these. Keeping the unrelated rock, water and
         // tree paths out of the road shader helps at crowded starting grids.
         var roads=[Road:MTLRenderPipelineState]()
-        if canyonCountry || passage {
+        if canyonCountry || district.usesHighHorizon {
             for road in Road.allCases where road != .none {
                 roads[road]=try pipeline("ridgeModel",shadow:false,road:road)
             }
@@ -182,6 +183,27 @@ final class RidgeDraws {
         objects=try o.withUnsafeBytes { try upload($0,"instances") }
         let face=indices.contents().assumingMemoryBound(to:UInt32.self)
         let vertex=vertices.contents().assumingMemoryBound(to:UInt16.self)
+        // The high basin contains several separate lakes. Keep the exact
+        // elevation of each mesh. Clustering by height here avoids baking a
+        // second list of hard-coded lake levels into the game.
+        var pools=[Float:(V3,V3)]()
+        if m.code=="TIOG" {
+            let xyz=vertices.contents().assumingMemoryBound(to:Float.self)
+            for span in m.banks ?? [] where span.z==7 {
+                guard span.x>=0,span.y>0,span.y<=i.count/4,span.x<=i.count/4-span.y else { throw error }
+                for j in span.x..<(span.x+span.y) {
+                    let k=Int(face[j])*8
+                    let pt=V3(xyz[k],xyz[k+1],xyz[k+2])
+                    guard pt.x.isFinite && pt.y.isFinite && pt.z.isFinite else { throw error }
+                    let (low,high)=pools[pt.y] ?? (pt,pt)
+                    pools[pt.y]=(simd_min(pt,low),simd_max(pt,high))
+                }
+            }
+        }
+        basins=pools.keys.sorted().map {
+            let (lo,hi)=pools[$0]!
+            return ((lo+hi)*0.5,(hi-lo)*0.5+V3(repeating:0.25))
+        }
         let batches=try data("rows",52)
         // The 16-bit material is at byte 28. Only a range where all the
         // references agree can use a single road shader. A mixed range
@@ -189,7 +211,7 @@ final class RidgeDraws {
         typealias Materials = (soft: Bool, road: Road)
         func classify(_ span: Swift.Range<Int>) -> Materials {
             let first=UInt32(vertex[Int(face[span.lowerBound])*16+14])
-            var road: Road = (district.isCanyonCountry || district.isPassage) ? (Road(rawValue:first) ?? .none):.none
+            var road: Road = (district.isCanyonCountry || district.usesHighHorizon) ? (Road(rawValue:first) ?? .none):.none
             for index in span {
                 let value=vertex[Int(face[index])*16+14]
                 if value==0 || value==12 || value==19 { return (true,.none) }
@@ -201,7 +223,7 @@ final class RidgeDraws {
         cells=try batches.withUnsafeBytes {
             let a=$0.bindMemory(to:Float.self)
             guard a.allSatisfy({abs($0)<16777216}) else {throw error}
-            let graded=(district.isCanyonCountry || district.isPassage) ? RidgeDetail.multilevel(a) : []
+            let graded=(district.isCanyonCountry || district.usesHighHorizon) ? RidgeDetail.multilevel(a) : []
             var rows=[Range](), materials=[Swift.Range<Int>:Materials]()
             for j in stride(from:0,to:a.count,by:13) {
                 let k=Int(a[j]),n=Int(a[j+1]),offset=Int(a[j+2]),amount=Int(a[j+3])
@@ -334,6 +356,22 @@ final class RidgeDraws {
                     if dot(plane,center)+dot(simd_abs(plane),extent)<0 { return nil }
                 }
             }
+        } else if !basins.isEmpty {
+            // Each viewport can reflect its own shore. Only the nearest
+            // visible lake uses the planar pass. The others sample the sky.
+            let m=clip.transpose.columns
+            let planes=[m.3+m.0,m.3-m.0,m.3+m.1,m.3-m.1,m.2,m.3-m.2]
+            var best:Float=3600
+            for (center,half) in basins where eye.y>center.y+0.01 {
+                let delta=simd_max(simd_abs(eye-center)-half,V3.zero)
+                let distance=simd_length(delta)
+                guard distance<best else { continue }
+                if planes.contains(where:{ dot($0,V4(center,1))+dot(simd_abs($0),V4(half,0))<0 }) { continue }
+                best=distance
+                level=center.y
+            }
+            guard best<3600 else { return nil }
+            gain=min(1,(3600-best)/1370)
         } else if let area=areas.first, area.pitch==16 {
             guard let plane=riverPlane(eye,area) else { return nil }
             level=plane.x
@@ -436,6 +474,7 @@ final class RidgeDraws {
             }
             if far {
                 func skyline(_ x:Int32,_ z:Int32,_ pitch:Int32) {
+                    if x>=b.z || z>=b.w { return }
                     let size=32*pitch, r=Float(size)/2
                     let a=local.bounds
                     if x>=a.x && z>=a.y && x+size<=a.z && z+size<=a.w {return}
@@ -447,7 +486,9 @@ final class RidgeDraws {
                     // An isolated ring of 32 m tiles can meet a 128 m edge,
                     // and must never morph away from a shared 32 m post.
                     let seam=max(max(a.x-x-size,x-a.z),max(a.y-z-size,z-a.w))
-                    if pitch>32 && min(Float(seam),dist)<60*Float(pitch) {
+                    // Split partial outer tiles before indexing their limits.
+                    // A 64-post tail is a full 2,048 m tile at pitch 64.
+                    if pitch>32 && (x+size>b.z || z+size>b.w || min(Float(seam),dist)<60*Float(pitch)) {
                         let step=size/2
                         skyline(x,z,pitch/2);skyline(x+step,z,pitch/2)
                         skyline(x,z+step,pitch/2);skyline(x+step,z+step,pitch/2)

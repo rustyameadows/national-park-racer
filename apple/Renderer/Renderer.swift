@@ -338,7 +338,7 @@ final class Renderer {
                 }
                 habitat = try pattern(assets.content.load(cover), code+" • Land cover", size: Int(district.bounds.z)/16, rows: Int(district.bounds.w)/16)
                 canopy = try pattern(assets.content.load(desert), code+" • Scrub and grasses", size: 512)
-                if district.isArizona || district.isCalifornia || district.isPassage || district.isUtahPlateau {
+                if district.isArizona || district.isCalifornia || district.usesHighHorizon || district.isUtahPlateau {
                     guard let light = $0.manifest.geometry["flanks"] else {
                         throw ParkContentError.invalid("Missing wall light for "+code)
                     }
@@ -468,7 +468,7 @@ final class Renderer {
         let projection = camera.sight?.orthoWidth.map {
             // Fit the entire relief between the near and far planes, from
             // rim to riverbed or from the Coast Ranges to the Pacific.
-            studioProjection(width:$0,aspect:aspect,far:["GRCA","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR","DIAB","DECP","EBEY"].contains(ground.code) ? 3600 : 1000)
+            studioProjection(width:$0,aspect:aspect,far:["GRCA","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR","DIAB","DECP","EBEY","SEQU","KICA","TIOG"].contains(ground.code) ? 3600 : 1000)
         } ?? perspective(aspect:aspect,fov:fov)
         let clip = projection*view
         let sun = conditions.light(simd_length_squared(courseSun) > 0.2 ? normalize(courseSun) : normalize(V3(-0.87751,0.43048,0.21134)))
@@ -515,7 +515,7 @@ final class Renderer {
             (eye,view) = sight.view
             offset = eye-position
         } else {
-            (eye,view,offset) = cut.map { ($0.eye,lookAt($0.eye,$0.target),$0.eye-position) } ?? camera.raceView(kart)
+            (eye,view,offset) = cut.map { ($0.eye,lookAt($0.eye,$0.target),$0.eye-position) } ?? camera.raceView(kart,route:session.route)
         }
         let standard: Float = 0.83 + min(0.095,Float(kart.speed)*0.002) + Float(hud.boost)*0.025 + min(0.33,max(0,1.34-aspect)*0.44)
         let fov = cut.map { $0.fov * .pi/180 } ?? (standard+(57 * Float.pi/180-standard)*camera.raceBlend)

@@ -11,6 +11,7 @@ struct Conditions: Equatable, Sendable {
     var daybreak:Float = 1
     static let times = ["Day","Golden hour","Night"]
     private static let local: [String:(String,Int)] = [
+        "SEQU":("Grove mist",4), "KICA":("Sun shower",6), "TIOG":("Pass snow",2),
         "DIAB":("Mountain mist",4), "DECP":("Channel rain",1), "EBEY":("Sea fog",4),
         "GOOS":("Rim wind",9), "VALL":("Dust gusts",3), "MOKI":("High wind",9), "NABR":("Sun shower",6),
         "AMPH":("Snow",2), "HOGB":("High wind",9), "LCYN":("Sun shower",6), "BURR":("Sand gusts",3),

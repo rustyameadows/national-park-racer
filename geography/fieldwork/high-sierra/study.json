@@ -104,6 +104,7 @@
     "data/inventory-bridges.json": [
       "url",
       "dictionary",
+      "interpretation",
       "rows"
     ],
     "data/spans.json": [

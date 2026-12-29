@@ -30,6 +30,11 @@ elif [[ ${1:-} == --grand-staircase ]]; then
   series=--grand-staircase
   park=staircase
   districts=(AMPH HOGB LCYN BURR)
+elif [[ ${1:-} == --high-sierra ]]; then
+  shift
+  series=--high-sierra
+  park=high_sierra
+  districts=(SEQU KICA TIOG)
 elif [[ ${1:-} == --pacific-passage ]]; then
   shift
   series=--pacific-passage
@@ -60,7 +65,7 @@ display_pass() {
   pacing() {
     local log="$output/$1-pacing.log"
     shift
-    if [[ $series == --grand-canyon || $series == --california || $series == --grand-staircase || $series == --canyon-country || $series == --pacific-passage ]]; then
+    if [[ $series == --grand-canyon || $series == --california || $series == --grand-staircase || $series == --canyon-country || $series == --pacific-passage || $series == --high-sierra ]]; then
       # Keep every presentation for the timing strips. Show only summaries here.
       "$game" --pacing-smoke "$@" --4k --frame-times | tee "$log" | awk '!/^[0-9]+[.][0-9]+,/'
     else
@@ -92,7 +97,7 @@ MTL_DEBUG_LAYER=1 "$game" --split-smoke "$output/Split" "$series" --4k | tee "$o
 if [[ $series == --pacific-passage ]]; then
   "$game" --race-smoke "$output/Crossing" --ferry-smoke --4k | tee "$output/ferry.log"
 fi
-if [[ $series == --canyon-country || $series == --pacific-passage ]]; then
+if [[ $series == --canyon-country || $series == --pacific-passage || $series == --high-sierra ]]; then
   "$game" --split-smoke "$output/SplitMotion" "$series" --4k --profile | tee "$output/split-motion.log"
 fi
 MTL_DEBUG_LAYER=1 "$game" --race-smoke "$output/Stages" --stage-tour "$series" --4k | tee "$output/race.log"
@@ -118,7 +123,7 @@ for code in "${districts[@]}"; do
   /usr/bin/python3 -B apple/Tests/test-stability.py "$output/$code/stability.json" --district "$code" --4k
   "$game" --region-smoke "$output/$code-ranger" --district "$code" --4k --ranger
   "$review" "$output/$code-ranger" --frames Letter Search Found Station Returned
-  if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon || $series == --california || $series == --grand-staircase || $series == --canyon-country || $series == --pacific-passage ]]; then
+  if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon || $series == --california || $series == --grand-staircase || $series == --canyon-country || $series == --pacific-passage || $series == --high-sierra ]]; then
     angles=bible/measurements/island-views.json
     if [[ $series != --island-time ]]; then angles=web/gpu/parks/$park/cameras.json; fi
     target="$output/Angles/$code"

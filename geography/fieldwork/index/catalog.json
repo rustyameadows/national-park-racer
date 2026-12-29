@@ -25,8 +25,8 @@
       "explore": "Yosemite",
       "evidence": "geography/tour/routes/YOSE.json",
       "detail": "geography/explore/yose.md",
-      "groups": ["common", "race", "explore", "tour", "walk", "regional", "yosemite", "circuit", "cartography"],
-      "aliases": ["Yosemite Valley", "Yosemite National Park", "Mariposa Grove", "Giant Sequoias", "Tioga Pass", "Tioga Road", "Tenaya Lake", "Wawona Tunnel", "Glacier Point", "Bridalveil Fall", "Tunnel View", "Yosemite Falls and Half Dome", "Cook’s Meadow Loop", "Glacier Point Road", "Southside Drive", "Mariposa Grove Road", "Wawona Road", "Big Oak Flat Road", "Tuolumne Meadows", "Grizzly Giant", "California Tunnel Tree", "Yosemite Cook’s Meadow", "Half Dome", "Tioga Pass Road"]
+      "groups": ["common", "race", "explore", "tour", "walk", "regional", "yosemite", "sierra-valley", "circuit", "cartography"],
+      "aliases": ["Yosemite Valley", "Yosemite National Park", "Mariposa Grove", "Giant Sequoias", "Tenaya Lake", "Wawona Tunnel", "Glacier Point", "Bridalveil Fall", "Tunnel View", "Yosemite Falls and Half Dome", "Cook’s Meadow Loop", "Glacier Point Road", "Southside Drive", "Mariposa Grove Road", "Wawona Road", "Big Oak Flat Road", "Grizzly Giant", "California Tunnel Tree", "Yosemite Cook’s Meadow", "Half Dome"]
     },
     "VOGS": {
       "name": "Cedar Mesa",
@@ -36,6 +36,39 @@
       "detail": "web/gpu/parks/cedar/README.md",
       "groups": ["common", "explore", "streamed", "desert", "cedar", "cartography"],
       "aliases": ["Valley East", "Dugway Summit", "Southern Loop", "Utah", "Valley of the Gods East", "Valley of the Gods Southern Loop"]
+    },
+    "SEQU": {
+      "name": "Sequoia National Park",
+      "race": "Sequoia",
+      "explore": "Sequoia",
+      "district": "SEQU",
+      "area": "sequoia",
+      "evidence": "docs/road-trips/research/sequoia/brief.md",
+      "detail": "web/gpu/parks/high_sierra/README.md",
+      "groups": ["common", "race", "high-sierra", "cartography", "sequoia"],
+      "aliases": ["Giant Forest", "General Sherman", "Tunnel Log", "Moro Rock", "Crescent Meadow", "Giant Forest Museum", "Congress Trail", "Generals Highway", "Round Meadow", "Tharp’s Log", "Amphitheater Point"]
+    },
+    "KICA": {
+      "name": "Kings Canyon National Park",
+      "race": "Kings Canyon",
+      "explore": "Kings Canyon",
+      "district": "KICA",
+      "area": "kings-canyon",
+      "evidence": "docs/road-trips/research/kings-canyon/brief.md",
+      "detail": "web/gpu/parks/high_sierra/README.md",
+      "groups": ["common", "race", "high-sierra", "cartography", "kings-canyon"],
+      "aliases": ["Kings Canyon Scenic Byway", "Zumwalt Meadow", "Cedar Grove", "Muir Rock", "Road’s End", "Grand Sentinel", "South Fork Kings River", "Roaring River Falls", "Sentinel Campground"]
+    },
+    "TIOG": {
+      "name": "Yosemite National Park · High Country",
+      "race": "Tioga Pass",
+      "explore": "Tioga Pass",
+      "district": "TIOG",
+      "area": "tioga-pass",
+      "evidence": "docs/road-trips/research/tioga-pass/brief.md",
+      "detail": "web/gpu/parks/high_sierra/README.md",
+      "groups": ["common", "race", "high-sierra", "cartography", "tioga-pass"],
+      "aliases": ["Tioga Road", "Tuolumne Meadows", "Lembert Dome", "Soda Springs", "Parsons Memorial Lodge", "Tioga Lake", "Pothole Dome", "Gaylor Lakes", "Dana Meadows", "Tuolumne River", "Tioga Pass Road", "Mount Dana", "Dog Lake"]
     },
     "DIAB": {
       "name": "Ross Lake National Recreation Area",
@@ -464,6 +497,28 @@
     }
   },
   "groups": {
+    "high-sierra": {
+      "read": ["geography/fieldwork/high-sierra/README.md", "docs/road-trips/research/trip/high-sierra/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/high_sierra/README.md", "geography/fieldwork/high-sierra/plates/README.md"],
+      "build": ["geography/fieldwork/high-sierra/*.py", "geography/fieldwork/high-sierra/requirements.txt", "web/gpu/parks/high_sierra/*.py", "web/gpu/parks/high_sierra/requirements.txt", "web/gpu/parks/high_sierra/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "web/gpu/parks/grand_canyon/exposure.py", "web/gpu/parks/island_time/furniture.py"],
+      "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/SierraSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift", "apple/Renderer/Film.metal", "apple/Platform/VisitCamera.swift", "apple/Platform/Outings.swift", "apple/Parkbound/Conditions.swift", "apple/Parkbound/RaceSession.swift", "apple/Renderer/Sierra.h", "apple/World/RaceRoute.swift", "apple/Parkbound/Drive.swift", "apple/Parkbound/Lookout.swift", "apple/Core/Explore.cpp", "apple/Core/Explore.h"],
+      "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/HighSierra4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
+      "evidence": ["geography/fieldwork/high-sierra/study.json", "geography/fieldwork/high-sierra/data/*", "geography/fieldwork/high-sierra/profiles/*", "geography/fieldwork/high-sierra/maps/{area}*", "geography/fieldwork/high-sierra/maps/network.geojson", "geography/fieldwork/high-sierra/maps/layers.json", "geography/fieldwork/high-sierra/maps/*-relief.webp", "geography/fieldwork/high-sierra/imagery/register.json"],
+      "bible": ["bible/README.md", "bible/WORLD.md", "bible/measurements/sierra-lines.json", "bible/content/places.mjs", "bible/src/locations.mjs", "bible/atlas/high-sierra*.webp"]
+    },
+    "sequoia": {
+      "evidence": ["geography/fieldwork/high-sierra/terrain/seq*", "geography/fieldwork/high-sierra/imagery/seq-*", "geography/fieldwork/high-sierra/plates/sq*", "geography/fieldwork/high-sierra/maps/seq-*.webp", "geography/fieldwork/high-sierra/maps/giant-forest.webp", "geography/fieldwork/high-sierra/terrain/trees/LA*.npz"]
+    },
+    "kings-canyon": {
+      "evidence": ["geography/fieldwork/high-sierra/terrain/kin*", "geography/fieldwork/high-sierra/imagery/kin-*", "geography/fieldwork/high-sierra/plates/k*", "geography/fieldwork/high-sierra/maps/kin-*.webp"]
+    },
+    "tioga-pass": {
+      "evidence": ["geography/fieldwork/high-sierra/terrain/tio*", "geography/fieldwork/high-sierra/imagery/tio-*", "geography/fieldwork/high-sierra/plates/tg*", "geography/fieldwork/high-sierra/maps/tio-*.webp"]
+    },
+    "sierra-valley": {
+      "read": ["docs/road-trips/research/yosemite-valley/brief.md", "docs/road-trips/research/trip/high-sierra/brief.md", "geography/fieldwork/high-sierra/README.md"],
+      "evidence": ["geography/fieldwork/high-sierra/imagery/val-*", "geography/fieldwork/high-sierra/terrain/val*", "geography/fieldwork/high-sierra/plates/yv*", "geography/fieldwork/high-sierra/maps/yosemite-valley.*", "geography/fieldwork/high-sierra/maps/val-*.webp", "geography/fieldwork/high-sierra/data/*", "geography/fieldwork/high-sierra/profiles/*"],
+      "build": ["geography/fieldwork/high-sierra/*.py"]
+    },
     "passage-hoh": {
       "read": ["docs/road-trips/research/olympic/brief.md", "docs/road-trips/research/trip/pacific-passage/brief.md", "geography/fieldwork/pacific-passage/README.md"],
       "evidence": ["geography/fieldwork/pacific-passage/imagery/hoh-*", "geography/fieldwork/pacific-passage/terrain/hoh*", "geography/fieldwork/pacific-passage/plates/evh*", "geography/fieldwork/pacific-passage/maps/olympic.*", "geography/fieldwork/pacific-passage/data/*", "geography/fieldwork/pacific-passage/profiles/*"],

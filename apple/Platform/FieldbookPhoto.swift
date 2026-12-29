@@ -250,6 +250,45 @@ struct PhotoAssignment: Identifiable, Sendable {
                 add("wupa-stars","Strawberry sky","Visit Northern grasslands after dark. Stay within 59 m and point south at least 12° above the horizon.","moon.stars.fill",9,radius:59) {
                     $0.time==2 && (160...206).contains($0.bearing) && $0.direction.y>0.2079
                 }
+            case "SEQU":
+                add("sequ-sherman","The first fork","From the General Sherman rail, face north-northeast and tilt up at least 28°. Stay within 18 m of the walk.","tree.fill",1,radius:18) {
+                    (6...39).contains($0.bearing) && $0.direction.y>0.46947
+                }
+                add("sequ-meadow","A ring of trees","Take a wide picture northwest across Round Meadow at golden hour. Stay within 42 m of the walk.","sunset.fill",3,radius:42) {
+                    $0.time==1 && (277...325).contains($0.bearing) && $0.fov>0.84
+                }
+                add("sequ-summit","Last step","At the top of Moro Rock face south within 30 m of the walk. Look slightly down the crest.","mountain.2.fill",7,radius:30) {
+                    (147...195).contains($0.bearing) && $0.direction.y<0 && $0.direction.y > -0.38
+                }
+                add("sequ-portal","Cut through","Approach Tunnel Log from the west. Keep a level lens facing east-northeast within 80 m of the start.","camera.fill",9,radius:80) {
+                    (47...87).contains($0.bearing) && abs($0.direction.y)<0.10
+                }
+            case "KICA":
+                add("kica-dome","The north wall","Face north-northwest from the North Dome walk and tilt up at least 15°. Stay within 42 m.","mountain.2.fill",2,radius:42) {
+                    (316...358).contains($0.bearing) && $0.direction.y>0.2588
+                }
+                add("kica-sentinel","Last light on granite","At golden hour look east from the Grand Sentinel walk. Use a field of view below 50° within 60 m.","sunset.fill",5,radius:60) {
+                    $0.time==1 && (80...119).contains($0.bearing) && $0.fov<50 * .pi/180
+                }
+                add("kica-roaring","In the chute","Look south toward Roaring River Falls from within 24 m of the walk. Tilt up between 3° and 25°.","water.waves",6,radius:24) {
+                    (163...211).contains($0.bearing) && (0.0523...0.4226).contains($0.direction.y)
+                }
+                add("kica-span","Above the fork","At Cedar Grove look east along the bridge. Keep the camera level within 65 m of the walk.","road.lanes",8,radius:65) {
+                    (62...113).contains($0.bearing) && abs($0.direction.y)<0.093
+                }
+            case "TIOG":
+                add("tiog-pothole","Glacial polish","Look east from Pothole Dome. Include the road and skyline in a wide, level view within 55 m.","camera.fill",0,radius:55) {
+                    (80...119).contains($0.bearing) && abs($0.direction.y)<0.145 && $0.fov>=0.83
+                }
+                add("tiog-lembert","Across the grass","Face east-northeast at Tuolumne Meadows during golden hour. Hold a level lens within 45 m of the walk.","sunset.fill",1,radius:45) {
+                    $0.time==1 && (51...93).contains($0.bearing) && abs($0.direction.y)<0.145
+                }
+                add("tiog-dana","Over the saddle","At Gaylor Lakes face east-southeast toward Mount Dana. Tilt up 4° or more within 55 m of the walk.","mountain.2.fill",10,radius:55) {
+                    (88...128).contains($0.bearing) && $0.direction.y>0.06975
+                }
+                add("tiog-shore","Looking back","Face northeast across Tioga Lake and tip the camera slightly down within 46 m of the walk.","water.waves",12,radius:46) {
+                    (17...65).contains($0.bearing) && $0.direction.y<0 && $0.direction.y > -0.224
+                }
             case "DIAB":
                 add("diab-colonial","Peak above the lake","On the Diablo Lake Overlook shelf, face south-southwest. Tilt up at least 4° and zoom below 45° within 75 m of the walk.","mountain.2.fill",10,radius:75) {
                     (191...222).contains($0.bearing) && $0.direction.y>0.06975 && $0.fov<45 * .pi/180

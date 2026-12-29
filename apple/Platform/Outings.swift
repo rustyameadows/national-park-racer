@@ -298,6 +298,57 @@ private struct StampDesign {
         let plum = Color(red:0.42,green:0.235,blue:0.33)
         let cedar = Color(red:0.38,green:0.30,blue:0.115)
         switch id {
+        case "sequ-grove-hello":          (symbol,family,ink) = ("hand.raised.fill",1,cedar)
+        case "sequ-treetops":             (symbol,family,ink) = ("park.sherman",4,rust)
+        case "sequ-understory":           (symbol,family,ink) = ("leaf.fill",2,blue)
+        case "sequ-meadow-roll":          (symbol,family,ink) = ("park.meadow",0,fern)
+        case "sequ-side-door":            (symbol,family,ink) = ("building.columns.fill",3,plum)
+        case "sequ-above-the-bends":      (symbol,family,ink) = ("park.turns",1,cedar)
+        case "sequ-low-gear":             (symbol,family,ink) = ("arrow.up.forward",4,plum)
+        case "sequ-stone-salute":         (symbol,family,ink) = ("park.steps",2,rust)
+        case "sequ-wood-grain":           (symbol,family,ink) = ("circle.hexagongrid.fill",0,blue)
+        case "sequ-thread-the-needle":    (symbol,family,ink) = ("park.log",3,fern)
+        case "sequ-around-the-outside":   (symbol,family,ink) = ("arrow.triangle.2.circlepath",1,blue)
+        case "sequ-clearing":             (symbol,family,ink) = ("sun.max.fill",4,cedar)
+        case "sequ-cabin-call":           (symbol,family,ink) = ("house.fill",2,plum)
+        case "sequ-redwood-rhythm":       (symbol,family,ink) = ("tree.fill",0,fern)
+        case "sequ-hairpin-link":         (symbol,family,ink) = ("link",3,rust)
+        case "sequ-sun-shaft":            (symbol,family,ink) = ("park.firstLight",1,plum)
+        case "sequ-last-light":           (symbol,family,ink) = ("sunset.fill",4,blue)
+        case "kica-end-of-the-road":      (symbol,family,ink) = ("flag.fill",3,fern)
+        case "kica-water-skipper":        (symbol,family,ink) = ("water.waves",1,plum)
+        case "kica-dome-roll":            (symbol,family,ink) = ("park.dome",4,cedar)
+        case "kica-over-the-fence":       (symbol,family,ink) = ("park.meadow",2,plum)
+        case "kica-creek-skip":           (symbol,family,ink) = ("drop.fill",0,rust)
+        case "kica-sentinel-watch":       (symbol,family,ink) = ("binoculars.fill",3,blue)
+        case "kica-whitewater":           (symbol,family,ink) = ("park.falls",1,fern)
+        case "kica-moraine-turn":         (symbol,family,ink) = ("park.turns",4,blue)
+        case "kica-into-the-grove":       (symbol,family,ink) = ("tree.fill",2,cedar)
+        case "kica-south-fork-turn":      (symbol,family,ink) = ("park.meander",0,plum)
+        case "kica-tent-poles":           (symbol,family,ink) = ("park.tent",3,fern)
+        case "kica-bank-to-bank":         (symbol,family,ink) = ("park.viaduct",1,rust)
+        case "kica-river-run":            (symbol,family,ink) = ("bolt.fill",4,plum)
+        case "kica-canyon-echo":          (symbol,family,ink) = ("waveform",2,blue)
+        case "kica-below-the-wall":       (symbol,family,ink) = ("park.wall",0,cedar)
+        case "kica-north-bank":           (symbol,family,ink) = ("arrow.turn.up.right",3,rust)
+        case "kica-southbound":           (symbol,family,ink) = ("arrow.down.right",1,blue)
+        case "tiog-dome-hello":           (symbol,family,ink) = ("park.dome",0,plum)
+        case "tiog-golden-mile":          (symbol,family,ink) = ("park.meadow",3,rust)
+        case "tiog-old-road-roll":        (symbol,family,ink) = ("park.lodge",1,blue)
+        case "tiog-springboard":          (symbol,family,ink) = ("drop.fill",4,fern)
+        case "tiog-river-air":            (symbol,family,ink) = ("park.viaduct",2,blue)
+        case "tiog-granite-slide":        (symbol,family,ink) = ("mountain.2.fill",0,cedar)
+        case "tiog-trail-mix":            (symbol,family,ink) = ("leaf.fill",3,plum)
+        case "tiog-coast-to-crest":       (symbol,family,ink) = ("park.ridge",1,fern)
+        case "tiog-fork-shift":           (symbol,family,ink) = ("park.meander",4,rust)
+        case "tiog-sky-flip":             (symbol,family,ink) = ("bird.fill",2,plum)
+        case "tiog-high-saddle":          (symbol,family,ink) = ("park.mount",0,blue)
+        case "tiog-the-divide":           (symbol,family,ink) = ("park.gate",3,cedar)
+        case "tiog-last-lake":            (symbol,family,ink) = ("water.waves",1,rust)
+        case "tiog-mountain-double":      (symbol,family,ink) = ("link",4,blue)
+        case "tiog-thin-air":             (symbol,family,ink) = ("wind",2,fern)
+        case "tiog-over-the-top":         (symbol,family,ink) = ("chevron.up.2",0,plum)
+        case "tiog-westward":             (symbol,family,ink) = ("sunset.fill",3,cedar)
         case "diab-lake-hello":           (symbol,family,ink) = ("hand.raised.fill",0,blue)
         case "diab-spillway":             (symbol,family,ink) = ("park.spillway",3,cedar)
         case "diab-pyramid-roll":         (symbol,family,ink) = ("park.mount",4,rust)
@@ -592,6 +643,7 @@ private struct StampOutline: Shape {
 // full-size passport. The number, ink, and border come from RangerStamp.
 private enum ParkSign:String,Shape {
     case hammer, ridge, bridge, falls, firstLight, tent, turns
+    case sherman, log, steps, meadow, dome, lodge, wall
     case spillway, viaduct, beacon, boat, barn, bale, mount, islets
     case meander, hat, castle, gate, needle, thin, span
     func path(in rect:CGRect) -> Path {
@@ -602,6 +654,38 @@ private enum ParkSign:String,Shape {
             p.closeSubpath()
         }
         switch self {
+        case .sherman:
+            edge([v(5,31),v(11,27),v(13,19),v(7,17),v(4,12),v(7,13),v(6,7),v(10,9),
+                  v(10,4),v(13,5),v(16,0),v(21,4),v(22,9),v(25,6),v(25,12),v(28,11),
+                  v(25,17),v(19,19),v(21,27),v(27,31),v(18,30),v(16,24),v(14,30)])
+        case .log:
+            edge([v(0,6),v(7,10),v(10,6),v(10,10),v(32,14),v(31,23),v(23,23),
+                  v(23,18),v(21,16),v(13,16),v(10,18),v(10,23),v(5,21),v(1,24),
+                  v(2,18),v(0,16),v(3,14)])
+            edge([v(7,30),v(14,20),v(19,20),v(25,30)])
+        case .steps:
+            edge([v(2,28),v(9,28),v(9,22),v(14,22),v(14,16),v(19,16),v(19,10),v(24,10),
+                  v(24,4),v(30,4),v(30,30),v(2,30)])
+            edge([v(1,22),v(19,0),v(21,2),v(3,24)])
+        case .dome:
+            p.move(to:v(0,26))
+            p.addCurve(to:v(25,7),control1:v(17,18),control2:v(14,5))
+            p.addQuadCurve(to:v(32,26),control:v(31,5))
+            p.closeSubpath()
+            edge([v(20,24),v(25,11),v(24,24)])
+        case .meadow:
+            p.addEllipse(in:CGRect(x:12,y:1,width:9,height:9))
+            edge([v(1,27),v(1,12),v(7,17),v(9,25),v(10,15),v(15,24),v(21,13),
+                  v(20,24),v(25,17),v(31,13),v(28,24),v(31,21),v(31,29),v(1,29)])
+        case .lodge:
+            edge([v(1,11),v(15,4),v(23,7),v(23,2),v(27,2),v(27,9),v(31,11),v(31,14),
+                  v(28,14),v(28,28),v(20,28),v(20,20),v(18,17),v(14,17),v(12,20),
+                  v(12,28),v(4,28),v(4,14),v(1,14)])
+            for x:CGFloat in [6,22] { p.addRect(CGRect(x:x,y:16,width:4,height:6)) }
+        case .wall:
+            edge([v(1,27),v(5,5),v(12,2),v(17,7),v(17,18),v(21,20),
+                  v(24,11),v(28,9),v(31,28),v(20,25),v(9,29)])
+            edge([v(8,23),v(10,8),v(12,13),v(11,22)])
         case .spillway:
             edge([v(0,4),v(16,7),v(32,4),v(29,24),v(3,24)])
             for x:CGFloat in [6,12,18,24] { p.addRect(CGRect(x:x,y:10,width:3,height:12)) }

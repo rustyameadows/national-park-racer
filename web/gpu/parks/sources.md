@@ -2,6 +2,10 @@
 
 [Terrain workflow](../../../docs/park-terrain.md) · [Field records](../../../geography/fieldwork/README.md) · [Versioned maps](../../../geography/regions/README.md)
 
+## High Sierra
+
+[Route sources and camera credits](../../../geography/fieldwork/high-sierra/README.md) accompany the three stages. See the [construction notes](high_sierra/README.md) for the measured sequoia trunk, bridge decks, river drops and interpreted architecture. Yosemite Valley keeps the [existing timing record](../../../geography/tour/routes/YOSE.json).
+
 ## Pacific Passage
 
 [The Washington archive](../../../geography/fieldwork/pacific-passage/README.md) preserves USGS terrain and laser returns, USDA orthophoto windows, inventory IDs, WA road checks, historical engineering records and [individual photo licences](../../../geography/fieldwork/pacific-passage/plates/README.md). The [exporter](pacific_passage/README.md) supplies three districts, an untimed crossing to Port Townsend and the terrain studies for the four-stop itinerary. The Olympic area remains the existing Hoh Rain Forest world.

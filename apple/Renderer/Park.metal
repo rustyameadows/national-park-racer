@@ -179,6 +179,7 @@ static float3 raceSky(float3, constant Frame&, texture2d<float>, texture2d<float
 #include "BigBend.h"
 #include "Arizona.h"
 #include "California.h"
+#include "Sierra.h"
 #include "Passage.h"
 #include "Staircase.h"
 #include "CanyonCountry.h"

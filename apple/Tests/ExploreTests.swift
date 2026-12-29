@@ -28,7 +28,7 @@ private final class MemoryDefaults: UserDefaults {
                                            "BALD","MEND","PSUR","LEOC",
                                            "AMPH","HOGB","LCYN","BURR",
                                            "GOOS","VALL","MOKI","NABR",
-                                           "DIAB","DECP","EBEY"],"Uncovered streamed district")
+                                           "DIAB","DECP","EBEY","SEQU","KICA","TIOG"],"Uncovered streamed district")
         for site in local {
             let visitRoot = CommandLine.arguments.count > 2 ? ParkContent(root:URL(fileURLWithPath:CommandLine.arguments[2])) : content
             // This fixture deliberately rejects travel beyond the local chart.

@@ -47,7 +47,9 @@ final class RidgeGround: Sendable {
             var valid:Bool {
                 guard (-131072...131072).contains(x),(-131072...131072).contains(z),
                       (129...4097).contains(width),(129...4097).contains(depth),
-                      (width-1)%128==0,(depth-1)%128==0 else {return false}
+                      // Some Sierra sheets end on a 2,048 m half patch.
+                      // The draw list splits only those boundary patches.
+                      (width-1)%64==0,(depth-1)%64==0 else {return false}
                 return field.size==width*depth*2
             }
             var unit:Float { heightUnit ?? 0.0625 }
@@ -165,7 +167,7 @@ final class RidgeGround: Sendable {
         let error=ParkContentError.invalid("Regional terrain for "+code)
         let catalog=try JSONDecoder().decode(Manifest.self,from:content.manifest(code+"-ridge"))
         guard catalog.version==1, catalog.code==code,catalog.utm==district.utm,catalog.outpost.valid(catalog.areas),
-              catalog.horizon.unit==(district.isIsland ? 0.25:district.isPassage ? 0.125:0.0625),
+              catalog.horizon.unit==(district.isIsland ? 0.25:district.usesHighHorizon ? 0.125:0.0625),
               catalog.areas.count==(code=="SMKY" ? 3:1),catalog.horizon.valid,
               let block=catalog.geometry["solids"],block.size%20==0 else { throw error }
         var pieces=[Area](),segments=[Edge](),lanes=[Int:[Int]](),solids=[Int:[Collider]]()
@@ -217,10 +219,11 @@ final class RidgeGround: Sendable {
                 }
             }
         }
-        banks=(code=="AKAK" || district.isCalifornia || district.isPassage || district.isUtahPlateau) ? try Banks(content,catalog,ground:pieces[0]):nil
+        banks=(code=="AKAK" || district.isCalifornia || district.usesHighHorizon || district.isUtahPlateau) ? try Banks(content,catalog,ground:pieces[0]):nil
         crust=code=="HAVO" || code=="COCR" ? try Crust(content,catalog):nil
         roadAndTrail=district.hasWalkingStarts
-        hasGravelRoads=district.isUtahPlateau
+        hasGravelRoads=district.isUtahPlateau || district.isSierra
+        hasTent=district.isUtahPlateau && code != "AMPH"
         passage=district.isPassage
         canyonCountry=district.isCanyonCountry
         self.manifest=catalog; self.segments=segments; self.lanes=lanes; self.solids=solids; areas=pieces
@@ -234,8 +237,8 @@ final class RidgeGround: Sendable {
     func streamDistance(_ p:Point,level:Double) -> Double {
         banks?.streamDistance(p,level:level) ?? .infinity
     }
-    func passageWater(_ p:Point) -> Double? {
-        guard passage, let water=banks?.surface(p,above:area(p).earth(p).height),water.kind==80 else { return nil }
+    func lakeSurface(_ p:Point) -> Double? {
+        guard let water=banks?.surface(p,above:area(p).earth(p).height),water.kind==80 else { return nil }
         return water.height
     }
     func sample(_ p:Point,cap:Double = .infinity,drive:Point?=nil) -> Sample {
@@ -295,6 +298,18 @@ final class RidgeGround: Sendable {
     // or the tunnel lining, and never treat the rock above as a road.
     func flightSpace(_ p:Point, eye:Double) -> (base:Double, roof:Double, land:Bool) {
         let top=sample(p)
+        if manifest.code=="SEQU" {
+            let local=TunnelLog.local(p)
+            if abs(local.x)<1.78 && abs(local.y)<2.88 {
+                let height=TunnelLog.roof(local)
+                if abs(local.y)<2.49 && eye<top.h+height {
+                    return (top.h,top.h+height-0.16,true)
+                }
+                // Free flight can clear the upper bark. The top of the
+                // tree is not a valid place to put a kart or hiker.
+                return (top.h+3.57-0.158*local.y,.infinity,false)
+            }
+        }
         if top.structure==1 && eye<top.h-0.12 {
             let under=sample(p,cap:eye)
             let bed=under.h
@@ -337,13 +352,13 @@ final class RidgeGround: Sendable {
     }
     /// In the monuments and along the rim the public corridors are the
     /// ground network. Flight can still reach any point on the survey.
-    // The road to the Fold and the camp loop use loose gravel (6).
+    // The Fold road and selected Sierra campground loops use loose gravel (6).
     // Keep its driving feel while reserving the trail surface (1) for foot travel.
     private func vehicleRoad(_ kind:UInt8) -> Bool { kind==5 || (hasGravelRoads && kind==6) }
 
     // controls.CAMP in the same local east / south metres as the shared corridor.
     static let tent:Point = [378.5,-5132.7]
-    var hasTent:Bool { hasGravelRoads && manifest.code != "AMPH" }
+    let hasTent:Bool
 
     enum Camp {
         case slickrock, rim, westRim, bridges

@@ -341,7 +341,7 @@ private struct Car {
         let corner = abs(bend)
         let start = route.wrapped(station)
         let sample = route.branch(station, path: path)
-        var width = laneLimit, line = route.limit(station + 1)
+        var width = TunnelLog.lane(route,station,laneLimit), line = route.limit(station + 1)
         if let sample {
             let gps = Double(sample[4])
             width += ((path == 1 ? 2.5 : 2.29) - width) * ease(0, 24, start - route.branches[path - 1].start)
@@ -915,7 +915,8 @@ final class RaceSession {
         let impulse = max(0, closing) * 0.53
         for k in [i, j] {
             let sign = k == i ? -1.0 : 1.0
-            field[k].lane = clamp(field[k].lane + sign * separation * nx, -laneLimit, laneLimit)
+            let width=TunnelLog.lane(route,field[k].station,laneLimit)
+            field[k].lane = clamp(field[k].lane + sign * separation * nx, -width, width)
             field[k].station += sign * separation * nz
             let resistance = field[k].badge.aurora > elapsed ? 0.12 : field[k].badge.canopy > elapsed ? 0.37 : 1
             field[k].lateral = clamp(field[k].lateral + sign * impulse * nx * resistance, -10, 10)
@@ -1635,6 +1636,23 @@ struct RaceScenic {
         }
     }
     private static let passes: [String: [Rail]] = [
+        // Survey distance and local vertical datum per district. Hold
+        // the tunnel from the shoulder as the field passes through.
+        "SEQU": [
+            Rail(707,815,SIMD3(1.83,2.83,-7.95),SIMD3(4.2,3.32,-7.31),SIMD3(0,0.87,0),56),
+            Rail(3724,3858,SIMD3(7,3.82,5.8),SIMD3(6.2,4.11,8.16),SIMD3(0,1.16,0),59),
+            Rail(6708,6812,SIMD3(138.4,-52.8,978),SIMD3(148,-53.3,971.9),SIMD3(159.54,-53.76,968.15),54,fixed:true)
+        ],
+        "KICA": [
+            Rail(983,1127,SIMD3(-3,11,14),SIMD3(8,9,11),SIMD3(0,1,0),51),
+            Rail(2765,2907,SIMD3(17,7,-6),SIMD3(7,6,-14),SIMD3(0,2,0),51),
+            Rail(8655,8771,SIMD3(-21,11,2),SIMD3(-7,14,15),SIMD3(2,1,0),47)
+        ],
+        "TIOG": [
+            Rail(2138,2326,SIMD3(-33,12,-16),SIMD3(8,23,-29),SIMD3(2,3,1),45),
+            Rail(4538,4680,SIMD3(26,12,16),SIMD3(30,23,-3),SIMD3(0,1,2),46),
+            Rail(13697,13860,SIMD3(-27,17,-15),SIMD3(-34,8,-9),SIMD3(1,4,-1),43)
+        ],
         // The lake level and the dam use the same local datum as the
         // highway. A fixed rail holds the distant shoreline while a
         // relative one follows the kart onto the low bridge.
@@ -1674,6 +1692,9 @@ struct RaceScenic {
         ]
     ]
     private static let arrivals: [String: Rail] = [
+        "SEQU": Rail(1.36,3.07,SIMD3(137.3,-53.46,981.3),SIMD3(146.2,-53.93,972.9),SIMD3(159.54,-53.67,968.15),51),
+        "KICA": Rail(1.36,3.07,SIMD3(3659,-205.6,-15),SIMD3(3674,-206.8,-24),SIMD3(3901,68,-1710),56),
+        "TIOG": Rail(1.36,3.07,SIMD3(-3980,-380,1240),SIMD3(-3938,-383,1234),SIMD3(-2102,-118,385),42),
         "DIAB": Rail(1.36,3.07,SIMD3(903,-174,-427),SIMD3(923,-188,-410),SIMD3(412,-14,1265),38),
         "DECP": Rail(1.36,3.07,SIMD3(-910,8,-564),SIMD3(-883,8,-560),SIMD3(-696,28,-520),50),
         "EBEY": Rail(1.36,3.07,SIMD3(709,35,5309),SIMD3(717,34.5,5307),SIMD3(721,37.6,5273),30),

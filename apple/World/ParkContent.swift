@@ -19,13 +19,15 @@ struct DesertDistrict: Sendable {
         return name+"   /   "+area
     }
     var isArizona: Bool { Self.grandCanyon.contains { $0.code == code } }
+    var isSierra: Bool { Self.highSierra.contains { $0.code == code } }
+    var usesHighHorizon: Bool { isPassage || isSierra }
     var isPassage: Bool { Self.passage.contains { $0.code == code } }
     var isCalifornia: Bool { Self.california.contains { $0.code == code } }
     var isStaircase: Bool { Self.staircase.contains { $0.code == code } }
     var isCanyonCountry: Bool { Self.canyonCountry.contains { $0.code == code } }
     var isUtahPlateau: Bool { isStaircase || isCanyonCountry }
-    var hasWalkingStarts: Bool { isArizona || isCalifornia || isPassage || isUtahPlateau }
-    var usesSparseRelief: Bool { isArizona || isBend || isCalifornia || isPassage || isUtahPlateau }
+    var hasWalkingStarts: Bool { isArizona || isCalifornia || usesHighHorizon || isUtahPlateau }
+    var usesSparseRelief: Bool { isArizona || isBend || isCalifornia || usesHighHorizon || isUtahPlateau }
     var courseCode: String {
         switch code {
         case "BONI": "SUCR"
@@ -59,6 +61,9 @@ struct DesertDistrict: Sendable {
         case "DIAB": -24
         case "DECP": -25
         case "EBEY": -26
+        case "SEQU": -27
+        case "KICA": -28
+        case "TIOG": -29
         default: -1 }
     }
     var bounds: SIMD4<Double> {
@@ -71,7 +76,7 @@ struct DesertDistrict: Sendable {
         case "HILO": [-2048,-2048,6144,4096]
         case "HAVO","COCR": [-12288,-12288,26624,24576]
         case "BOQU","CHIS","ROSS","ELEN": [-36864,-16384,73728,32768]
-        case "WACA","BALD","LEOC","AMPH","DIAB","DECP","EBEY": [-8192,-8192,16384,16384]
+        case "WACA","BALD","LEOC","AMPH","DIAB","DECP","EBEY","SEQU","KICA","TIOG": [-8192,-8192,16384,16384]
         case "MEND": [-6144,-6144,12288,12288]
         case "HOGB","LCYN","BURR": [-28672,-16384,57344,32768]
         case "GOOS","VALL","MOKI","NABR": [-16384,-40960,32768,57344]
@@ -175,19 +180,34 @@ struct DesertDistrict: Sendable {
         .init(code:"EBEY",name:"Ebey’s Landing",park:"Ebey’s Landing National Historical Reserve",utm:[523000,5339500,0],
               arrival:[321.117,842.866],bearing:-3.139593,cells:0,lines:13,stops:17,guides:4,samples:45574,landmarks:12)
     ]
-    static let trips = [blueRidge, islandTime, bigBend, grandCanyon, california, staircase, canyonCountry, passage]
+    // Cook’s Meadow is the original circuit between the two pass approaches.
+    static let highSierra: [DesertDistrict] = [
+        .init(code:"SEQU",name:"Sequoia",park:"Sequoia National Park",utm:[342200,4047650,2050],
+              arrival:[977.479,-2573.984],bearing:-2.783498,cells:0,lines:25,stops:17,guides:4,samples:77022,landmarks:12),
+        .init(code:"KICA",name:"Kings Canyon",park:"Kings Canyon National Park",utm:[353750,4072900,1730],
+              arrival:[4690.966,-288.061],bearing:-2.048424,cells:0,lines:20,stops:17,guides:4,samples:79509,landmarks:12),
+        .init(code:"TIOG",name:"Tioga Pass",park:"Yosemite National Park",utm:[295700,4195700,3000],
+              arrival:[-6774.621,325.028],bearing:1.826196,cells:0,lines:23,stops:17,guides:4,samples:88731,landmarks:16)
+    ]
+    static let trips = [blueRidge, islandTime, bigBend, grandCanyon, california, staircase, canyonCountry, passage, highSierra]
     // All verification paths should drive the same four local events.
     struct ReviewTrip {
         let id:String
         let visits:[DesertDistrict]
         // An original local circuit can be a full stop without using the
         // regional terrain format. Include it in every race and split run.
-        var races:[String] { visits.map(\.courseCode)+(id=="pacific-passage" ? ["OLYM"]:[]) }
+        var races:[String] {
+            var list=visits.map(\.courseCode)
+            if id=="pacific-passage" { list.append("OLYM") }
+            if id=="high-sierra" { list.insert("YOSE",at:2) }
+            return list
+        }
         init(_ id:String,_ visits:[DesertDistrict]) { self.id=id; self.visits=visits }
     }
     static func reviewTrip(_ arguments:[String]) -> ReviewTrip? {
         for arg in arguments {
             switch arg {
+            case "--high-sierra": return ReviewTrip("high-sierra",highSierra)
             case "--pacific-passage": return ReviewTrip("pacific-passage",passage)
             case "--canyon-country": return ReviewTrip("canyon-country",canyonCountry)
             case "--grand-staircase": return ReviewTrip("grand-staircase",staircase)
@@ -381,5 +401,51 @@ struct ParkContent: Sendable {
             throw ParkContentError.corrupt(chunk.path)
         }
         return output
+    }
+}
+
+/// Crescent Meadow Road, in metres on the Sequoia district grid. The
+/// opening, upper chord and grade match high_sierra/redwood.py. Only the
+/// race route converts lane width and camera height to scaled race units.
+enum TunnelLog {
+    static let station = 6766.76
+    static let center = SIMD2<Double>(159.5395,968.1491)
+    static let direction = SIMD2<Double>(0.97083,-0.23974)
+    static let right = SIMD2<Double>(0.23974,0.97083)
+    static let half = 2.5908
+    static func local(_ point: SIMD2<Double>) -> SIMD2<Double> {
+        let d=point-center
+        return [d.x*direction.x+d.y*direction.y,d.x*right.x+d.y*right.y]
+    }
+    static func roof(_ p: SIMD2<Double>) -> Double {
+        let corner=max(0,(abs(p.y)-half+0.42)/0.42)
+        return 2.4384-0.395*(1-sqrt(max(0,1-corner*corner)))
+    }
+    static func ease(_ x: Double, _ a:Double, _ b:Double) -> Double {
+        let u=min(1,max(0,(x-a)/(b-a)))
+        return u*u*(3-2*u)
+    }
+    static func permittedLift(_ point:SIMD2<Double>) -> Double {
+        let p=local(point)
+        // Keep the entire rider below the cut, including the swept length
+        // of a kart. Return full jump travel beyond the approaches.
+        guard abs(p.x)<13,abs(p.y)<6 else { return .infinity }
+        let low=roof([p.x,abs(p.y)+0.47])-1.46
+        let release=max(ease(abs(p.x),2.65,12.6),ease(abs(p.y),3.1,6))
+        return low+release*8.5
+    }
+    // Fit the chase boom to the centre of the opening in either direction.
+    // For the final 2.7 m on each side use the same surveyed grade as the
+    // mesh. The transition depends on position and remains stable in replay.
+    static func chase(_ eye: SIMD3<Double>, focus: SIMD3<Double>) -> SIMD3<Double> {
+        let point=local([eye.x,eye.z])
+        let rider=local([focus.x,focus.z])
+        guard abs(rider.x)<16,abs(rider.y)<4.1,abs(point.x)<12 else { return eye }
+        let weight=(1-ease(abs(point.x),2.74,11.2))*(1-ease(abs(rider.y),2.5,4.1))
+        let across=min(1.97,max(-1.97,point.y))
+        let q=right*((across-point.y)*weight)
+        let level = -55.034 + 0.077*point.x + 0.004*point.x*point.x
+        let height=min(eye.y,level+1.819)
+        return [eye.x+q.x,eye.y+(height-eye.y)*weight,eye.z+q.y]
     }
 }

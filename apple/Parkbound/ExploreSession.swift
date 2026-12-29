@@ -46,7 +46,10 @@ struct ExploreStop: Sendable {
         .init(code:"NABR",title:"Bridge View Drive",park:"Natural Bridges National Monument",note:"Sipapu, Kachina and the walk under Owachomo Bridge"),
         .init(code:"DIAB",title:"Diablo Lake",park:"Ross Lake National Recreation Area",note:"Thunder Arm, Colonial Creek and the overlook"),
         .init(code:"DECP",title:"Deception Pass",park:"Deception Pass State Park",note:"Two bridges, Bowman Bay and West Beach"),
-        .init(code:"EBEY",title:"Ebey’s Landing",park:"Ebey’s Landing National Historical Reserve",note:"Prairie roads, bluff walks and the ferry landing")
+        .init(code:"EBEY",title:"Ebey’s Landing",park:"Ebey’s Landing National Historical Reserve",note:"Prairie roads, bluff walks and the ferry landing"),
+        .init(code:"SEQU",title:"Sequoia",park:"Sequoia National Park",note:"General Sherman, Moro Rock and the drive through Tunnel Log"),
+        .init(code:"KICA",title:"Kings Canyon",park:"Kings Canyon National Park",note:"The South Fork, Roaring River Falls and Road’s End"),
+        .init(code:"TIOG",title:"Tioga Pass",park:"Yosemite National Park",note:"Tuolumne Meadows, Lembert Dome and the east side of the pass")
     ]
 }
 
@@ -284,6 +287,9 @@ struct FieldJournal: Codable, Equatable {
         case "CHIS": "Chisos Basin"
         case "ROSS": "Sotol Vista"
         case "ELEN": "Santa Elena trailhead"
+        case "SEQU": "Giant Forest Museum"
+        case "KICA": "Cedar Grove"
+        case "TIOG": "Tuolumne Meadows"
         case "DIAB": "Thunder Knob"
         case "DECP": "Cranberry Lake road"
         case "EBEY": "Coupeville"
@@ -343,6 +349,9 @@ struct FieldJournal: Codable, Equatable {
         case "MEND": first=[3,0,7]; patches=["Goat Island","Coast wind","Little Lake"]
         case "PSUR": first=[2,1,9]; patches=["Bixby Creek","Sea bend","Hurricane Point"]
         case "LEOC": first=[0,4,8]; patches=["Sequit Canyon","Coast road","Camp light"]
+        case "SEQU": first=[2,7,3]; patches=["Double print","Meadow ring","Switchback glass"]
+        case "KICA": first=[5,3,4]; patches=["River mug","Meadow glass","Falls spray"]
+        case "TIOG": first=[7,1,0]; patches=["Meadow sketch","Blue spring","Feather band"]
         case "DIAB": first=[2,0,7]; patches=["Ridge frame","Thunder Knob","Launch bell"]
         case "DECP": first=[3,6,1]; patches=["Lake blue","Bay glass","Twin spans"]
         case "EBEY": first=[0,4,2]; patches=["Field hat","Tide line","Bluff light"]
@@ -2007,6 +2016,84 @@ extension ExploreSession {
                 clue:"Look along the North Beach road beside the walking start.",
                 thanks:"He says he was saving my spot.",patch:"Bear on the beach"),
         ],
+        "SEQU":[
+            RangerCase(site:0,kind:2,place:"General Sherman",icon:"camera.fill",
+                title:"Two frames left",visitor:"Tom Reyes",
+                letter:"We tried to get Sherman into a single picture. My daughter had a better idea. She took one of the bottom and I took one of the sky. I left the camera where we parked.",
+                clue:"At General Sherman, look beside the highway near the short path to the tree.",
+                thanks:"We taped the prints end to end. Still need a bit in the middle.",patch:"Double print"),
+            RangerCase(site:1,kind:7,place:"Round Meadow",icon:"book.closed.fill",
+                title:"Round and round",visitor:"Jo Neal",
+                letter:"I was drawing the outline of the meadow. Halfway back to the car a chipmunk ran across my shoe. The book was on the fender when we pulled out.",
+                clue:"Take the Round Meadow start. Search the edge of Generals Highway by the trail.",
+                thanks:"Found my last pencil mark. The chipmunk fits right there.",patch:"Meadow ring"),
+            RangerCase(site:2,kind:3,place:"Amphitheater Point",icon:"binoculars.fill",
+                title:"The tiny car",visitor:"Amrita Shah",
+                letter:"From Amphitheater Point we could see a yellow car on the road below. I loaned out my binoculars and we passed them along the whole row.",
+                clue:"Check the turnout at Amphitheater Point above the switchbacks.",
+                thanks:"Now I can count the bends on the way down.",patch:"Switchback glass"),
+            RangerCase(site:3,kind:0,place:"Moro Rock",icon:"sun.max.fill",
+                title:"The stair count",visitor:"Izzy Collins",
+                letter:"I took off my hat before we climbed Moro Rock. I was going to count every step and write the number inside it.",
+                clue:"Check the Moro Rock parking loop near the bottom of the steps.",
+                thanks:"I lost count at the first view. I wrote that down instead.",patch:"Stone steps"),
+            RangerCase(site:4,kind:11,place:"Crescent Meadow",icon:"teddybear.fill",
+                title:"A very small ranger",visitor:"Pip Moreno",
+                letter:"My bear was in charge of the lunch while we walked around Crescent Meadow. Please check on him. He doesn’t know when we’re coming back.",
+                clue:"Look along the parking lane at Crescent Meadow where the footpath begins.",
+                thanks:"He still has a raisin in his pocket.",patch:"Lunch watch")],
+        "KICA":[
+            RangerCase(site:0,kind:5,place:"Muir Rock",icon:"cup.and.saucer.fill",
+                title:"Cold tea",visitor:"Bill Hart",
+                letter:"The tea in my mug was too hot when we stopped at Road’s End. I put it by a tire before we walked to Muir Rock.",
+                clue:"At Muir Rock look along the lane back from the river.",
+                thanks:"That might be the coldest cup in the whole canyon.",patch:"River mug"),
+            RangerCase(site:1,kind:3,place:"Zumwalt Meadow",icon:"binoculars.fill",
+                title:"Three deer",visitor:"Rae Sato",
+                letter:"Two deer were out in Zumwalt Meadow and there was one in the shade. I put the binoculars on the car to draw where they stood.",
+                clue:"Look along the Zumwalt Meadow pullout on the road side of the bridge.",
+                thanks:"There’s a fourth in the drawing. My brother added himself.",patch:"Meadow glass"),
+            RangerCase(site:2,kind:4,place:"Roaring River Falls",icon:"backpack.fill",
+                title:"Dry socks",visitor:"Jules Martin",
+                letter:"The roar was louder than I expected. I ran back to get the recorder. I think I dropped my rain pack when I opened the car.",
+                clue:"From Roaring River Falls check both sides of the byway near the trail entrance.",
+                thanks:"The socks are dry. The recording is mostly me running.",patch:"Falls spray"),
+            RangerCase(site:3,kind:8,place:"Moraine",icon:"lightbulb.fill",
+                title:"Last hand",visitor:"Tina Park",
+                letter:"The lantern lit up our card game at Moraine. I put it out to cool by the road before we packed up camp.",
+                clue:"Follow the short campground road at Moraine. Look near the first bend.",
+                thanks:"We can finally finish the hand.",patch:"Card table"),
+            RangerCase(site:4,kind:6,place:"North Side Road",icon:"safari.fill",
+                title:"West by water",visitor:"Hari Singh",
+                letter:"We sat on the north bank and used my compass to draw the bends in the river. I could have sworn it went back on the cord.",
+                clue:"Start on North Side Road opposite Grand Sentinel. Check the verge near the bend.",
+                thanks:"We’ve got the river on the map and the needle back on its string.",patch:"West needle")],
+        "TIOG":[
+            RangerCase(site:0,kind:7,place:"Tuolumne Meadows",icon:"book.closed.fill",
+                title:"Three colours",visitor:"Erin Lam",
+                letter:"I only brought three pencils for the meadows. I think I dropped the book when I got back to Tioga Road to fetch a fourth.",
+                clue:"Search the shoulder at Tuolumne Meadows, below the curve toward Lembert Dome.",
+                thanks:"All it needed was that little bit of blue.",patch:"Meadow sketch"),
+            RangerCase(site:1,kind:1,place:"Soda Springs",icon:"drop.fill",
+                title:"Blue on blue",visitor:"Mateo Lopez",
+                letter:"My canteen rolled out when I opened the door. I thought my friend picked it up. Turns out we both have the same one.",
+                clue:"At Soda Springs search the end of the access road before the walking path.",
+                thanks:"Mine has a dent. Now we know.",patch:"Blue spring"),
+            RangerCase(site:2,kind:0,place:"Dog Lake",icon:"sun.max.fill",
+                title:"A long way up",visitor:"Dee Bell",
+                letter:"I tucked a feather from my old pillow into the band of that sun hat. I remember taking it off at the Dog Lake trailhead.",
+                clue:"Look around the roadside parking at Dog Lake before the climb away from the road.",
+                thanks:"I’ll sew that feather on tonight.",patch:"Feather band"),
+            RangerCase(site:3,kind:9,place:"Dana Meadows",icon:"snowflake",
+                title:"One red stripe",visitor:"Wes Grant",
+                letter:"I changed into my sun hat when we pulled off at Dana Meadows. My sister spent half the winter knitting the cap I left behind.",
+                clue:"Look on the shoulder of Tioga Road at the Dana Meadows start.",
+                thanks:"She just asked if I still wear it. I sent her a picture.",patch:"Red stripe"),
+            RangerCase(site:4,kind:10,place:"Tioga Lake",icon:"takeoutbag.and.cup.and.straw.fill",
+                title:"The last sandwich",visitor:"Nora Patel",
+                letter:"We saved a sandwich for the far side of the pass. I put our lunch tin on the running board while I got the blanket.",
+                clue:"Take the road east of the pass and search the lakeside loop at Tioga Lake.",
+                thanks:"The sandwich is gone but the note is still there.",patch:"East picnic")],
         "DIAB":[
             RangerCase(site:0,kind:2,place:"Pyramid Peak",icon:"camera.fill",
                 title:"The last square",visitor:"Mara Feld",

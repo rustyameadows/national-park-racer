@@ -173,7 +173,8 @@ static inline float3 passageWater(float3 p,float3 v,float3 s,float d,float shore
     constant Frame& f,texture2d<float> stone,texture2d<float> lake,
     thread float3& n,thread float3& emission) {
     float time=f.clock.x;
-    bool alpine=f.race.x==-24.f,main=alpine && abs(p.y+271.7f)<.06f;
+    bool sierra=f.race.x==-29.f;
+    bool alpine=f.race.x==-24.f || sierra,main=alpine && !sierra && abs(p.y+271.7f)<.06f;
     bool marine=!alpine && abs(p.y-1.38f)<.065f;
     float2 st=p.xz*float2(.0012,.0017)+time*float2(.00083,-.00063);
     float3 depth=stone.sample(repeatLinear,st).rgb;
@@ -198,7 +199,7 @@ static inline float3 passageWater(float3 p,float3 v,float3 s,float d,float shore
     float3 ray=reflect(-v,n);
     float fresnel=pow(1.f-saturate(dot(v,n)),3.84f);
     float power=mix(main ? .124f:.165f,.857f,fresnel);
-    float3 sky=passageSky(ray,f);
+    float3 sky=sierra ? sierraSky(ray,f):passageSky(ray,f);
     float3 reflected=mix(float3(.055,.122,.147),sky,smoothstep(.013f,.231f,ray.y));
     if (f.bodyOffset.w==-1.f && abs(f.bodyOffset.x-p.y)<.066f) {
         float4 clip=landscapeClip(f,p);
@@ -206,9 +207,11 @@ static inline float3 passageWater(float3 p,float3 v,float3 s,float d,float shore
         float2 uv=at+slope*(.164f+.38f*smoothstep(.02f,.24f,v.y));
         float2 edge=min(uv,1.f-uv);
         float4 image=lake.sample(clampLinear,uv);
-        reflected=mix(reflected,image.rgb+(1.f-image.a)*sky,smoothstep(.001f,.026f,min(edge.x,edge.y)));
+        float opacity=smoothstep(.001f,.026f,min(edge.x,edge.y))*(sierra ? f.bodyOffset.y:1.f);
+        reflected=mix(reflected,image.rgb+(1.f-image.a)*sky,opacity);
     }
     float3 tint=main ? float3(.014,.171,.146):alpine ? float3(.029,.196,.223):float3(.011,.064,.126);
+    if (sierra) tint=mix(float3(.012,.095,.127),float3(.022,.201,.195),smoothstep(.27f,.796f,depth.b));
     if (!alpine && !marine) tint=float3(.042,.129,.112);
     float haze=.791f+.287f*depth.g+.166f*depth.r+.522f*roll.x;
     if (marine && ocean) {

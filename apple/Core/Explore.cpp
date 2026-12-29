@@ -146,6 +146,7 @@ struct PBExplore {
     PBGround ground;
     void *context;
     PBSurfaceQuery surfaceQuery = nullptr;
+    PBHeadroomQuery headroomQuery = nullptr;
     double traction = 1;
     int32_t material = 0;
     double untilSurface = 0;
@@ -388,6 +389,16 @@ struct PBExplore {
         const double travel = delta.length();
         const double along = delta.dot(forward(pose.heading));
         const bool stepped = rise > .007 && rise > 1.35*travel;
+        // Use the solver clock so a charged hop cannot pass through a
+        // low opening between frames. Keep steering, momentum and landing
+        // detection intact. There is no callback on unrestricted courses.
+        if (air.active && headroomQuery) {
+            const double room = headroomQuery(context, pose.x+delta.x, pose.z+delta.z);
+            if (std::isfinite(room) && air.y > next.center+room) {
+                air.y = next.center+std::max(0.,room);
+                air.vy = std::min(air.vy, rise/dt);
+            }
+        }
         double impact = air.meet(next.center,rise,travel,time(),stepped);
         contact = next;
         pose.x += delta.x;
@@ -420,6 +431,7 @@ PBExplore *PBExploreCopy(const PBExplore *session) {
 int32_t PBExploreRestore(PBExplore *session, const PBExplore *checkpoint) {
     if (!session || !checkpoint || !checkpoint->ready ||
         session->context != checkpoint->context || session->ground != checkpoint->ground ||
+        session->headroomQuery != checkpoint->headroomQuery ||
         session->surfaceQuery != checkpoint->surfaceQuery) return 0;
     // Include contacts, held edges, partial fixed tick, air spring, launch
     // envelope and surface latch. Restoring a pose alone loses all of these.
@@ -427,6 +439,9 @@ int32_t PBExploreRestore(PBExplore *session, const PBExplore *checkpoint) {
     return 1;
 }
 
+void PBExploreSetHeadroomQuery(PBExplore *s, PBHeadroomQuery query) {
+    if (s) s->headroomQuery = query;
+}
 void PBExploreSetSurfaceQuery(PBExplore *s, PBSurfaceQuery query) {
     if (!s) return;
     s->surfaceQuery = query;
@@ -447,6 +462,7 @@ int32_t PBExploreResetBelow(PBExplore *s, double x, double z, double heading, do
     if (!s || !std::isfinite(x) || !std::isfinite(z) || !std::isfinite(heading)) return 0;
     PBExplore fresh{s->ground,s->context};
     fresh.surfaceQuery = s->surfaceQuery;
+    fresh.headroomQuery = s->headroomQuery;
     fresh.traction = s->traction;
     fresh.pose.x = x;
     fresh.pose.z = z;

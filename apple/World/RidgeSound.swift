@@ -70,6 +70,30 @@ extension RidgeGround {
             air.flow = max(air.flow,0.49*fade(falls,105),0.26*fade(wheel,76))
         }
         switch manifest.code {
+        case "SEQU","KICA","TIOG":
+            let pass=manifest.code=="TIOG", grove=manifest.code=="SEQU"
+            let stream=fade(streamDistance(p,level:contact.h),grove ? 51:113)
+            let spray=manifest.code=="KICA" ? fade(simd_distance(p,[1523,1048]),149):0
+            var lake=0.0
+            if pass {
+                for i in -2...2 {
+                    for j in -2...2 {
+                        let delta=Point(Double(i)*15,Double(j)*15)
+                        if let level=lakeSurface(p+delta) {
+                            lake=max(lake,fade(simd_length(delta)+abs(level-contact.h)*0.7,55))
+                        }
+                    }
+                }
+            }
+            let summit=grove ? fade(simd_distance(p,[-192,1881]),236):0
+            let sheltered=grove && simd_distance(p,[159.54,968.15])<2.4 && altitude<2.45
+            let canopy=grove ? (1-summit):pass ? 0.69*fade(contact.h+416,450):0.87
+            air.flow=max(0.56*stream,0.95*spray)
+            air.shore=0.29*lake
+            air.leaves=flight*canopy*max(0,1.14-0.95*lake-0.25*stream)
+            air.wind=1.53-(0.19+0.829*canopy)*flight
+            if !grove { air.echo=flight*reflection(at:p,level:contact.h) }
+            if sheltered { air.rain*=0.17; air.wind*=0.35; air.echo=max(air.echo,0.54) }
         case "DIAB","DECP","EBEY":
             // Read the same basins as the tyres. A bridge can sound wet
             // underneath even when both karts are on the dry deck.
@@ -79,7 +103,7 @@ extension RidgeGround {
             for i in -2...2 {
                 for j in -2...2 {
                     let offset=Point(Double(i),Double(j))*16
-                    guard let level=passageWater(p+offset) else { continue }
+                    guard let level=lakeSurface(p+offset) else { continue }
                     let d=simd_length(offset)+max(0,contact.h-level)*0.45
                     if !alpine && level<1.45 { salt=max(salt,fade(d,66)) }
                     else { water=max(water,fade(d,55)) }
@@ -280,7 +304,8 @@ extension RidgeGround {
     /// (the Hogback, Fold and overlooks) keep an open sound. The little
     /// walk-in Singing Canyon grotto is narrower than the height grid.
     func reflection(at p: Point, level: Double) -> Double {
-        guard canyonCountry || manifest.code=="HOGB" || manifest.code=="LCYN" || manifest.code=="BURR",
+        let sierra=manifest.code=="KICA" || manifest.code=="TIOG"
+        guard canyonCountry || sierra || manifest.code=="HOGB" || manifest.code=="LCYN" || manifest.code=="BURR",
               level.isFinite else { return 0 }
         let land=area(p)
         func side(_ delta: Point) -> Double {
@@ -292,7 +317,7 @@ extension RidgeGround {
         for dir:Point in [[1,0],[0,1],[0.7071,0.7071],[0.7071,-0.7071]] {
             pair=max(pair,min(side(dir),side(-dir)))
         }
-        if canyonCountry { return 0.64*pair }
+        if canyonCountry || sierra { return 0.64*pair }
         let a=Point(-6476,1119), ray=Point(-48,-61)
         let u=min(1,max(0,simd_dot(p-a,ray)/simd_length_squared(ray)))
         let gap=simd_distance(p,a+ray*u)

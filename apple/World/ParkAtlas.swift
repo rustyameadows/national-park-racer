@@ -141,8 +141,8 @@ struct ParkAtlas: @unchecked Sendable {
         func distantRelief(_ content:ParkContent,code:String) throws -> (CGImage,CGRect) {
             struct Header:Decodable { let horizon:RidgeGround.Manifest.Far }
             let f=try JSONDecoder().decode(Header.self,from:content.manifest(code+"-ridge")).horizon
-            let passage=DesertDistrict.find(code)?.isPassage == true
-            guard f.valid, f.unit==(passage ? 0.125 : 0.0625) else {throw ParkContentError.invalid("Atlas horizon")}
+            let high=DesertDistrict.find(code)?.usesHighHorizon == true
+            guard f.valid, f.unit==(high ? 0.125 : 0.0625) else {throw ParkContentError.invalid("Atlas horizon")}
             let field=try content.load(f.field)
             let canyon=DesertDistrict.find(code)?.isArizona == true
             let scale=Double(f.unit)*16
@@ -156,7 +156,7 @@ struct ParkAtlas: @unchecked Sendable {
                         let dx=Int(v[i+2])-Int(v[i-2])
                         let dz=Int(v[i+2*f.width])-Int(v[i-2*f.width])
                         let shade=7.5+7.5*tanh((0.82*Double(dx)+0.57*Double(dz))*(3.8*scale/2048))
-                        let tint=passage ? min(3,max(0,(Int(v[i])-32288)/2400)) : canyon
+                        let tint=high ? min(3,max(0,(Int(v[i])-32288)/2400)) : canyon
                             ? min(10,max(3,(Int(v[i])-9600)/3100))
                             : min(3,max(0,(Int(v[i])-31808)/4800))
                         values[z*w+x]=UInt8(16*tint+Int(shade.rounded()))
@@ -351,7 +351,7 @@ struct ParkAtlas: @unchecked Sendable {
         self.content = content; self.code = d.code; stops = d.stops; camps = d.camps
         landmarks = d.landmarks ?? []
         landmarkTypes = d.landmarkTypes ?? [:]
-        if district?.isPassage == true || d.landmarkTypes != nil {
+        if district?.usesHighHorizon == true || d.landmarkTypes != nil {
             guard landmarkTypes.count==landmarks.count,
                   Set(landmarks.map(\.name))==Set(landmarkTypes.keys) else {throw error}
         }
@@ -387,7 +387,7 @@ struct ParkAtlas: @unchecked Sendable {
             case "HOGB": 3800
             case "DIAB": 1600 // Thunder Knob from Colonial Creek
             case "AMPH","BURR": 1200
-            default: district?.isCalifornia == true || district?.isPassage == true ? 1500 : 600
+            default: district?.isCalifornia == true || district?.usesHighHorizon == true ? 1500 : 600
             }
             return district?.hasWalkingStarts == true && walk.heading.isFinite &&
                 path.contains(CGPoint(x:walk.x,y:walk.z),using:.evenOdd) && simd_distance(walk.point,stop.point)<limit

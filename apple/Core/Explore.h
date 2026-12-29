@@ -18,8 +18,10 @@ typedef struct PBExplore PBExplore;
 typedef double (*PBGround)(void *context, double x, double z,
                            double previousFloor, double reachLimit);
 
-// Optional material query. It uses the same context as PBGround and is
-// sampled on the simulation clock at the current supporting height.
+// Optional per-tick clearance for the complete kart and rider. Return the
+// maximum lift above wheel support, or infinity when there is no ceiling.
+typedef double (*PBHeadroomQuery)(void *context, double x, double z);
+// Optional material query sampled at the current supporting height.
 typedef int32_t (*PBSurfaceQuery)(void *context, double x, double z, double floorY);
 
 typedef struct {
@@ -55,6 +57,7 @@ void PBExploreDestroy(PBExplore *session);
 // owns each copy and releases it with PBExploreDestroy. Never serialize them.
 PBExplore *PBExploreCopy(const PBExplore *session);
 int32_t PBExploreRestore(PBExplore *session, const PBExplore *checkpoint);
+void PBExploreSetHeadroomQuery(PBExplore *session, PBHeadroomQuery query);
 void PBExploreSetSurfaceQuery(PBExplore *session, PBSurfaceQuery query);
 void PBExploreSetWeather(PBExplore *session, double damp, double frost, double grit);
 // Returns 0 if the destination is invalid. The previous session then survives.

@@ -53,7 +53,10 @@ struct Course: Sendable {
         Course("NABR","Natural Bridges","Utah","Bridge View Drive  ·  5.65 mi"),
         Course("DIAB","Diablo Lake","Washington","North Cascades Highway  ·  4.44 mi"),
         Course("DECP","Deception Pass","Washington","West Beach  ·  3.96 mi"),
-        Course("EBEY","Ebey’s Landing","Washington","Prairie loop  ·  4.28 mi")
+        Course("EBEY","Ebey’s Landing","Washington","Prairie loop  ·  4.28 mi"),
+        Course("SEQU","Sequoia","California","Giant Forest  ·  5.14 mi"),
+        Course("KICA","Kings Canyon","California","Road’s End to Lewis Creek  ·  7.31 mi"),
+        Course("TIOG","Tioga Pass","California","Tuolumne Meadows to the crest  ·  9.84 mi")
     ]
 }
 /// The limit applies to the full drawable. Split screen divides it between seats.

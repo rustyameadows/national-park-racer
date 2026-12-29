@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "world": "67277650a0084d59c72cf9b998747b03ec8b0989b4c9e2b21930526706a0005a",
-  "combined": "4b77eb84592360d911eab4f3e37bb72cf970d85a25e77265aa705463730e7a59",
+  "world": "6ed5a576a26001970ec23479006b0a7c9da79618175f0ff3276e40c10e58b155",
+  "combined": "71c560e612e2327117a993732909fc3beb23d798d30d2114db26be87f6c83581",
   "catalogues": {
     "cast": {
       "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
@@ -247,6 +247,21 @@
       "sha256": "43a424e5c1aeafb81643434d0234ebece8838fa0e415b4f57265d9a07da6cb36",
       "pages": 45,
       "bytes": 21349631
+    },
+    "SEQU-ridge": {
+      "sha256": "412c412c58ccb88b14faef4ba968640dd30bbb3f0690dbb4248ef0c181755370",
+      "pages": 44,
+      "bytes": 36713480
+    },
+    "KICA-ridge": {
+      "sha256": "8b028420219370c9789cf671a58bd3cd7ee0beae0bd0e7d8f4377830c5fef3f9",
+      "pages": 41,
+      "bytes": 34372385
+    },
+    "TIOG-ridge": {
+      "sha256": "6bbd50a601f45844300f95710bdee34a4b5737f602995ecd557af3c53b6a6f95",
+      "pages": 52,
+      "bytes": 43032753
     },
     "JOTR-skull": {
       "sha256": "c9b9cdb16b87deaba869a1af682c93196854cf11c2be55da253e085ccf62f581",
