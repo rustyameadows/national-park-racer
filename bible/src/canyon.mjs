@@ -1,10 +1,11 @@
+import {tripFilm} from './course-film.mjs';
 // The race and Explore agree everywhere except Sunset Crater. Race on the
 // original Lava Flow lap, walk the flow in the Bonito road district.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {read,trips,canyon,route} from './game.mjs';
-import {section as h,esc,gallery,link,video,media,parkLine} from './blocks.mjs';
+import {section as h,esc,gallery,link,media,parkLine} from './blocks.mjs';
 import {pinList,related,tripSheets} from './atlas.mjs';
 import {locationFor} from './locations.mjs';
 import {pairs} from './comparisons.mjs';
@@ -124,9 +125,9 @@ export function canyonMap(t,native){
   return tripSheets(t,'canyon',[['game','Game map'],['satellite','Satellite'],['relief','Elevation']],draw);
 }
 
-export function canyonTrip(){
+export function canyonTrip(t){
   return h('Four races in motion',
-    video('grand-canyon-country','canyon/stages-waca-01-middle-hud','Walnut Canyon, Lava Flow Trail, the Doney climb and Grandview Point · 12 seconds at 4K'),
+    tripFilm(t,'canyon/stages-waca-01-middle-hud',t.name+' · 12 seconds at 4K60'),
     `The Watch camera follows Maple through four separate races. The last six seconds stay on the South Rim through the finish. The film runs at 60 frames a second. Watch ${link('sound/music#grandview-in-motion','the last 713 m with the score')} in one take. Compare `+
     `${link('graphics/quality#canyon-live','live frame rates')} and ${link('graphics/quality#grand-canyon-country-at-4k','GPU times')} for the races and guided drives at 4K.`)+
     h('Between races',

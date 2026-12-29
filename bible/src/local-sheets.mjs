@@ -13,7 +13,7 @@ export const regionalIntro=t=>seriesIntro(t,Object.fromEntries(t.stops.map(s=>
   [s.explore,raceDistance(s)+' · '+s.course.trail]
 )));
 
-export function localSheets(t,native,{root,prefix,origin,reliefFor,credit}){
+export function localSheets(t,native,{root,prefix,origin,reliefFor,credit,registration=root+'maps/layers.json'}){
   const draw=mode=>{
     if(mode==='game')return native;
     const relief=mode==='relief';
@@ -24,15 +24,19 @@ export function localSheets(t,native,{root,prefix,origin,reliefFor,credit}){
       const m=terrain(race,{itinerary:true});
       const x=samples.map(s=>s.x),z=samples.map(s=>s.z);
       const l=Math.min(...x),r=Math.max(...x),a=Math.min(...z),b=Math.max(...z);
-      const w=Math.min(m.step*m.width,m.step*m.height,Math.max(r-l,b-a)*1.20),h=w;
+      const {src,bounds:[W,S,E,N]}=reliefFor(s);
+      // Crop once, from the intersection, so swapping layers never moves
+      // a marker, even where an older elevation survey ends at the ridge.
+      const west=Math.max(m.left,W-e),east=Math.min(m.left+m.width*m.step,E-e);
+      const north=Math.max(m.top,n-N),south=Math.min(m.top+m.height*m.step,n-S);
+      const w=Math.min(east-west,south-north,Math.max(r-l,b-a)*1.20),h=w;
       assert(w>r-l&&h>b-a,s.race+' itinerary crop');
-      const left=Math.min(m.left+m.width*m.step-w,Math.max(m.left,(l+r-w)/2));
-      const top=Math.min(m.top+m.height*m.step-h,Math.max(m.top,(a+b-h)/2));
+      const left=Math.min(east-w,Math.max(west,(l+r-w)/2));
+      const top=Math.min(south-h,Math.max(north,(a+b-h)/2));
       const px=520/Math.max(w,h);
       // Check the final crop after clamping to the edge of the photograph.
       assert(Math.min(l-left,left+w-r,a-top,top+h-b)*px>=12,race+' itinerary marker clipped');
       const at=(u,v)=>[(260+(u-left-w*.5)*px).toFixed(2),(260+(v-top-h*.5)*px).toFixed(2)];
-      const {src,bounds:[W,S,E,N]}=reliefFor(s);
       const corner=relief?at(W-e,n-N):at(m.left,m.top);
       const [dw,dh]=relief?[E-W,N-S]:[m.width*m.step,m.height*m.step];
       const first=at(x[0],z[0]),last=at(x.at(-1),z.at(-1));
@@ -67,7 +71,7 @@ export function localSheets(t,native,{root,prefix,origin,reliefFor,credit}){
     }).join('');
     return `<div class="map-pair local-map park-stops"><div class="coast-windows">${tiles}</div>
       ${pinList(t,undefined,s=>' · '+raceDistance(s))}</div>
-      <p class="survey-credits">Each park has its own scale. North is up. Circles mark the start, squares the finish of each stage. ${credit(relief)}. ${file(root+'maps/layers.json','Map registration')}</p>`;
+      <p class="survey-credits">Each park has its own scale. North is up. Circles mark the start, squares the finish of each stage. ${credit(relief)}. ${file(registration,'Map registration')}</p>`;
   };
   return tripSheets(t,prefix,[['game','Game map'],['satellite','Aerial'],['relief','Elevation']],draw);
 }

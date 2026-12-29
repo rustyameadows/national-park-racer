@@ -148,6 +148,7 @@
     const here=get('.guide-now'),end=get('.guide-end'),scale=get('.guide-scale');
     const region=fig.dataset.area.split(' ').map(Number);
     const sheet=fig.dataset.sheet?.split(' ').map(Number);
+    if(sheet&&!fig.dataset.region)frame.style.setProperty('--paper-ratio',String(Math.max(1,sheet[2]/sheet[3])));
     const state=fig.dataset;
     const miles=d=>(d/1609.344).toFixed(2);
     let path,extent,length,previous;

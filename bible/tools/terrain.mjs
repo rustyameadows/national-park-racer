@@ -1,4 +1,4 @@
-// Encode the untouched RGB grids. For the four courses with height grids
+// Encode the untouched RGB grids. For courses with height grids
 // instead, render the actual terrain in shaded relief, never as photography.
 import {readFileSync,mkdirSync,writeFileSync,unlinkSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
@@ -19,8 +19,9 @@ function aerial(code,{width,height}){
   return pixels;
 }
 function readHeights(code,{width,height,left,top,step}){
-  if(code==='BRCA'){
-    const data=readFileSync(join(repo,'bryce/elevation.dat'));
+  if(code==='BRCA'||code==='JOTR'){
+    // geography/terrain.py saves the 1 m Hidden Valley window directly.
+    const data=readFileSync(join(repo,code==='JOTR'?'elevation.dat':'bryce/elevation.dat'));
     assert.equal(data.length,width*height*4);
     return new Float32Array(data.buffer,data.byteOffset,width*height);
   }
@@ -77,8 +78,8 @@ function relief(code,t){
   return Buffer.from(pixels.buffer);
 }
 for(const {code} of courses){
-  if(code==='JOTR'||(process.argv.length>2&&!process.argv.slice(2).includes(code)))continue;
-  const t=code==='BRCA'?bryceRelief:terrain(code);
+  if(process.argv.length>2&&!process.argv.slice(2).includes(code))continue;
+  const t=code==='BRCA'?bryceRelief:terrain(code,{relief:['JOTR','AMBO','KELS','ARTD'].includes(code)});
   if(t.folder)continue; // Native orthophotos are linked from the field archive.
   const ppm=Buffer.from(`P6\n${t.width} ${t.height}\n255\n`);
   const rgb=t.aerial?aerial(code,t):relief(code,t);

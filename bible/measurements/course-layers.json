@@ -1,0 +1,1050 @@
+{
+  "abbt-area": {
+    "bounds": [
+      621352,
+      4141204,
+      627496,
+      4151444
+    ],
+    "crs": 26917,
+    "file": "abbt-area.webp",
+    "folder": "references/courses",
+    "pitch": 8,
+    "rgb": "fa2f5fc46d726b15a553b93b7bc8f5cae90e841cf888d73bfa4cefa8c8cdcbfd",
+    "sha256": "185ef67c273635b045d25f82dab06224ada247995375241426025629381972e7",
+    "shape": [
+      1280,
+      768
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "1f8f7e740f69e5cab460c22f1cb0e98c8bf587f9e8242a24f3d577790306fc0a",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=621352%2C4141204%2C627496%2C4151444&bboxSR=26917&imageSR=26917&size=768%2C1280&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "acad": {
+    "bounds": [
+      564940,
+      4908140,
+      566260,
+      4909460
+    ],
+    "crs": 32619,
+    "file": "acad.webp",
+    "folder": "references",
+    "pitch": 0.5,
+    "rgb": "3fc0e59459da2d38062ecf63952f352368fa37a77ad6556a58ea9b986430bf9d",
+    "sha256": "b5c2d6dbd7cd9914f0ab0f43f15cc7203031378031472f8bb0a30d0b60c8c9e0",
+    "shape": [
+      2640,
+      2640
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "929db4d7ba9921a0a7312ca1066f100bb4cf96508ede5ff41812a0d30c04ece9",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=564940%2C4908140%2C566260%2C4909460&bboxSR=32619&imageSR=32619&size=2640%2C2640&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "ambo": {
+    "bounds": [
+      608840,
+      3821440,
+      613640,
+      3826240
+    ],
+    "crs": 26911,
+    "file": "ambo.webp",
+    "folder": "references/courses",
+    "pitch": 2,
+    "rgb": "829883b0bf61ae887c2aeeeb856f9c9b821cd5c744d9f02727a403274423e3ec",
+    "sha256": "8322e26f65a8c3a5416134f9b8419af9fdc3194cb314a098c9b3df5174eef7e3",
+    "shape": [
+      2400,
+      2400
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "fc0c8d1600bdbd22b42980ef267a2e7efc6af81462c2606a77df51326a1aaac9",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=608840%2C3821440%2C613640%2C3826240&bboxSR=26911&imageSR=26911&size=2400%2C2400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "ambo-area": {
+    "bounds": [
+      605000,
+      3815000,
+      617000,
+      3827000
+    ],
+    "crs": 26911,
+    "file": "ambo-area.webp",
+    "folder": "references/courses",
+    "pitch": 4,
+    "rgb": "bdfc75b9377722e37e590483bf792ef0cc57d5ccc095a45b054b0227e8352585",
+    "sha256": "e829b3f613619a3344f0aa521ff88f1424f0f75dbe2bef5fc14fd55b105f7163",
+    "shape": [
+      3000,
+      3000
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "500b6be1f7ebf3c5a74f3de87f6cc5cc3210ac7724f96fdf7f268e89561fa553",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=605000%2C3815000%2C617000%2C3827000&bboxSR=26911&imageSR=26911&size=3000%2C3000&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "ambo-road": {
+    "bounds": [
+      611396,
+      3824120,
+      613436,
+      3825416
+    ],
+    "crs": 26911,
+    "file": "ambo-road.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "14d71f5639560749cf1ee6c116ed8fc7094bcd49f158ec99974bca2eaed7de54",
+    "sha256": "e4aa16326825bf1f3ff8548c026250d36761605ad055ff04a212a1a5198dd68a",
+    "shape": [
+      2160,
+      3400
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "e4ff611052954823e952b9d0513e01fdced0772cc3e08eb3635b13bde1ed36e7",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=611396%2C3824120%2C613436%2C3825416&bboxSR=26911&imageSR=26911&size=3400%2C2160&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "ambo-town": {
+    "bounds": [
+      614112,
+      3824052,
+      615888,
+      3825204
+    ],
+    "crs": 26911,
+    "file": "ambo-town.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "eeef783313c0140bd224018dd5c0c65d6de962bb76865d51411bebb18595cab7",
+    "sha256": "5142ff631773e20f8b5344b4713193225a099bf7f43d2de65f1840777712995e",
+    "shape": [
+      1920,
+      2960
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "6010655c3a483dfa8c7cd72123fcba8c097e74ba0df5781c759cdb7aad68034b",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=614112%2C3824052%2C615888%2C3825204&bboxSR=26911&imageSR=26911&size=2960%2C1920&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "artd": {
+    "bounds": [
+      511800,
+      4019400,
+      520200,
+      4027800
+    ],
+    "crs": 26911,
+    "file": "artd.webp",
+    "folder": "references/courses",
+    "pitch": 3,
+    "rgb": "c51e8a9e5012e55cf37041c6beb456bd531fc09b109de3e547c477872d3675e3",
+    "sha256": "a32fa8ab8eacbcd662965d2a46d7ff9a5fd2896bea5860605ad498cca3a2c6be",
+    "shape": [
+      2800,
+      2800
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "defbf079d8eabd3563c94d722afb7f5759840b8be1490091cc2db06264f32984",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=511800%2C4019400%2C520200%2C4027800&bboxSR=26911&imageSR=26911&size=2800%2C2800&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "artd-area": {
+    "bounds": [
+      511000,
+      4019000,
+      521000,
+      4029000
+    ],
+    "crs": 26911,
+    "file": "artd-area.webp",
+    "folder": "references/courses",
+    "pitch": 4,
+    "rgb": "92a3f5cfb57c85a588aece90ef02fdffb9e2a33d4a86c5d5966add0b703052b7",
+    "sha256": "d0bab912f1659636f8f4190589a72e8832dc12528319fb0d9fc3bec8d7b62744",
+    "shape": [
+      2500,
+      2500
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "82edd281c5f5a0e83e647296d3a6a86add13a5ace5b0eb2edd072213f6f4f949",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=511000%2C4019000%2C521000%2C4029000&bboxSR=26911&imageSR=26911&size=2500%2C2500&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "artd-mouth": {
+    "bounds": [
+      513216,
+      4027264,
+      514944,
+      4028416
+    ],
+    "crs": 26911,
+    "file": "artd-mouth.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "b3505ab4c5febb9c2ee92b3ddfc4ee6eb1672e77707d92365b7747fbc98564e7",
+    "sha256": "83efb39087f6748b76f2086834bafc0073e65727c79bbf560e3a505697f72ac8",
+    "shape": [
+      1920,
+      2880
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "6ce0b4487e10d10946708eb1e3c481766b6154d8521ab4d87ce6c8ec9938639e",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=513216%2C4027264%2C514944%2C4028416&bboxSR=26911&imageSR=26911&size=2880%2C1920&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "artd-spur": {
+    "bounds": [
+      517020,
+      4023864,
+      518148,
+      4024728
+    ],
+    "crs": 26911,
+    "file": "artd-spur.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "a99e8f39935046971a86e51df0f0ce53ada54d9ed5d43724629f367e65010bbc",
+    "sha256": "c9ed03041238f1a95d927f2000c80b12446bde1fe88cf798da7457df6c0ddf8a",
+    "shape": [
+      1440,
+      1880
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "658eace7911552dd24edf2ef876bcd967eb1a97aea2929c4a1918027afe75e27",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=517020%2C4023864%2C518148%2C4024728&bboxSR=26911&imageSR=26911&size=1880%2C1440&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "grsm": {
+    "bounds": [
+      269510,
+      3951670,
+      270330,
+      3952490
+    ],
+    "crs": 32617,
+    "file": "grsm.webp",
+    "folder": "references",
+    "pitch": 0.5,
+    "rgb": "3cc88849c7c2f9f78ea9220957d529b70c66440bef35b4910e7d3b23555f0dde",
+    "sha256": "505afcd54a8f3eaef3ac48b01242485a76d9b8b76489ce5e85e029a745551bf4",
+    "shape": [
+      1640,
+      1640
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "b35ff0f1cb9a8a8b0f2a6cedfa6060606d46731990529dc3af47a40e452bc32a",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=269510%2C3951670%2C270330%2C3952490&bboxSR=32617&imageSR=32617&size=1640%2C1640&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr": {
+    "bounds": [
+      576100,
+      3763700,
+      576900,
+      3764500
+    ],
+    "crs": 26911,
+    "file": "jotr.webp",
+    "folder": "references/courses",
+    "pitch": 0.5,
+    "rgb": "bcbcc0a34dc9658d7131819bb0bbb1585fd05cfe6341bbf120b8aaa162b9ceec",
+    "sha256": "786a4629f5a7aa9d660efb19190d072c26816e4d4a889fb33a5de3689f8e3a64",
+    "shape": [
+      1600,
+      1600
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "f06ad414ec61f25e714cdec8b1befdace24ccf8abb73af9937201006287f8fa2",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=576100%2C3763700%2C576900%2C3764500&bboxSR=26911&imageSR=26911&size=1600%2C1600&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-arch": {
+    "bounds": [
+      589880,
+      3760680,
+      591480,
+      3761800
+    ],
+    "crs": 26911,
+    "file": "jotr-arch.webp",
+    "folder": "references/courses",
+    "pitch": 0.5,
+    "rgb": "e33a05d2f9ebd8de4192d56561d271451723cb736483d01cc3854738f047e090",
+    "sha256": "e96d53e76de0536d60b2db496f58dfe9e59f613b7a498ba40746073e7fd0621a",
+    "shape": [
+      2240,
+      3200
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "c0989d5c34dfe0b941b9c5d58afd9c883e928ca70f02bad8cf03e60586c4aebb",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=589880%2C3760680%2C591480%2C3761800&bboxSR=26911&imageSR=26911&size=3200%2C2240&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-area": {
+    "bounds": [
+      553500,
+      3725100,
+      613500,
+      3775100
+    ],
+    "crs": 26911,
+    "file": "jotr-area.webp",
+    "folder": "references/courses",
+    "pitch": 20,
+    "rgb": "aa87272fc09707bb758af485c90cad8600ffc74bee225332d63a8885d35676ec",
+    "sha256": "4673aae1bcaac040fea3ff2e31da5b5de3194f6d5b04401fcd689a3eaf10e1db",
+    "shape": [
+      2500,
+      3000
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "e3f5171d47474c244f00de32517fddfd8ebc354f43471c86b91b5f3d5f4fde35",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=553500%2C3725100%2C613500%2C3775100&bboxSR=26911&imageSR=26911&size=3000%2C2500&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-cholla": {
+    "bounds": [
+      598452,
+      3753948,
+      599436,
+      3754692
+    ],
+    "crs": 26911,
+    "file": "jotr-cholla.webp",
+    "folder": "references/courses",
+    "pitch": 0.5,
+    "rgb": "734eee9612385f5e4b32b41bf3cf6a7145d9d6da7c553a3297130ee87ede59b4",
+    "sha256": "929363c3733b33a531a4f774e4b5e6d23c390f4af6c9dc6886e133c88d48cb33",
+    "shape": [
+      1488,
+      1968
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "ef4a28a1d482ff108396e4206f1253c55c170871cc9c0464c51f1478b15fcf14",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=598452%2C3753948%2C599436%2C3754692&bboxSR=26911&imageSR=26911&size=1968%2C1488&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-keys": {
+    "bounds": [
+      574800,
+      3753960,
+      576720,
+      3755400
+    ],
+    "crs": 26911,
+    "file": "jotr-keys.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "70ea0917a9ce4f44f57b5eb1cfbce11b1a7852614b612944abff24268398d4a9",
+    "sha256": "b06de9fe7dced345d742789c94744048a24e0a8af6a986544d1e233d1a05c2be",
+    "shape": [
+      2400,
+      3200
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "dc76bf0f2126e4a023c112fdb760e753ad22c30d0bfab2a7729bf3a0e234fcba",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=574800%2C3753960%2C576720%2C3755400&bboxSR=26911&imageSR=26911&size=3200%2C2400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-north": {
+    "bounds": [
+      588352,
+      3770208,
+      589888,
+      3771648
+    ],
+    "crs": 26911,
+    "file": "jotr-north.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "fdbc5fe577ffad1639a3bdfce58a50d2bdb56ffb8acea88eea861fa2346a550d",
+    "sha256": "bb4f62ede619eae31ef9d1a4d2212478f48a99c2552f2ff00325b7b8b5e6f465",
+    "shape": [
+      2400,
+      2560
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "803e73e63a2cb6c9de0725c624f3b31e82594c82897d094b78afb15175db29d9",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=588352%2C3770208%2C589888%2C3771648&bboxSR=26911&imageSR=26911&size=2560%2C2400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-pinto": {
+    "bounds": [
+      586200,
+      3761760,
+      591000,
+      3765120
+    ],
+    "crs": 26911,
+    "file": "jotr-pinto.webp",
+    "folder": "references/courses",
+    "pitch": 1.5,
+    "rgb": "b26c7ea739ddcdd1399f2379a096cc5be9e4d65d40496677e1c8d5a02c464c45",
+    "sha256": "9e0c8ad3ca00725928c70c1dc36d305e8d7c3af5bf6b84a87ddf7fcbfd1d5640",
+    "shape": [
+      2240,
+      3200
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "39b2fcca95b852cd4ef84858f06b020abe4bcb3ec2d12f3390a4deec157f5bf8",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=586200%2C3761760%2C591000%2C3765120&bboxSR=26911&imageSR=26911&size=3200%2C2240&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-skull": {
+    "bounds": [
+      585480,
+      3761160,
+      587400,
+      3762840
+    ],
+    "crs": 26911,
+    "file": "jotr-skull.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "9692f1d8cd987294718db1c2e0efb5ba45b16f99d2d3f57375e7effbe12c8a20",
+    "sha256": "4bbb162c594da2f34483fb0f276361c59e05f2d8b9c2fc0b6292b1fd9ed3a01c",
+    "shape": [
+      2800,
+      3200
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "c619496bac9eafbb6a1480af1b59a5379b93926a5fd54989965f1d5ffcba1994",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=585480%2C3761160%2C587400%2C3762840&bboxSR=26911&imageSR=26911&size=3200%2C2800&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-south": {
+    "bounds": [
+      610128,
+      3726504,
+      611952,
+      3727992
+    ],
+    "crs": 26911,
+    "file": "jotr-south.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "5765feecb7cf7c205cb798506ece49b7dc2974c0791957d0c12510c134e407fc",
+    "sha256": "016133d4ef2945a9798183e974225e95a585384a68cce4dbcf83c136b3f37bc0",
+    "shape": [
+      2480,
+      3040
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "af8bf38ea9cd7981b5ad09346aebc8ff424e9968a55ce8d3946946939e29c640",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=610128%2C3726504%2C611952%2C3727992&bboxSR=26911&imageSR=26911&size=3040%2C2480&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-valley": {
+    "bounds": [
+      574500,
+      3752100,
+      592500,
+      3767100
+    ],
+    "crs": 26911,
+    "file": "jotr-valley.webp",
+    "folder": "references/courses",
+    "pitch": 6,
+    "rgb": "3f081bf5efe7d4f38c246725d59c1de09c54e3428571ccd4b518c16e3b624c75",
+    "sha256": "5dd54c4344d1f2cd3fc48382c67f1e5674b6c772bd5c468e474e92b96323a366",
+    "shape": [
+      2500,
+      3000
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "e4b60b72fb818865fa415ec475a13ebf083ff44e4746828a201bdafa59a205d2",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=574500%2C3752100%2C592500%2C3767100&bboxSR=26911&imageSR=26911&size=3000%2C2500&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "jotr-west": {
+    "bounds": [
+      567304,
+      3771696,
+      568888,
+      3773136
+    ],
+    "crs": 26911,
+    "file": "jotr-west.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "d193b9606867fcc945e7be8c24c877bb245c46bc29e568c12710aaf308e1cc91",
+    "sha256": "40449051d080ae72f7c68c81705e4633fceb2c9e7d4532d05650325f379d3b2e",
+    "shape": [
+      2400,
+      2640
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "d113f0673dbc3be5f4dc9c6881c9c2742b84052b088807ec427f76efd2cd012d",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=567304.0%2C3771696.0%2C568096.0%2C3773136.0&bboxSR=26911&imageSR=26911&size=1320%2C2400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "a477eca3d80b36aabb7d28e679ada858ef920656966bca6c7aa6ef3cf025d134",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=568096.0%2C3772416.0%2C568888.0%2C3773136.0&bboxSR=26911&imageSR=26911&size=1320%2C1200&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "42a18df80ec2118c6e4a1de9d31b11f5102268c32a204ab993e2bf0565bd1547",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=568096.0%2C3771696.0%2C568888.0%2C3772416.0&bboxSR=26911&imageSR=26911&size=1320%2C1200&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "kels": {
+    "bounds": [
+      615560,
+      3859760,
+      620360,
+      3864560
+    ],
+    "crs": 26911,
+    "file": "kels.webp",
+    "folder": "references/courses",
+    "pitch": 2,
+    "rgb": "7609671dd6bc6803686f44b79c94dbf7ddca5620ecc77a3169aa7f9c229a0110",
+    "sha256": "298af4d54084f2b027c8409b59a84ae5e8630d3e0d8b5deb4810259da8aeeb1f",
+    "shape": [
+      2400,
+      2400
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "c59d8bf248811192757d2badfa7e018cc5dda317ab6152dd172c88288162a2f4",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=615560%2C3859760%2C620360%2C3864560&bboxSR=26911&imageSR=26911&size=2400%2C2400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "kels-area": {
+    "bounds": [
+      610000,
+      3859000,
+      625000,
+      3870000
+    ],
+    "crs": 26911,
+    "file": "kels-area.webp",
+    "folder": "references/courses",
+    "pitch": 5,
+    "rgb": "deb39e6d5f382aca468a8a75f6e2bfb29471136646314cd009dfedfa24ff1176",
+    "sha256": "b07bc3815b2572d07f0c5f0d5b758056c03f7a39086c8eded66816f02518d0cb",
+    "shape": [
+      2200,
+      3000
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "43e2d6d51a840bec817b3a9078b21a03ac65a5d9271503ee1ed2ebf0553e07da",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=610000%2C3859000%2C625000%2C3870000&bboxSR=26911&imageSR=26911&size=3000%2C2200&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "kels-road": {
+    "bounds": [
+      618624,
+      3861008,
+      623616,
+      3863696
+    ],
+    "crs": 26911,
+    "file": "kels-road.webp",
+    "folder": "references/courses",
+    "pitch": 1.6,
+    "rgb": "9c70ee2584dbeb7d15f03765295384888df2e992f660575f2a9b5cfa4cbc22d2",
+    "sha256": "b21809961727cd137baacf98c8a3b808f3285313fc6ee45303f7aca200564a06",
+    "shape": [
+      1680,
+      3120
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "750fde6e5914488e40c2ae11dab524387af46611b7e5079824ff00aeed027586",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=618624%2C3861008%2C623616%2C3863696&bboxSR=26911&imageSR=26911&size=3120%2C1680&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "kels-sand": {
+    "bounds": [
+      618264,
+      3861444,
+      619944,
+      3862524
+    ],
+    "crs": 26911,
+    "file": "kels-sand.webp",
+    "folder": "references/courses",
+    "pitch": 0.6,
+    "rgb": "bc9fcdc5ce35b6d0207ae394d70621e57f29df6f01f8690791208659d2417c9d",
+    "sha256": "545b5c0cdcf29315bdb4d2ec09be7eac8b36e0a39324412c45035344a83c670b",
+    "shape": [
+      1800,
+      2800
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "6a5f4e47ba935aefee85d61d495f0447075233959fd6a28ec4b0dd01396f648c",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=618264%2C3861444%2C619944%2C3862524&bboxSR=26911&imageSR=26911&size=2800%2C1800&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "lavo": {
+    "bounds": [
+      621110,
+      4487990,
+      622090,
+      4488970
+    ],
+    "crs": 32610,
+    "file": "lavo.webp",
+    "folder": "references",
+    "pitch": 0.5,
+    "rgb": "76585a83a84a018533a003cef8655113bcfe98572ebd3d8a8ef59a6f0bf1cc18",
+    "sha256": "a09cc52c05fea70f51b3d63f1ecf292df2f02c832ba928ef86fc2ae18fae480c",
+    "shape": [
+      1960,
+      1960
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "e1ecf339cda147f451c39226508772b137ad8dfb93f1a5a8e21fb47d6a640ff7",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=621110%2C4487990%2C622090%2C4488970&bboxSR=32610&imageSR=32610&size=1960%2C1960&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "linn": {
+    "bounds": [
+      425000,
+      3992900,
+      428600,
+      3996500
+    ],
+    "crs": 26917,
+    "file": "linn.webp",
+    "folder": "references/courses",
+    "pitch": 1.5,
+    "rgb": "125f4e8e947c47de9729740ae6f59cc074286d4baba3693ba40067ec69872eaf",
+    "sha256": "2ec72a9c7be0ac98d38208ef6b47dfa55cedf20b5e035add38b6a456cfe8dec1",
+    "shape": [
+      2400,
+      2400
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "025e9fa0e55f06b7546278817a6112378c270883a18cc201664a84439c5ca86b",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=425000%2C3992900%2C428600%2C3996500&bboxSR=26917&imageSR=26917&size=2400%2C2400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "linn-area": {
+    "bounds": [
+      422904,
+      3990904,
+      433144,
+      3999096
+    ],
+    "crs": 26917,
+    "file": "linn-area.webp",
+    "folder": "references/courses",
+    "pitch": 8,
+    "rgb": "d7ea1f5a392d68e629d66c4b9a6f335aebbbf4eea82485dc41d06249a925890f",
+    "sha256": "34a07f407fe4fa71cc32894f163f7269c8635fd14eb77411b49baeb76d46c9d0",
+    "shape": [
+      1024,
+      1280
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "dc9be53bb2527d8c640f4575f8f08e803fc9155d2b0d662543690f5a17f67db4",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=422904%2C3990904%2C433144%2C3999096&bboxSR=26917&imageSR=26917&size=1280%2C1024&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "mora": {
+    "bounds": [
+      595270,
+      5181830,
+      596090,
+      5182650
+    ],
+    "crs": 32610,
+    "file": "mora.webp",
+    "folder": "references",
+    "pitch": 0.5,
+    "rgb": "4073bd67ec8f9898846098f5f8e4ba31eabfede6026f25f424c48f13dcf23768",
+    "sha256": "d81845a4b0dcf20ab2d4cbd7697f17bfbe6052de66341b7ac2f0f5a480d11f8d",
+    "shape": [
+      1640,
+      1640
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "7d81d9a3e094115bdf371ec296c0997c96b4efcfa3758dd4a6084d6015734297",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=595270%2C5181830%2C596090%2C5182650&bboxSR=32610&imageSR=32610&size=1640%2C1640&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "romo": {
+    "bounds": [
+      444470,
+      4462310,
+      445290,
+      4463130
+    ],
+    "crs": 32613,
+    "file": "romo.webp",
+    "folder": "references",
+    "pitch": 0.5,
+    "rgb": "f5d417063299e669db6b464612613f9055d73c0ccd68e4de9048da2f141520ed",
+    "sha256": "6f4629ed613b182d2717154e3bb8974650f746b9519d670cf852d63ea4e74c42",
+    "shape": [
+      1640,
+      1640
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "6bd83abe1dd41343f3b3bbd3f611e15062eb0c59d441ccd7658be1402556dcf6",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=444470%2C4462310%2C445290%2C4463130&bboxSR=32613&imageSR=32613&size=1640%2C1640&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "shen": {
+    "bounds": [
+      729500,
+      4277500,
+      735100,
+      4283100
+    ],
+    "crs": 26917,
+    "file": "shen.webp",
+    "folder": "references/courses",
+    "pitch": 2,
+    "rgb": "e2cfaa34bd523513cca0324138bf01c2fa75c5763866df1571b7c74f58974192",
+    "sha256": "99d8504f98397e99ba0673e51201536d3b5b451d10e977d6e359369dc41ba108",
+    "shape": [
+      2800,
+      2800
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "fd10115ce777d5e953921d77d53e30dddedd9cd37ab34ea29391ba3e122bf90c",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=729500%2C4280300%2C732300%2C4283100&bboxSR=26917&imageSR=26917&size=1400%2C1400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "18b563f0726ae652077a9352e5fcf505a1fbeef593298e9986db46680696bdeb",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=732300%2C4280300%2C735100%2C4283100&bboxSR=26917&imageSR=26917&size=1400%2C1400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "8d071fcca3811765557b745ea5e74443f696c208c6de5075df4586958afe1f23",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=729500%2C4277500%2C732300%2C4280300&bboxSR=26917&imageSR=26917&size=1400%2C1400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "92bd70fe33e7f295a3e0c81581d4b9e169c5c78b59473097dd54a8cfa152de1d",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=732300%2C4277500%2C735100%2C4280300&bboxSR=26917&imageSR=26917&size=1400%2C1400&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "shen-area": {
+    "bounds": [
+      724808,
+      4269760,
+      737096,
+      4286144
+    ],
+    "crs": 26917,
+    "file": "shen-area.webp",
+    "folder": "references/courses",
+    "pitch": 8,
+    "rgb": "03f93073bdaf8e8364aa65f11f65f6dd8c29d028b5ccb9a31fe9d00f69110aeb",
+    "sha256": "f1becb84aa53269e9a31404876f276bf9e764b18aebfde3a8ecd6eb82013aa0d",
+    "shape": [
+      2048,
+      1536
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "0b39e60b67fd8305e849965fdbeaba8fc29791d715692d85261b35321e46b76e",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=724808%2C4269760%2C737096%2C4286144&bboxSR=26917&imageSR=26917&size=1536%2C2048&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "smky-area": {
+    "bounds": [
+      239200,
+      3939792,
+      280160,
+      3958224
+    ],
+    "crs": 26917,
+    "file": "smky-area.webp",
+    "folder": "references/courses",
+    "pitch": 8,
+    "rgb": "67feb78dde89f495c14149266bf06694738eba348675a972dcb41106a572dc35",
+    "sha256": "adab9ddf554ead69c74f6f84f76f76f8b3bf1c915e1985862c5fcd19236267b3",
+    "shape": [
+      2304,
+      5120
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "9863da256490fb11c4936cde41d17189a357d3dd6bff1e1132658d632af79550",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=239200%2C3952080%2C247392%2C3958224&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "c46ee9b7f39e80b968a877b25c590bdb29ec538cd0d7f98191b13f0f0c9f3799",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=247392%2C3952080%2C255584%2C3958224&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "0fe391cbd20031244e6d9e38b417cee862e8de2ffa928bcc0225f8b43d40132e",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=255584%2C3952080%2C263776%2C3958224&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "7556b2ca678e24cebb22a94d5a4e251b17e315e669bfbe1a58ea02324cca94b8",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=263776%2C3952080%2C271968%2C3958224&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "53b81f5390e1c4c414fef391ec7b26e3f866bd76f9f1ab5cdfece0498a6f5b66",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=271968%2C3952080%2C280160%2C3958224&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "1c9afbaa91a1cc46d6ebf038471f6421c57a14f69faccff2204019cff31024bb",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=239200%2C3945936%2C247392%2C3952080&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "a85910c0b82ea4a0d52850718454cb932a70e8396e3ac30822898f648c7689f3",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=247392%2C3945936%2C255584%2C3952080&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "4142ff35728f16cdc505e1eb7fe9e425a327cf82c0742fc078ef1730914de8e3",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=255584%2C3945936%2C263776%2C3952080&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "03d46d241781c7f63ddf918507a1abac61a5bbc92a7756d7a7aded6509ae761d",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=263776%2C3945936%2C271968%2C3952080&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "1a3fb81b0ff8eebe24ba35d622bf2b9af31c9c0440cd61374fcad3aabc5d1b58",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=271968%2C3945936%2C280160%2C3952080&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "8ebe353ed5451214ac80dbcd84dd02a8217af4af0c69b18b472eeef62feb8600",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=239200%2C3939792%2C247392%2C3945936&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "c825d6db1ee4b0a3d5d60d070cf5b61dc71f8cdc99a756bddde1c6dc5e043c85",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=247392%2C3939792%2C255584%2C3945936&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "8af164b60a50147c3bd0524e62976ea34bf4e94c2e8a1b0d9982743d72d3d7db",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=255584%2C3939792%2C263776%2C3945936&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "88fdab0432797352077db92a869d06c9d87958c5cae8b52c4bff9884f53d6b6b",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=263776%2C3939792%2C271968%2C3945936&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        },
+        {
+          "tiff": "2c20ff475db5993a3b72d6359bbd72184725e6dcea22bb006e73df3a158d4b5b",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=271968%2C3939792%2C280160%2C3945936&bboxSR=26917&imageSR=26917&size=1024%2C768&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "whsa": {
+    "bounds": [
+      385990,
+      3628310,
+      386810,
+      3629130
+    ],
+    "crs": 32613,
+    "file": "whsa.webp",
+    "folder": "references",
+    "pitch": 0.5,
+    "rgb": "01d76508fa60f40d7c6cba3f9741c027f11a959991784285228ee8331b284dec",
+    "sha256": "136d1de2660489c36ac7146bed1ba127a275e180c85cc37b4769b783fcd8c48b",
+    "shape": [
+      1640,
+      1640
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "3bdb189626ec1578a2fde9a931901bc68b6a86396e76b53257b1c955a9b20002",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=385990%2C3628310%2C386810%2C3629130&bboxSR=32613&imageSR=32613&size=1640%2C1640&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  },
+  "yell": {
+    "bounds": [
+      544420,
+      4940740,
+      545340,
+      4941660
+    ],
+    "crs": 32612,
+    "file": "yell.webp",
+    "folder": "references",
+    "pitch": 0.5,
+    "rgb": "264c580d99115e9267cfd481080f85fddeafedc33a6c9a8712908afa91f444bb",
+    "sha256": "d99b3180f29668fb7d1c546503a5a2057d00198c47f5e6b09442138151afd240",
+    "shape": [
+      1840,
+      1840
+    ],
+    "source": {
+      "credit": "USDA NAIP via USGS The National Map",
+      "tiles": [
+        {
+          "tiff": "0424376f98f1c81dc1a2a9130abbca9435ef3a41fcf8bab85d4f1e5c19799b58",
+          "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=544420%2C4940740%2C545340%2C4941660&bboxSR=32612&imageSR=32612&size=1840%2C1840&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image"
+        }
+      ]
+    }
+  }
+}

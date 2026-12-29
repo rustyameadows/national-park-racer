@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {read,regions} from './game.mjs';
 import {section as h,esc,icon,num,viewLink,gallery,parkLine} from './blocks.mjs';
 import {stopLocation,locationFor} from './locations.mjs';
+import {parkPair} from './park-view.mjs';
 import {related} from './atlas.mjs';
 
 const root='geography/fieldwork/blue-ridge/';
@@ -36,12 +37,18 @@ const caption={
   bridge:'Fighting Creek Nature Trail bridge · NPS / Andrea Walton, January 2018'
 };
 const credit=keys=>`<div class="survey-credits">Photograph${keys.length>1?'s':''} · ${keys.map(k=>`<a href="${esc(images[k].page)}" target="_blank" rel="noreferrer">${esc(images[k].title)} ${icon('out')}</a>`).join(' · ')}</div>`;
-export function seriesIntro(t,cards={}){
+const mojaveCards={
+  JOTR:['courses/jotr-0','Joshua trees at the entrance to Hidden Valley'],
+  AMBO:['field/ambo','The two pale patches inside Amboy Crater'],
+  KELS:['field/kels','The high ridge above Kelso Dunes'],
+  ARTD:['field/artd','Bands of green and violet at Artists Palette']
+};
+export function seriesIntro(t,cards={},arrivals={}){
   return `<nav class="field-itinerary" aria-label="Four races and Explore areas">${t.stops.map(s=>{
       const p=stops[s.id],area=regions[s.explore];
-      const still=area?'parks/'+s.explore:'flight/'+s.explore.toLowerCase()+'-air';
-      return `<a href="/${s.key}/"><div><img src="/images/${still}.webp" width="3840" height="2160" loading="lazy" alt="${esc(s.course.trail)}"></div>
-        ${parkLine(s.location,s.name)}<small>${num(s.n)} &nbsp; ${s.course.stage?'Stage':'Circuit'} · ${area?area.atlas.stops.length+' starts':'Walking loop'}</small>
+      const [still,alt]=mojaveCards[s.race]??[area?'parks/'+s.explore:'flight/'+s.explore.toLowerCase()+'-air',s.course.trail];
+      return `<a href="/${s.key}/"><div><img src="/images/${still}.webp" width="3840" height="2160" loading="lazy" alt="${esc(alt)}"></div>
+        ${parkLine(s.location,s.name)}<small>${num(s.n)} &nbsp; ${s.course.stage?'Stage':'Circuit'} · ${arrivals[s.explore]?arrivals[s.explore].length+' starts':area?area.atlas.stops.length+' starts':'Walking loop'}</small>
         <strong>${esc(s.id==='skyline-drive'?'Skyline Drive':s.name)}&nbsp;${icon('next')}</strong>
         <span>${esc(cards[s.explore]??p.card)}</span></a>`;
     }).join('')}</nav>`;
@@ -57,7 +64,7 @@ export function tripStudy(){
     ]),
     'Trying a race again replaces that result. Start halfway through the itinerary and only the races you finish count. Going back to the desk ends the run.',
     'In solo play, choose Explore here to stay at a stop. On the trip map, rotate the terrain or follow the elevation profile to see where the road leaves the ground.',
-    `<div class="world-links">${related('world/field-guide','How we research a place')}${file(researchRefs()[0],'Read the route decisions')}</div>`,
+    `<div class="world-links">${related('world/field-guide','How we research a place')}${file(researchRefs()[0],'Route decisions')}</div>`,
     `<div class="survey-credits">All four views come from the game. Open a course for the original photographs, measured profiles and other routes.</div>`);
 }
 
@@ -236,8 +243,24 @@ export function bridgeStudy(){
       <figcaption><span>2017 laser survey · 80 sections, including both approaches. The cross section illustrates the measured tilt. Rail and box shapes are schematic.</span>${file(root+'deck/README.md','Laser study')}</figcaption>
     </figure>`);
 }
-export const fieldPhoto=id=>{
-  const keys=stops[id].plates;
+const comparisons={
+  'skyline-drive':['SHEN','Marys Rock Tunnel','arrivals/SHEN-0','The stone portal from Skyline Drive',
+    'The portal cuts into the hillside just above the road. In the game the paved shoulders narrow at the stone arch, and the line of lights leads the field through the mountain.'],
+  'peaks-of-otter':['ABBT','Abbott Lake from Sharp Top','arrivals/ABBT-7','The lake and lodge from the summit',
+    'Look down from Sharp Top to see the shape of the lake. The lodge sits on the right shore from here. The race passes the buildings before it turns out onto the dam.'],
+  'linn-cove-viaduct':['LINN','The bend over the forest','parks/LINN','The deck above the autumn canopy',
+    'From above, you can follow the road as it bends out from the mountainside. The columns disappear into the trees. From the deck the rail gives the clearest view of the curve.'],
+  'great-smoky-mountains':['GRSM','John Ownby Cabin','arrivals/SMKY-2','John Ownby Cabin beside Fighting Creek',
+    'The winter photograph shows the log walls and stone chimney through bare branches. The autumn view in Explore opens onto the cabin from the trail.']
+};
+function ridgePair(id){
+  const [code,title,frame,description,note]=comparisons[id];
+  const key=stops[id].plates[0],p=images[key];
+  return parkPair(code,title,note,{...p,src:path(key),size:[p.width,p.height],alt:p.title+'.',rights:null},frame,description);
+}
+function secondReference(id){
+  const keys=stops[id].plates.slice(1);
+  if(!keys.length)return '';
   return `<div class="field-photo">${gallery(keys.map(key=>[path(key),caption[key]]),'survey-photos',stopLocation(id)).replace(/<img src="\/field\/plates\/(\w+)\.webp"/g,(tag,key)=>tag+` width="${images[key].width}" height="${images[key].height}"`)}${credit(keys)}</div>`;
 };
 // These are discrete observations. Do not interpolate a road between them.
@@ -344,14 +367,14 @@ function valley(){
 export function localStudy(id){
   const item=stops[id];
   return [
-    id==='great-smoky-mountains'?'':fieldPhoto(id),
+    ridgePair(id),
     h('Local race options',alternatives[id],comparison(id),'These profiles keep the original survey distances. The course map above follows the fitted road in the game.'),
     id==='linn-cove-viaduct'?bridgeStudy():'',
     h('Explore study',
       'The points below show the field references for the scenery. The arrival gallery above shows the in-game starts.',
       viewpoints(id),
-      id==='great-smoky-mountains'?fieldPhoto(id):''),
+      secondReference(id)),
     id==='great-smoky-mountains'?valley():'',
-    `<div class="world-links field-links">${file(root+item.study,'Read the local study')}${file(root+'maps/'+id+'.geojson','Open both lines on GitHub')}${related('world/field-guide','Researching a place')}</div>`
+    `<div class="world-links field-links">${file(researchRefs(id)[0],'Route decisions')}${file(root+item.study,'Read the local study')}${file(root+'maps/'+id+'.geojson','Open both lines on GitHub')}${related('world/field-guide','Researching a place')}</div>`
   ].join('\n');
 }

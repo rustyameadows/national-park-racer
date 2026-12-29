@@ -43,7 +43,7 @@ export function table(headers,rows,label,cls=''){
   return `<div class="data ${cls}"><table aria-label="${esc(label)}"><thead><tr>${headers.map(v=>`<th scope="col">${esc(v)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>`;
 }
 export const media=(src,caption,alt=caption)=>gallery([[src,caption,alt]]);
-export function gallery(images,style='',place){
+export function gallery(images,style='',place,action=''){
   const locations=images.map(([src])=>place??imageLocation(src));
   const slides=images.map(([src,caption,alt],i)=>{
     const url=photo(src);
@@ -53,7 +53,7 @@ export function gallery(images,style='',place){
   const controls=images.length>1?`<div class="arrows"><span class="value">01 / ${num(images.length)}</span><button type="button" data-step="-1" aria-label="Previous image">${icon('prev')}</button><button type="button" data-step="1" aria-label="Next image">${icon('next')}</button></div>`:'';
   const location=style!=='race-scenes'&&locations.some(Boolean)
     ?parkLine(locations[0])||'<small class="park-line" hidden></small>':'';
-  return `<figure class="gallery ${style}" data-gallery>${slides}<figcaption><span aria-live="polite">${location}<span class="description">${esc(images[0][1])}</span></span>${controls}</figcaption></figure>`;
+  return `<figure class="gallery ${style}" data-gallery>${slides}<figcaption><span aria-live="polite">${location}<span class="description">${esc(images[0][1])}</span></span>${controls}${action}</figcaption></figure>`;
 }
 // Front and back images must share their camera, dimensions and race state.
 export function comparison(place,first,second,label,base='Day'){

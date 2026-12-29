@@ -271,6 +271,8 @@
     const end=stations.length-1;
     const at=()=>Math.max(0,Math.min(end,Math.floor(movie.currentTime*60)));
     let requested=null;
+    const mapCodes=line.dataset.filmed?.split(',');
+    const cuts=cues.map(cue=>Math.round(Number(cue.dataset.cue)*60));
     const frameURL=i=>location.pathname+'?frame='+(i+1)+'#'+section.getAttribute('aria-labelledby');
     if(review){
       const address=one('.frame-link',review);
@@ -303,24 +305,45 @@
       const number=Number(new URLSearchParams(location.search).get('frame'));
       if(Number.isInteger(number)&&number>=1&&number<=stations.length)step(number-1);
     }
-    let active;
-    function showPosition(){
-      const time=movie.currentTime,frame=at();
+    if(mapCodes)line.addEventListener('click',()=>{movie.pause();showPosition()});
+    let active,shown;
+    function showPosition(time=movie.currentTime){
+      const frame=Math.min(end,Math.max(0,Math.floor(time*60+1e-6)));
+      if(frame===shown)return;
+      shown=frame;
       if(review){
         one('[data-frame]',review).textContent=String(frame+1);
         one('[data-step="-1"]',review).disabled=frame===0;
         one('[data-step="1"]',review).disabled=frame===end;
         one('.frame-link',review).href=frameURL(frame);
       }
-      metres.textContent=Number(stations[frame]).toLocaleString('en-US');
-      const current=cues.findLast(cue=>Number(cue.dataset.cue)<=time);
+      metres.textContent=Math.round(Number(stations[frame])).toLocaleString('en-US');
+      const index=cuts.findLastIndex(start=>start<=frame);
+      if(mapCodes){
+        const stop=mapCodes[index].toLowerCase();
+        line.href='/world/courses/'+stop+'/?metres='+stations[frame]+'#profile';
+      }
+      const current=cues[index];
       if(current!==active){
         active?.removeAttribute('aria-current');
         current?.setAttribute('aria-current','step');
         active=current;
       }
     }
-    ['timeupdate','seeking','seeked','pause','ended'].forEach(name=>movie.addEventListener(name,showPosition));
+    const sync=()=>showPosition();
+    ['seeking','seeked','pause','ended'].forEach(name=>movie.addEventListener(name,sync));
+    if(movie.requestVideoFrameCallback){
+      let callback;
+      const follow=(_,frame)=>{
+        if(movie.paused)return;
+        showPosition(frame.mediaTime);
+        callback=movie.requestVideoFrameCallback(follow);
+      };
+      movie.addEventListener('playing',()=>{
+        if(callback)movie.cancelVideoFrameCallback(callback);
+        callback=movie.requestVideoFrameCallback(follow);
+      });
+    }else movie.addEventListener('timeupdate',sync);
     showPosition();
   });
   all('[data-cue]').forEach(button=>button.onclick=async()=>{

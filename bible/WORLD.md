@@ -2,7 +2,7 @@
 
 [Overview](http://127.0.0.1:4178/world/) · [Itineraries](http://127.0.0.1:4178/world/map/) · [Races](http://127.0.0.1:4178/world/courses/) · [Explore](http://127.0.0.1:4178/world/areas/) · [Field comparisons](http://127.0.0.1:4178/world/real-places/)
 
-[Researching a place](http://127.0.0.1:4178/world/field-guide/) · [Archive](http://127.0.0.1:4178/world/archive/) · [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) · [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/) · [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/) · [Island Time](http://127.0.0.1:4178/world/trips/island-time/) · [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/) · [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/) · [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) · [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) · [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/)
+[Researching a place](http://127.0.0.1:4178/world/field-guide/) · [Archive](http://127.0.0.1:4178/world/archive/) · [Standalone courses](http://127.0.0.1:4178/world/courses/#standalone-courses) · [Mojave Madness](http://127.0.0.1:4178/world/trips/mojave-madness/) · [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) · [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/) · [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/) · [Island Time](http://127.0.0.1:4178/world/trips/island-time/) · [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/) · [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/) · [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) · [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) · [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/)
 
 ## What counts as a stop
 
@@ -11,6 +11,21 @@ The atlas has its own reading order outside the sixty numbered pages. Four index
 The [catalog](../docs/road-trips/catalog.json) sets the order. The native [road trip menu](../apple/Platform/RoadTrips.swift) and [survey overrides](../apple/Platform/RoadSurvey.swift) determine which activities actually open. The [trip document](../docs/Parkbound-Road-Trips-and-Destinations.md) supplies the intent for previews. Mojave Madness, California Dreamin’, Canyon Country, The Grand Staircase, Pacific Passage, Blue Ridge Run, Island Time, High Sierra, Grand Canyon Country and Far West Texas each link four local races through the finish screen. Each destination starts a fresh clock. The game keeps a running total per seat. Players can choose any single race or visit.
 
 Edit [the chapter](content/world.mjs), [stop descriptions](content/places.mjs) or [course notes](content/course-notes.mjs). The map links and stop pages come from [the atlas data](src/atlas.mjs). The build checks native pins against catalog order, game course codes and the survey overrides. The [native export](measurements/atlas.json) includes the game’s adjusted marker centers and label hit boxes. Regional lines show stop order only. The [map credits and license](../apple/Tools/roadmap/README.md) also appear with the maps.
+
+## Reviewing a race
+
+[Standalone courses](http://127.0.0.1:4178/world/courses/#standalone-courses) groups the six races that have their own pins on the Quick Race map. Each has two shots from Watch, a park photograph beside the game, the original walking route over the race and a closer look at one turn. At [Nisqually Vista](http://127.0.0.1:4178/world/courses/mora/#trail-detail), the box on the full loop marks the hairpin. **See this turn** opens the same location on the profile. These six circuits have no separate Explore district.
+
+Every trip starts with four linked game views above its itinerary map. Choose **Watch this race** beneath a course portrait to open the recording on the first frame of that stop. The arrows move one frame at a time. **View on map** follows the kart to its distance on the timed route. A finish camera can keep moving after the kart stops. The chain icon beside the frame counter copies a one-based frame link. [Frame 166 of Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/?frame=166#four-races-in-motion) is the first frame at Abbott Lake.
+
+All 46 race profiles share the game overhead, aerial and elevation cursor. Pick a section, drag the profile or click the line. The gallery follows the nearest recorded view. Choosing a picture moves the cursor back to its recorded position. **Weather on the grid** compares Fair and the local forecast at the same start. At destinations with guided drives, the Explore map follows the separate, untimed path. The two walking areas use their own studies.
+
+## Course records
+
+- [Camera frames](measurements/course-frames.json) bind the 14 additional profiles to the route bytes and distances reported by the Mac. [Overheads](measurements/course-plans.json) record camera centres and widths in local metres. [The profile](src/profile.mjs) converts remaining lap or stage distance to the closest timed sample. [The trail study](tools/trace_laps.py) compares both directions of the six trail fits in projected metres. Its box centres on the largest measured offset from the walking trail to the race.
+- [The player](src/course-film.mjs) reads [the seven new film logs](measurements/course-films.json), five earlier sound logs and [the four original Watch timelines](measurements/course-archive.json). The last group records unequal cut lengths from a replay using the same Watch seed. Check the clock and cuts against the published film before pairing a new replay with an older recording. California and Grand Staircase recorded road distance over the surface. The player converts this to survey distance for the map.
+- [Mojave Madness](http://127.0.0.1:4178/world/trips/mojave-madness/) and [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) use the same crop for each stop’s aerial and elevation square. [The windows](measurements/course-layers.json) record each request, its projected extent, grid spacing and checksums. [The exporter](tools/course_layers.py) reads the public [NAIP image service](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer). Map services and data available from U.S. Geological Survey, National Geospatial Program. [Source terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map). The service can update its mosaic. Output pixel spacing is the requested sampling interval.
+- [Park photographs](measurements/course-photos.json) retain the source files, credits and rights records for the six Quick Race circuits and three Mojave stages. Blue Ridge uses [its own plates](../geography/fieldwork/blue-ridge/data/photos.json). The pairs show the same feature from different viewpoints. The [Skull Rock camera records](../geography/fieldwork/joshua-tree/skull-rock/views.csv) describe the matched study.
 
 ## Field studies
 
@@ -138,9 +153,64 @@ The [source records](measurements/sources.json) contain the original links, cred
 - Samantha Laarman’s [Busy Skull Rock](https://commons.wikimedia.org/wiki/File:Busy_Skull_Rock_%2853371995375%29.jpg) and Preston Jordan Jr.’s [Skull Rock Area](https://commons.wikimedia.org/wiki/File:Skull_Rock_Area_%2851125932218%29.jpg) are public-domain National Park Service photographs. The corresponding game frames use the [face and fork records](../geography/fieldwork/joshua-tree/skull-rock/views.csv) with a 1.6 m eye height. Pair and Slide fit the two views to the photograph’s aspect ratio. Enlarge either image to see the full frame.
 - Gary B. Edstrom released [Moki Dugway](https://commons.wikimedia.org/wiki/File:Moki_Dugway.jpg) to the public domain. It is record 04-006 in the [Cedar Mesa study](../geography/fieldwork/cedar-mesa/views.json). The game view uses the Moki Ascent overlook with the lens aimed down the shelf. The two views are approximate.
 - The Hidden Valley background is a 640 × 480 m RGB export from [USDA NAIP via USGS](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer) at 0.4 m output spacing, EPSG 26911. It illustrates the [survey](../geography/README.md). The service mosaic may change over time. The trail and both branches share the same fixed registration. The branch outlines use the plan coordinates in sand.csv and jump.csv. Their heights precede final banking and ramp lift.
-- The northern three Blue Ridge course backgrounds share the field study’s NAIP imagery. Eleven other aerial maps use the supplied [RGB grids](../geography/tour/README.md) at 2 m spacing. The three desert stages use shaded elevation data. At Bryce, the profile uses the Sunset Point aerial. The separate race and footpaths diagram uses the original [one-metre relief](../bryce/README.md). The original Mojave field sheets retain the earlier survey distances. The interactive profiles follow the timed race lines in [RaceRoute](../apple/World/RaceRoute.swift). For stages the first and last timed records exclude the grid apron and runoff. Heights are relative to the start.
+- The three northern Blue Ridge profiles use their field study’s NAIP imagery. The six standalone circuits, Fighting Creek and the four Mojave stops use the [course window register](measurements/course-layers.json). Hidden Valley’s 1 m relief comes directly from the [game height grid](../elevation.dat) cut by [the terrain builder](../geography/terrain.py). The other three desert reliefs follow the game’s 8 m cells. At Bryce, the profile uses the Sunset Point aerial. The separate race and footpaths diagram uses the original [one-metre relief](../bryce/README.md). The original Mojave field sheets retain the earlier survey distances. The interactive profiles follow the timed race lines in [RaceRoute](../apple/World/RaceRoute.swift). For stages the first and last timed records exclude the grid apron and runoff. Heights are relative to the start.
 
 For a source refresh, check the downloaded JPG against its original SHA-256 in the source records. The two NPS photographs retain their dimensions and use `cwebp -sharp_yuv -metadata icc -m 5 -q 92`. The Moki and Hidden Valley JPEGs are unchanged.
+
+## Refresh the course atlas
+
+Run a normal build first to stage the routes and paths. The authoring tools use the [Mac capture setup](README.md#refresh-selected-media). Use a new scratch directory with room for the full video masters. Set `revision` to the commit used to build the app. These commands start in the repository root under Bash.
+
+```bash
+set -euo pipefail
+work=$(mktemp -d "${TMPDIR:-/tmp}/parkbound-courses.XXXXXX")
+game="${PARKBOUND_APP:-$PWD/build/Parkbound.app}/Contents/MacOS/Parkbound"
+studio="$PWD/bible/.work/Studio.app/Contents/MacOS/Studio"
+revision=$(git rev-parse HEAD)   # only for an app built from this commit
+node bible/build.mjs
+bash bible/tools/studio.sh --build-only
+mkdir -p "$work"/{Tour,Retakes,Starts,Films,Archive}
+views=(ROMO WHSA YELL ACAD MORA LAVO JOTR AMBO KELS ARTD SHEN ABBT LINN GRSM)
+grid=("${views[@]}" AKAK HILO HAVO COCR BOQU CHIS ROSS ELEN WACA SUCR WUPA GRCA)
+for code in "${views[@]}"; do
+  "$game" --race-smoke "$work/Tour" --stage-tour --course "$code" --4k > "$work/$code.log"
+done
+for code in ROMO ACAD YELL; do
+  "$studio" "$work/Retakes" --course-views "$code" --4k > "$work/Retakes/$code.log"
+done
+"$studio" "$work/Plan" --course-plans --4k
+"$studio" "$work/Grid" --course-grids "${grid[@]}" --4k
+"$game" --region-smoke "$work/Starts/JOTR" --4k > "$work/Starts/JOTR.log"
+for code in AMBO KELS ARTD; do
+  "$game" --region-smoke "$work/Starts/$code" --district "$code" --4k > "$work/Starts/$code.log"
+done
+"$studio" "$work/Settled" --course-arrivals --4k
+for code in ROMO WHSA YELL ACAD MORA LAVO Mojave; do
+  "$studio" "$work/Films/$code" --course-film "$code" --4k
+  bash bible/tools/movies.sh --course-only "$work/Films/$code" "$code"
+done
+for series in ridge island texas canyon; do
+  "$studio" "$work/Archive/$series" "--$series-film" --4k
+done
+```
+
+Inspect the 4K frames, including alternate views and each cut. The camera pass uses a different station on the same lap at three parks. Hidden Valley and Jumbo Rocks use settled Explore views at the recorded start positions. The movie encoder checks every 60 Hz frame against the master and verifies the stereo track. Keep the per-frame PSNR and SSIM logs in `bible/.work` until the export records each minimum beside the movie checksum. These measurements describe encoding quality. They cannot detect a camera passing through a tree in the source. When the replay and existing cuts agree, run `node bible/tools/course-media.mjs "$work" "$revision"`. A third argument limits the export to `views`, `plans`, `weather`, `starts`, `films` or `archive`.
+
+Only refresh the surveys when the underlying data changes. Python needs NumPy, SciPy, pyproj, rasterio and requests. An optional list of window names limits the downloads.
+
+```bash
+python3 -B bible/tools/trace_laps.py
+python3 -B bible/tools/course_layers.py "$work/surveys"
+node bible/tools/terrain.mjs JOTR AMBO KELS ARTD
+"$studio" "$work/Paper" --course-paper --4k
+for plate in "$work"/Paper/*-map.png; do
+  name=$(basename "$plate" .png)
+  cwebp -quiet -m 5 -sharp_yuv -metadata icc -q 94 "$plate" -o "bible/references/courses/$name.webp"
+done
+node bible/verify.mjs --live
+```
+
+Run [the course browser test](tools/check-courses.js) on a fresh local tab. It checks the gallery, weather, arrivals, every guide, standalone detail links and both directions of each film cut. Stage the intended source changes before adding `--sources` to the verification command. The working images, sparse data caches, raw recordings and generated site stay local.
 
 ## Refresh the published studies
 

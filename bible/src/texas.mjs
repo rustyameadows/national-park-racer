@@ -1,8 +1,9 @@
+import {tripFilm} from './course-film.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {read,texas,trips,route} from './game.mjs';
-import {section as h,esc,gallery,link,video,media} from './blocks.mjs';
+import {section as h,esc,gallery,link,media} from './blocks.mjs';
 import {pinList,related,tripSheets} from './atlas.mjs';
 import {locationFor} from './locations.mjs';
 import {pairs} from './comparisons.mjs';
@@ -100,9 +101,9 @@ export function texasMap(t,native){
   return tripSheets(t,'bend',layers,plate);
 }
 
-export function texasTrip(){
+export function texasTrip(t){
   return h('Four races in motion',
-    video('far-west-texas','texas/stages-boqu-01-middle-hud','Boquillas Canyon, Panther Pass, the descent from Sotol and Santa Elena · 10 seconds at 4K'),
+    tripFilm(t,'texas/stages-boqu-01-middle-hud',t.name+' · 10 seconds at 4K60'),
     `The Watch camera follows Maple through all four stages. Each cut comes from a separate race. The recording runs at 60 frames per second. See ${link('graphics/quality#big-bend-at-4k','Mac timings for one and two players')}.`)+
     h('Between races',
       'Choose Next to keep the drivers and rules. Each seat has a separate total for 17.12 miles of racing. The clock stops between stages. Choose Explore to stay at a stop.',

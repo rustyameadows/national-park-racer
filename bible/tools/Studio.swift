@@ -46,6 +46,31 @@ struct Studio {
                 }
             }
         }
+        if args.contains("--course-arrivals") {
+            try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
+            try atlasArrivals(device:device,save:save) {
+                try take($0,$1,$2,$3,repeats:16,explore:$4)
+            }
+            return
+        }
+        if args.contains("--course-paper") {
+            try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
+            try atlasPaper(dest)
+            return
+        }
+        if let option=args.firstIndex(where:{ $0=="--course-grids" || $0=="--course-views" }) {
+            try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
+            let codes=args.dropFirst(option+1).prefix { !$0.hasPrefix("--") }
+            guard !codes.isEmpty else { throw ParkContentError.invalid("No course requested") }
+            for code in codes {
+                try autoreleasepool {
+                    try atlasStills(code:code,grid:args[option]=="--course-grids",device:device,save:save) {
+                        try take($0,$1,$2,$3,$4,repeats:$5)
+                    }
+                }
+            }
+            return
+        }
         if args.contains("--sunrise-film") || args.contains("--rim-film") {
             try recordMorning(at:dest,device:device,pass:pass,target:target,rim:args.contains("--rim-film"))
             return
@@ -54,20 +79,24 @@ struct Studio {
             try checkGrandview(at:dest,device:device,pass:pass,target:target)
             return
         }
-        if args.contains("--sierra-film") || args.contains("--passage-film") || args.contains("--mesa-film") || args.contains("--staircase-film") || args.contains("--california-film") || args.contains("--grandview-film") || args.contains("--ridge-film") || args.contains("--island-film") || args.contains("--texas-film") || args.contains("--canyon-film") {
-            try recordRidge(at:dest,device:device,pass:pass,target:target,islands:args.contains("--island-film"),texas:args.contains("--texas-film"),canyon:args.contains("--canyon-film"),california:args.contains("--california-film"),staircase:args.contains("--staircase-film"),sierra:args.contains("--sierra-film"),passage:args.contains("--passage-film"),mesa:args.contains("--mesa-film"),approach:args.contains("--grandview-film"))
+        let item=args.firstIndex(of:"--course-film").map { args.index(after:$0) }
+        if let item, !args.indices.contains(item) || atlasCuts[args[item]]==nil {
+            throw ParkContentError.invalid("Supply a course film name")
+        }
+        if item != nil || args.contains("--sierra-film") || args.contains("--passage-film") || args.contains("--mesa-film") || args.contains("--staircase-film") || args.contains("--california-film") || args.contains("--grandview-film") || args.contains("--ridge-film") || args.contains("--island-film") || args.contains("--texas-film") || args.contains("--canyon-film") {
+            try recordRidge(at:dest,device:device,pass:pass,target:target,islands:args.contains("--island-film"),texas:args.contains("--texas-film"),canyon:args.contains("--canyon-film"),california:args.contains("--california-film"),staircase:args.contains("--staircase-film"),sierra:args.contains("--sierra-film"),passage:args.contains("--passage-film"),mesa:args.contains("--mesa-film"),approach:args.contains("--grandview-film"),atlas:item.map {args[$0]})
             return
         }
-        if args.contains("--sierra-plans") || args.contains("--passage-plans") || args.contains("--mesa-plans") || args.contains("--staircase-plans") || args.contains("--california-plans") || args.contains("--island-plans") || args.contains("--texas-plans") || args.contains("--canyon-plans") {
+        if args.contains("--course-plans") || args.contains("--sierra-plans") || args.contains("--passage-plans") || args.contains("--mesa-plans") || args.contains("--staircase-plans") || args.contains("--california-plans") || args.contains("--island-plans") || args.contains("--texas-plans") || args.contains("--canyon-plans") {
             try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
             struct Plan:Decodable { let x,z,y,width:Float }
-            let name=args.contains("--sierra-plans") ? "sierra":args.contains("--passage-plans") ? "passage":args.contains("--mesa-plans") ? "mesa":args.contains("--staircase-plans") ? "staircase":args.contains("--california-plans") ? "california":args.contains("--canyon-plans") ? "canyon":args.contains("--texas-plans") ? "bend":"island"
+            let name=args.contains("--course-plans") ? "course":args.contains("--sierra-plans") ? "sierra":args.contains("--passage-plans") ? "passage":args.contains("--mesa-plans") ? "mesa":args.contains("--staircase-plans") ? "staircase":args.contains("--california-plans") ? "california":args.contains("--canyon-plans") ? "canyon":args.contains("--texas-plans") ? "bend":"island"
             let config=URL(fileURLWithPath:"bible/measurements/"+name+"-plans.json")
             let plans=try JSONDecoder().decode([String:Plan].self,from:Data(contentsOf:config))
-            for code in plans.keys.sorted() {
+            for code in plans.keys.sorted() where !args.contains("--only") || args.contains(code) {
                 try autoreleasepool {
                     guard let p=plans[code],p.width>0 else { throw ParkContentError.invalid(code) }
-                    if code=="YOSE" || code=="SUCR" || code=="REDW" || code=="OLYM" || code=="BRCA" {
+                    if RaceRoute.codes.contains(code) {
                         // Each original lap has its own origin and scale.
                         // BONI, BALD and AMPH are separate drives.
                         let assets=try DriveAssets.load(driver:0,course:code)
@@ -85,11 +114,23 @@ struct Studio {
                     let assets=try DriveAssets.load(driver:0,rivals:false,exploreCode:code)
                     let renderer=try Renderer(device:device,assets:assets)
                     let drive=try Drive(ground:assets.ground,defaults:nil)
-                    guard renderer.ridge != nil else { throw ParkContentError.invalid("No terrain for "+code) }
+                    guard renderer.ridge != nil || renderer.territory != nil else { throw ParkContentError.invalid("No terrain for "+code) }
                     renderer.conditions=Conditions(code:code)
                     // Local X points east. A one-part-per-million tilt to the
                     // north defines up at the pole without visible parallax.
                     let eye=V3(p.x,p.y,p.z)
+                    if let stream=renderer.territory {
+                        let state=Dashboard(trip:Trip())
+                        state.saveTrip={ _ in }
+                        state.explore=drive.explore
+                        state.exploreCode=assets.ground.code
+                        state.image=assets.map
+                        state.screen(.driving)
+                        guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing local map") }
+                        stream.attach(drive.explore,atlas:atlas)
+                        try stream.prepareCapture(at:SIMD2(Double(p.x),Double(p.z)))
+                        guard stream.draws.active else { throw ParkContentError.invalid("Empty terrain for "+code) }
+                    }
                     let ground=assets.ground.elevation(SIMD2(Double(p.x),Double(p.z)))
                     let sight=Sight(eye:eye,direction:V3(0,-1,-0.000001),fov:1,showKart:false,
                                     orthoWidth:p.width,shadowCenter:V3(p.x,Float(ground),p.z))

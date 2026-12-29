@@ -1,0 +1,140 @@
+{
+  "ROMO": {
+    "file": "romo.jpg",
+    "page": "https://npgallery.nps.gov/AssetDetail/287a97f7-a94b-41a2-ad50-b68f985f44b2",
+    "url": "https://npgallery.nps.gov/GetAsset/287a97f7-a94b-41a2-ad50-b68f985f44b2/original.jpg",
+    "title": "Bear Lake",
+    "credit": "NPS / Aubry Andreas",
+    "alt": "A fallen tree lies in the water below a forested slope at Bear Lake.",
+    "size": [
+      1600,
+      1067
+    ],
+    "license": "https://npgallery.nps.gov/AssetDetail/287a97f7-a94b-41a2-ad50-b68f985f44b2",
+    "rights": "Public domain",
+    "sha256": "256fbf6cccf96b3e82eeb91c876462c416cb0dfa6dc2ecc7fb01ff87d451353a"
+  },
+  "WHSA": {
+    "file": "whsa.jpg",
+    "page": "https://www.nps.gov/whsa/planyourvisit/dune-life-nature-trail.htm",
+    "url": "https://www.nps.gov/whsa/planyourvisit/images/WHSA_DLNT_1.jpg",
+    "title": "Dune Life Nature Trail",
+    "credit": "National Park Service",
+    "alt": "Gypsum dunes and a grassy basin, with a blue trail marker shown in the corner.",
+    "size": [
+      960,
+      480
+    ],
+    "license": "https://www.nps.gov/aboutus/disclaimer.htm",
+    "rights": "NPS image policy",
+    "sha256": "1517c36baca6b63c84b569db7828990025e6c5506e2a263148957a5e53c09a19"
+  },
+  "YELL": {
+    "file": "yell.jpg",
+    "page": "https://www.nps.gov/places/000/dragons-mouth-spring.htm",
+    "url": "https://www.nps.gov/common/uploads/cropped_image/primary/F2BCC0B1-D144-A434-ABC42B7BFA733B1B.jpg",
+    "title": "Dragon’s Mouth Spring",
+    "credit": "NPS / Addy Falgoust",
+    "alt": "Steam rises from the dark opening of Dragon’s Mouth Spring.",
+    "size": [
+      4176,
+      2349
+    ],
+    "license": "https://www.nps.gov/aboutus/disclaimer.htm",
+    "rights": "NPS image policy",
+    "sha256": "6dc4d9d71d08007a4c0a0050962fe10a0f6d41d391d7feba81d102174835105d"
+  },
+  "ACAD": {
+    "file": "acad.jpg",
+    "page": "https://npgallery.nps.gov/AssetDetail/7fb465bb-b94b-4d90-83c0-6b224d6319bc",
+    "url": "https://npgallery.nps.gov/GetAsset/7fb465bb-b94b-4d90-83c0-6b224d6319bc/original.jpg",
+    "title": "Sand Beach from the Great Head Trail",
+    "credit": "National Park Service",
+    "alt": "Pines frame Sand Beach and the hills across the cove.",
+    "size": [
+      2016,
+      1512
+    ],
+    "license": "https://npgallery.nps.gov/AssetDetail/7fb465bb-b94b-4d90-83c0-6b224d6319bc",
+    "rights": "Public domain",
+    "sha256": "5ff53fb68a68f7d9340fc7db455828a85c7cfce93dbb79ffc19f25e512572439"
+  },
+  "MORA": {
+    "file": "mora.jpg",
+    "page": "https://npgallery.nps.gov/AssetDetail/a151bc0f-1ea1-4a04-a18c-a60dd3ccc509",
+    "url": "https://npgallery.nps.gov/GetAsset/a151bc0f-1ea1-4a04-a18c-a60dd3ccc509/original.jpg",
+    "title": "Mount Rainier and the Nisqually Glacier",
+    "credit": "National Park Service",
+    "alt": "The glacier and pale gravel below Mount Rainier, seen from Nisqually Vista.",
+    "size": [
+      4032,
+      3024
+    ],
+    "license": "https://npgallery.nps.gov/AssetDetail/a151bc0f-1ea1-4a04-a18c-a60dd3ccc509",
+    "rights": "Public domain",
+    "sha256": "a3a4eed0fd68fc18e404b7c571e5fdac446574817b05b4f81c2e84671f71a817"
+  },
+  "LAVO": {
+    "file": "lavo.jpg",
+    "page": "https://npgallery.nps.gov/AssetDetail/c383a477-72d8-436b-836e-5e0196af0b24",
+    "url": "https://npgallery.nps.gov/GetAsset/c383a477-72d8-436b-836e-5e0196af0b24/original.jpg",
+    "title": "Lassen Peak and Chaos Crags from Reflection Lake",
+    "credit": "Amanda Sweeney",
+    "alt": "The peaks rise above the pines on the far bank of a partly frozen lake.",
+    "size": [
+      2747,
+      1819
+    ],
+    "license": "https://npgallery.nps.gov/AssetDetail/c383a477-72d8-436b-836e-5e0196af0b24",
+    "rights": "Public domain",
+    "sha256": "a008ad237346e07f08392eb1fcb675460ee1754092bd4264a64327eb9ffa34e8"
+  },
+  "AMBO": {
+    "file": "ambo.jpg",
+    "fieldKey": "B44",
+    "page": "https://commons.wikimedia.org/wiki/File:Amboy_Interior_031213.JPG",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Amboy_Interior_031213.JPG",
+    "title": "Inside Amboy Crater",
+    "credit": "Wilson44691",
+    "alt": "Two pale patches of sediment on either side of a dark ridge on the crater floor.",
+    "size": [
+      3756,
+      2380
+    ],
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "rights": "CC0 1.0",
+    "sha256": "c4d02407c187fa6684d53370657c67496e2567a817ebda2d66130a70d9065619"
+  },
+  "KELS": {
+    "file": "kels.jpg",
+    "fieldKey": "K15",
+    "page": "https://commons.wikimedia.org/wiki/File:Kelso_Dunes_-_2021_-_5.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Kelso_Dunes_-_2021_-_5.jpg",
+    "title": "Footprints on Kelso Dunes",
+    "credit": "Mx. Granger",
+    "alt": "Footprints follow the crest of a dune toward the summit.",
+    "size": [
+      4096,
+      3072
+    ],
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "rights": "CC0 1.0",
+    "sha256": "76df6ba7d52c871930161c0cb8b906334fd0dc82bf6fd0136f10133752cc9f99"
+  },
+  "ARTD": {
+    "file": "artd.jpg",
+    "fieldKey": "E27",
+    "page": "https://npgallery.nps.gov/AssetDetail/67f9c82e-58d1-48b8-9585-63a930db9b78",
+    "url": "https://npgallery.nps.gov/GetAsset/67f9c82e-58d1-48b8-9585-63a930db9b78/original.jpg",
+    "title": "Artists Palette",
+    "credit": "NPS / M. Skelton",
+    "alt": "From behind a visitor, a view into a wash below green and violet bands on the hillside.",
+    "size": [
+      7008,
+      4672
+    ],
+    "license": "https://npgallery.nps.gov/AssetDetail/67f9c82e-58d1-48b8-9585-63a930db9b78",
+    "rights": "Public domain",
+    "sha256": "f4ebf4b70d3b344125e7fc2aadb70d667a3dd613618b5cbb45f8a29f2c3eea7e"
+  }
+}

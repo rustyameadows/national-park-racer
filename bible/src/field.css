@@ -257,6 +257,10 @@
 .guide-actions .switch{border:1px solid var(--rule);padding:3px;gap:0}
 .guide-actions .switch button{font-size:.906rem;line-height:1.2;padding:.47rem .62rem}
 .guide-canvas{position:relative;isolation:isolate;background:#eee;aspect-ratio:1.37;overflow:hidden;color:#111}
+.guide-board[data-sheet]:not([data-region])[data-focus="area"] .guide-canvas{aspect-ratio:var(--paper-ratio)}
+/* Use the continuous base survey at park scale. At guide scale the
+   local photographs can resolve trailheads and short spurs. */
+.guide-board[data-sheet]:not([data-region])[data-focus="area"] [data-plate]>g{display:none}
 .guide-board[data-wide][data-focus="area"] .guide-canvas{width:100%;min-width:0;aspect-ratio:1.98;min-height:15rem}
 .guide-board[data-region="north"]:not([data-focus="close"]) .guide-canvas{aspect-ratio:1.01}
 .guide-board[data-region="south"]:not([data-focus="close"]) .guide-canvas{aspect-ratio:1.49}

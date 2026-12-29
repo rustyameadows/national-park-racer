@@ -1,3 +1,4 @@
+import {tripFilm} from './course-film.mjs';
 // One original loop and three stages. Keep the two survey origins separate.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -77,11 +78,8 @@ export const staircaseMap=(t,native)=>localSheets(t,native,{
 });
 
 export function staircaseTrip(t){
-  const meters=JSON.parse(read('bible/measurements/staircase-sound.json')).map(([m])=>Math.round(m));
-  const station=`<span class="coast-station" data-film-stations="${meters.join(',')}"><b>${meters[0]}</b> m from the start</span>`;
   return h('Four races in motion',
-    video('grand-staircase','staircase/stages-brca-01-middle','The Grand Staircase · 12 seconds at 4K60','Stereo',station),
-    `<div class="cue-list coast-cues">${t.stops.map((s,i)=>`<button type="button" data-cue="${i*3}"><span>0:0${i*3}</span><span class="coast-subject"><small>${esc(s.compact)}</small>${esc(s.course.trail)}</span></button>`).join('')}</div>`,
+    tripFilm(t,'staircase/stages-brca-01-middle',t.name+' · 12 seconds at 4K60'),
     `Start in the switchbacks below Sunset Point. Watch the pack cross the crest on Scenic Byway 12. Listen for the ${link('sound/environment#the-grand-staircase','return of the motor sound')} between the walls of Long Canyon, then the gravel as the road doubles back on itself at Capitol Reef.`)+
     h('Between races',
       'Choose Next at the finish to keep your field and rules. Only the four local races count toward the trip time. In split screen each driver gets a separate total. Choose Explore here after a solo race to stay in the park.',

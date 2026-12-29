@@ -89,9 +89,11 @@
     const last=rows.length-1;
     const gallery=one('.race-scenes',fig);
     const shots=gallery?JSON.parse(one('[data-stations]',fig).dataset.stations):[];
+    const readings=all('.race-reading span',fig);
+    let visible=0;
     if(gallery)gallery.addEventListener('race-photo',e=>jump(shots[e.detail]));
-    function show(i){
-      const [x,z,px,,d,ft]=rows[i];
+    function show(i,row=rows[i]){
+      const [x,z,px,,d,ft]=row;
       const sector=sectors.findLast(([k])=>k<=i);
       const selected=one('[data-sample="'+i+'"]',fig);
       const name=!i?(sector?.[1]??'Start'):i===last?(sectors.length?'Finish':'End of lap'):(sector?.[1]??selected?.textContent??Math.round(px/8)+'% of lap');
@@ -100,6 +102,11 @@
       fig.dataset.at=String(d);
       if(gallery){
         const j=shots.reduce((best,k,j)=>Math.abs(d-rows[k][4])<Math.abs(d-rows[shots[best]][4])?j:best,0);
+        if(j!==visible){
+          readings[visible].setAttribute('aria-hidden','true');
+          readings[j].removeAttribute('aria-hidden');
+          visible=j;
+        }
         gallery.dispatchEvent(new CustomEvent('race-position',{detail:j}));
       }
       dot.setAttribute('cx',x);dot.setAttribute('cy',z);
@@ -110,9 +117,9 @@
       range.setAttribute('aria-valuetext',name+', '+distance+', '+height);
       for(const b of all('[data-sample]',fig))b.setAttribute('aria-pressed',String(+b.dataset.sample===i));
     }
-    function jump(i){
-      range.value=String(Math.round(rows[i][2]*1.25));
-      show(i);
+    function jump(i,row=rows[i]){
+      range.value=String(Math.round(row[2]*1.25));
+      show(i,row);
     }
     range.oninput=()=>{
       const x=range.valueAsNumber*.8;
@@ -145,10 +152,32 @@
       });
       jump(k);
     };
-    const at=linked(fig)?Number(options.get('metres')):0;
-    let index=rows.findIndex(row=>row[4]>=at);
-    if(index>0 && at-rows[index-1][4]<rows[index][4]-at)index--;
+    // A shared position can land between samples, especially on a long
+    // stage. Follow the same line segments as the map and profile.
+    function atMetres(at){
+      if(!Number.isFinite(at)||at<=0)return jump(0);
+      const i=rows.findIndex(row=>row[4]>=at);
+      if(i<0)return jump(last);
+      if(rows[i][4]===at)return jump(i);
+      const a=rows[i-1],b=rows[i],t=(at-a[4])/(b[4]-a[4]);
+      const pos=a.map((x,k)=>x+(b[k]-x)*t);
+      pos[4]=at;
+      pos[5]=Math.round(pos[5]);
+      jump(t<.5?i-1:i,pos);
+    }
+    // Keep a paused film ready when jumping to its position on this page.
+    // Ordinary URLs still work in a new tab or when shared.
+    for(const a of all('.film-position,.lap-pair a')){
+      a.addEventListener('click',e=>{
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.pathname!==location.pathname)return;
+        e.preventDefault();
+        atMetres(Number(new URL(a.href).searchParams.get('metres')));
+        fig.scrollIntoView({block:'start'});
+        range.focus({preventScroll:true});
+      });
+    }
     const frame=gallery?all('.frame',gallery).findIndex(linked):-1;
-    jump(frame>=0?shots[frame]:index<0?0:index);
+    if(frame>=0)jump(shots[frame]);
+    else atMetres(linked(fig)?Number(options.get('metres')):0);
   }
 })();

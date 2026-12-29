@@ -22,7 +22,7 @@ function bookNav(chapters,page){
       }).join('');
       const others=items.filter(p=>p.kind==='Circuit'&&!p.trip);
       body+=`<details class="karts journeys"${page.trip?' open':''}><summary>Trips & stops</summary>${branches}</details>
-        <details class="karts"${others.includes(page)?' open':''}><summary>Other Quick Races</summary>${others.map(row).join('')}</details>`;
+        <details class="karts"${others.includes(page)?' open':''}><summary>Standalone courses</summary>${others.map(row).join('')}</details>`;
     }
     for(const group of new Set(items.map(p=>p.group).filter(Boolean))){
       const members=items.filter(p=>p.group===group);
@@ -77,7 +77,7 @@ ${hasAllo?'<link rel="preload" as="font" type="font/ttf" crossorigin href="/font
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Junicode2-Variable-Roman.woff2">
 <link rel="stylesheet" href="/book.css">
 <script defer src="/index.js"></script>
-${page.html.includes('data-series=')||page.html.includes('data-deck=')?'<script defer src="/field.js"></script>':''}
+${page.html.includes('data-series=')||page.html.includes('data-deck=')||page.html.includes('data-guide-stop=')?'<script defer src="/field.js"></script>':''}
 <script defer src="/book.js"></script>
 ${chapter.overview.key==='world'?'<script defer src="/world.js"></script>':''}
 ${page.key==='world/archive'?'<script defer src="/registers.js"></script><script defer src="/archive.js"></script>':''}

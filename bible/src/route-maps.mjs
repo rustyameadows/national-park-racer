@@ -69,7 +69,20 @@ export const passageLayers=JSON.parse(read('geography/fieldwork/pacific-passage/
 export const passageWindows=JSON.parse(read('geography/fieldwork/pacific-passage/imagery/register.json')).sheets;
 export const passageOrigin=code=>code==='OLYM'?[430240,5301520,189]:passage[code].utm;
 
-export function terrain(code,{itinerary=false}={}){
+export const courseLayers=JSON.parse(read('bible/measurements/course-layers.json'));
+export const courseOrigin=code=>ridge[code]?.utm??(['JOTR','AMBO','KELS','ARTD'].includes(code)
+  ?JSON.parse(read('web/gpu/bundles/'+code+'-region.json')).utm
+  :JSON.parse(read('atlas/'+code+'/profile.dat')).origin);
+export function terrain(code,{itinerary=false,relief=false}={}){
+  const sheet=courseLayers[code.toLowerCase()];
+  // On the Parkway the tighter, metre-resolution originals fit the race
+  // profile. A square on the itinerary needs the wider registered window.
+  if(sheet&&!relief&&(itinerary||!ridge[code])){
+    const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file,folder,source}=sheet;
+    const [e,n]=courseOrigin(code);
+    assert(Math.abs(width*step-east+west)<.01 && Math.abs(height*step-north+south)<.01);
+    return {file,folder,aerial:true,step,width,height,left:west-e,top:n-north,credit:source.credit};
+  }
   if(sierraSheets[code]){
     // The 9 km north–south span of the valley photo is too short
     // for a square around the 9.7 km east–west course.
@@ -149,7 +162,7 @@ export function terrain(code,{itinerary=false}={}){
     return {file:name+'.jpg',folder:'field/orthos',aerial:true,step:1,
       left:bounds[0]-e,top:n-bounds[3],width:bounds[2]-bounds[0],height:bounds[3]-bounds[1]};
   }
-  if(code==='JOTR')return {file:'valley.jpg',left:-275,top:-240,width:1600,height:1200,step:.4,aerial:true};
+  if(code==='JOTR')return {file:'jotr.webp',left:-600,top:-600,width:1200,height:1200,step:1};
   if(['AMBO','KELS','ARTD'].includes(code)){
     const {samples}=route(code);
     const x=samples.map(s=>s.x),z=samples.map(s=>s.z);

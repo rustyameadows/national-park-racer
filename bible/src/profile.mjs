@@ -1,4 +1,4 @@
-import {read,route,texas,canyonRaces,californiaRaces,staircaseRaces,sierra,passage,mesa} from './game.mjs';
+import {read,route,islands,texas,canyonRaces,californiaRaces,staircaseRaces,sierra,passage,mesa} from './game.mjs';
 import {raceViews} from './race-views.mjs';
 import {terrain} from './route-maps.mjs';
 import {createHash} from 'node:crypto';
@@ -8,21 +8,49 @@ import {locationFor} from './locations.mjs';
 import assert from 'node:assert/strict';
 
 const measurements=(area,id)=>JSON.parse(read('bible/measurements/'+area+'-'+id+'.json'));
-const plans={...measurements('island','plans'),...measurements('bend','plans'),...measurements('canyon','plans'),...measurements('california','plans'),...measurements('staircase','plans'),...measurements('sierra','plans'),...measurements('passage','plans'),...measurements('mesa','plans')};
-const views={...measurements('island','frames').views,...measurements('bend','frames').views,...measurements('canyon','frames').views,...measurements('california','frames').views,...measurements('staircase','frames').views,...measurements('sierra','frames').views,...measurements('passage','frames').views,...measurements('mesa','frames').views};
+const plans={...measurements('course','plans'),...measurements('island','plans'),...measurements('bend','plans'),...measurements('canyon','plans'),...measurements('california','plans'),...measurements('staircase','plans'),...measurements('sierra','plans'),...measurements('passage','plans'),...measurements('mesa','plans')};
+const views={...measurements('course','frames').views,...measurements('island','frames').views,...measurements('bend','frames').views,...measurements('canyon','frames').views,...measurements('california','frames').views,...measurements('staircase','frames').views,...measurements('sierra','frames').views,...measurements('passage','frames').views,...measurements('mesa','frames').views};
 const round=v=>+v.toFixed(2);
 const line=rows=>'M'+rows.map(r=>r.join(',')).join(' ');
 const miles=m=>(m/1609.344).toFixed(2);
 const feet=m=>Math.round(m/.3048);
 
+// These are gallery positions on the live lap, independent of the start of
+// the walking trail. Stages already carry named, timed sections.
+const lapViews={
+  JOTR:[[4,'Boulder field'],[7,'Granite divide'],[13,'Valley return']],
+  OLYM:[[5,'Short rise'],[9,'Hanging moss'],[15,'Firs']],
+  YOSE:[[3,'Meadow edge'],[5,'Cliffs'],[13,'Grass straight']],
+  BRCA:[[5,'First pines'],[9,'Lower woods'],[13,'Rock fins']],
+  ROMO:[[1,'Lakeside left'],[7,'The bank'],[13,'Far shore']],
+  WHSA:[[2,'First crest'],[5,'Dune ridge'],[13,'The basin']],
+  GRSM:[[4,'Sunlit bend'],[9,'The return'],[13,'Outer rail']],
+  YELL:[[3,'Hillside'],[7,'Upper basin'],[14,'Dragon’s Mouth']],
+  ACAD:[[1,'Ocean ledge'],[4,'Headland'],[11,'Coastal bend']],
+  REDW:[[3,'Grove'],[9,'Top of the rise'],[15,'Last turn']],
+  MORA:[[1,'Meadow'],[5,'Mountain view'],[11,'Hairpin']],
+  LAVO:[[2,'Lakeshore'],[6,'Reflection Lake'],[13,'Wetland']],
+  SUCR:[[5,'Lava fields'],[7,'Descent'],[15,'Crater']],
+  ABBT:[[3,'Lodge'],[7,'Lakeside'],[15,'Boardwalk']],
+  AKAK:[[5,'Forest'],[9,'Falls'],[13,'Plank crossing']],
+  HILO:[[3,'Seawall'],[7,'Inland turn'],[15,'Wooden booth']],
+  MEND:[[5,'Cove'],[9,'Village'],[15,'Pacific turn']],
+  EBEY:[[3,'Upper turn'],[7,'Ebey’s Landing'],[15,'Farmhouse']]
+};
+
+export function plateFolder(code){
+  return sierra[code]||code==='YOSE'?'sierra':passage[code]||code==='OLYM'?'passage':mesa[code]?'mesa':staircaseRaces[code]?'staircase':californiaRaces[code]?'california':canyonRaces[code]?'canyon':texas[code]?'texas':islands[code]?'island':'courses';
+}
+
 export function routeView(c){
   const {samples,stage,metres,length,scale}=route(c.code);
   const t=terrain(c.code);
-  const group=sierra[c.code]||c.code==='YOSE'?'sierra':passage[c.code]||c.code==='OLYM'?'passage':mesa[c.code]?'mesa':staircaseRaces[c.code]?'staircase':californiaRaces[c.code]?'california':canyonRaces[c.code]?'canyon':texas[c.code]?'texas':'island';
+  const group=plateFolder(c.code);
   const x=samples.map(s=>s.x),z=samples.map(s=>s.z),y=samples.map(s=>s.y);
   const [x0,x1,z0,z1,y0,y1]=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z),Math.min(...y),Math.max(...y)];
   const high=y.indexOf(y1),low=y.indexOf(y0);
   const plan=plans[c.code];
+  assert(plan&&views[c.code],c.code+' needs measured views and an overhead map');
   // The game view and survey must cover the same rectangle. Preserve
   // the original framing when a short aerial already limits the crop.
   const size=Math.max(x1-x0,(z1-z0)*1.28)*1.22;
@@ -89,6 +117,10 @@ export function routeView(c){
   });
   const stations=shots.map(s=>order.indexOf(s.i));
   const camera=frames.length?`<div data-stations="${JSON.stringify(stations)}">${gallery(frames,'race-scenes')}</div>`:'';
+  // Stack all the readings in one grid cell to reserve exactly the space
+  // required by the longest one, even when the reader changes text size.
+  const readings=frames.length?'<p class="race-reading">'+raceViews[c.code].map((s,i)=>
+    '<span'+(i?' aria-hidden="true"':'')+'>'+esc(s)+'</span>').join('')+'</p>':'';
   const at=rows[0],last=rows.at(-1);
   const path=line(rows.map(r=>r.slice(0,2))),profile=line(rows.map(r=>r.slice(2,4)));
   const marks=indices.map(i=>order.indexOf(i));
@@ -103,7 +135,7 @@ export function routeView(c){
     game=`<image data-overhead="" href="/images/${group}/${c.code.toLowerCase()}-plan.webp" x="${round((x-left)*px)}" y="${round((z-top)*px)}" width="${round(dw*px)}" height="${round(dh*px)}" preserveAspectRatio="none"/>`;
     layers=`<div class="switch" role="group" aria-label="Race map layer">
       <button type="button" data-course-layer="game" aria-pressed="true">Game</button>
-      <button type="button" data-course-layer="satellite" aria-pressed="false">${sierra[c.code]||c.code==='YOSE'||passage[c.code]||c.code==='OLYM'||mesa[c.code]||staircaseRaces[c.code]||californiaRaces[c.code]||texas[c.code]||canyonRaces[c.code]?'Aerial':'Satellite'}</button>
+      <button type="button" data-course-layer="satellite" aria-pressed="false">${group==='island'?'Satellite':t.aerial?'Aerial':'Elevation'}</button>
     </div>`;
   }
   const map=`<svg class="course-plan" role="img" aria-label="${esc(c.trail)} · ${c.stage?'Starting grid to finish':'One lap from the starting line'}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
@@ -116,7 +148,14 @@ export function routeView(c){
     ${stage?`<rect x="${last[0]-10}" y="${last[1]-10}" width="20" height="20" fill="#fff" stroke="#111" stroke-width="4"/>`:''}
     <circle class="runner" cx="${at[0]}" cy="${at[1]}" r="13" stroke="#111" stroke-width="4" fill="#ffcf38"/>
   </svg>`;
-  const choices=stage?names.map((name,i)=>[marks[i],num(i+1)+' '+name]):[[0,'Start'],[order.indexOf(low),'Low point'],[order.indexOf(high),'High point']];
+  const choices=stage?names.map((name,i)=>[marks[i],num(i+1)+' '+name]):[[0,'Start'],...lapViews[c.code].map(([i,label])=>[stations[i],label])];
+  if(!stage){
+    for(const [i,label] of [[low,'Low point'],[high,'High point']]){
+      const at=order.indexOf(i);
+      if(at>0&&at<rows.length-1&&!choices.some(([index])=>index===at))choices.push([at,label]);
+    }
+    choices.sort((a,b)=>a[0]-b[0]);
+  }
   choices.push([rows.length-1,stage?'Finish':'End of lap']);
   return `<figure class="route-study" id="profile"${camera?' data-tour=""':''} data-samples="${JSON.stringify(rows)}" data-sectors="${esc(JSON.stringify(marks.map((index,i)=>[index,names[i]])))}">
     ${parkLine(locationFor(c.code)+' · '+(c.stage?c.name:c.trail))}
@@ -137,7 +176,7 @@ export function routeView(c){
           <input type="range" min="0" max="1000" value="0" aria-label="Distance along ${esc(c.trail)}">
         </div>
         <div class="route-ends"><span>0 mi</span><span>${miles(metres)} mi</span></div>
-        ${camera?'<div class="camera-wrap">'+camera+'</div>':`<p>Drag across the elevation profile to follow the route. The highest point is ${feet(y1-y0).toLocaleString('en-US')} ft above the lowest.</p>`}
+        ${camera?'<div class="camera-wrap">'+camera+'</div>'+readings:`<p>Drag across the elevation profile to follow the route. The highest point is ${feet(y1-y0).toLocaleString('en-US')} ft above the lowest.</p>`}
         <div class="sector-links" role="group" aria-label="Move along the route">${choices.map(([index,label])=>`<button type="button" data-sample="${index}">${esc(label)}</button>`).join('')}</div>
       </div>
     </div>

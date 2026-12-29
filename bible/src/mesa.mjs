@@ -1,3 +1,4 @@
+import {tripFilm} from './course-film.mjs';
 // The four stages use one NAD83 UTM frame. Each guide retains its own distance axis.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -246,11 +247,8 @@ function across(){
 }
 
 export function mesaTrip(t){
-  const meters=JSON.parse(read('bible/measurements/mesa-sound.json')).map(([m])=>Math.round(m));
-  const station=`<span class="coast-station" data-film-stations="${meters.join(',')}"><b>${meters[0]}</b> m from the start</span>`;
   return h('Four races in motion',
-    video('canyon-country','mesa/stages-vall-castle','Canyon Country · 12 seconds at 4K60','Stereo',station),
-    `<div class="cue-list coast-cues">${t.stops.map((s,i)=>`<button type="button" data-cue="${i*3}"><span>0:0${i*3}</span><span class="coast-subject"><small>${esc(s.compact)}</small>${esc(s.course.trail)}</span></button>`).join('')}</div>`,
+    tripFilm(t,'mesa/stages-vall-castle',t.name+' · 12 seconds at 4K60'),
     'Choose a stop to jump to its race. The counter follows Maple’s distance from that starting line.')+
     h('Between races',
       'Choose Next after each finish. The clock counts only the races. Each driver keeps a separate trip time in split screen. After a solo race, Explore here opens that park.',

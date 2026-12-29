@@ -1,10 +1,11 @@
+import {tripFilm} from './course-film.mjs';
 // The grove circuit and Bald Hills Road are neighbouring surveys with
 // distinct origins. All other California races share the Explore frame.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {read,trips,california,californiaDisplay,route} from './game.mjs';
-import {section as h,esc,gallery,link,video,media,parkLine} from './blocks.mjs';
+import {section as h,esc,gallery,link,media,parkLine} from './blocks.mjs';
 import {related} from './atlas.mjs';
 import {locationFor} from './locations.mjs';
 import {pairs} from './comparisons.mjs';
@@ -72,11 +73,8 @@ export const californiaMap=(t,native)=>localSheets(t,native,{
 });
 
 export function californiaTrip(t){
-  const meters=JSON.parse(read('bible/measurements/california-sound.json')).map(([m])=>Math.round(m));
-  const station=`<span class="coast-station" data-film-stations="${meters.join(',')}"><b>${meters[0]}</b> m from the start</span>`;
   return h('Four races in motion',
-    video('california-dreamin','california/stages-redw-01-middle-hud','California Dreamin’ · 12 seconds at 4K60','Stereo',station),
-    `<div class="cue-list coast-cues">${t.stops.map((s,i)=>`<button type="button" data-cue="${i*3}"><span>0:0${i*3}</span><span class="coast-subject"><small>${esc(s.compact)}</small>${esc(s.course.trail)}</span></button>`).join('')}</div>`,
+    tripFilm(t,'california/stages-redw-01-middle-hud',t.name+' · 12 seconds at 4K60'),
     `Follow Maple through the grove. Watch pulls back over the Mendocino bluffs and swings out over Bixby Creek. In the last shot, listen for the ${link('sound/environment#california-dreamin','change in wind and surf')} as the kart passes under Pacific Coast Highway.`)+
     h('Between races',
       'Choose Next at the finish to keep the field and rules for the next park. Travel between parks is untimed. In split screen the game keeps a separate four-race total for each driver. In solo play, choose Explore here to stay at the park.',

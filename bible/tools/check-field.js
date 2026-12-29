@@ -73,7 +73,7 @@ async page=>{
         await page.waitForURL(target);
       }
       await visit(stop+'#local-race-options');
-      const viewsInGame=page.locator('figure:has(img[src^="/images/arrivals/'+code+'-"])');
+      const viewsInGame=page.locator('figure.gallery:has(img[src^="/images/arrivals/'+code+'-"])');
       check(await viewsInGame.locator('.frame').count()===total,code+' arrival gallery');
       check(await page.locator('#starts-'+code.toLowerCase()+' li').count()===total,code+' start descriptions');
       for(let j=0;j<total;j++){

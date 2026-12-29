@@ -42,7 +42,7 @@ compress() {
       -colorspace bt709 -color_trc bt709 -color_primaries bt709 ".work/$output.mp4"
     mv ".work/$output.mp4" "movies/$output.mp4"
 }
-if [[ "${1:-}" == "--sierra-only" || "${1:-}" == "--passage-only" || "${1:-}" == "--mesa-only" || "${1:-}" == "--rim-only" || "${1:-}" == "--sunrise-only" || "${1:-}" == "--staircase-only" || "${1:-}" == "--california-only" || "${1:-}" == "--canyon-only" || "${1:-}" == "--grandview-only" ]]; then
+if [[ "${1:-}" == "--course-only" || "${1:-}" == "--sierra-only" || "${1:-}" == "--passage-only" || "${1:-}" == "--mesa-only" || "${1:-}" == "--rim-only" || "${1:-}" == "--sunrise-only" || "${1:-}" == "--staircase-only" || "${1:-}" == "--california-only" || "${1:-}" == "--canyon-only" || "${1:-}" == "--grandview-only" ]]; then
     # Allocate a single budget over the whole drive. The moving pines and
     # broken lava need more bits than the hold above the rim. Keep both
     # passes at 4K60 and compare every frame to the original HEVC capture.
@@ -54,7 +54,43 @@ if [[ "${1:-}" == "--sierra-only" || "${1:-}" == "--passage-only" || "${1:-}" ==
     gop=60
     tuning='aq-mode=2:aq-strength=0.9:qcomp=0.46:deblock=-1,-1'
     audio=(-an)
-    if [[ $1 == --sierra-only ]]; then
+    if [[ $1 == --course-only ]]; then
+        # Each cut contains 180 consecutive ticks from Watch with one
+        # stereo block per tick. The atlas reads the same station report.
+        folder="${2:?Supply the course film directory}"
+        course="${3:?Supply the film name}"
+        case "$course" in
+          ROMO|WHSA|YELL|ACAD|MORA|LAVO) name=$(echo "$course" | tr 'A-Z' 'a-z'); frames=360; rate=86M ;;
+          Mojave)
+            name=mojave-madness; rate=65M
+            # Detailed rocks and silhouettes at Hidden Valley need more
+            # bits than the open sand and pavement in the final two cuts.
+            tuning="aq-mode=2:aq-strength=0.56:qcomp=0.72:deblock=-1,-1:psy-rd=0.32:rc-lookahead=90:zones=0,179,b=1.24/180,359,b=1.07/360,539,b=1.045/540,719,b=0.89"
+            ;;
+          *) echo "Unknown course film" >&2; exit 1 ;;
+        esac
+        # Protect the moving foliage at Nisqually Vista and Great Head.
+        if [[ $course == MORA ]]; then
+            rate=99M
+            tuning="aq-mode=2:aq-strength=0.8:qcomp=0.67:deblock=-1,-1:zones=56,179,b=1.18/180,359,b=0.91"
+        fi
+        if [[ $course == ACAD ]]; then
+            rate=114M
+            tuning="aq-mode=2:aq-strength=0.64:qcomp=0.70:deblock=-1,-1:psy-rd=0.38:rc-lookahead=90"
+        fi
+        if [[ $course == ROMO || $course == YELL ]]; then
+            # A forest crossing and the bright grass around Mud Volcano
+            # both put fine texture across the entire width of the image.
+            rate=104M
+            [[ $course == YELL ]] && rate=115M
+            tuning="aq-mode=2:aq-strength=0.62:qcomp=0.70:deblock=-1,-1:psy-rd=0.40:rc-lookahead=90"
+        fi
+        stem="course-$name"
+        input="$folder/$course-mixed.mp4"
+        "${FFMPEG:-ffmpeg}" -v error -y -i "$folder/$course.mp4" -i "$folder/$course.wav" \
+          -map 0:v:0 -map 1:a:0 -c:v copy -tag:v hvc1 -c:a aac -b:a 320k -movflags +faststart "$input"
+        audio=(-map 0:v:0 -map 0:a:0 -c:a copy)
+    elif [[ $1 == --sierra-only ]]; then
         input="${2:-.work/studio/High-Sierra.mp4}"
         stem=sierra
         name=high-sierra
@@ -160,7 +196,7 @@ NODE
     }
     check_frames psnr_y 38 ".work/$stem.psnr"
     check_frames All .96 ".work/$stem.ssim"
-    if [[ $name == high-sierra || $name == pacific-passage || $name == canyon-country || $name == rim-sunrise || $name == grandview || $name == slickrock-sunrise || $name == grand-staircase || $name == california-dreamin ]]; then
+    if [[ $1 == --course-only || $name == high-sierra || $name == pacific-passage || $name == canyon-country || $name == rim-sunrise || $name == grandview || $name == slickrock-sunrise || $name == grand-staircase || $name == california-dreamin ]]; then
         # A video re-encode must preserve the original AAC samples.
         mix_hash() {
             "${FFMPEG:-ffmpeg}" -v error -i "$1" -map 0:a:0 -c:a copy -f hash -hash sha256 -

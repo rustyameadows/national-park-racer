@@ -137,7 +137,7 @@ async page=>{
               Number(mark.querySelector('b').textContent.replaceAll(',','')),
               Number(mark.dataset.filmStations.split(',')[Number(document.querySelector('[data-frame]').textContent)-1])];
           });
-          check(Number(reading[0])===3*Math.floor(i/180)&&reading[1]===reading[2],'park and station on frame '+number);
+          check(Number(reading[0])===3*Math.floor(i/180)&&reading[1]===Math.round(reading[2]),'park and station on frame '+number);
           report.inspectedFrames=(report.inspectedFrames||0)+1;
         };
         for(const [i,url] of urls.entries()){
@@ -279,7 +279,7 @@ async page=>{
             const mark=document.querySelector('.coast-station'),movie=mark.closest('section').querySelector('video');
             const readout=Number(mark.querySelector('b').textContent.replaceAll(',',''));
             const meters=Number(mark.dataset.filmStations.split(',')[Math.floor(movie.currentTime*60)]);
-            return document.querySelector('.coast-cues [aria-current="step"]')?.dataset.cue===String(3*i)&&readout===meters;
+            return document.querySelector('.coast-cues [aria-current="step"]')?.dataset.cue===String(3*i)&&readout===Math.round(meters);
           },i,{timeout:3000});
         }
         report.shots=4;
@@ -347,6 +347,7 @@ async page=>{
         report.grids=(report.grids||0)+1;
       }
       const race=page.locator('#profile'),camera=race.locator('.race-scenes');
+      const pairs=page.locator('#explore-views');
       const total=local?local.stops[place][0]:mesa?(place==='goos'?17:21):stairs?(place==='brca'?17:19):coast?{redw:17,mend:17,psur:21,leoc:23}[place]:place==='ross'?13:place==='sucr'?17:15;
       const district=place==='brca'?'amph':place==='redw'?'bald':place==='sucr'?'boni':place;
       const stations=await race.evaluate(e=>{
@@ -443,7 +444,6 @@ async page=>{
             report.reverse++;
           }
         }
-        const pairs=page.locator('#explore-views');
         const count=local?local.stops[place][1]:mesa?{goos:4,vall:4,moki:5,nabr:6}[place]:coast?(place==='psur'?6:5):az?{waca:3,sucr:4,wupa:3,grca:5}[place]:5;
         for(let j=0;j<count;j++){
           if(await pairs.locator('select').isVisible())await pairs.locator('select').selectOption({index:j});
