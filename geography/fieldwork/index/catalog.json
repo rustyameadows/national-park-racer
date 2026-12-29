@@ -503,7 +503,7 @@
       "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/SierraSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift", "apple/Renderer/Film.metal", "apple/Platform/VisitCamera.swift", "apple/Platform/Outings.swift", "apple/Parkbound/Conditions.swift", "apple/Parkbound/RaceSession.swift", "apple/Renderer/Sierra.h", "apple/World/RaceRoute.swift", "apple/Parkbound/Drive.swift", "apple/Parkbound/Lookout.swift", "apple/Core/Explore.cpp", "apple/Core/Explore.h"],
       "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/HighSierra4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
       "evidence": ["geography/fieldwork/high-sierra/study.json", "geography/fieldwork/high-sierra/data/*", "geography/fieldwork/high-sierra/profiles/*", "geography/fieldwork/high-sierra/maps/{area}*", "geography/fieldwork/high-sierra/maps/network.geojson", "geography/fieldwork/high-sierra/maps/layers.json", "geography/fieldwork/high-sierra/maps/*-relief.webp", "geography/fieldwork/high-sierra/imagery/register.json"],
-      "bible": ["bible/README.md", "bible/WORLD.md", "bible/src/sierra.mjs", "bible/content/world.mjs", "bible/src/local-trip.mjs", "bible/tools/local_layers.py", "bible/measurements/high-sierra-gpu.json", "bible/movies/high-sierra.mp4", "bible/src/route-maps.mjs", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/places.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/graphics.mjs", "bible/content/sound.mjs", "bible/measurements/sierra*.json", "bible/atlas/high-sierra*.webp", "bible/assets/menus/trip-08.webp", "bible/assets/menus/{area}-*.webp", "bible/assets/menus/{lower}-*.webp", "bible/assets/sierra/{lower}-*.webp", "bible/assets/sierra/stages-{lower}-*.webp", "bible/tools/RidgeFilm.swift", "bible/tools/RaceSound.swift", "bible/tools/Studio.swift", "bible/tools/guide_maps.py", "bible/tools/measure-render.mjs", "bible/tools/check-bend.js", "bible/tools/movies.sh", "bible/src/local-sheets.mjs", "bible/src/locations.mjs", "bible/src/profile.mjs", "bible/src/race-views.mjs", "bible/content/course-notes.mjs", "bible/content/art.mjs", "bible/content/together.mjs", "bible/measurements/high-sierra-*.json", "bible/assets/menus/high-sierra-stamps.webp", "bible/assets/sierra/split-{lower}-*.webp", "bible/assets/races/{lower}-motion.webp", "bible/tools/measure-ridge.mjs", "bible/tools/export.mjs", "bible/tools/check-field.js", "bible/tools/check-atlas.js", "bible/assets/sierra/angles-{lower}-*.webp"]
+      "guide": ["game-guide/README.md", "game-guide/WORLD.md", "game-guide/src/sierra.mjs", "game-guide/content/world.mjs", "game-guide/src/local-trip.mjs", "game-guide/tools/local_layers.py", "game-guide/measurements/high-sierra-gpu.json", "game-guide/movies/high-sierra.mp4", "game-guide/src/route-maps.mjs", "game-guide/src/guide-maps.mjs", "game-guide/src/comparisons.mjs", "game-guide/src/field.mjs", "game-guide/content/field-guide.mjs", "game-guide/content/places.mjs", "game-guide/content/explore.mjs", "game-guide/content/progression.mjs", "game-guide/content/graphics.mjs", "game-guide/content/sound.mjs", "game-guide/measurements/sierra*.json", "game-guide/atlas/high-sierra*.webp", "game-guide/assets/menus/trip-08.webp", "game-guide/assets/menus/{area}-*.webp", "game-guide/assets/menus/{lower}-*.webp", "game-guide/assets/sierra/{lower}-*.webp", "game-guide/assets/sierra/stages-{lower}-*.webp", "game-guide/tools/RidgeFilm.swift", "game-guide/tools/RaceSound.swift", "game-guide/tools/Studio.swift", "game-guide/tools/guide_maps.py", "game-guide/tools/measure-render.mjs", "game-guide/tools/check-bend.js", "game-guide/tools/movies.sh", "game-guide/src/local-sheets.mjs", "game-guide/src/locations.mjs", "game-guide/src/profile.mjs", "game-guide/src/race-views.mjs", "game-guide/content/course-notes.mjs", "game-guide/content/art.mjs", "game-guide/content/together.mjs", "game-guide/measurements/high-sierra-*.json", "game-guide/assets/menus/high-sierra-stamps.webp", "game-guide/assets/sierra/split-{lower}-*.webp", "game-guide/assets/races/{lower}-motion.webp", "game-guide/tools/measure-ridge.mjs", "game-guide/tools/export.mjs", "game-guide/tools/check-field.js", "game-guide/tools/check-atlas.js", "game-guide/assets/sierra/angles-{lower}-*.webp"]
     },
     "sequoia": {
       "evidence": ["geography/fieldwork/high-sierra/terrain/seq*", "geography/fieldwork/high-sierra/imagery/seq-*", "geography/fieldwork/high-sierra/plates/sq*", "geography/fieldwork/high-sierra/maps/seq-*.webp", "geography/fieldwork/high-sierra/maps/giant-forest.webp", "geography/fieldwork/high-sierra/terrain/trees/LA*.npz"]
@@ -518,7 +518,7 @@
       "read": ["docs/road-trips/research/yosemite-valley/brief.md", "docs/road-trips/research/trip/high-sierra/brief.md", "geography/fieldwork/high-sierra/README.md"],
       "evidence": ["geography/fieldwork/high-sierra/imagery/val-*", "geography/fieldwork/high-sierra/terrain/val*", "geography/fieldwork/high-sierra/plates/yv*", "geography/fieldwork/high-sierra/plates/yf*", "geography/fieldwork/high-sierra/maps/yosemite-valley.*", "geography/fieldwork/high-sierra/maps/val-*.webp", "geography/fieldwork/high-sierra/data/*", "geography/fieldwork/high-sierra/profiles/*"],
       "build": ["geography/fieldwork/high-sierra/*.py"],
-      "bible": ["bible/src/sierra.mjs", "bible/src/local-trip.mjs", "bible/src/local-sheets.mjs", "bible/atlas/high-sierra*.webp", "bible/measurements/sierra-*.json", "bible/measurements/high-sierra-gpu.json", "bible/movies/high-sierra.mp4", "bible/assets/sierra/yose-*.webp", "bible/assets/sierra/stages-yose-*.webp", "bible/assets/sierra/split-yose-*.webp", "bible/assets/menus/yose-visit.webp", "bible/assets/menus/trip-08.webp", "bible/content/world.mjs", "bible/content/places.mjs", "bible/tools/RidgeFilm.swift", "bible/tools/check-bend.js"]
+      "guide": ["game-guide/src/sierra.mjs", "game-guide/src/local-trip.mjs", "game-guide/src/local-sheets.mjs", "game-guide/atlas/high-sierra*.webp", "game-guide/measurements/sierra-*.json", "game-guide/measurements/high-sierra-gpu.json", "game-guide/movies/high-sierra.mp4", "game-guide/assets/sierra/yose-*.webp", "game-guide/assets/sierra/stages-yose-*.webp", "game-guide/assets/sierra/split-yose-*.webp", "game-guide/assets/menus/yose-visit.webp", "game-guide/assets/menus/trip-08.webp", "game-guide/content/world.mjs", "game-guide/content/places.mjs", "game-guide/tools/RidgeFilm.swift", "game-guide/tools/check-bend.js"]
     },
     "passage-hoh": {
       "read": ["docs/road-trips/research/olympic/brief.md", "docs/road-trips/research/trip/pacific-passage/brief.md", "geography/fieldwork/pacific-passage/README.md"],
@@ -531,7 +531,7 @@
       "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/PassageSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Staircase.h", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift", "apple/Renderer/Film.metal", "apple/Platform/VisitCamera.swift", "apple/Platform/Outings.swift", "apple/Parkbound/Conditions.swift", "apple/Parkbound/RaceSession.swift", "apple/Renderer/CanyonCountry.h", "apple/World/Passage.swift", "apple/Renderer/Passage.h"],
       "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/PacificPassage4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
       "evidence": ["geography/fieldwork/pacific-passage/study.json", "geography/fieldwork/pacific-passage/data/*", "geography/fieldwork/pacific-passage/profiles/*", "geography/fieldwork/pacific-passage/maps/{area}*", "geography/fieldwork/pacific-passage/maps/network.geojson", "geography/fieldwork/pacific-passage/maps/layers.json", "geography/fieldwork/pacific-passage/maps/*-relief.webp", "geography/fieldwork/pacific-passage/maps/sea-channel.webp", "geography/fieldwork/pacific-passage/maps/dia-basin.webp", "geography/fieldwork/pacific-passage/maps/pas-sound.webp", "geography/fieldwork/pacific-passage/maps/pra-reserve.webp", "geography/fieldwork/pacific-passage/maps/hoh-river.webp", "geography/fieldwork/pacific-passage/imagery/register.json"],
-      "bible": ["bible/README.md", "bible/WORLD.md", "bible/src/passage.mjs", "bible/src/local-trip.mjs", "bible/tools/local_layers.py", "bible/measurements/pacific-passage-gpu.json", "bible/movies/pacific-passage.mp4", "bible/src/route-maps.mjs", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/places.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/graphics.mjs", "bible/content/sound.mjs", "bible/measurements/passage*.json", "bible/atlas/pacific-passage*.webp", "bible/assets/menus/trip-05.webp", "bible/assets/menus/{area}-*.webp", "bible/assets/menus/{lower}-*.webp", "bible/assets/passage/{lower}-*.webp", "bible/assets/passage/stages-{lower}-*.webp", "bible/movies/pacific-passage.mp4", "bible/tools/RidgeFilm.swift", "bible/tools/RaceSound.swift", "bible/tools/Studio.swift", "bible/tools/guide_maps.py", "bible/tools/measure-render.mjs", "bible/tools/check-bend.js", "bible/tools/movies.sh", "bible/src/local-sheets.mjs", "bible/src/locations.mjs", "bible/src/profile.mjs", "bible/src/race-views.mjs", "bible/content/course-notes.mjs", "bible/content/art.mjs", "bible/content/together.mjs", "bible/measurements/pacific-passage-*.json", "bible/assets/menus/pacific-passage-stamps.webp", "bible/assets/passage/split-{lower}-*.webp", "bible/assets/races/{lower}-motion.webp", "bible/tools/measure-ridge.mjs", "bible/tools/export.mjs", "bible/tools/check-field.js", "bible/tools/check-atlas.js", "bible/assets/passage/angles-{lower}-*.webp"]
+      "guide": ["game-guide/README.md", "game-guide/WORLD.md", "game-guide/src/passage.mjs", "game-guide/src/local-trip.mjs", "game-guide/tools/local_layers.py", "game-guide/measurements/pacific-passage-gpu.json", "game-guide/movies/pacific-passage.mp4", "game-guide/src/route-maps.mjs", "game-guide/src/guide-maps.mjs", "game-guide/src/comparisons.mjs", "game-guide/src/field.mjs", "game-guide/content/field-guide.mjs", "game-guide/content/places.mjs", "game-guide/content/explore.mjs", "game-guide/content/progression.mjs", "game-guide/content/graphics.mjs", "game-guide/content/sound.mjs", "game-guide/measurements/passage*.json", "game-guide/atlas/pacific-passage*.webp", "game-guide/assets/menus/trip-05.webp", "game-guide/assets/menus/{area}-*.webp", "game-guide/assets/menus/{lower}-*.webp", "game-guide/assets/passage/{lower}-*.webp", "game-guide/assets/passage/stages-{lower}-*.webp", "game-guide/movies/pacific-passage.mp4", "game-guide/tools/RidgeFilm.swift", "game-guide/tools/RaceSound.swift", "game-guide/tools/Studio.swift", "game-guide/tools/guide_maps.py", "game-guide/tools/measure-render.mjs", "game-guide/tools/check-bend.js", "game-guide/tools/movies.sh", "game-guide/src/local-sheets.mjs", "game-guide/src/locations.mjs", "game-guide/src/profile.mjs", "game-guide/src/race-views.mjs", "game-guide/content/course-notes.mjs", "game-guide/content/art.mjs", "game-guide/content/together.mjs", "game-guide/measurements/pacific-passage-*.json", "game-guide/assets/menus/pacific-passage-stamps.webp", "game-guide/assets/passage/split-{lower}-*.webp", "game-guide/assets/races/{lower}-motion.webp", "game-guide/tools/measure-ridge.mjs", "game-guide/tools/export.mjs", "game-guide/tools/check-field.js", "game-guide/tools/check-atlas.js", "game-guide/assets/passage/angles-{lower}-*.webp"]
     },
     "diablo-lake": {
       "evidence": ["geography/fieldwork/pacific-passage/terrain/dia*", "geography/fieldwork/pacific-passage/imagery/dia-*", "geography/fieldwork/pacific-passage/plates/evd*", "geography/fieldwork/pacific-passage/plates/arch332*", "geography/fieldwork/pacific-passage/plates/loc*", "geography/fieldwork/pacific-passage/terrain/legacy/*"]
@@ -548,7 +548,7 @@
       "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/CountrySurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Staircase.h", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift", "apple/Renderer/Film.metal", "apple/Platform/VisitCamera.swift", "apple/Platform/Outings.swift", "apple/Parkbound/Conditions.swift", "apple/Parkbound/RaceSession.swift", "apple/Renderer/CanyonCountry.h"],
       "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/CanyonCountry4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
       "evidence": ["geography/fieldwork/canyon-country/study.json", "geography/fieldwork/canyon-country/data/*", "geography/fieldwork/canyon-country/profiles/*", "geography/fieldwork/canyon-country/maps/{area}*", "geography/fieldwork/canyon-country/maps/network.geojson", "geography/fieldwork/canyon-country/maps/layers.json", "geography/fieldwork/canyon-country/imagery/*.json", "geography/fieldwork/canyon-country/terrain/grids.json", "geography/fieldwork/canyon-country/maps/mes-*.webp", "geography/fieldwork/canyon-country/imagery/*.tif", "geography/fieldwork/canyon-country/imagery/mes-*.webp", "geography/fieldwork/canyon-country/terrain/mes-*", "geography/fieldwork/cedar-mesa/*.json"],
-      "bible": ["bible/README.md", "bible/WORLD.md", "bible/src/mesa.mjs", "bible/src/route-maps.mjs", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/places.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/graphics.mjs", "bible/content/sound.mjs", "bible/measurements/mesa*.json", "bible/atlas/canyon-country*.webp", "bible/assets/menus/trip-03.webp", "bible/assets/menus/{area}-*.webp", "bible/assets/menus/{lower}-*.webp", "bible/assets/mesa/{lower}-*.webp", "bible/assets/mesa/stages-{lower}-*.webp", "bible/movies/canyon-country.mp4", "bible/tools/RidgeFilm.swift", "bible/tools/RaceSound.swift", "bible/tools/Studio.swift", "bible/tools/guide_maps.py", "bible/tools/measure-render.mjs", "bible/tools/check-bend.js", "bible/movies/rim-sunrise.mp4", "bible/tools/movies.sh", "bible/src/local-sheets.mjs", "bible/src/locations.mjs", "bible/src/profile.mjs", "bible/src/race-views.mjs", "bible/content/course-notes.mjs", "bible/content/art.mjs", "bible/content/together.mjs", "bible/measurements/canyon-country-*.json", "bible/assets/menus/canyon-country-stamps.webp", "bible/assets/mesa/split-{lower}-*.webp", "bible/assets/races/{lower}-motion.webp", "bible/tools/measure-ridge.mjs", "bible/tools/export.mjs", "bible/tools/check-field.js", "bible/tools/check-atlas.js", "bible/measurements/country-lines.json", "bible/tools/mesa_sections.py", "bible/assets/mesa/angles-{lower}-*.webp"]
+      "guide": ["game-guide/README.md", "game-guide/WORLD.md", "game-guide/src/mesa.mjs", "game-guide/src/route-maps.mjs", "game-guide/src/guide-maps.mjs", "game-guide/src/comparisons.mjs", "game-guide/src/field.mjs", "game-guide/content/field-guide.mjs", "game-guide/content/places.mjs", "game-guide/content/explore.mjs", "game-guide/content/progression.mjs", "game-guide/content/graphics.mjs", "game-guide/content/sound.mjs", "game-guide/measurements/mesa*.json", "game-guide/atlas/canyon-country*.webp", "game-guide/assets/menus/trip-03.webp", "game-guide/assets/menus/{area}-*.webp", "game-guide/assets/menus/{lower}-*.webp", "game-guide/assets/mesa/{lower}-*.webp", "game-guide/assets/mesa/stages-{lower}-*.webp", "game-guide/movies/canyon-country.mp4", "game-guide/tools/RidgeFilm.swift", "game-guide/tools/RaceSound.swift", "game-guide/tools/Studio.swift", "game-guide/tools/guide_maps.py", "game-guide/tools/measure-render.mjs", "game-guide/tools/check-bend.js", "game-guide/movies/rim-sunrise.mp4", "game-guide/tools/movies.sh", "game-guide/src/local-sheets.mjs", "game-guide/src/locations.mjs", "game-guide/src/profile.mjs", "game-guide/src/race-views.mjs", "game-guide/content/course-notes.mjs", "game-guide/content/art.mjs", "game-guide/content/together.mjs", "game-guide/measurements/canyon-country-*.json", "game-guide/assets/menus/canyon-country-stamps.webp", "game-guide/assets/mesa/split-{lower}-*.webp", "game-guide/assets/races/{lower}-motion.webp", "game-guide/tools/measure-ridge.mjs", "game-guide/tools/export.mjs", "game-guide/tools/check-field.js", "game-guide/tools/check-atlas.js", "game-guide/measurements/country-lines.json", "game-guide/tools/mesa_sections.py", "game-guide/assets/mesa/angles-{lower}-*.webp"]
     },
     "goosenecks": {
       "evidence": ["geography/fieldwork/canyon-country/plates/go*.webp"]
@@ -568,22 +568,22 @@
       "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/StaircaseSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Staircase.h", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift", "apple/Renderer/Film.metal", "apple/Platform/VisitCamera.swift", "apple/Platform/Outings.swift", "apple/Parkbound/Conditions.swift", "apple/Parkbound/RaceSession.swift"],
       "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/GrandStaircase4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
       "evidence": ["geography/fieldwork/grand-staircase/study.json", "geography/fieldwork/grand-staircase/data/*", "geography/fieldwork/grand-staircase/profiles/*", "geography/fieldwork/grand-staircase/maps/{area}*", "geography/fieldwork/grand-staircase/maps/network.geojson", "geography/fieldwork/grand-staircase/maps/layers.json", "geography/fieldwork/grand-staircase/imagery/*.json", "geography/fieldwork/grand-staircase/terrain/grids.json", "geography/fieldwork/grand-staircase/maps/ctr-*.webp"],
-      "bible": ["bible/README.md", "bible/WORLD.md", "bible/src/staircase.mjs", "bible/src/route-maps.mjs", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/places.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/graphics.mjs", "bible/content/sound.mjs", "bible/measurements/staircase*.json", "bible/atlas/grand-staircase*.webp", "bible/assets/menus/trip-04.webp", "bible/assets/menus/{area}-*.webp", "bible/assets/menus/{lower}-*.webp", "bible/assets/staircase/{lower}-*.webp", "bible/assets/staircase/stages-{lower}-*.webp", "bible/movies/grand-staircase.mp4", "bible/tools/RidgeFilm.swift", "bible/tools/RaceSound.swift", "bible/tools/Studio.swift", "bible/tools/guide_maps.py", "bible/tools/measure-render.mjs", "bible/tools/check-bend.js", "bible/movies/slickrock-sunrise.mp4", "bible/tools/movies.sh", "bible/src/local-sheets.mjs", "bible/src/locations.mjs", "bible/src/profile.mjs", "bible/src/race-views.mjs", "bible/content/course-notes.mjs", "bible/content/art.mjs", "bible/content/together.mjs", "bible/measurements/grand-staircase-*.json", "bible/assets/menus/staircase-stamps.webp", "bible/assets/staircase/split-{lower}-*.webp", "bible/assets/races/{lower}-motion.webp", "bible/tools/measure-ridge.mjs", "bible/tools/export.mjs", "bible/tools/check-field.js", "bible/tools/check-atlas.js"]
+      "guide": ["game-guide/README.md", "game-guide/WORLD.md", "game-guide/src/staircase.mjs", "game-guide/src/route-maps.mjs", "game-guide/src/guide-maps.mjs", "game-guide/src/comparisons.mjs", "game-guide/src/field.mjs", "game-guide/content/field-guide.mjs", "game-guide/content/places.mjs", "game-guide/content/explore.mjs", "game-guide/content/progression.mjs", "game-guide/content/graphics.mjs", "game-guide/content/sound.mjs", "game-guide/measurements/staircase*.json", "game-guide/atlas/grand-staircase*.webp", "game-guide/assets/menus/trip-04.webp", "game-guide/assets/menus/{area}-*.webp", "game-guide/assets/menus/{lower}-*.webp", "game-guide/assets/staircase/{lower}-*.webp", "game-guide/assets/staircase/stages-{lower}-*.webp", "game-guide/movies/grand-staircase.mp4", "game-guide/tools/RidgeFilm.swift", "game-guide/tools/RaceSound.swift", "game-guide/tools/Studio.swift", "game-guide/tools/guide_maps.py", "game-guide/tools/measure-render.mjs", "game-guide/tools/check-bend.js", "game-guide/movies/slickrock-sunrise.mp4", "game-guide/tools/movies.sh", "game-guide/src/local-sheets.mjs", "game-guide/src/locations.mjs", "game-guide/src/profile.mjs", "game-guide/src/race-views.mjs", "game-guide/content/course-notes.mjs", "game-guide/content/art.mjs", "game-guide/content/together.mjs", "game-guide/measurements/grand-staircase-*.json", "game-guide/assets/menus/staircase-stamps.webp", "game-guide/assets/staircase/split-{lower}-*.webp", "game-guide/assets/races/{lower}-motion.webp", "game-guide/tools/measure-ridge.mjs", "game-guide/tools/export.mjs", "game-guide/tools/check-field.js", "game-guide/tools/check-atlas.js"]
     },
     "bryce-canyon": {
       "evidence": ["geography/fieldwork/grand-staircase/terrain/bry-*", "geography/fieldwork/grand-staircase/imagery/bry-*", "geography/fieldwork/grand-staircase/imagery/landsat-bry.tif", "geography/fieldwork/grand-staircase/terrain/returns/bry-*.npz", "geography/fieldwork/grand-staircase/plates/bry*.webp", "geography/fieldwork/grand-staircase/maps/bry-*.webp"],
-      "bible": ["bible/assets/staircase/amph-*.webp"]
+      "guide": ["game-guide/assets/staircase/amph-*.webp"]
     },
     "hogback": {
       "evidence": ["geography/fieldwork/grand-staircase/terrain/ctr-*", "geography/fieldwork/grand-staircase/imagery/ctr-*", "geography/fieldwork/grand-staircase/imagery/landsat-ctr.tif", "geography/fieldwork/grand-staircase/terrain/returns/hog-*.npz", "geography/fieldwork/grand-staircase/plates/hog*.webp"]
     },
     "long-canyon": {
       "evidence": ["geography/fieldwork/grand-staircase/terrain/ctr-*", "geography/fieldwork/grand-staircase/imagery/ctr-*", "geography/fieldwork/grand-staircase/imagery/landsat-ctr.tif", "geography/fieldwork/grand-staircase/terrain/returns/lng-*.npz", "geography/fieldwork/grand-staircase/plates/lng*.webp"],
-      "bible": ["bible/assets/staircase/dawn-*.webp"]
+      "guide": ["game-guide/assets/staircase/dawn-*.webp"]
     },
     "burr-trail-switchbacks": {
       "evidence": ["geography/fieldwork/grand-staircase/terrain/ctr-*", "geography/fieldwork/grand-staircase/imagery/ctr-*", "geography/fieldwork/grand-staircase/imagery/landsat-ctr.tif", "geography/fieldwork/grand-staircase/terrain/returns/bur-*.npz", "geography/fieldwork/grand-staircase/plates/bur*.webp"],
-      "bible": ["bible/assets/staircase/fold-burr-*.webp"]
+      "guide": ["game-guide/assets/staircase/fold-burr-*.webp"]
     },
     "coast": {
       "read": ["geography/fieldwork/california-dreamin/README.md", "docs/road-trips/research/trip/california-dreamin/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/california/README.md", "geography/fieldwork/california-dreamin/plates/README.md"],
@@ -591,21 +591,21 @@
       "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/CaliforniaSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/California.h", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift"],
       "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/California4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
       "evidence": ["geography/fieldwork/california-dreamin/study.json", "geography/fieldwork/california-dreamin/data/*", "geography/fieldwork/california-dreamin/profiles/*", "geography/fieldwork/california-dreamin/maps/{area}*", "geography/fieldwork/california-dreamin/maps/network.geojson", "geography/fieldwork/california-dreamin/maps/layers.json", "geography/fieldwork/california-dreamin/imagery/*.json", "geography/fieldwork/california-dreamin/terrain/grids.json"],
-      "bible": ["bible/README.md", "bible/WORLD.md", "bible/src/california.mjs", "bible/src/route-maps.mjs", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/places.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/graphics.mjs", "bible/content/sound.mjs", "bible/measurements/california*.json", "bible/atlas/california-dreamin*.webp", "bible/assets/menus/trip-02.webp", "bible/assets/menus/{area}-*.webp", "bible/assets/menus/{lower}-*.webp", "bible/assets/california/{lower}-*.webp", "bible/assets/california/stages-{lower}-*.webp", "bible/movies/california-dreamin.mp4", "bible/tools/RidgeFilm.swift", "bible/tools/RaceSound.swift", "bible/tools/Studio.swift", "bible/tools/guide_maps.py", "bible/tools/measure-render.mjs", "bible/tools/check-bend.js"]
+      "guide": ["game-guide/README.md", "game-guide/WORLD.md", "game-guide/src/california.mjs", "game-guide/src/route-maps.mjs", "game-guide/src/guide-maps.mjs", "game-guide/src/comparisons.mjs", "game-guide/src/field.mjs", "game-guide/content/field-guide.mjs", "game-guide/content/places.mjs", "game-guide/content/explore.mjs", "game-guide/content/progression.mjs", "game-guide/content/graphics.mjs", "game-guide/content/sound.mjs", "game-guide/measurements/california*.json", "game-guide/atlas/california-dreamin*.webp", "game-guide/assets/menus/trip-02.webp", "game-guide/assets/menus/{area}-*.webp", "game-guide/assets/menus/{lower}-*.webp", "game-guide/assets/california/{lower}-*.webp", "game-guide/assets/california/stages-{lower}-*.webp", "game-guide/movies/california-dreamin.mp4", "game-guide/tools/RidgeFilm.swift", "game-guide/tools/RaceSound.swift", "game-guide/tools/Studio.swift", "game-guide/tools/guide_maps.py", "game-guide/tools/measure-render.mjs", "game-guide/tools/check-bend.js"]
     },
     "redwood": {
-      "bible": ["bible/assets/california/bald-*.webp"],
+      "guide": ["game-guide/assets/california/bald-*.webp"],
       "evidence": ["geography/fieldwork/california-dreamin/terrain/red-*", "geography/fieldwork/california-dreamin/imagery/red-*", "geography/fieldwork/california-dreamin/imagery/landsat-red.tif", "geography/fieldwork/california-dreamin/maps/red-*.webp", "geography/fieldwork/california-dreamin/plates/red*.webp", "geography/fieldwork/california-dreamin/plates/extra2.webp", "geography/fieldwork/california-dreamin/terrain/grove-top.npz"]
     },
     "mendocino-headlands": {
-      "bible": ["bible/assets/california/split-mend-*.webp"],
+      "guide": ["game-guide/assets/california/split-mend-*.webp"],
       "evidence": ["geography/fieldwork/california-dreamin/terrain/men-*", "geography/fieldwork/california-dreamin/imagery/men-*", "geography/fieldwork/california-dreamin/imagery/landsat-men.tif", "geography/fieldwork/california-dreamin/maps/men-*.webp", "geography/fieldwork/california-dreamin/plates/men*.webp", "geography/fieldwork/california-dreamin/plates/extra14.webp", "geography/fieldwork/california-dreamin/terrain/village-top.npz"]
     },
     "point-sur": {
       "evidence": ["geography/fieldwork/california-dreamin/terrain/sur-*", "geography/fieldwork/california-dreamin/imagery/sur-*", "geography/fieldwork/california-dreamin/imagery/landsat-sur.tif", "geography/fieldwork/california-dreamin/maps/sur-*.webp", "geography/fieldwork/california-dreamin/plates/sur*.webp", "geography/fieldwork/california-dreamin/terrain/arches-top.npz", "geography/fieldwork/california-dreamin/terrain/river-top.npz", "geography/fieldwork/california-dreamin/terrain/light-top.npz"]
     },
     "leo-carrillo": {
-      "bible": ["bible/assets/california/split-leoc-*.webp"],
+      "guide": ["game-guide/assets/california/split-leoc-*.webp"],
       "evidence": ["geography/fieldwork/california-dreamin/terrain/leo-*", "geography/fieldwork/california-dreamin/imagery/leo-*", "geography/fieldwork/california-dreamin/imagery/landsat-leo.tif", "geography/fieldwork/california-dreamin/maps/leo-*.webp", "geography/fieldwork/california-dreamin/plates/leo*.webp", "geography/fieldwork/california-dreamin/terrain/sycamore-top.npz"]
     },
     "canyon": {
@@ -614,7 +614,7 @@
       "build": ["geography/fieldwork/grand-canyon-country/*.py", "geography/fieldwork/grand-canyon-country/requirements.txt", "web/gpu/parks/grand_canyon/*.py", "web/gpu/parks/grand_canyon/requirements.txt", "web/gpu/parks/grand_canyon/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py"],
       "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/ArizonaSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Arizona.h", "apple/Platform/GrandviewMusic.swift", "apple/Audio/grandview_*.m4a", "apple/Tools/grandview/score.py", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift"],
       "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/GrandCanyon4K.sh", "apple/Tests/GrandviewMusic*", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
-      "bible": ["bible/src/canyon.mjs", "bible/assets/canyon/*.webp", "bible/movies/grand-canyon-country.mp4", "bible/music/grandview.m4a", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/measurements/canyon-*.json", "bible/atlas/grand-canyon-country*.webp", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/sound.mjs"]
+      "guide": ["game-guide/src/canyon.mjs", "game-guide/assets/canyon/*.webp", "game-guide/movies/grand-canyon-country.mp4", "game-guide/music/grandview.m4a", "game-guide/src/guide-maps.mjs", "game-guide/src/comparisons.mjs", "game-guide/measurements/canyon-*.json", "game-guide/atlas/grand-canyon-country*.webp", "game-guide/src/field.mjs", "game-guide/content/field-guide.mjs", "game-guide/content/explore.mjs", "game-guide/content/progression.mjs", "game-guide/content/sound.mjs"]
     },
     "walnut-canyon": {
       "evidence": ["geography/fieldwork/grand-canyon-country/terrain/walnut-*", "geography/fieldwork/grand-canyon-country/imagery/flagstaff.tif", "geography/fieldwork/grand-canyon-country/maps/flagstaff.webp", "geography/fieldwork/grand-canyon-country/maps/flagstaff-relief.webp", "geography/fieldwork/grand-canyon-country/imagery/pine.webp", "geography/fieldwork/grand-canyon-country/imagery/island.webp", "geography/fieldwork/grand-canyon-country/imagery/walnut-2023.webp", "geography/fieldwork/grand-canyon-country/plates/waca0.webp", "geography/fieldwork/grand-canyon-country/plates/wacavc1.webp", "geography/fieldwork/grand-canyon-country/plates/waca5.webp", "geography/fieldwork/grand-canyon-country/plates/wacavc0.webp"]
@@ -630,7 +630,7 @@
       "build": ["apple/Tools/grandview/*"],
       "game": ["apple/Audio/grandview_*.m4a", "apple/Platform/GrandviewMusic.swift"],
       "review": ["apple/Tests/GrandviewMusic*"],
-      "bible": ["bible/music/grandview.m4a"]
+      "guide": ["game-guide/music/grandview.m4a"]
     },
     "bend": {
       "read": ["geography/fieldwork/big-bend/README.md", "docs/road-trips/research/trip/far-west-texas/brief.md", "docs/road-trips/research/area/big-bend/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/big_bend/README.md"],
@@ -638,7 +638,7 @@
       "build": ["geography/fieldwork/big-bend/*.py", "geography/fieldwork/big-bend/requirements.txt", "web/gpu/parks/big_bend/*.py", "web/gpu/parks/big_bend/requirements.txt", "web/gpu/parks/big_bend/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "apple/Tools/ridge_ambience.py"],
       "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/BigBendSurveys.bin", "apple/World/ParkContent.swift", "apple/Audio/ridge_*.m4a", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/BigBend.h"],
       "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/BigBend4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
-      "bible": ["bible/src/texas.mjs", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/measurements/bend-*.json", "bible/atlas/far-west-texas*.webp", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/sound.mjs"]
+      "guide": ["game-guide/src/texas.mjs", "game-guide/src/guide-maps.mjs", "game-guide/src/comparisons.mjs", "game-guide/measurements/bend-*.json", "game-guide/atlas/far-west-texas*.webp", "game-guide/src/field.mjs", "game-guide/content/field-guide.mjs", "game-guide/content/explore.mjs", "game-guide/content/progression.mjs", "game-guide/content/sound.mjs"]
     },
     "boquillas-canyon": {
       "evidence": ["geography/fieldwork/big-bend/imagery/boquillas.webp", "geography/fieldwork/big-bend/maps/edge-boquillas.webp", "geography/fieldwork/big-bend/imagery/boquilRim.webp", "geography/fieldwork/big-bend/imagery/village.webp", "geography/fieldwork/big-bend/imagery/rioCut.webp", "geography/fieldwork/big-bend/plates/boquillas.webp", "geography/fieldwork/big-bend/plates/exhibit.webp", "geography/fieldwork/big-bend/plates/canyon.webp", "geography/fieldwork/big-bend/plates/village.webp", "geography/fieldwork/big-bend/plates/dugout.webp"]
@@ -658,7 +658,7 @@
       "build": ["geography/fieldwork/island-time/*.py", "geography/fieldwork/island-time/requirements.txt", "web/gpu/parks/island_time/*.py", "web/gpu/parks/island_time/requirements.txt", "web/gpu/parks/island_time/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "apple/Tools/ridge_ambience.py", "apple/Tools/island_ambience.py"],
       "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/IslandTimeSurveys.bin", "apple/World/ParkContent.swift", "apple/Audio/ridge_*.m4a", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/IslandTime.h", "apple/Audio/island_*.m4a"],
       "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/IslandTime4K.sh", "apple/Parkbound/RaceVerification.swift"],
-      "bible": ["bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/sound.mjs", "bible/atlas/island-time.webp"]
+      "guide": ["game-guide/src/field.mjs", "game-guide/content/field-guide.mjs", "game-guide/content/explore.mjs", "game-guide/content/progression.mjs", "game-guide/content/sound.mjs", "game-guide/atlas/island-time.webp"]
     },
     "akaka-falls": {
       "evidence": ["geography/fieldwork/island-time/terrain/rain.tif", "geography/fieldwork/island-time/terrain/ascent.tif", "geography/fieldwork/island-time/imagery/Rainforest.tif", "geography/fieldwork/island-time/cover/North.tif", "geography/fieldwork/island-time/plates/drop.webp", "geography/fieldwork/island-time/plates/kahuna.webp", "geography/fieldwork/island-time/plates/rill.webp", "geography/fieldwork/island-time/plates/framing.webp", "geography/fieldwork/island-time/plates/vines.webp", "geography/fieldwork/island-time/canopy/Honomu.tif"]
@@ -680,7 +680,7 @@
       "build": ["geography/fieldwork/blue-ridge/*.py", "geography/fieldwork/blue-ridge/requirements.txt", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "web/gpu/parks/blue_ridge/cameras.json", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "apple/Tools/ridge_ambience.py"],
       "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/BlueRidgeSurveys.bin", "apple/Audio/ridge_*.m4a", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal"],
       "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift"],
-      "bible": ["bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/sound.mjs", "bible/atlas/blue-ridge-run.webp"]
+      "guide": ["game-guide/src/field.mjs", "game-guide/content/field-guide.mjs", "game-guide/content/explore.mjs", "game-guide/content/progression.mjs", "game-guide/content/sound.mjs", "game-guide/atlas/blue-ridge-run.webp"]
     },
     "skyline-drive": {
       "evidence": ["geography/fieldwork/blue-ridge/skyline/*", "geography/fieldwork/blue-ridge/profiles/tunnel.csv", "geography/fieldwork/blue-ridge/profiles/crest.csv", "geography/fieldwork/blue-ridge/terrain/ridge.*", "geography/fieldwork/blue-ridge/plates/tunnel.*", "geography/fieldwork/blue-ridge/plates/buck.*", "geography/fieldwork/blue-ridge/orthos/sky*.jpg", "geography/fieldwork/blue-ridge/orthos/tube-b.jpg", "geography/fieldwork/blue-ridge/orthos/buck.jpg", "geography/fieldwork/blue-ridge/orthos/pinna.jpg", "geography/fieldwork/blue-ridge/orthos/meadow.jpg", "geography/fieldwork/blue-ridge/orthos/thorofare-c.jpg"]
@@ -698,18 +698,18 @@
       "read": ["docs/park-terrain.md", "docs/assets.md", "geography/fieldwork/README.md", "web/gpu/parks/sources.md", "web/gpu/bundles/README.md", "web/gpu/support/README.md", "web/gpu/inspection.md", "docs/road-trips/README.md", "docs/road-trips/field-guide.md"],
       "build": ["web/gpu/build/release.py", "web/gpu/build/world.py", "web/gpu/build/scene_data.py", "web/gpu/build/blocks.py", "web/gpu/build/materials.py", "web/bundle.py", "apple/Tools/stage.py"],
       "game": ["docs/road-trips/catalog.json", "apple/Platform/RoadTrips.swift", "apple/World/ParkContent.swift", "web/gpu/asset-lock.json", "web/gpu/support/index.json", "web/gpu/assetio.py", "web/gpu/runtime/io.js", "web/gpu/runtime/unpack.js", "web/gpu/runtime/assets.js", "web/gpu/runtime/main.js", "web/gpu/runtime/offline.js", "web/gpu/build/contacts.gd"],
-      "review": ["apple/Tools/test.sh", "apple/Tests/RoadTripTests.swift", "bible/verify.mjs", "web/gpu/tests/codec.mjs"],
-      "bible": ["bible/WORLD.md", "bible/content/places.mjs", "bible/src/atlas.mjs"]
+      "review": ["apple/Tools/test.sh", "apple/Tests/RoadTripTests.swift", "game-guide/verify.mjs", "web/gpu/tests/codec.mjs"],
+      "guide": ["game-guide/WORLD.md", "game-guide/content/places.mjs", "game-guide/src/atlas.mjs"]
     },
     "race": {
       "build": ["apple/Tools/stage_races.py", "apple/Tools/stage_routes.py"],
       "game": ["apple/World/RaceRoute.swift", "apple/Parkbound/RaceSession.swift", "apple/Renderer/RaceLandscape.swift", "apple/Renderer/RaceDraws.swift", "web/gpu/runtime/tracks.js", "web/gpu/runtime/rolling.js"],
       "review": ["apple/Tests/RaceTests.swift", "apple/Tests/RaceLandscapeTests.swift", "apple/Tests/RacePresentationTests.swift", "apple/Tests/test-stability.py"],
-      "bible": [
-        "bible/measurements/races-4k.json",
-        "bible/content/course-notes.mjs",
-        "bible/src/profile.mjs",
-        "bible/assets/races/{lower}-motion.webp"
+      "guide": [
+        "game-guide/measurements/races-4k.json",
+        "game-guide/content/course-notes.mjs",
+        "game-guide/src/profile.mjs",
+        "game-guide/assets/races/{lower}-motion.webp"
       ]
     },
     "tour": {
@@ -734,8 +734,8 @@
         "atlas/facets.dat"
       ],
       "review": ["geography/tour/fit.py", "tests/race_matrix.py"],
-      "bible": [
-        "bible/references/{lower}.webp"
+      "guide": [
+        "game-guide/references/{lower}.webp"
       ]
     },
     "bryce": {
@@ -743,8 +743,8 @@
       "build": ["bryce/*.gd", "bryce/*.gdshader"],
       "game": ["bryce/*.dat", "lighting/BRCA.dat", "postcards/BRCA.jpg"],
       "review": ["tests/race_matrix.py"],
-      "bible": [
-        "bible/references/{lower}.webp"
+      "guide": [
+        "game-guide/references/{lower}.webp"
       ]
     },
     "hidden": {
@@ -753,7 +753,7 @@
       "build": ["geography/*.py", "geography/dem/*.py", "geography/far/*.py", "geography/ortho/*.py", "geography/line.csv", "geography/sand.csv", "geography/jump.csv", "geography/tour/relief.py"],
       "game": ["elevation.dat", "felt.dat", "forest.dat", "granite.dat", "horizon.dat", "jump.dat", "mesh.dat", "sand.dat", "timber.dat", "trace.dat", "terrain.gd", "verges.gd", "lighting/JOTR.dat", "lighting/valley.dat", "postcards/JOTR.jpg", "terrain.gdshader", "lighting/basin.gd", "lighting/basin.gdshaderinc", "route.gd", "landmarks.gd", "roadside.gd", "horizon.gd", "pines.gd", "flora.gd", "granite.gdshader", "lighting/valley.gdshaderinc"],
       "review": ["tests/race_matrix.py"],
-      "bible": ["bible/references/valley.jpg", "bible/assets/field/jump-*.webp", "bible/assets/field/sand-*.webp", "bible/src/trace.mjs", "bible/content/world.mjs", "bible/src/route-maps.mjs", "bible/assets/races/jotr-grid.webp", "bible/assets/racefilm/jotr.webp"]
+      "guide": ["game-guide/references/valley.jpg", "game-guide/assets/field/jump-*.webp", "game-guide/assets/field/sand-*.webp", "game-guide/src/trace.mjs", "game-guide/content/world.mjs", "game-guide/src/route-maps.mjs", "game-guide/assets/races/jotr-grid.webp", "game-guide/assets/racefilm/jotr.webp"]
     },
     "walk": {
       "read": [
@@ -804,9 +804,9 @@
         "apple/Renderer/Explore.h"
       ],
       "review": ["tests/explore.gd", "tests/free_roam.gd", "apple/Tests/ExploreTests.swift", "web/gpu/tests/grove.cjs", "web/gpu/tests/trail-data.mjs", "tests/lost_found.gd", "tests/explore_air.gd"],
-      "bible": [
-        "bible/assets/flight/{lower}-*.webp",
-        "bible/assets/places/{lower}-*.webp"
+      "guide": [
+        "game-guide/assets/flight/{lower}-*.webp",
+        "game-guide/assets/places/{lower}-*.webp"
       ]
     },
     "explore": {
@@ -839,7 +839,7 @@
         "web/gpu/runtime/country.wgsl"
       ],
       "review": ["web/gpu/tests/terrain.mjs", "web/gpu/tests/survey-pages.mjs", "web/gpu/tests/route.cjs", "web/gpu/tests/visit.cjs", "web/gpu/tests/depart.cjs", "web/gpu/tests/compass.cjs", "web/gpu/tests/crowns.mjs", "apple/Parkbound/VisitVerification.swift"],
-      "bible": ["bible/content/explore.mjs"]
+      "guide": ["game-guide/content/explore.mjs"]
     },
     "regional": {
       "read": ["geography/regions/README.md"],
@@ -857,7 +857,7 @@
       "evidence": ["geography/fieldwork/joshua-tree/sources.csv"],
       "build": ["web/gpu/parks/yucca.py", "web/gpu/parks/grama.py", "web/gpu/parks/stone_caps.py", "web/gpu/parks/stone_relief.py", "web/gpu/parks/monoliths.py", "web/gpu/parks/spring.py", "web/gpu/parks/road_shop.py", "geography/explore/desert.py", "web/gpu/parks/faces.py", "web/gpu/build/crowns.py"],
       "game": ["web/gpu/runtime/boulevard.js", "web/gpu/runtime/stone-contacts.js", "web/gpu/runtime/skyline.js", "apple/Renderer/JoshuaRoads.h", "web/gpu/runtime/boulders.wgsl"],
-      "bible": ["bible/assets/places/jotr-*.webp", "bible/assets/flight/jotr-*.webp", "bible/measurements/sources.json", "bible/assets/cover/jotr-*.webp", "bible/assets/weather/jotr-motion.webp"],
+      "guide": ["game-guide/assets/places/jotr-*.webp", "game-guide/assets/flight/jotr-*.webp", "game-guide/measurements/sources.json", "game-guide/assets/cover/jotr-*.webp", "game-guide/assets/weather/jotr-motion.webp"],
       "review": ["web/gpu/tests/long-drive.cjs", "web/gpu/tests/boulevard.cjs", "web/gpu/tests/starts.cjs", "apple/Tests/test-atlas.sh", "apple/Tests/test-region-contacts.sh", "apple/Tests/test-region-worker.sh", "web/gpu/tests/arrival.cjs", "apple/Tests/ContactReference.mjs"]
     },
     "olympic": {
@@ -888,7 +888,7 @@
       "build": ["web/gpu/parks/cedar/*.py", "web/gpu/parks/cedar/*.cpp", "apple/Tools/stage_mesa.mjs"],
       "game": ["web/gpu/runtime/mesa.js", "web/gpu/runtime/mesa-plants.js", "web/gpu/runtime/cedar.wgsl", "apple/Renderer/CedarMesa.h"],
       "review": ["web/gpu/tests/cedar.mjs", "apple/Tests/Utah.sh", "apple/Tests/Utah4K.sh", "apple/Tests/UtahTests.swift"],
-      "bible": ["bible/assets/field/moki.webp", "bible/references/moki.jpg", "bible/content/world.mjs", "bible/assets/utah/*.webp", "bible/assets/flight/vogs-air.webp"]
+      "guide": ["game-guide/assets/field/moki.webp", "game-guide/references/moki.jpg", "game-guide/content/world.mjs", "game-guide/assets/utah/*.webp", "game-guide/assets/flight/vogs-air.webp"]
     },
     "mojave": {
       "read": [
@@ -906,9 +906,9 @@
       "build": ["geography/fieldwork/mojave/*.py", "web/gpu/parks/mojave/*.py", "web/gpu/parks/mojave/cards.cjs", "web/gpu/parks/mojave/lenses.json", "apple/Tools/roadmap/surveys.py"],
       "game": ["web/gpu/runtime/mojave-forms.js", "web/gpu/runtime/mojave.wgsl", "apple/Renderer/Mojave.h", "apple/Platform/RoadSurvey.swift", "apple/Platform/RoadTerrain.swift", "apple/Platform/RoadSurveyView.swift", "apple/Assets/MojaveSurveys.bin", "apple/Renderer/RoadRelief.metal"],
       "review": ["web/gpu/tests/mojave.mjs", "web/gpu/tests/stages.gd", "apple/Tests/Mojave4K.sh", "apple/Tests/MojaveTests.swift", "apple/Tests/OpenStageTests.swift"],
-      "bible": [
-        "bible/assets/field/{lower}.webp",
-        "bible/references/{lower}.webp"
+      "guide": [
+        "game-guide/assets/field/{lower}.webp",
+        "game-guide/references/{lower}.webp"
       ]
     },
     "skull": {
@@ -917,7 +917,7 @@
       "build": ["web/gpu/parks/skull/bake.py", "web/gpu/parks/skull/src/*", "web/gpu/parks/skull/paint/*", "web/gpu/parks/skull/art/*", "web/gpu/parks/formation.py", "web/gpu/build/skull-data.py"],
       "game": ["web/gpu/runtime/formation.js", "web/gpu/runtime/stone-contacts.js", "apple/World/SkullRockGround.swift", "apple/World/SkullRockMap.swift", "apple/Geometry/SkullRockMesh.swift"],
       "review": ["web/gpu/tests/skull-data.mjs", "web/gpu/tests/seam.cjs", "web/gpu/tests/jumbo.mjs", "web/gpu/inspection.md"],
-      "bible": ["bible/content/world.mjs", "bible/assets/field/face.webp", "bible/assets/field/fork.webp", "bible/references/face.webp", "bible/references/fork.webp", "bible/measurements/stone.bin", "bible/tools/carving.cpp", "bible/assets/freestyle/02-skull-rock-gap.webp", "bible/assets/places/skul-drive.webp", "bible/assets/flight/skul-air.webp"]
+      "guide": ["game-guide/content/world.mjs", "game-guide/assets/field/face.webp", "game-guide/assets/field/fork.webp", "game-guide/references/face.webp", "game-guide/references/fork.webp", "game-guide/measurements/stone.bin", "game-guide/tools/carving.cpp", "game-guide/assets/freestyle/02-skull-rock-gap.webp", "game-guide/assets/places/skul-drive.webp", "game-guide/assets/flight/skul-air.webp"]
     },
     "camps": {
       "read": ["geography/fieldwork/joshua-tree/camps/README.md", "web/gpu/parks/campgrounds.md"],
@@ -936,8 +936,8 @@
       "evidence": ["apple/Tools/roadmap/states-10m.json", "apple/Tools/roadmap/tiles.sha256"],
       "build": ["apple/Tools/roadmap/generate.py", "apple/Tools/roadmap/relief.py"],
       "game": ["apple/Assets/RoadRelief.bin", "apple/Platform/RoadBoundaries.swift", "apple/Platform/RoadMapArt.swift"],
-      "review": ["apple/Tests/RoadTripTests.sh", "bible/tools/check-atlas.js"],
-      "bible": ["bible/measurements/atlas.json", "bible/atlas/*.webp", "bible/tools/atlas.mjs", "bible/src/route-maps.mjs", "bible/tools/terrain.mjs", "bible/tools/studio.sh"]
+      "review": ["apple/Tests/RoadTripTests.sh", "game-guide/tools/check-atlas.js"],
+      "guide": ["game-guide/measurements/atlas.json", "game-guide/atlas/*.webp", "game-guide/tools/atlas.mjs", "game-guide/src/route-maps.mjs", "game-guide/tools/terrain.mjs", "game-guide/tools/studio.sh"]
     }
   },
   "topics": {
@@ -1096,7 +1096,7 @@
       "groups": ["camps", "skull"],
       "camp": "jumbo",
       "read": ["geography/fieldwork/joshua-tree/camps/jumbo.md"],
-      "bible": ["bible/assets/places/jumb-drive.webp", "bible/assets/flight/jumb-*.webp"],
+      "guide": ["game-guide/assets/places/jumb-drive.webp", "game-guide/assets/flight/jumb-*.webp"],
       "evidence": ["geography/fieldwork/joshua-tree/camps/sources/jumbo-*", "geography/fieldwork/joshua-tree/camps/first-pass/jumbo*", "geography/fieldwork/joshua-tree/camps/survey/jumbo-*"],
       "game": ["web/gpu/runtime/formation.js"]
     },
@@ -1108,7 +1108,7 @@
       "build": ["geography/explore/radio.py"],
       "game": ["explore/JOTR_finds.dat", "explore/lost_found.gd", "explore/journal.gd", "apple/Platform/Fieldbook.swift", "apple/Platform/FieldbookMap.swift", "apple/Platform/FieldbookPhoto.swift"],
       "review": ["tests/lost_found.gd", "apple/Tests/FieldbookTests.swift"],
-      "bible": ["bible/assets/places/jotr-find.webp", "bible/assets/places/jotr-journal.webp", "bible/assets/places/jotr-return.webp"]
+      "guide": ["game-guide/assets/places/jotr-find.webp", "game-guide/assets/places/jotr-journal.webp", "game-guide/assets/places/jotr-return.webp"]
     }
   },
   "regional_sources": {

@@ -28,7 +28,7 @@ def read(file):
 
 
 def study_codes(source, catalog, parks):
-    """Read the launch keys in RoadStudy.allCases order, as the game and bible do."""
+    """Read the launch keys in RoadStudy.allCases order, as the game and Game Guide do."""
     body = re.search(r'enum\s+RoadStudy\b[^{]*\{(.*?)\bvar\s+index\s*:', source, re.S)
     board.check(body, "Check the RoadStudy case list in RoadSurvey.swift")
     table = re.search(r'\bvar\s+code\s*:\s*String\s*\{\s*\[([^]]+)\]\s*\[\s*index\s*\]', source[body.end():])

@@ -24,9 +24,9 @@ apple/Tests/GrandviewMusic.sh "$work/stems" "$work/preview.wav"
 apple/Tests/GrandviewMusic.sh "$PWD/apple/Audio"
 ```
 
-[The test](../../Tests/GrandviewMusicTests.swift) decodes the same AAC files with AVFAudio, then tests the mix at three frame rates, three speeds, both seat orders, reversal and a fresh race. Supplying the optional second argument renders a 27-second listening example at 30 m/s using the game's gain curves. It omits motor, weather and effects. Listen to the first entrance, the decay after the drums stop and the transition into open wind in the game. Keep the release stems in `apple/Audio`. After a reviewed change, render the [bible example](../../../bible/music/grandview.m4a) from the installed files.
+[The test](../../Tests/GrandviewMusicTests.swift) decodes the same AAC files with AVFAudio, then tests the mix at three frame rates, three speeds, both seat orders, reversal and a fresh race. Supplying the optional second argument renders a 27-second listening example at 30 m/s using the game's gain curves. It omits motor, weather and effects. Listen to the first entrance, the decay after the drums stop and the transition into open wind in the game. Keep the release stems in `apple/Audio`. After a reviewed change, render the [Game Guide example](../../../game-guide/music/grandview.m4a) from the installed files.
 
 ```sh
 apple/Tests/GrandviewMusic.sh "$PWD/apple/Audio" "$work/installed.wav"
-"${FFMPEG:-ffmpeg}" -v error -y -i "$work/installed.wav" -codec:a aac -b:a 224k -movflags +faststart bible/music/grandview.m4a
+"${FFMPEG:-ffmpeg}" -v error -y -i "$work/installed.wav" -codec:a aac -b:a 224k -movflags +faststart game-guide/music/grandview.m4a
 ```

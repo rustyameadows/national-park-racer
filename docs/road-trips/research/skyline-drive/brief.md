@@ -6,7 +6,7 @@ Opening → **Skyline Drive, Shenandoah** → Peaks of Otter. Each stop starts i
 
 **Build the climb around the tunnel’s change of light. Protect the approaches from gates or boost pads.**
 
-[Read the local study](../../../../geography/fieldwork/blue-ridge/skyline/README.md) · [Compare the two lines](../../../../geography/fieldwork/blue-ridge/maps/skyline-drive.geojson) · [Open in the local bible](http://127.0.0.1:4178/world/stops/skyline-drive/)
+[Read the local study](../../../../geography/fieldwork/blue-ridge/skyline/README.md) · [Compare the two lines](../../../../geography/fieldwork/blue-ridge/maps/skyline-drive.geojson) · [Open in the local Game Guide](http://127.0.0.1:4178/world/stops/skyline-drive/)
 
 ## Local race
 

@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-27T19:51:45+00:00",
-  "note": "be21755e · BOQU 5,500 m, 7 sectors, east ridge and final turn toward the trailhead. docs/road-trips/research/boquillas-canyon/brief.md and bible/measurements/bend-lines.json at 4ab244d5. Compare the fitted profile, in-game track and alternatives in /world/courses/boqu/. Use the park verify.py transfer check and apple/Tests/BigBend4K.sh."
+  "note": "be21755e · BOQU 5,500 m, 7 sectors, east ridge and final turn toward the trailhead. docs/road-trips/research/boquillas-canyon/brief.md and game-guide/measurements/bend-lines.json (measurements from 4ab244d5). Compare the fitted profile, in-game track and alternatives in /world/courses/boqu/. Use the park verify.py transfer check and apple/Tests/BigBend4K.sh."
 }

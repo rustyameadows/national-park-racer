@@ -63,7 +63,7 @@ do
 done
 python3 -B "$study/timber_plate.py" "$cache/forest.png"
 cwebp -quiet -q 90 -sharp_yuv "$cache/forest.png" -o "$study/maps/giant-forest.webp"
-python3 -B bible/tools/local_layers.py high-sierra
+python3 -B game-guide/tools/local_layers.py high-sierra
 python3 -B "$study/verify.py" --replay
 ```
 

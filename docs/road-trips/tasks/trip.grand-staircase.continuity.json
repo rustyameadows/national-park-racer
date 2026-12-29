@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T19:54:00+00:00",
-  "note": "b994ab1f and 0eccb98d · Check 04 from Bryce through Capitol Reef in apple/Tests/RoadTripTests.sh and the menu and window tests. Verify separate totals in split screen, no time between events and a separate Explore drive across the eastern stops. See docs/road-trips/research/trip/grand-staircase/brief.md and bible/WORLD.md."
+  "note": "b994ab1f and 0eccb98d · Check 04 from Bryce through Capitol Reef in apple/Tests/RoadTripTests.sh and the menu and window tests. Verify separate totals in split screen, no time between events and a separate Explore drive across the eastern stops. See docs/road-trips/research/trip/grand-staircase/brief.md and game-guide/WORLD.md."
 }

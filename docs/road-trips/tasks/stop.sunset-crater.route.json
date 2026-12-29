@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T03:12:45+00:00",
-  "note": "8c307f77 · The original 1.090 km SUCR circuit and the separate BONI road and walk. Compare geography/fieldwork/grand-canyon-country/maps/sunset-crater.geojson and bible/measurements/canyon-lines.json with web/gpu/parks/grand_canyon/verify.py. The local brief records the alternates and access limits."
+  "note": "8c307f77 · The original 1.090 km SUCR circuit and the separate BONI road and walk. Compare geography/fieldwork/grand-canyon-country/maps/sunset-crater.geojson and game-guide/measurements/canyon-lines.json with web/gpu/parks/grand_canyon/verify.py. The local brief records the alternates and access limits."
 }

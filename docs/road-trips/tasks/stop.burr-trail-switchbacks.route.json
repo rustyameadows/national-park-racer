@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T19:53:59+00:00",
-  "note": "b994ab1f · 6.230 km descent through the Waterpocket Fold. Compare the reverse climb and valley alternative. Check the 87.37 km untimed road from both ends. See docs/road-trips/research/burr-trail-switchbacks/brief.md and bible/measurements/staircase-lines.json. Run python3 -B web/gpu/parks/staircase/verify.py and apple/Tests/BlueRidge.sh with the app Resources directory."
+  "note": "b994ab1f · 6.230 km descent through the Waterpocket Fold. Compare the reverse climb and valley alternative. Check the 87.37 km untimed road from both ends. See docs/road-trips/research/burr-trail-switchbacks/brief.md and game-guide/measurements/staircase-lines.json. Run python3 -B web/gpu/parks/staircase/verify.py and apple/Tests/BlueRidge.sh with the app Resources directory."
 }

@@ -6,7 +6,7 @@ Linn Cove Viaduct → **Great Smoky Mountains** → Finish. Each stop starts ind
 
 **Keep the existing three-lap circuit. Going from open mountain road to close forest makes the finish different on the first turn.**
 
-[Read the local study](../../../../geography/fieldwork/blue-ridge/smokies/README.md) · [Compare the two lines](../../../../geography/fieldwork/blue-ridge/maps/great-smoky-mountains.geojson) · [Open in the local bible](http://127.0.0.1:4178/world/courses/grsm/)
+[Read the local study](../../../../geography/fieldwork/blue-ridge/smokies/README.md) · [Compare the two lines](../../../../geography/fieldwork/blue-ridge/maps/great-smoky-mountains.geojson) · [Open in the local Game Guide](http://127.0.0.1:4178/world/courses/grsm/)
 
 ## Local race
 

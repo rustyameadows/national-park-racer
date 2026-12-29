@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T19:53:58+00:00",
-  "note": "b994ab1f · 9.990 km ascent on Scenic Byway 12. Check the Escalante River deck against the held-out returns and take the north and south approaches through the crest. See docs/road-trips/research/hogback/brief.md and bible/measurements/staircase-lines.json. Run python3 -B web/gpu/parks/staircase/verify.py and apple/Tests/BlueRidge.sh with the app Resources directory."
+  "note": "b994ab1f · 9.990 km ascent on Scenic Byway 12. Check the Escalante River deck against the held-out returns and take the north and south approaches through the crest. See docs/road-trips/research/hogback/brief.md and game-guide/measurements/staircase-lines.json. Run python3 -B web/gpu/parks/staircase/verify.py and apple/Tests/BlueRidge.sh with the app Resources directory."
 }

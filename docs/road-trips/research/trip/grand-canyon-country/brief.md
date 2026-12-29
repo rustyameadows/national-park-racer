@@ -29,6 +29,6 @@ Keep tyres readable on the forest entrance. Use the short return of the existing
 
 ## Compare the finish
 
-[Watch the last 713 m](http://127.0.0.1:4178/sound/music/#grandview-in-motion) through the turn, the flags and the lift at Grandview. The [distance track](../../../../../bible/measurements/grandview-approach.json) records metres remaining for each 60 Hz frame. The video isolates the game score so you can hear where the arrangement changes.
+[Watch the last 713 m](http://127.0.0.1:4178/sound/music/#grandview-in-motion) through the turn, the flags and the lift at Grandview. The [distance track](../../../../../game-guide/measurements/grandview-approach.json) records metres remaining for each 60 Hz frame. The video isolates the game score so you can hear where the arrangement changes.
 
 Review the same camera at the [520 m sweep](../../../../../geography/fieldwork/grand-canyon-country/profiles/reveal.json) around Grandview, then at Moran and Lipan using each spur's own stations. Use the [real photo](../../../../../geography/fieldwork/grand-canyon-country/plates/np42.webp) for the near ledges and the receding cliffs. Count the intervening shelves, check that trunks still screen the road on approach and check the far wall at native resolution. A wide view that comes only after the results overlay arrives misses the race finish.

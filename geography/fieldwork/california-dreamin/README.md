@@ -47,7 +47,7 @@ Each camera target is an annotation. Sightline sweeps sample bare earth and, whe
 
 ## From study to game
 
-Match REDW to the original [Grove chart](../../tour/charts/REDW-line.csv) and BALD to the separate Bald Hills visit. MEND, PSUR and LEOC use the same code for race and visit. [Measured route profiles](../../../bible/measurements/california-lines.json) come from the packed data.
+Match REDW to the original [Grove chart](../../tour/charts/REDW-line.csv) and BALD to the separate Bald Hills visit. MEND, PSUR and LEOC use the same code for race and visit. [Measured route profiles](../../../game-guide/measurements/california-lines.json) come from the packed data.
 
 At Little Sur the [water outline](data/lagoon.json) follows the [aerial](imagery/sur-river.webp) across the spit. The 23,988 m² area covers water visible on that flight plus an interpreted link below the trees. [Water placement](../../../web/gpu/parks/california/lagoon.py) uses the low flat at 2.3125 m on the terrain grid and grades the outlet toward the game tide. The tidal state and bank widths can change.
 

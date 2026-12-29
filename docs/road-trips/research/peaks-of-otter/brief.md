@@ -6,7 +6,7 @@ Skyline Drive, Shenandoah → **Peaks of Otter** → Linn Cove Viaduct. Each sto
 
 **Test the lake lap before another ridge road. The driver can improve a single hard turn on repeated visits.**
 
-[Read the local study](../../../../geography/fieldwork/blue-ridge/parkway/peaks-of-otter.md) · [Compare the two lines](../../../../geography/fieldwork/blue-ridge/maps/peaks-of-otter.geojson) · [Open in the local bible](http://127.0.0.1:4178/world/stops/peaks-of-otter/)
+[Read the local study](../../../../geography/fieldwork/blue-ridge/parkway/peaks-of-otter.md) · [Compare the two lines](../../../../geography/fieldwork/blue-ridge/maps/peaks-of-otter.geojson) · [Open in the local Game Guide](http://127.0.0.1:4178/world/stops/peaks-of-otter/)
 
 ## Local race
 

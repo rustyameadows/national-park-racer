@@ -183,7 +183,7 @@ File work under `ID/revision/source`, `reference`, `proof` and `game`. Use `C01_
 ## Source guide
 
 - The [pilot image](maple-miniature.png) is preserved with this original study. Local review renders are omitted.
-- [Playable build](https://github.com/rustyameadows/national-park-racer/tree/ec0278ea4d2696558d72f796ef40f78c9ccc53e1) · [Original design brief](https://github.com/rustyameadows/national-park-racer/blob/ec0278ea4d2696558d72f796ef40f78c9ccc53e1/docs/research/PARKBOUND-Game-Concept-and-Play-Bible.md) · [Capture settings](https://github.com/rustyameadows/national-park-racer/blob/ec0278ea4d2696558d72f796ef40f78c9ccc53e1/lighting/README.md)
+- [Playable build](https://github.com/rustyameadows/national-park-racer/tree/ec0278ea4d2696558d72f796ef40f78c9ccc53e1) · [Original design brief](../../docs/research/PARKBOUND-Game-Concept-and-Play-Guide.md) · [Capture settings](https://github.com/rustyameadows/national-park-racer/blob/ec0278ea4d2696558d72f796ef40f78c9ccc53e1/lighting/README.md)
 - [Hidden Valley terrain](https://github.com/rustyameadows/national-park-racer/blob/ec0278ea4d2696558d72f796ef40f78c9ccc53e1/geography/README.md) · [Regional race routes](https://github.com/rustyameadows/national-park-racer/blob/ec0278ea4d2696558d72f796ef40f78c9ccc53e1/geography/tour/README.md) · [Explore sources and interpretation](https://github.com/rustyameadows/national-park-racer/blob/ec0278ea4d2696558d72f796ef40f78c9ccc53e1/geography/explore/README.md)
 
 In the cast notes, roles and suggested acting draw on the design brief. Proposed tests are art direction. Weather labels and Explore prompts come from the playable build. A menu image, a game view and a generated study cannot establish that a specific feature exists at a real location.

@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T10:48:07+00:00",
-  "note": "f886c8f5 and 69703947 · 8.242 km stage from Mulholland to North Beach. Drive above and below the same highway deck, then compare two alternatives and the campground roads. See docs/road-trips/research/leo-carrillo/brief.md, bible/measurements/california-lines.json and web/gpu/parks/california/verify.py. Use apple/Tests/BlueRidge.sh for the local drives and returns."
+  "note": "f886c8f5 and 69703947 · 8.242 km stage from Mulholland to North Beach. Drive above and below the same highway deck, then compare two alternatives and the campground roads. See docs/road-trips/research/leo-carrillo/brief.md, game-guide/measurements/california-lines.json and web/gpu/parks/california/verify.py. Use apple/Tests/BlueRidge.sh for the local drives and returns."
 }

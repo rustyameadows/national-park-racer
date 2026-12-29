@@ -16,7 +16,7 @@ from scipy.spatial import cKDTree
 GPU = Path(__file__).resolve().parents[2]
 ROOT = GPU.parents[1]
 STUDY = ROOT / 'geography/fieldwork/big-bend'
-BOOK = ROOT / 'bible/measurements/bend-lines.json'
+BOOK = ROOT / 'game-guide/measurements/bend-lines.json'
 sys.path[:0] = [str(GPU), str(STUDY)]
 from alignment import fitted
 from assetio import read_block
@@ -149,7 +149,7 @@ def verify_trips(folder,district,tree,cameras):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundles',type=Path,default=GPU/'bundles')
-    parser.add_argument('--write',action='store_true',help='Update the measured elevation overlays for the bible')
+    parser.add_argument('--write',action='store_true',help='Update the measured elevation overlays for the Game Guide')
     args=parser.parse_args()
     options=(STUDY/'profiles/options.json').read_bytes()
     plans=json.loads(options)
@@ -174,8 +174,8 @@ def main():
     report=dict(options_sha256=sha(options),courses=courses)
     if args.write:
         BOOK.write_text(json.dumps(report,separators=(',',':'),allow_nan=False)+'\n')
-    ensure(read(BOOK)==report,'Check the elevation changes before updating the bible with --write')
-    print('PASS • Four race traces, 60 arrivals, 16 drives, opposing canyon routes and bible profiles.')
+    ensure(read(BOOK)==report,'Check the elevation changes before updating the Game Guide with --write')
+    print('PASS • Four race traces, 60 arrivals, 16 drives, opposing canyon routes and Game Guide profiles.')
 
 if __name__=='__main__':
     main()

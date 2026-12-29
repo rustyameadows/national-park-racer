@@ -17,7 +17,7 @@ Start with close vegetation and intermittent water. Drop to the nearly flat wate
 
 ## Art and sound at the four stops
 
-Use [the original plates and their credits](../../../../../geography/fieldwork/island-time/data/photos.json) alongside the [same views in the game](http://127.0.0.1:4178/world/trips/island-time/). The [camera list](../../../../../bible/measurements/island-views.json) and [start views](../../../../../web/gpu/parks/island_time/cameras.json) pin the framing in local metres. The delivered palette follows the source seasons at each stop. The itinerary can be played at any hour or in rain.
+Use [the original plates and their credits](../../../../../geography/fieldwork/island-time/data/photos.json) alongside the [same views in the game](http://127.0.0.1:4178/world/trips/island-time/). The [camera list](../../../../../game-guide/measurements/island-views.json) and [start views](../../../../../web/gpu/parks/island_time/cameras.json) pin the framing in local metres. The delivered palette follows the source seasons at each stop. The itinerary can be played at any hour or in rain.
 
 | Stop | Reference views | Season, colour and navigation |
 | --- | --- | --- |

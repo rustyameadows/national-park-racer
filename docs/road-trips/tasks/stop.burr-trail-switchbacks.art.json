@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T19:54:00+00:00",
-  "note": "b994ab1f and 0eccb98d · Check the diagonal bedding and six visible rivals in the chase frame against bible/measurements/staircase-fold.json. Compare the view from Strike Valley on foot. Compare five pairs at /world/courses/burr/#explore-views and the 18 BURR views from web/gpu/parks/staircase/cameras.json using apple/Tests/GrandStaircase4K.sh."
+  "note": "b994ab1f and 0eccb98d · Check the diagonal bedding and six visible rivals in the chase frame against game-guide/measurements/staircase-fold.json. Compare the view from Strike Valley on foot. Compare five pairs at /world/courses/burr/#explore-views and the 18 BURR views from web/gpu/parks/staircase/cameras.json using apple/Tests/GrandStaircase4K.sh."
 }

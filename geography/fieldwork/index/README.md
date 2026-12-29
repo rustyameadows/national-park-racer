@@ -4,7 +4,7 @@ Find a place here before surveying it again. The index follows each playable are
 
 **[Joshua Tree, end to end](joshua-tree.md)** · [Field registers](../README.md) · [Terrain method](../../../docs/park-terrain.md) · [Game assets](../../../docs/assets.md) · [Research another place](../../../docs/road-trips/field-guide.md)
 
-For a visual search, run `node bible/serve.mjs` at the project root. [Open the local archive](http://127.0.0.1:4178/world/archive/), [find Skull Rock](http://127.0.0.1:4178/world/archive/?find=Skull%20Rock#lookup) or [look up Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup). It reads the same registers, asset catalogues and current campsite arrivals as the offline lookup.
+For a visual search, run `node game-guide/serve.mjs` at the project root. [Open the local archive](http://127.0.0.1:4178/world/archive/), [find Skull Rock](http://127.0.0.1:4178/world/archive/?find=Skull%20Rock#lookup) or [look up Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup). It reads the same registers, asset catalogues and current campsite arrivals as the offline lookup.
 
 ## Find a trip, park, landmark or source
 
@@ -25,7 +25,7 @@ python3 -B geography/fieldwork/index/lookup.py GRSM --json
 
 Use a complete trip name such as [California Dreamin’](../california-dreamin/README.md) or its alias “California Dreaming” to see all four local races, their parks, study files and Explore areas in driving order. On an itinerary, `--files` lists shared sources once. `--json` keeps each stop’s full inventory. For a proposed itinerary use [scout](../../../docs/road-trips/scout.py).
 
-A short result gives starting paths in each section. `--files` expands the study, build, runtime, verification and bible paths. `--json` includes them as arrays and lists the matching gameplay packs in part order. Add `--pages` for the actual park-specific binary files referenced by the catalogues. Shared textures, cast, engine and audio are separate. The [asset index](../../../docs/assets.md) covers the rest of a release.
+A short result gives starting paths in each section. `--files` expands the study, build, runtime, verification and Game Guide paths. `--json` includes them as arrays and lists the matching gameplay packs in part order. Add `--pages` for the actual park-specific binary files referenced by the catalogues. Shared textures, cast, engine and audio are separate. The [asset index](../../../docs/assets.md) covers the rest of a release.
 
 `--source` searches the regional and Joshua Tree registers, campsite references, Skull Rock albums and views, Cedar Mesa views and raster windows, Mojave photography, acquisitions, raster and point-cloud manifests, and the eleven tour route and terrain records. It also reads all campground survey, first-pass and source tables, the Geology Tour and corridor records, additional regional horizons and the source lists in each study manifest. Try a source ID, photographer, URL fragment or digest. CSV rows count from one **after** the header. Names referenced inside a source register can be names in an earlier survey cache. Use their published URL and credit. For inline citations, plans or per-feature notes, follow the study links.
 
@@ -117,13 +117,13 @@ A regional race file can predate an Explore proposal for the same park. It only 
 
 ## National and local maps
 
-The [road map sources](../../../apple/Tools/roadmap/README.md) connect the state outlines, elevation tiles, checksums and generator to the Mac [map artwork](../../../apple/Platform/RoadMapArt.swift) and [relief](../../../apple/Renderer/RoadRelief.metal). Compare the [Mac survey notes](../../../apple/PARK_DATA.md) and [Mojave preview](../../../apple/Platform/RoadSurveyView.swift) with the [bible map register](../../../bible/measurements/atlas.json). At Skull Rock, [Mac mesh extraction](../../../apple/Geometry/SkullRockMesh.swift) explains how the [playable view](../../../bible/assets/places/skul-drive.webp) uses the model.
+The [road map sources](../../../apple/Tools/roadmap/README.md) connect the state outlines, elevation tiles, checksums and generator to the Mac [map artwork](../../../apple/Platform/RoadMapArt.swift) and [relief](../../../apple/Renderer/RoadRelief.metal). Compare the [Mac survey notes](../../../apple/PARK_DATA.md) and [Mojave preview](../../../apple/Platform/RoadSurveyView.swift) with the [Game Guide map register](../../../game-guide/measurements/atlas.json). At Skull Rock, [Mac mesh extraction](../../../apple/Geometry/SkullRockMesh.swift) explains how the [playable view](../../../game-guide/assets/places/skul-drive.webp) uses the model.
 
 ## Which version is recoverable?
 
 - **Original observations.** Retain agency IDs, exact query or bounds, sampling, dates, credits and the digest of the bytes actually read. A window, a crop and a full source file may have different hashes. Where only a link survives, future retrieval can return different content. Respect [source-specific reuse terms](../../../web/gpu/parks/sources.md). Keep private and reference-only pixels, point-cloud caches and routine review captures out of Git.
 - **Selected measurements and authored changes.** Together the trace, observed controls, edited line, meshes, placements and build scripts explain the interpretation. Distinguish a historical fit from a final control and both from a kart route. Follow the [terrain guide](../../../docs/park-terrain.md) for local frames, movement and acceptance checks. These locations describe fictional gameplay, never visitor access.
-- **Exact game output.** Use the [locked files](../../../web/gpu/asset-lock.json), [GPU catalogues](../../../web/gpu/bundles/README.md), [support files](../../../web/gpu/support/README.md) and [paired runtime](../../../web/gpu/runtime/) from one commit. Read the [local bible](../../../bible/README.md) for the Mac captures and [map and photo credits](../../../bible/WORLD.md). Regenerating from a current online service is a new study.
+- **Exact game output.** Use the [locked files](../../../web/gpu/asset-lock.json), [GPU catalogues](../../../web/gpu/bundles/README.md), [support files](../../../web/gpu/support/README.md) and [paired runtime](../../../web/gpu/runtime/) from one commit. Read the [local Game Guide](../../../game-guide/README.md) for the Mac captures and [map and photo credits](../../../game-guide/WORLD.md). Regenerating from a current online service is a new study.
 
 ## Check or extend the archive
 

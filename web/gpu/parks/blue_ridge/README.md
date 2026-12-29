@@ -1,6 +1,6 @@
 # Blue Ridge Run
 
-[Research archive](../../../../geography/fieldwork/blue-ridge/README.md) · [Trip catalogue](../../../../docs/road-trips/catalog.json) · [Local game bible](http://127.0.0.1:4178/world/trips/blue-ridge-run/) · [Mac game](../../../../apple/README.md)
+[Research archive](../../../../geography/fieldwork/blue-ridge/README.md) · [Trip catalogue](../../../../docs/road-trips/catalog.json) · [Local Game Guide](http://127.0.0.1:4178/world/trips/blue-ridge-run/) · [Mac game](../../../../apple/README.md)
 
 Open **Road Trips → Blue Ridge Run**. Select a place to race or explore, inspect a cross section of the road, or rotate the relief. Choose **Next** at results to carry the same drivers and rules to the following grid. The arrival picture and stop order appear while the game loads. Each event has its own clock. A trip time adds the finishes from the current run for each seat. A retry replaces the last result and jumping into a later stage starts a short run. Returning to the desk or entering Explore clears this total. It never enters the saved lap records. Travel between stops is untimed. Each Explore map has free drive, walking, guided visits with live takeover, flight, photo assignments, a ranger window and local freestyle stamps.
 

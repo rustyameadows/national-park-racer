@@ -47,7 +47,7 @@ python -B web/gpu/assetio.py verify --tracked --game "$work/game"
 
 [The transfer check](verify.py) decodes all four releases, checks every shared terrain edge, walks the guides against Explore contact lines and compares every timing sample with the dense fitted centreline. The largest horizontal transfer difference is 0.086 m at Chisos. Wheel-height differences at the 20 m survey stations are at most 0.31 m. Those figures describe the build pipeline. See the field study for source uncertainty, gaps and edits.
 
-For a change, compare the staged catalogues with the current set and keep shared pages. Review any new elevations before refreshing the [bible comparison](../../../../bible/measurements/bend-lines.json) with `python -B "$tx/verify.py" --write`. Update the survey file and its digest in [RoadTerrain](../../../../apple/Platform/RoadTerrain.swift) together. Record and check the [asset lock](../../asset-lock.json) per [project conventions](../../../../AGENTS.md).
+For a change, compare the staged catalogues with the current set and keep shared pages. Review any new elevations before refreshing the [Game Guide comparison](../../../../game-guide/measurements/bend-lines.json) with `python -B "$tx/verify.py" --write`. Update the survey file and its digest in [RoadTerrain](../../../../apple/Platform/RoadTerrain.swift) together. Record and check the [asset lock](../../asset-lock.json) per [project conventions](../../../../AGENTS.md).
 
 ```sh
 apple/Tools/build.sh --generate

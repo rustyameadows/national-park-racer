@@ -1,4 +1,4 @@
-"""Compare the decoded release to the Island Time surveys, then check the bible overlay.
+"""Compare the decoded release to the Island Time surveys, then check the Game Guide overlay.
 
 Distances here test the transfer of a chosen design into the game. Source accuracy,
 terrain coverage and authorship are separate questions in the field archive.
@@ -18,7 +18,7 @@ sys.path.insert(0, str(GPU))
 from assetio import read_block
 
 SURVEY = ROOT / 'geography/fieldwork/island-time'
-BOOK = ROOT / 'bible/measurements/island-lines.json'
+BOOK = ROOT / 'game-guide/measurements/island-lines.json'
 # Start counts, guided departures, sector counts, maximum ground adjustment.
 # The rainforest loop uses a designed shelf. The garden is close to sea level.
 LIMITS = {'AKAK': (11, 3, 5, 44), 'HILO': (13, 4, 5, .15),
@@ -421,7 +421,7 @@ def skyline(folder, code, district):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundles', type=Path, default=GPU / 'bundles')
-    parser.add_argument('--write', action='store_true', help='Refresh the measured game heights for the bible.')
+    parser.add_argument('--write', action='store_true', help='Refresh the measured game heights for the Game Guide.')
     args = parser.parse_args()
     check_menu(args.bundles)
     options = (SURVEY / 'profiles/options.json').read_bytes()
@@ -451,7 +451,7 @@ def main():
     if args.write:
         BOOK.write_text(json.dumps(report, separators=(',', ':')) + '\n')
     require(report == read(BOOK), 'Recheck surveyed heights before refreshing with --write')
-    print('4 race traces, 53 starts, 16 guides, paired rim / sea drives and bible elevations checked.')
+    print('4 race traces, 53 starts, 16 guides, paired rim / sea drives and Game Guide elevations checked.')
 
 
 if __name__ == '__main__':

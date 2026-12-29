@@ -36,7 +36,7 @@ DATA = load(HERE / "catalog.json")
 PARKS, TOPICS = DATA["parks"], DATA["topics"]
 LOCK = load("web/gpu/asset-lock.json")
 SUPPORT = load("web/gpu/support/index.json")
-SECTIONS = ("read", "evidence", "build", "game", "review", "bible")
+SECTIONS = ("read", "evidence", "build", "game", "review", "guide")
 
 
 def require(ok, explanation):
@@ -233,7 +233,7 @@ def registers():
                 yield src, f"{camp}/{key}", row
     for relative in ("geography/dem/hidden.json", "geography/dem/jtree.json",
                      "geography/ortho/naip.json", "geography/far/sources.json",
-                     "bible/measurements/sources.json"):
+                     "game-guide/measurements/sources.json"):
         for name, item in load(relative).items():
             if isinstance(item, (dict, list)):
                 yield relative, name, item

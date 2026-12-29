@@ -46,7 +46,7 @@ python -B "$az/verify.py" --bundles "$work/staged/bundles"
 python -B web/gpu/assetio.py verify --tracked --game "$work/game"
 ```
 
-[Verification](verify.py) compares the fitted lines and the packed buffers, including every shared 2 m edge, lane spacing, surface contacts, arrivals, parking, the 132,180 guide samples in each direction, and the [book profiles](../../../../bible/measurements/canyon-lines.json). The largest horizontal stage transfer difference is 0.017 m. The maximum change in wheel height at survey stations is 0.266 m. See the field archive for the much larger uncertainties in the original ground, road fit and line of sight.
+[Verification](verify.py) compares the fitted lines and the packed buffers, including every shared 2 m edge, lane spacing, surface contacts, arrivals, parking, the 132,180 guide samples in each direction, and the [book profiles](../../../../game-guide/measurements/canyon-lines.json). The largest horizontal stage transfer difference is 0.017 m. The maximum change in wheel height at survey stations is 0.266 m. See the field archive for the much larger uncertainties in the original ground, road fit and line of sight.
 
 After edits, review the staged catalogues and shared pages following [the asset conventions](../../../../AGENTS.md). Review the elevation comparison before refreshing it with `python -B "$az/verify.py" --write`. Keep [ArizonaSurveys.bin](../../../../apple/Assets/ArizonaSurveys.bin) and the [preview checksum](../../../../apple/Platform/RoadTerrain.swift) together. Regenerate the project when adding new sources.
 
@@ -60,4 +60,4 @@ python -B apple/Tools/ridge_cards.py "$work/review/Angles" --app "$app" --grand-
 python -B apple/Tools/check_coverage.py "$app" --require-clean --require-grand-canyon
 ```
 
-Use the cold camera pass for the 64 card comparisons. Drive and weather passes have already advanced the clock. If refreshing the cards, inspect the original 3840 × 2160 views, run the same card command without `--compare` and rebuild the app. Keep the captures and local release products out of Git. See the [bible workflow](../../../../bible/README.md) for films, diagrams and timings.
+Use the cold camera pass for the 64 card comparisons. Drive and weather passes have already advanced the clock. If refreshing the cards, inspect the original 3840 × 2160 views, run the same card command without `--compare` and rebuild the app. Keep the captures and local release products out of Git. See the [Game Guide workflow](../../../../game-guide/README.md) for films, diagrams and timings.

@@ -4,7 +4,7 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Asset index and history](docs/assets.md) · [Original key art](art/key-art/README.md) · [Art direction and model standards](art/README.md) · [Native Apple rebuild brief](docs/apple-rebuild.md) · [Shared WebGPU bundles](web/gpu/bundles/README.md) · [Read the terrain grids](geography/regions/README.md) · [Export a playable area](web/gpu/inspection.md)
 
-[Local game bible](bible/README.md) · [Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
+[Local Game Guide](game-guide/README.md) · [Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
 
 ## High Sierra on Mac
 
@@ -20,7 +20,7 @@ Open the desk map with **M** or **Select** on the Zero 2, then choose **02 · Ca
 
 Press **Y** at a stop for Explore. Take the ridge road above the redwoods, photograph the arch below the village, walk to the lightstation or visit the tide pools. Try **Tab** at South cove to fly through the two windows in the rock.
 
-[Mac controls](apple/README.md) · [Courses, terrain and rebuild](web/gpu/parks/california/README.md) · [Survey and credits](geography/fieldwork/california-dreamin/README.md) · [Local bible](http://127.0.0.1:4178/world/trips/california-dreamin/)
+[Mac controls](apple/README.md) · [Courses, terrain and rebuild](web/gpu/parks/california/README.md) · [Survey and credits](geography/fieldwork/california-dreamin/README.md) · [Local Game Guide](http://127.0.0.1:4178/world/trips/california-dreamin/)
 
 ## Grand Canyon Country on Mac
 
@@ -28,7 +28,7 @@ At the desk, press **M** or **Select** on the Zero 2. Choose **09 · Grand Canyo
 
 Press **Y** at Sunset Crater Volcano to drive north to Wupatki. Choose **Volcano to grassland** for the full road. The return drive begins at Wupatki. Both are untimed.
 
-[Mac controls](apple/README.md) · [Routes and rebuild](web/gpu/parks/grand_canyon/README.md) · [Public data and imagery](geography/fieldwork/grand-canyon-country/README.md) · [Local game bible](http://127.0.0.1:4178/world/trips/grand-canyon-country/)
+[Mac controls](apple/README.md) · [Routes and rebuild](web/gpu/parks/grand_canyon/README.md) · [Public data and imagery](geography/fieldwork/grand-canyon-country/README.md) · [Local Game Guide](http://127.0.0.1:4178/world/trips/grand-canyon-country/)
 
 ## Far West Texas on Mac
 
@@ -36,7 +36,7 @@ Press **M** at the desk or **Select** on the Zero 2. Pick **10 · Far West Texas
 
 Use **Y** on the itinerary for Explore. All four entries share one landscape with 60 starts and 16 guides. Take **Canyon to canyon** for an untimed 66.4-mile trip through the park. Try **Sotol Vista** to see the distant canyon, or release the camera with **Tab** by the river.
 
-[Mac build and controls](apple/README.md) · [Courses, terrain and rebuild](web/gpu/parks/big_bend/README.md) · [Big Bend study and photo credits](geography/fieldwork/big-bend/README.md) · [Local game bible](http://127.0.0.1:4178/world/trips/far-west-texas/)
+[Mac build and controls](apple/README.md) · [Courses, terrain and rebuild](web/gpu/parks/big_bend/README.md) · [Big Bend study and photo credits](geography/fieldwork/big-bend/README.md) · [Local Game Guide](http://127.0.0.1:4178/world/trips/far-west-texas/)
 
 ## Island Time on Mac
 
@@ -44,7 +44,7 @@ Press **M** at the desk or **Select** on the 8BitDo Zero 2. Choose **07 · Islan
 
 Press **Y** on the itinerary to explore a stop. There are 53 starting points and 16 guides. Try **Out to Mokuʻola** at Hilo or **Summit to sea** from Hawaiʻi Volcanoes. You can take over the guide at any time, leave the kart and find your own vantage point with **Tab**.
 
-[Mac build and controls](apple/README.md) · [Courses and terrain](web/gpu/parks/island_time/README.md) · [Surveys and photo credits](geography/fieldwork/island-time/README.md) · [Local game bible](http://127.0.0.1:4178/world/trips/island-time/)
+[Mac build and controls](apple/README.md) · [Courses and terrain](web/gpu/parks/island_time/README.md) · [Surveys and photo credits](geography/fieldwork/island-time/README.md) · [Local Game Guide](http://127.0.0.1:4178/world/trips/island-time/)
 
 ## Blue Ridge Run on Mac
 
@@ -313,6 +313,6 @@ See [Light, materials and model checks](lighting/README.md) for studio controls,
 
 ## Research
 
-For “research a place for inclusion in Parkbound”, use the [field guide](docs/road-trips/field-guide.md) and [assignment board](docs/road-trips/README.md). The [local game bible](bible/README.md) illustrates the method under The World. The [Blue Ridge Run study](geography/fieldwork/blue-ridge/README.md) puts it into practice. Start the local book with `node bible/serve.mjs` and open [the searchable archive](http://127.0.0.1:4178/world/archive/).
+For “research a place for inclusion in Parkbound”, use the [field guide](docs/road-trips/field-guide.md) and [assignment board](docs/road-trips/README.md). The [local Game Guide](game-guide/README.md) illustrates the method under The World. The [Blue Ridge Run study](geography/fieldwork/blue-ridge/README.md) puts it into practice. Start the local book with `node game-guide/serve.mjs` and open [the searchable archive](http://127.0.0.1:4178/world/archive/).
 
-The [PARKBOUND game concept and play bible](docs/research/PARKBOUND-Game-Concept-and-Play-Bible.md) is a working design reference. It describes proposed features and visual directions for exploration.
+The [Parkbound Game Concept and Play Guide](docs/research/PARKBOUND-Game-Concept-and-Play-Guide.md) is a working design reference. It describes proposed features and visual directions for exploration.

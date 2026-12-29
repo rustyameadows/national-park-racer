@@ -1,6 +1,6 @@
 # 02 · California Dreamin’
 
-[Survey archive](../../../../../geography/fieldwork/california-dreamin/README.md) · [Coverage](../../../../../geography/fieldwork/california-dreamin/maps/network.geojson) · [Local game bible](http://127.0.0.1:4178/world/trips/california-dreamin/)
+[Survey archive](../../../../../geography/fieldwork/california-dreamin/README.md) · [Coverage](../../../../../geography/fieldwork/california-dreamin/maps/network.geojson) · [Local Game Guide](http://127.0.0.1:4178/world/trips/california-dreamin/)
 
 | Stop in California | Timed route | Untimed visit |
 |---|---|---|

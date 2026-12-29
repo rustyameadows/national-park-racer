@@ -124,7 +124,7 @@ for code in "${districts[@]}"; do
   "$game" --region-smoke "$output/$code-ranger" --district "$code" --4k --ranger
   "$review" "$output/$code-ranger" --frames Letter Search Found Station Returned
   if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon || $series == --california || $series == --grand-staircase || $series == --canyon-country || $series == --pacific-passage || $series == --high-sierra ]]; then
-    angles=bible/measurements/island-views.json
+    angles=game-guide/measurements/island-views.json
     if [[ $series != --island-time ]]; then angles=web/gpu/parks/$park/cameras.json; fi
     target="$output/Angles/$code"
     "$game" --region-smoke "$target" --district "$code" --4k --views-only --view-sweep --profile \

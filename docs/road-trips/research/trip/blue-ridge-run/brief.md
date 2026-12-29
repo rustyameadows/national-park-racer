@@ -1,6 +1,6 @@
 # Blue Ridge Run
 
-[Study and maps](../../../../../geography/fieldwork/blue-ridge/README.md) · [Original direction](../../../../Parkbound-Road-Trips-and-Destinations.md#06--blue-ridge-run) · [Assignment](../../../tasks/trip.blue-ridge-run.continuity.json) · [Local bible](http://127.0.0.1:4178/world/trips/blue-ridge-run/)
+[Study and maps](../../../../../geography/fieldwork/blue-ridge/README.md) · [Original direction](../../../../Parkbound-Road-Trips-and-Destinations.md#06--blue-ridge-run) · [Assignment](../../../tasks/trip.blue-ridge-run.continuity.json) · [Local Game Guide](http://127.0.0.1:4178/world/trips/blue-ridge-run/)
 
 26 December 2026 · fieldwork · [survey snapshot](https://github.com/rustyameadows/national-park-racer/tree/5ecbd748/geography/fieldwork/blue-ridge)
 

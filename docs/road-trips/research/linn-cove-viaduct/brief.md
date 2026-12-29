@@ -6,7 +6,7 @@ Peaks of Otter → **Linn Cove Viaduct** → Great Smoky Mountains. Each stop st
 
 **Keep the bank changes legible across the major deck. Let the player see a bend from above, then recognize it at road level.**
 
-[Read the local study](../../../../geography/fieldwork/blue-ridge/parkway/linn-cove-viaduct.md) · [Compare the two lines](../../../../geography/fieldwork/blue-ridge/maps/linn-cove-viaduct.geojson) · [Open in the local bible](http://127.0.0.1:4178/world/stops/linn-cove-viaduct/)
+[Read the local study](../../../../geography/fieldwork/blue-ridge/parkway/linn-cove-viaduct.md) · [Compare the two lines](../../../../geography/fieldwork/blue-ridge/maps/linn-cove-viaduct.geojson) · [Open in the local Game Guide](http://127.0.0.1:4178/world/stops/linn-cove-viaduct/)
 
 ## Local race
 

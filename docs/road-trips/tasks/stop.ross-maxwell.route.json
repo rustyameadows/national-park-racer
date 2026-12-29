@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-27T19:51:45+00:00",
-  "note": "be21755e · ROSS 7,820 m, 6 sectors, climb to the crest and drop toward Burro Mesa. docs/road-trips/research/ross-maxwell/brief.md and bible/measurements/bend-lines.json at 4ab244d5. Compare the fitted profile, in-game track and alternatives in /world/courses/ross/. Use the park verify.py transfer check and apple/Tests/BigBend4K.sh."
+  "note": "be21755e · ROSS 7,820 m, 6 sectors, climb to the crest and drop toward Burro Mesa. docs/road-trips/research/ross-maxwell/brief.md and game-guide/measurements/bend-lines.json (measurements from 4ab244d5). Compare the fitted profile, in-game track and alternatives in /world/courses/ross/. Use the park verify.py transfer check and apple/Tests/BigBend4K.sh."
 }

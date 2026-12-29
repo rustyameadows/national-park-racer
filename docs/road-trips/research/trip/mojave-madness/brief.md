@@ -20,7 +20,7 @@ apple/Tests/RoadTripTests.sh
 app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app
 out="$(mktemp -d)"
 "$app/Contents/MacOS/Parkbound" --menu-smoke "$out" --mojave --4k
-PARKBOUND_MENUS="$out" REFRESH=mojave node bible/tools/export.mjs menus
+PARKBOUND_MENUS="$out" REFRESH=mojave node game-guide/tools/export.mjs menus
 ```
 
 The D-pad check uses a compact controller snapshot. The second test drives all four routes in simulation, checks Next and Explore through the game controller inputs, compares the two clocks to each leg, retries results and checks an independent last race. Inspect the 3840 × 2160 arrival and result screens.

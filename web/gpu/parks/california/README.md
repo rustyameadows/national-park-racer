@@ -43,7 +43,7 @@ python -B "$ca/verify.py" --bundles "$work/staged/bundles"
 python -B web/gpu/assetio.py verify --tracked --game "$work/game"
 ```
 
-[Verify](verify.py) compares the actual packed surfaces, river edges, laps, grade, starts and guides to the study. To accept an intentional line change, inspect the revised fit, run `python -B "$ca/verify.py" --write` and include [the measurements](../../../../bible/measurements/california-lines.json). Match the survey binary and [its checksum](../../../../apple/Platform/RoadTerrain.swift). Review and record the changed pages under [the asset conventions](../../../../AGENTS.md).
+[Verify](verify.py) compares the actual packed surfaces, river edges, laps, grade, starts and guides to the study. To accept an intentional line change, inspect the revised fit, run `python -B "$ca/verify.py" --write` and include [the measurements](../../../../game-guide/measurements/california-lines.json). Match the survey binary and [its checksum](../../../../apple/Platform/RoadTerrain.swift). Review and record the changed pages under [the asset conventions](../../../../AGENTS.md).
 
 On the Mac, install the WebP command-line tools for the card comparison. Keep the 4K review in a fresh local folder.
 
@@ -58,4 +58,4 @@ python -B apple/Tools/check_coverage.py "$app" --require-clean --require-califor
 ```
 
 
-Inspect the cold camera captures in `Angles` before replacing the 70 desk cards. The weather and driving passes have already advanced the clock. To refresh cards, rerun the comparison command without `--compare` and rebuild the app. Follow [the local book workflow](../../../../bible/README.md) for the route graphics, timing traces and film.
+Inspect the cold camera captures in `Angles` before replacing the 70 desk cards. The weather and driving passes have already advanced the clock. To refresh cards, rerun the comparison command without `--compare` and rebuild the app. Follow [the local book workflow](../../../../game-guide/README.md) for the route graphics, timing traces and film.

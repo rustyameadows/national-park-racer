@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T10:48:05+00:00",
-  "note": "f886c8f5 and 69703947 · Existing 1.387 km grove lap, separate Bald Hills Explore origin, the footbridge and two ridge alternatives. See docs/road-trips/research/redwood/brief.md, bible/measurements/california-lines.json and web/gpu/parks/california/verify.py. Use apple/Tests/BlueRidge.sh for the local drives and returns."
+  "note": "f886c8f5 and 69703947 · Existing 1.387 km grove lap, separate Bald Hills Explore origin, the footbridge and two ridge alternatives. See docs/road-trips/research/redwood/brief.md, game-guide/measurements/california-lines.json and web/gpu/parks/california/verify.py. Use apple/Tests/BlueRidge.sh for the local drives and returns."
 }

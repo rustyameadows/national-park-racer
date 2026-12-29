@@ -1,6 +1,6 @@
 # Canyon Country · San Juan County, Utah
 
-[Trip 03 fieldwork](../../../../geography/fieldwork/canyon-country/README.md) · [Race and Explore camera table](cameras.json) · [Game bible](../../../../bible/README.md)
+[Trip 03 fieldwork](../../../../geography/fieldwork/canyon-country/README.md) · [Race and Explore camera table](cameras.json) · [Game Guide](../../../../game-guide/README.md)
 
 Four point-to-point races share one Explore landscape. Travel between events has no clock. All four entrances read the same terrain, detail pages, river, trees, bridge contacts and roads. Each has a separate outpost, four drives, photo assignments, five letters and 17 arrivals with freestyle stamps. The earlier Southern Utah atlas (VOGS) remains available with its original bookmarks.
 
@@ -45,7 +45,7 @@ python -B "$cc/verify.py" --bundles "$work/staged/bundles"
 python -B web/gpu/assetio.py verify --tracked --game "$work/game"
 ```
 
-[Verify](verify.py) compares the actual packed surfaces, tile edges, alignments, grades, starts and guides to the study. To accept an intentional line change, inspect the revised fit, run `python -B "$cc/verify.py" --write` and include [the measurements](../../../../bible/measurements/country-lines.json). Match the survey binary and [its checksum](../../../../apple/Platform/RoadTerrain.swift). Review and record the changed pages under [the asset conventions](../../../../AGENTS.md).
+[Verify](verify.py) compares the actual packed surfaces, tile edges, alignments, grades, starts and guides to the study. To accept an intentional line change, inspect the revised fit, run `python -B "$cc/verify.py" --write` and include [the measurements](../../../../game-guide/measurements/country-lines.json). Match the survey binary and [its checksum](../../../../apple/Platform/RoadTerrain.swift). Review and record the changed pages under [the asset conventions](../../../../AGENTS.md).
 
 On the Mac, install the WebP command-line tools for the card comparison. Keep the 4K review in a fresh local folder.
 
@@ -60,4 +60,4 @@ python -B apple/Tools/check_coverage.py "$app" --require-clean --require-canyon-
 ```
 
 
-Inspect the cold camera captures in `Angles` before replacing the 72 desk cards. The weather and driving passes have already advanced the clock. To refresh cards, rerun the comparison command without `--compare` and rebuild the app. Follow [the local book workflow](../../../../bible/README.md) for the route graphics, timing traces and film.
+Inspect the cold camera captures in `Angles` before replacing the 72 desk cards. The weather and driving passes have already advanced the clock. To refresh cards, rerun the comparison command without `--compare` and rebuild the app. Follow [the local book workflow](../../../../game-guide/README.md) for the route graphics, timing traces and film.

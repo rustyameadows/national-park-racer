@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T03:12:46+00:00",
-  "note": "516a5930 · See docs/road-trips/research/wupatki/brief.md and the grasslands and visitor center comparisons in the bible. Check all 16 WUPA viewpoints from web/gpu/parks/grand_canyon/cameras.json with apple/Tests/GrandCanyon4K.sh and apple/Tools/ridge_cards.py --grand-canyon --compare as described in the park README."
+  "note": "516a5930 · See docs/road-trips/research/wupatki/brief.md and the grasslands and visitor center comparisons in the Game Guide. Check all 16 WUPA viewpoints from web/gpu/parks/grand_canyon/cameras.json with apple/Tests/GrandCanyon4K.sh and apple/Tools/ridge_cards.py --grand-canyon --compare as described in the park README."
 }

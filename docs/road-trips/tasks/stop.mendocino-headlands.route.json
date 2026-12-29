@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T10:48:06+00:00",
-  "note": "f886c8f5 and 69703947 · 2.818 km Heeser Drive lap, village return alternatives, the bluff footpath and the crossing of Big River. See docs/road-trips/research/mendocino-headlands/brief.md, bible/measurements/california-lines.json and web/gpu/parks/california/verify.py. Use apple/Tests/BlueRidge.sh for the local drives and returns."
+  "note": "f886c8f5 and 69703947 · 2.818 km Heeser Drive lap, village return alternatives, the bluff footpath and the crossing of Big River. See docs/road-trips/research/mendocino-headlands/brief.md, game-guide/measurements/california-lines.json and web/gpu/parks/california/verify.py. Use apple/Tests/BlueRidge.sh for the local drives and returns."
 }

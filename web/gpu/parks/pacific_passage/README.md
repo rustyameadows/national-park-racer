@@ -39,4 +39,4 @@ python3 -B "$park/verify.py" --bundles "$work/staged/bundles"
 python3 -B web/gpu/assetio.py verify --tracked --game "$work/game"
 ```
 
-The build only replaces the three Washington catalogues. After a deliberate change review the page list and atlas, then follow [the asset procedure](../../../../AGENTS.md). Use `verify.py --write` to update the [measured game profiles](../../../../bible/measurements/passage-lines.json) after checking the line. Rebuild the Mac app after recording the lock so its stamp agrees with the assets. [Run the native 4K review](../../../../apple/README.md#checking-pacific-passage-at-4k).
+The build only replaces the three Washington catalogues. After a deliberate change review the page list and atlas, then follow [the asset procedure](../../../../AGENTS.md). Use `verify.py --write` to update the [measured game profiles](../../../../game-guide/measurements/passage-lines.json) after checking the line. Rebuild the Mac app after recording the lock so its stamp agrees with the assets. [Run the native 4K review](../../../../apple/README.md#checking-pacific-passage-at-4k).

@@ -4,5 +4,5 @@
   "owner": "mac",
   "branch": "main",
   "updated": "2026-12-28T10:48:05+00:00",
-  "note": "a5b34c4c and d8f3bc35 · apple/Platform/DriveAudio.swift and apple/World/RidgeSound.swift follow the grove, creeks, beach and two levels of the highway independently for each player. See apple/Tests/BlueRidgeTests.swift for the seat swap and bible/measurements/california-sound.json for all 720 samples of the Watch mix. See the travel notes in docs/road-trips/research/trip/california-dreamin/brief.md."
+  "note": "a5b34c4c and d8f3bc35 · apple/Platform/DriveAudio.swift and apple/World/RidgeSound.swift follow the grove, creeks, beach and two levels of the highway independently for each player. See apple/Tests/BlueRidgeTests.swift for the seat swap and game-guide/measurements/california-sound.json for all 720 samples of the Watch mix. See the travel notes in docs/road-trips/research/trip/california-dreamin/brief.md."
 }
