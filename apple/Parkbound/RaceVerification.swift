@@ -481,7 +481,7 @@ extension RaceVerification {
                 camera.update(1/60,pose:driver.pose)
                 if !marks.contains(tick) {continue}
                 let (_,view,_)=camera.raceView(driver)
-                let fov:Float=0.83+min(0.095,Float(driver.speed)*0.002)+Float(race.hud.boost)*0.025
+                let fov=race.chaseFieldOfView(seat:0,aspect:Float(w)/Float(h))
                 let matrix=perspective(aspect:Float(w)/Float(h),fov:fov)*view
                 var candidates=[(Int,Int,Int,Int,Int)]()
                 for car in race.karts where car.visible && car.station-driver.station > 380*race.route.scale {

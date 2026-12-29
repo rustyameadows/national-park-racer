@@ -504,7 +504,6 @@ final class Renderer {
     private func raceFrame(_ session: RaceSession, _ camera: Chase, aspect: Float, anchor: V3, seat: Int, ferry:FerryView?) -> Frame {
         let kart = session.karts[seat]
         let courseSun = conditions.light(self.courseSun)
-        let hud = seat == 1 ? (session.secondHUD ?? session.hud) : session.hud
         let cut = ferry.map { RaceScenic(eye:$0.eye,target:$0.target,fov:$0.fov) } ?? camera.finishShot ?? session.scenic
         let column=ferry?.driver.columns.3
         let position=column.map { V3($0.x,$0.y,$0.z) } ?? kart.position
@@ -517,7 +516,7 @@ final class Renderer {
         } else {
             (eye,view,offset) = cut.map { ($0.eye,lookAt($0.eye,$0.target),$0.eye-position) } ?? camera.raceView(kart,route:session.route)
         }
-        let standard: Float = 0.83 + min(0.095,Float(kart.speed)*0.002) + Float(hud.boost)*0.025 + min(0.33,max(0,1.34-aspect)*0.44)
+        let standard = session.chaseFieldOfView(seat:seat,aspect:aspect)
         let fov = cut.map { $0.fov * .pi/180 } ?? (standard+(57 * Float.pi/180-standard)*camera.raceBlend)
         let clip = (camera.sight?.orthoWidth.map { studioProjection(width:$0,aspect:aspect) } ?? perspective(aspect:aspect,fov:fov))*view
         var f = Frame(viewProjection:clip,inverseViewProjection:clip.inverse,
@@ -699,6 +698,10 @@ final class Renderer {
         let focus = camera.sight?.shadowCenter ?? pos
         let refresh = ferry != nil || wasSailing || (sunAnchor.map { simd_distance($0,focus) > 14 } ?? true)
         let anchor = refresh ? focus : (sunAnchor ?? focus)
+        // At Cook’s Meadow, restarting the landscape pass intermittently
+        // stalls the GPU before the kart shadows on M1 Pro. Keep issuing
+        // the pass, but retain the 14 m anchor so texels stay fixed.
+        let redrawSun = refresh || race?.route.code == "YOSE"
         let aspect = Float(color.width)/Float(color.height)
         var f = race.map { raceFrame($0,camera,aspect:aspect,anchor:anchor,seat:seat,ferry:ferry) }
             ?? uniforms(pose:pose,camera:camera,ground:ground,aspect:aspect,anchor:anchor)
@@ -794,7 +797,7 @@ final class Renderer {
             mask = try tires.encode(command:command,pose:pose,hubs:hubs,kart:race.karts[seat],scale:f.race.y)
         } else { mask = try race == nil ? tracks.encode(command:command,pose:pose,hubs:hubs) : stone }
         for (index, target) in [shadows,contact].enumerated() {
-            if index == 0 && !refresh { continue }
+            if index == 0 && !redrawSun { continue }
             let pass = MTLRenderPassDescriptor()
             pass.depthAttachment.texture = target
             pass.depthAttachment.clearDepth = 1

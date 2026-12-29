@@ -109,6 +109,57 @@ private let countdownTicks = 171
 private let nose = 1.21
 private let laneLimit = 4.28
 private let boostDuration = 1.38
+
+// In a steady turn the original 60 Hz follow camera trails the kart by
+// dt / (exp(9.5 * dt) - 1) seconds. Keep that angle, but integrate the
+// heading between the two poses so a 30 Hz draw doesn't cut the corner.
+// Explore and player-controlled orbit use their own unchanged inputs.
+struct RacePan {
+    private static let rate = 120 * expm1(9.5 / 60.0)
+    private var heading: Double
+    private var velocity = 0.0
+
+    init(_ yaw: Float) { heading = Double(yaw) }
+
+    mutating func advance(_ yaw: Float, to next: Double, dt: Double) -> Float {
+        guard dt.isFinite, dt > 0 else { return yaw }
+        let rate = Self.rate
+        let error = remainder(heading - Double(yaw), 2 * .pi)
+        let turn = remainder(next - heading, 2 * .pi)
+        heading = next
+        // Exact critically damped response to a linear change in heading.
+        // Unwrap both angles locally so crossing ±π takes the short way.
+        let z = rate * dt
+        let decay = exp(-z)
+        let response = -expm1(-z) - z * decay
+        let step = error * response + velocity * dt * decay
+            + turn * (1 + decay + 2 * expm1(-z) / z)
+        velocity = ((1 - z) * velocity + rate * z * error) * decay + turn * response / dt
+        return Float(remainder(Double(yaw) + step, 2 * .pi))
+    }
+}
+
+// Apply the impulse to the lens only. The race, the boost meter and the
+// exhaust react on the original tick. The exact critically damped response
+// avoids a single-frame zoom when boosts chain or a collision cuts speed.
+private struct ChaseLens {
+    private static let rate = 22.0
+    private static let decay = exp(-rate * tick)
+    private var previous = 0.0, value = 0.0, velocity = 0.0
+
+    mutating func advance(speed: Double, boost: Double) {
+        let target = min(0.095, speed * 0.002) + boost * 0.025
+        previous = value
+        let delta = value - target
+        let travel = (velocity + Self.rate * delta) * tick
+        value = target + (delta + travel) * Self.decay
+        velocity = (velocity - Self.rate * travel) * Self.decay
+    }
+
+    func sample(_ fraction: Double) -> Float {
+        Float(previous + (value - previous) * fraction)
+    }
+}
 private let grid = [4, 2, 3, 0, 1, 5, 6, 7, 8, 9, 10, 11]
 
 private func clamp(_ value: Double, _ low: Double, _ high: Double) -> Double {
@@ -239,6 +290,7 @@ private struct Car {
     var spin = 0.0, hop = 0.0, lift = 0.0, cooldown = 0.0, landing = 0.0
     var drift = 0.0, side = 0.0, work = 0.0, pending = 0.0, straightTime = 0.0
     var stage = 0, kickLevel = 0, kick = 0.0, boost = 0.0, bank = 1.0
+    var boostStrength: Double { min(1, max(boost / boostDuration, kick / 1.06)) }
     var loaded = 0.0, quality = 1.0, engine = 0.0, impact = 0.0
     var gearbox = Transmission()
     var nextMark = 0, lapStart = 0.0, finish = Double.infinity
@@ -528,6 +580,7 @@ final class RaceSession {
     private(set) var pickups = [RacePickup]()
     private(set) var effects = [RaceEffect]()
     private var seats = [SeatInput]()
+    private var lenses = [ChaseLens]()
     private var weather = RaceGrip()
     private let itemSeed: UInt64?
     private var rolls = [RollingItem]()
@@ -564,6 +617,13 @@ final class RaceSession {
     private var decisions = [Controls]()
     private var previous = [Double]()
     private var ticks = 0, residual = 0.0
+
+    // Interpolate each seat's lens at the same instant as its kart. A
+    // second draw, a pause or a dropped display frame cannot advance it.
+    func chaseFieldOfView(seat: Int, aspect: Float) -> Float {
+        let alpha = presenting ? clamp(residual / tick, 0, 1) : 1
+        return 0.83 + lenses[seat].sample(alpha) + min(0.33, max(0, 1.34 - aspect) * 0.44)
+    }
 
     /// Call once around a live draw, including both seats and both cameras.
     /// Display one tick behind the clock so even a zero-tick frame has two
@@ -630,6 +690,7 @@ final class RaceSession {
         decisions = Array(repeating: Controls(), count: field.count)
         previous = Array(repeating: 0, count: field.count)
         seats = Array(repeating: SeatInput(), count: isSplit ? 2 : 1)
+        lenses = Array(repeating: ChaseLens(), count: seats.count)
         automatic = Array(repeating: mode == .watch, count: seats.count)
         usedAutomatic = automatic
         resetItems()
@@ -719,7 +780,10 @@ final class RaceSession {
                 continue
             }
             advance()
-            for i in seats.indices { seats[i].consume() }
+            for i in seats.indices {
+                lenses[i].advance(speed: field[i].speed, boost: field[i].boostStrength)
+                seats[i].consume()
+            }
             if complete { break }
         }
         if stepped { publish() }
@@ -1019,7 +1083,7 @@ final class RaceSession {
         hud.drift = player.drift
         hud.driftLevel = player.stage
         hud.drafting = player.gearbox.draft > 0.12
-        hud.boost = min(1, max(player.boost / boostDuration, player.kick / 1.06))
+        hud.boost = player.boostStrength
         hud.bank = player.bank
         hud.boosts = Int(player.bank)
         return hud

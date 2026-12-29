@@ -211,6 +211,7 @@ extension PBPose {
 }
 
 struct Chase {
+    var racePan: RacePan?
     var sight: Sight?
     // Scoped to this seat. The other player may still be on the road.
     var finishShot: RaceScenic?
@@ -229,8 +230,12 @@ struct Chase {
     }
     mutating func update(_ dt: Double, pose: PBPose) {
         grace -= dt
-        let amount = 1-exp(-Float(dt)*9.5)
-        yaw += remainder(Float(pose.heading)-yaw,2 * .pi)*amount
+        if let angle = racePan?.advance(yaw, to: pose.heading, dt: dt) {
+            yaw = angle
+        } else {
+            let amount = 1-exp(-Float(dt)*9.5)
+            yaw += remainder(Float(pose.heading)-yaw,2 * .pi)*amount
+        }
         if !keepOrbit && grace <= 0 && abs(pose.speed) > 0.5 {
             orbit *= exp(-Float(dt)*3.9)
         }
@@ -259,7 +264,7 @@ struct Chase {
 
 extension Chase {
     static func racing(_ kart: RaceKart) -> Chase {
-        Chase(orbit:0,elevation:0.286,distance:7.1,yaw:kart.heading,keepOrbit:true)
+        Chase(racePan:RacePan(kart.heading),orbit:0,elevation:0.286,distance:7.1,yaw:kart.heading,keepOrbit:true)
     }
     func raceView(_ kart: RaceKart,route:RaceRoute? = nil) -> (V3, Matrix, V3) {
         let a = yaw + remainder(kart.heading-yaw,2 * .pi)*raceBlend + orbit

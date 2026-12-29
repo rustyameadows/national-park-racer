@@ -9,6 +9,9 @@ import simd
         try trace(root,code:"JOTR",pattern:[1/120],split:false)
         try trace(root,code:"BRCA",pattern:[0.0157,2/60-0.0157],split:false)
         try trace(root,code:"MORA",pattern:[1/144,1/85,1/30,0.069,1/120],split:true)
+        steeringPan()
+        try routePan(root)
+        try boostLens(root)
         try scenic(root)
         if CommandLine.arguments.count==3 {
             try capture(root,file:URL(fileURLWithPath:CommandLine.arguments[2]))
@@ -67,6 +70,9 @@ import simd
             }
             precondition(latest.map(\.position)==state.map(\.position))
             precondition(time == fixed.raceTime && race.hud.uses == fixed.hud.uses)
+            for seat in 0..<(split ? 2:1) {
+                precondition(race.chaseFieldOfView(seat:seat,aspect:16/9)==fixed.chaseFieldOfView(seat:seat,aspect:16/9))
+            }
             race.beginPresentation()
             let shown = race.karts
             race.beginPresentation()
@@ -105,6 +111,111 @@ import simd
         race.endPresentation()
         precondition(race.karts.allSatisfy { $0.pose.ticks == 0 })
         print(code,checked,"moving frames,",held,"held and",twoTicks,"double ticks before interpolation,",shownHeld,"held after, max position error",maxError)
+    }
+
+    static func boostLens(_ root:URL) throws {
+        // The meter reacts on the trigger tick while the lens eases. A
+        // control replay keeps the same throttle but never boosts.
+        let race=try RaceSession(code:"YOSE",routes:root,secondDriver:6)
+        let reference=try RaceSession(code:"YOSE",routes:root,secondDriver:6)
+        var gas=PBInput()
+        gas.throttle=1
+        func difference(_ seat:Int)->Float {
+            race.chaseFieldOfView(seat:seat,aspect:16/9) - reference.chaseFieldOfView(seat:seat,aspect:16/9)
+        }
+        func drive(_ dt:Double) {
+            race.step(dt,gas,second:gas)
+            reference.step(dt,gas,second:gas)
+        }
+        for seat in 0..<2 {
+            for _ in 0..<180 { drive(1/60) }
+            precondition(difference(0)==0 && difference(1)==0)
+            race.requestBoost(seat:seat)
+            drive(1/60)
+            let meter=seat==0 ? race.hud.boost : race.secondHUD!.boost
+            let first=difference(seat)
+            precondition(meter>0.9 && first>0 && first<0.0025 && difference(1-seat)==0)
+            drive(1/120)
+            for _ in 0..<3 {
+                race.beginPresentation()
+                reference.beginPresentation()
+                precondition(abs(difference(seat)-first/2)<0.00001 && difference(1-seat)==0)
+                race.endPresentation()
+                reference.endPresentation()
+                precondition(difference(seat)==first)
+            }
+            for _ in 0..<12 { drive(1/60) }
+            precondition(difference(seat)>0.017 && difference(1-seat)==0)
+            race.reset()
+            reference.reset()
+            precondition(race.chaseFieldOfView(seat:seat,aspect:16/9)==0.83)
+        }
+        print("PASS • independent boost lenses, fixed clock, fractional frames and reset")
+    }
+
+    // A continuous turn has an exact lag in the existing 60 Hz camera.
+    // Match it at each refresh rate, including crossings in either direction.
+    static func steeringPan() {
+        let lag=(1.0 / 60.0) / expm1(9.5 / 60.0)
+        for speed in [-2.1, 2.1] {
+            var profiles=[[Float]]()
+            for fps in [30,60,120] {
+                let start=Float(speed>0 ? 3.05 : -3.05)
+                var yaw=start, pan=RacePan(yaw)
+                let dt=1/Double(fps)
+                var angles=[Float]()
+                for i in 1...(3*fps) {
+                    let t=Double(i)*dt
+                    let target=remainder(Double(start)+speed*min(2,t),2 * .pi)
+                    let before=yaw
+                    yaw=pan.advance(yaw,to:target,dt:dt)
+                    let step=remainder(yaw-before,2 * .pi)
+                    precondition(abs(Double(step)) < abs(speed)*dt+0.00001)
+                    if i%(fps/30)==0 { angles.append(yaw) }
+                    if i==fps {
+                        let gap=remainder(target-Double(yaw),2 * .pi)
+                        precondition(abs(gap-speed*lag)<0.00001)
+                        precondition(pan.advance(yaw,to:0,dt:0)==yaw)
+                    }
+                    if i==3*fps { precondition(abs(target-Double(yaw))<0.00001) }
+                }
+                profiles.append(angles)
+            }
+            for view in profiles.dropFirst() {
+                precondition(zip(view,profiles[0]).allSatisfy { abs(remainder($0 - $1,2 * .pi))<0.00001 })
+            }
+        }
+        print("PASS • 30, 60 and 120 Hz steering views, steady lag, pause and wraparound")
+    }
+
+    // Present the same seeded steering at two refresh rates. Feed every
+    // heading to the fast camera and alternate headings to the slower one.
+    static func routePan(_ root:URL) throws {
+        let courses = RaceRoute.codes + RaceRoute.ridgeCircuits + RaceRoute.stages
+        precondition(Set(courses).count == courses.count)
+        var peak=0.0, power=0.0, count=0
+        for code in courses {
+            let race=try RaceSession(code:code,driver:0,mode:.watch,backRow:true,routes:root,
+                                     itemSeed:126315,rules:.full)
+            var fast=race.karts[0].heading, slow=fast
+            var a=RacePan(fast), b=RacePan(slow)
+            for tick in 1...72000 {
+                race.step(1/60)
+                let heading=race.karts[0].pose.heading
+                fast=a.advance(fast,to:heading,dt:1/60)
+                if tick.isMultiple(of:2) {
+                    slow=b.advance(slow,to:heading,dt:1/30)
+                    let degrees=abs(Double(remainder(fast-slow,2 * .pi)))*180 / .pi
+                    precondition(degrees < 0.5, "Camera diverged on \(code) at tick \(tick)")
+                    peak=max(peak,degrees)
+                    power+=degrees*degrees
+                    count+=1
+                }
+                if race.complete { break }
+            }
+            precondition(race.complete,code)
+        }
+        print("PASS • 30 and 60 Hz • \(courses.count) races • \(count) camera pairs • peak \(peak)°, RMS \(sqrt(power/Double(count)))°")
     }
 
     static func scenic(_ root:URL) throws {

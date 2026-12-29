@@ -52,7 +52,9 @@
 
 **For the full Joshua Tree drive**, press **E**, choose **Joshua Tree atlas** and **Free drive**, then press **M**. Select **Hidden Valley to Skull Rock** with ↑ / ↓ and press **G**. Steer to take the wheel or press Tab to fly. West Entrance is a good place to practice. At Jumbo Rocks, try **L** on the atlas and choose a numbered campsite.
 
-The game runs offline on Apple silicon. This build includes 16 three-lap circuits, 14 point-to-point races, 12 drivers, local split-screen racing, Model Studio and 24 Explore map entries. All three Joshua Tree entries share one continuous region. Olympic and Yosemite still use their local walks. See [Park data coverage](PARK_DATA.md) for the exact scope.
+The game runs offline on Apple silicon. The 46 races include 18 three-lap circuits and 28 point-to-point stages. Choose from 12 drivers, race in local split screen or open Model Studio.
+
+The Explore map has 42 entries. All three Joshua Tree entries share one continuous region. Olympic’s Hall of Mosses and Yosemite Valley’s Cook’s Meadow have local walks. Tioga Pass has its own regional map in Yosemite National Park. See [Park data coverage](PARK_DATA.md) for the exact scope.
 
 ## Road trips
 
@@ -326,7 +328,9 @@ Choose **Native up to 4K** to render at the window’s backing resolution, cappe
 
 Native mode schedules Metal frames with the display. A large window starts at 30 fps and a smaller one at 60. The game measures 30 frames at a time and steps up after two groups with room to spare. A 120 Hz display also offers 40 fps. These are targets. Heavy views can take longer. Changing the target keeps every pixel and leaves controls and simulation speed alone.
 
-At race launch, Performance, Balanced and Native up to 4K use two coverage samples where supported. High detail uses four. Changing resolution while paused takes effect on resume. The coverage and shadow settings of an active race stay in place until the next launch. Race simulation stays at 60 Hz. The display interpolates the most recent two physics states. This smooths the chase camera at the cost of up to one simulation tick of visual delay. Each split-screen view keeps its own shadow grid and frame history.
+At race launch, Performance, Balanced and Native up to 4K use two coverage samples where supported. High detail uses four. Changing resolution while paused takes effect on resume. The coverage and shadow settings of an active race stay in place until the next launch. Race simulation stays at 60 Hz. The display interpolates the most recent two physics states. This smooths the chase camera at the cost of up to one simulation tick of visual delay. Each split-screen view keeps its own shadow grid and frame history. When steering, the camera follows the change in heading between poses. It keeps the same trailing angle in a steady turn at 30, 60 and 120 Hz. Each driver also has a separate chase lens. The field of view follows speed and boost smoothly, including sudden changes on contact or when two boosts overlap. The controls, thrust and meter respond immediately.
+
+In a Cook’s Meadow race, Metal draws the landscape shadow map every frame. Its centre still moves only after the kart travels 14 m from the last anchor. On an M1 Pro, resuming this pass after a gap sometimes stalled the next draw. Compare repeated 4K runs, including the first two shadow updates and the split-screen lead, because the median alone can hide these stalls.
 
 ## Build and run
 
@@ -428,7 +432,7 @@ apple/Tests/HighSierra4K.sh "$app" "$work/park"
 python3 -B apple/Tools/ridge_cards.py "$work/park/Angles" --high-sierra --encode-only --compare
 ```
 
-See [the survey and rebuild notes](../web/gpu/parks/high_sierra/README.md) for the three stage profiles, the Tunnel Log clearance test and the unmodified Yosemite Valley course.
+See [the survey and rebuild notes](../web/gpu/parks/high_sierra/README.md) for the three stage profiles, the Tunnel Log clearance test and the unmodified Yosemite Valley course. The [High Sierra review](../bible/README.md#refresh-high-sierra) adds six repeat runs, checks the camera against the film and shows how to inspect a specific frame.
 
 ### Checking Pacific Passage at 4K
 
