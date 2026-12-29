@@ -17,11 +17,17 @@ final class RidgeDraws {
             return min(min(eye.x-b.x,b.z-eye.x),min(eye.z-b.y,b.w-eye.z))
         }
     }
+    // Values 2, 3, 6 and 41 match the ground meshes from canyon_country/travel.py.
+    // Zero leaves the material selection to the normal per-triangle shader.
+    private enum Road: UInt32, CaseIterable {
+        case none = 0, pavement = 2, gravel = 3, shoulder = 6, marked = 41
+    }
     private struct Range {
         let first, count, instance, quantity: Int
         let center, half: V3
         let mode: Int
         let soft: Bool
+        let road: Road
         let near, far: Float
     }
     private struct Lake {
@@ -36,6 +42,7 @@ final class RidgeDraws {
     private let canyonCountry: Bool
     private let detail:RidgeGround.Relief?
     private let offsets:MTLBuffer?
+    private let paving: [Road: MTLRenderPipelineState]
     private let hill, portal, hillDepth, surface, screened, depth: MTLRenderPipelineState
     private let patch, vertices, indices, objects: MTLBuffer
     private let fabric, habitat, basalt, strata, summit, flanks, canopy: MTLTexture
@@ -94,7 +101,8 @@ final class RidgeDraws {
         let error=ParkContentError.invalid("Invalid mountain scene for "+m.code)
         guard let district=DesertDistrict.find(m.code) else { throw error }
         canyonCountry=district.isCanyonCountry
-        func pipeline(_ vertex:String, shadow:Bool, mirror:Bool = false, trim:Bool = false) throws -> MTLRenderPipelineState {
+        func pipeline(_ vertex:String, shadow:Bool, mirror:Bool = false, trim:Bool = false,
+                      road:Road = .none) throws -> MTLRenderPipelineState {
             let p=MTLRenderPipelineDescriptor()
             p.label=vertex
             p.vertexFunction=library.makeFunction(name:vertex)
@@ -106,6 +114,8 @@ final class RidgeDraws {
                 constants.setConstantValue(&terrain,type:.bool,index:1)
                 constants.setConstantValue(&cut,type:.bool,index:2)
                 constants.setConstantValue(&reflection,type:.bool,index:3)
+                var material=road.rawValue
+                constants.setConstantValue(&material,type:.uint,index:6)
                 var style=district.material
                 constants.setConstantValue(&style,type:.float,index:5)
                 p.fragmentFunction=try library.makeFunction(name:"ridgeColor",constantValues:constants)
@@ -128,6 +138,15 @@ final class RidgeDraws {
                           earth:pipeline("ridgeHeight",shadow:false,mirror:true),
                           models:pipeline("ridgeModel",shadow:false,mirror:true))
         } else { lake=nil }
+        // Both cameras share these. Keeping the unrelated rock, water and
+        // tree paths out of the road shader helps at crowded starting grids.
+        var roads=[Road:MTLRenderPipelineState]()
+        if canyonCountry {
+            for road in Road.allCases where road != .none {
+                roads[road]=try pipeline("ridgeModel",shadow:false,road:road)
+            }
+        }
+        paving=roads
         hill=try pipeline("ridgeHeight",shadow:false)
         hillDepth=try pipeline("ridgeHeightDepth",shadow:true)
         surface=try pipeline("ridgeModel",shadow:false)
@@ -156,24 +175,34 @@ final class RidgeDraws {
         let face=indices.contents().assumingMemoryBound(to:UInt32.self)
         let vertex=vertices.contents().assumingMemoryBound(to:UInt16.self)
         let batches=try data("rows",52)
+        // The 16-bit material is at byte 28. Only a range where all the
+        // references agree can use a single road shader. A mixed range
+        // may still have leaves that need the chase camera opening.
+        typealias Materials = (soft: Bool, road: Road)
+        func classify(_ span: Swift.Range<Int>) -> Materials {
+            let first=UInt32(vertex[Int(face[span.lowerBound])*16+14])
+            var road: Road = district.isCanyonCountry ? (Road(rawValue:first) ?? .none):.none
+            for index in span {
+                let value=vertex[Int(face[index])*16+14]
+                if value==0 || value==12 || value==19 { return (true,.none) }
+                if UInt32(value) != first { road = .none }
+            }
+            return (false,road)
+        }
         cells=try batches.withUnsafeBytes {
             let a=$0.bindMemory(to:Float.self)
             guard a.allSatisfy({abs($0)<16777216}) else {throw error}
-            var rows=[Range](), foliage=[Int:Bool]()
+            var rows=[Range](), materials=[Swift.Range<Int>:Materials]()
             for j in stride(from:0,to:a.count,by:13) {
                 let k=Int(a[j]),n=Int(a[j+1]),offset=Int(a[j+2]),amount=Int(a[j+3])
                 guard k>=0,n>0,n%3==0,k+n<=i.count/4,offset>=0,amount>0,offset+amount<=o.count/64 else {throw error}
-                // Atlas rows for the same mesh share their index range. The
-                // geometry stores a 16-bit material at byte 28 of each vertex.
-                if foliage[k]==nil {
-                    foliage[k]=(k..<(k+n)).contains { index in
-                        let material=vertex[Int(face[index])*16+14]
-                        return material==0 || material==12 || material==19
-                    }
-                }
+                // All instances of a mesh share an index range.
+                let span=k..<(k+n)
+                let kind=materials[span] ?? classify(span)
+                materials[span]=kind
                 rows.append(Range(first:k,count:n,instance:offset,quantity:amount,
                     center:V3(a[j+4],a[j+5],a[j+6]),half:V3(a[j+7],a[j+8],a[j+9]),
-                    mode:Int(a[j+10]),soft:foliage[k]==true,near:a[j+11]*a[j+11],far:a[j+12]*a[j+12]))
+                    mode:Int(a[j+10]),soft:kind.soft,road:kind.road,near:a[j+11]*a[j+11],far:a[j+12]*a[j+12]))
             }
             return rows
         }
@@ -439,6 +468,7 @@ final class RidgeDraws {
         e.setVertexBuffer(local.field,offset:0,index:3)
         e.setVertexBytes(&field,length:16,index:4)
         var start=0,count=0,base=0,instances=0,cut=false
+        var pavingMode=Road.none
         func send() {
             if instances>0 {
                 e.drawIndexedPrimitives(type:.triangle,indexCount:count,indexType:.uint32,indexBuffer:indices,
@@ -457,13 +487,15 @@ final class RidgeDraws {
                 // leaf opening. The bounds include all variants of its silhouette.
                 let trim = !shadow && !mirror && item.soft &&
                     (simd_abs(item.center-eye)-item.half).max()<5.1
-                if trim==cut && item.first==start && count==item.count && item.instance==base+instances {
+                let road:Road = shadow || mirror ? .none:item.road
+                if trim==cut && road==pavingMode && item.first==start && count==item.count && item.instance==base+instances {
                     instances+=item.quantity
                 } else {
                     send()
-                    if trim != cut {
-                        e.setRenderPipelineState(trim ? screened:surface)
+                    if trim != cut || road != pavingMode {
+                        e.setRenderPipelineState(trim ? screened:(paving[road] ?? surface))
                         cut=trim
+                        pavingMode=road
                     }
                     start=item.first; count=item.count; base=item.instance; instances=item.quantity
                 }

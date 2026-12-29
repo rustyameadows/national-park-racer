@@ -127,11 +127,17 @@ struct CoatStrand {
     float3 flags;
 };
 
-vertex CoatStrand driverCoatVertex(uint id [[vertex_id]], uint i [[instance_id]],
+vertex CoatStrand driverCoatVertex(uint index [[vertex_id]],
                                   const device uint4* guides [[buffer(0)]],
                                   constant Frame& frame [[buffer(1)]],
                                   const device CoatPose* poses [[buffer(2)]],
                                   constant float4& motion [[buffer(3)]]) {
+    // The guide index also seeds the groom. Start it at zero for both
+    // the complete coat and the smaller moving set, as in Coat.draw.
+    bool close = motion.z > .5f;
+    uint verticesPerStrand = close ? 9u : 3u;
+    uint i = index / verticesPerStrand;
+    uint id = index % verticesPerStrand;
     uint4 guide = guides[i];
     short4 coordinates = as_type<short4>(guide.xy);
     CoatPose pose = poses[coordinates.w];
@@ -146,6 +152,7 @@ vertex CoatStrand driverCoatVertex(uint id [[vertex_id]], uint i [[instance_id]]
     float3 delta=frame.bodyOffset.xyz+body;
     float3 nv = coatUnit(rot*n);
     float3 view = coatUnit(frame.eyeRemainder.w>0.f ? -delta : frame.eye.xyz-p);
+    if (dot(view,nv) < -.23f || guide.z == 0) return {float4(0,0,-1,1),0,0,0,0,0};
     float unit = length(float3(rot[0].x,rot[1].x,rot[2].x));
     float size = lengthByte * 1.91f * unit;
     uint bits = (i ^ ((i << 11u) | (i >> 21u))) * 0x9e3779b9u;
@@ -176,7 +183,6 @@ vertex CoatStrand driverCoatVertex(uint id [[vertex_id]], uint i [[instance_id]]
     float3 fuse = coatUnit(cross(nv,flow));
     float t = id == 2 ? 1.f : 0.f;
     float signX = id == 1 ? 1.f : -1.f;
-    bool close = motion.z > .5f;
     if (close) {
         constexpr ushort knots[] = {0,1,2,1,3,2,2,3,4};
         uint knot = knots[id];
@@ -193,7 +199,6 @@ vertex CoatStrand driverCoatVertex(uint id [[vertex_id]], uint i [[instance_id]]
     float3 world = p + tip;
     float3 N = coatUnit(nv+.11f*t*(tangent-nv)+.066f*waves.z*rot[0]);
     float4 clip = frame.eyeRemainder.w>0.f ? relativeClip(frame,delta+tip) : frame.viewProjection*float4(world,1.f);
-    if (dot(view,nv) < -.23f || guide.z == 0) clip = float4(0,0,-1,1);
     return { clip, world, N, tangent, coatTint(guide.w), float3(t,edge,.271f*waves.z+.74f*f.z+.13f) };
 }
 

@@ -162,10 +162,13 @@ private final class Groom {
         encoder.setVertexBuffer(roots, offset: 0, index: 0)
         transforms.withUnsafeBytes { encoder.setVertexBytes($0.baseAddress!, length: rows * 4, index: 2) }
         encoder.setVertexBytes(&motion, length: MemoryLayout<SIMD4<Float>>.stride, index: 3)
-        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: close ? 9 : 3, instanceCount: bodyCount)
+        // Emit consecutive triangles in the original strand order. One long
+        // vertex stream lets a GPU thread group cover several short strands.
+        let verticesPerStrand = close ? 9 : 3
+        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: verticesPerStrand * bodyCount)
         if detailCount > 0 {
             encoder.setVertexBufferOffset(guides * 16, index: 0)
-            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: close ? 9 : 3, instanceCount: detailCount)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: verticesPerStrand * detailCount)
         }
         encoder.popDebugGroup()
     }

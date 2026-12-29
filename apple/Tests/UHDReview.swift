@@ -52,6 +52,59 @@ import ImageIO
         }
     }
 
+    // Compare two deterministic runs of the same scene. An average over
+    // the entire image can hide a missing object or a broken silhouette.
+    // Report the worst 16 x 16 block in addition to full-frame counts.
+    static func matchFrames(_ newer:URL, _ earlier:URL) throws {
+        func names(_ dir:URL) throws -> [String] {
+            try FileManager.default.contentsOfDirectory(atPath:dir.path)
+                .filter { $0.hasSuffix(".png") }.sorted()
+        }
+        let files=try names(newer), previous=try names(earlier)
+        guard !files.isEmpty, files==previous else {
+            let mismatches=Set(files).symmetricDifference(previous).sorted()
+            throw Failure("Expected matching, nonempty PNG sets in "+newer.path+" and "+earlier.path+" "+mismatches.prefix(3).joined(separator:", "))
+        }
+        func pixels(_ file:URL) throws -> CGContext {
+            guard let source=CGImageSourceCreateWithURL(file as CFURL,nil),
+                  let image=CGImageSourceCreateImageAtIndex(source,0,nil),
+                  image.width==3840, image.height==2160 else {
+                throw Failure("Expected a native 3840 × 2160 frame in "+file.path)
+            }
+            return try rgba(image)
+        }
+        var alerts=[String]()
+        for name in files {
+            try autoreleasepool {
+                let a=try pixels(earlier.appendingPathComponent(name))
+                let b=try pixels(newer.appendingPathComponent(name))
+                defer { withExtendedLifetime((a,b)) {} }
+                guard let p=a.data?.assumingMemoryBound(to:UInt8.self),
+                      let q=b.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure("Missing pixels for "+name) }
+                var blocks=[Int](repeating:0,count:240*135)
+                var sum=0, three=0, twelve=0, peak=0
+                for y in 0..<2160 {
+                    for x in 0..<3840 {
+                        let k=(y*3840+x)*4
+                        let delta=max(abs(Int(p[k])-Int(q[k])),abs(Int(p[k+1])-Int(q[k+1])),abs(Int(p[k+2])-Int(q[k+2])))
+                        sum+=delta*delta
+                        peak=max(peak,delta)
+                        if delta>3 { three+=1 }
+                        if delta>12 { twelve+=1; blocks[(y/16)*240+x/16]+=1 }
+                    }
+                }
+                let worst=blocks.max() ?? 0
+                let index=blocks.firstIndex(of:worst) ?? 0
+                let rms=sqrt(Double(sum)/(3840*2160))
+                print(String(format:"%@ • RGB max-channel RMS %.4f • peak %d • >3 %d • >12 %d • block %d at %d,%d",
+                             name,rms,peak,three,twelve,worst,(index%240)*16,(index/240)*16))
+                if rms>1 || worst>32 { alerts.append(name) }
+            }
+        }
+        guard alerts.isEmpty else { throw Failure("Inspect changed frames • "+alerts.joined(separator:", ")) }
+        print("PASS • \(files.count) matched native 4K frames in "+newer.lastPathComponent)
+    }
+
     // Heights differentiated within a 2 × 2 fragment quad can shade both
     // rows (or columns) alike. Even a stationary image can exhibit this.
     // Compare equal numbers of within-pair and across-pair edges in each
@@ -391,6 +444,11 @@ import ImageIO
     }
 
     static func run() async throws {
+        if CommandLine.arguments.count==4,CommandLine.arguments[2]=="--compare-frames" {
+            try matchFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),
+                            URL(fileURLWithPath:CommandLine.arguments[3],isDirectory:true))
+            return
+        }
         if CommandLine.arguments.count>3,CommandLine.arguments[2]=="--frames" {
             try checkFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),Array(CommandLine.arguments.dropFirst(3)))
             return

@@ -366,6 +366,9 @@ constant bool ridgeMirror [[function_constant(3)]];
 // Each pass serves one district. Discard the unreachable weather, rock
 // and water branches at pipeline creation, including for the second seat.
 constant float ridgeStyle [[function_constant(5)]];
+// A nonzero value is the verified common material of a road mesh.
+// Mixed meshes still read each triangle's own material.
+constant uint ridgeRoad [[function_constant(6)]];
 fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]],
         constant float4* cars [[buffer(7)]],depth2d<float> sunDepth [[texture(0)]],depth2d<float> closeDepth [[texture(1)]],
         texture2d<float> stone [[texture(2)]],texture2d<float> tracks [[texture(10)]],texture2d<float> wood [[texture(11)]],
@@ -387,7 +390,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     }
     float d=max(.01f,length(toEye));
     float3 n=normalize(float3(a.normal)+1e-7f),v=toEye/d,s=f.sun.xyz;
-    uint k=ridgeTerrain ? 13u:a.material;
+    uint k=ridgeTerrain ? 13u:(ridgeRoad!=0u ? ridgeRoad:a.material);
     // 33 and 34 belong to the riverbed and pit. Only paving carries
     // the encoded half-width and lateral road coordinate (routes.py).
     uint paint=(island || texas || arizona || california || staircase) && k>=40u && k<=((california || staircase) ? 41u:43u) ? k:0u;

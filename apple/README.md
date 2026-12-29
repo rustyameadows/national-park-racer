@@ -416,6 +416,15 @@ apple/Tests/CanyonCountry4K.sh "$app" "$out/display" --display-only
 
 The split pass checks five held scenes and then runs four sequences of 120 consecutive frames per race. `SplitMotion` contains the raw GPU times in milliseconds, both road positions and the simulation ticks. At the grid the second driver waits a minute before leaving. The last sequence follows the second driver while the first is at the finish. For this pass alone, run `"$app/Contents/MacOS/Parkbound" --split-smoke "$out/moving" --canyon-country --4k --profile`. The separate display pass is the one that measures live frame rates.
 
+When changing only rendering performance, keep the previous 4K capture and rerun the same route with the same drivers, cameras, weather and input. Compare matching directories from the two runs. For example, set `prior` to the earlier review folder and run
+
+```sh
+"$out/review/review" "$out/review/Split" --compare-frames "$prior/Split"
+"$out/review/review" "$out/review/Stages" --compare-frames "$prior/Stages"
+```
+
+The comparison requires identical PNG names and 3840 × 2160 images. At each pixel it measures the largest difference among the three sRGB channels on a scale of 0 to 255. Inspect frames where the root mean square exceeds one level or where more than 32 pixels in any 16 × 16 block change by over 12 levels. Coordinates give the top left of the most affected block. This complements the moving camera tests, which check for shimmer within a build.
+
 Compare the two views across the valley, watch the water follow the bends below the rim and check the daylight under all three spans. At both camps, let the sunrise finish and take over the camera. Keep the game in focus during the display pass.
 
 ### Checking The Grand Staircase at 4K
