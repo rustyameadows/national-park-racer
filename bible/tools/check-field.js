@@ -207,6 +207,7 @@ async page=>{
     check(await deck.getAttribute('data-at')==='12270','deck station');
     await widthCheck('bridge');
     await visit('archive/');
+    const initialGroups=await page.locator('.archive-group:visible > h2').allTextContents();
     const input=page.locator('#find-record');
     await input.fill('Skull Rock');
     const first=page.locator('[data-entry]:visible').first();
@@ -234,6 +235,13 @@ async page=>{
     }
     await input.fill('Hawaii Volcanoes');
     for(const code of ['HAVO','COCR'])check(await page.locator('[data-entry="'+code+'"]').isVisible(),'volcanoes '+code);
+    await input.fill('High Sierra');
+    for(const [code,park] of [['SEQU','Sequoia National Park'],['KICA','Kings Canyon National Park'],
+      ['YOSE','Yosemite National Park'],['TIOG','Yosemite National Park']]){
+      const entry=page.locator('[data-entry="'+code+'"]');
+      const label=await entry.locator('.park-line').textContent();
+      check(await entry.isVisible()&&label.includes(park)&&label.includes('California'),'High Sierra '+code);
+    }
     await input.fill('Canyon Country road trip');
     for(const [code,park] of [['GOOS','Goosenecks State Park'],['VALL','Bears Ears National Monument'],
       ['MOKI','Cedar Mesa · UT 261'],['NABR','Natural Bridges National Monument']]){
@@ -306,7 +314,10 @@ async page=>{
     check((await page.locator('.archive-total').textContent()).includes('No results'),'no result');
     await input.fill('');
     const groups=await page.locator('.archive-group:visible > h2').allTextContents();
-    check(groups.length===9&&groups.includes('Canyon Country')&&groups.includes('The Grand Staircase')&&groups.includes('California Dreamin’')&&groups.includes('Grand Canyon Country')&&groups.includes('Far West Texas'),'restore archive groups after clearing');
+    check(['High Sierra','Pacific Passage','Canyon Country','The Grand Staircase','California Dreamin’',
+      'Grand Canyon Country','Far West Texas','Blue Ridge Run','Island Time','Inside Joshua Tree','Parks & landscapes']
+      .every(group=>initialGroups.includes(group)),'archive sections');
+    check(JSON.stringify(groups)===JSON.stringify(initialGroups),'restore archive groups after clearing');
   }
   if(errors.length)throw new Error(JSON.stringify(errors));
   return report;

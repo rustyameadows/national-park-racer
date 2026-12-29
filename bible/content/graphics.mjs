@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {courses,trips,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,passage,mesa,mesaDisplay} from '../src/game.mjs';
+import {courses,trips,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,sierra,passage,mesa,mesaDisplay} from '../src/game.mjs';
 import {courseKey} from '../src/atlas.mjs';
 import {angles,cameraHash} from '../src/island-angles.mjs';
 import {page,section as h,link,esc,media,gallery,video,facts,columns,table,fold,parkLine,comparison} from '../src/blocks.mjs';
@@ -116,6 +116,7 @@ function movingSplit(data,prefix){
 
 function regionalTimings(prefix){
   const extended={
+    sierra:{places:sierra,trip:'high-sierra',extra:{SEQU:['General Sherman','Moro Rock summit'],KICA:['Roaring River Falls','South Fork bridge'],TIOG:['Lembert Dome from the river','The granite shoulder']}},
     passage:{places:passage,trip:'pacific-passage',extra:{DIAB:['Diablo Dam'],DECP:['North Beach camp'],EBEY:['Admiralty Head']}}
   }[prefix];
   const county=prefix==='mesa',stairs=prefix==='staircase',coast=prefix==='california',arizona=prefix==='canyon',bend=prefix==='bend',regional=!!extended||arizona||bend||coast||stairs||county;
@@ -316,6 +317,11 @@ export default [
         ['texas/ross-03-road-local','Double back · Dust above the road cut'],
         ['texas/elen-06-road-local','Terlingua Creek · River mist']
       ])),
+    h('High Sierra',
+      'Mist softens the far trees on the Generals Highway. A sun shower wets the road through Kings Canyon. On Tioga Road, snow shortens the view across the meadow.',
+      gallery([['sierra/sequ-00-road-local','Giant Forest · Grove mist'],['sierra/kica-00-road-local','Kings Canyon · Sun shower'],['sierra/tiog-00-road-local','Tioga Pass · Pass snow']]),
+      'At Moro Rock the rails cast long shadows across the steps at golden hour. After dark the granite still catches enough light to follow the path up to the summit.',
+      comparison('Moro Rock','sierra/sequ-07-vista-golden','sierra/sequ-07-vista-night','Night','Golden hour')),
     h('Pacific Passage',
       'The slope on the far side of Diablo Lake fades into mist. The rain at Deception Pass leaves the bridge deck glossy. At Ebey’s Landing, sea fog can hide the next barn.',
       gallery([['passage/diab-00-road-local','Diablo Lake · Mountain mist'],['passage/decp-00-road-local','Deception Pass · Channel rain'],['passage/ebey-00-road-local','Ebey’s Prairie · Sea fog']])),
@@ -380,6 +386,7 @@ export default [
       `<div class="folds">${fold('4K measurements by course',
         '<p>Share of the sampled pixels that changed by more than 12 or 32 levels on a 0–255 brightness scale. The figures come from the renderer before video compression.</p>'+
         table(['Course','Still >12','Moving >12','Moving >32'],courses.map(row),'Native 4K background differences','numbers'))}</div>`),
+    regionalTimings('sierra'),
     regionalTimings('passage'),
     regionalTimings('mesa'),
     regionalTimings('staircase'),
@@ -397,6 +404,6 @@ export default [
       'Native keeps the window’s shape up to 3840 × 2160. It starts at 30 fps for five million pixels or more, and at 60 fps below that. The game measures groups of 30 frames and steps up after two groups with enough room. Compatible high-refresh screens also offer 40 fps.',
       'The video plays on a fixed 60 fps timeline. Live frame rate depends on the scene and display. Race simulation runs at 60 updates a second and Explore driving at 120.',
       media('menus/4k-settings','Trip settings · A 3840 × 2160 window with Native up to 4K selected.')),
-    ['apple/Tests/PacificPassage4K.sh','bible/measurements/pacific-passage-gpu.json','bible/measurements/passage-explore-motion.json','apple/Tests/CanyonCountry4K.sh','bible/measurements/canyon-country-gpu.json','bible/measurements/mesa-explore-motion.json',...(mesaDisplay?['bible/measurements/canyon-country-4k.json']:[]),
+    ['apple/Tests/HighSierra4K.sh','bible/measurements/high-sierra-gpu.json','bible/measurements/sierra-explore-motion.json','apple/Tests/PacificPassage4K.sh','bible/measurements/pacific-passage-gpu.json','bible/measurements/passage-explore-motion.json','apple/Tests/CanyonCountry4K.sh','bible/measurements/canyon-country-gpu.json','bible/measurements/mesa-explore-motion.json',...(mesaDisplay?['bible/measurements/canyon-country-4k.json']:[]),
       'apple/Tests/GrandStaircase4K.sh','bible/measurements/grand-staircase-gpu.json','bible/measurements/staircase-explore-motion.json',...(staircaseDisplay?['bible/measurements/grand-staircase-4k.json']:[]),'apple/Tests/California4K.sh','bible/measurements/california-dreamin-gpu.json',...(californiaDisplay?['bible/measurements/california-dreamin-4k.json']:[]),'bible/measurements/california-explore-motion.json','apple/Tests/GrandCanyon4K.sh','bible/measurements/grand-canyon-country-gpu.json','bible/measurements/grand-canyon-country-4k.json','bible/tools/measure-ridge.mjs','bible/measurements/canyon-explore-motion.json','bible/tools/GrandviewReview.swift','bible/measurements/grandview-lift.json','apple/Tests/BigBend4K.sh','bible/measurements/far-west-texas-gpu.json','bible/measurements/bend-explore-motion.json','apple/Tests/BlueRidge4K.sh','apple/Tests/IslandTime4K.sh','bible/measurements/island-time-gpu.json','bible/measurements/island-views.json','bible/measurements/island-explore-motion.json','apple/Platform/DisplayCadence.swift','apple/Platform/Application.swift',r+'Film.metal','apple/Parkbound/RaceVerification.swift','apple/Tests/test-stability.py','apple/Parkbound/RaceMovie.swift','apple/README.md'])
 ];

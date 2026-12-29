@@ -58,7 +58,7 @@ def build():
     shared=None
     forward_guide=None
     for code in ('AKAK','HILO','HAVO','COCR','BOQU','CHIS','ROSS','ELEN','WACA','BONI','WUPA','GRCA',
-                 'BALD','MEND','PSUR','LEOC','AMPH','HOGB','LCYN','BURR','GOOS','VALL','MOKI','NABR','DIAB','DECP','EBEY'):
+                 'BALD','MEND','PSUR','LEOC','AMPH','HOGB','LCYN','BURR','GOOS','VALL','MOKI','NABR','DIAB','DECP','EBEY','SEQU','KICA','TIOG'):
         district=json.loads((root/(code+'-ridge.json')).read_bytes())
         atlas=district['atlas']
         raw=unpack(root,district['guides'])

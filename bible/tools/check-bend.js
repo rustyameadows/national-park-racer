@@ -9,6 +9,9 @@ async page=>{
   const stairs=new URL(page.url()).pathname==='/world/trips/grand-staircase/';
   const mesa=new URL(page.url()).pathname==='/world/trips/canyon-country/';
   const local={
+    'high-sierra':{id:'sierra',state:'California',classic:'yose',circuits:['yose'],
+      parks:['Sequoia National Park','Kings Canyon National Park','Yosemite National Park','Yosemite National Park'],
+      stops:{sequ:[25,4],kica:[27,3],yose:[17,0],tiog:[29,4]}},
     'pacific-passage':{id:'passage',state:'Washington',classic:'olym',circuits:['ebey','olym'],
       parks:['Ross Lake National Recreation Area','Deception Pass State Park','Ebey’s Landing National Historical Reserve','Olympic National Park'],
       stops:{diab:[19,3],decp:[23,4],ebey:[17,4],olym:[17,0]}}
@@ -43,11 +46,11 @@ async page=>{
   page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])});
   for(width of [3840,390,1100]){
     await page.setViewportSize({width,height:width===3840?2160:880});
-    if(!local&&(az||windowsByStop)){
+    if(local?.id==='sierra'||(!local&&(az||windowsByStop))){
       place='/graphics/light/';
       await visit(place);
-      for(const [site,light] of mesa?[['Under Owachomo','night']]:stairs?[['Slickrock camp','night']]:coast?[['Point Sur','night']]:[['Skull Rock','night'],['Cinder Hills','golden hour']]){
-        const first=stairs||mesa?'golden hour':'day';
+      for(const [site,light] of local?.id==='sierra'?[['Moro Rock','night']]:mesa?[['Under Owachomo','night']]:stairs?[['Slickrock camp','night']]:coast?[['Point Sur','night']]:[['Skull Rock','night'],['Cinder Hills','golden hour']]){
+        const first=local?.id==='sierra'||stairs||mesa?'golden hour':'day';
         const slide=page.getByRole('slider',{name:'Compare the '+first+' and '+light+' lighting at '+site});
         await slide.scrollIntoViewIfNeeded();
         const wipe=slide.locator('..');
@@ -269,6 +272,28 @@ async page=>{
       check(await race.locator('.station').textContent()===(local?.circuits.includes(place)||['sucr','redw','mend','brca'].includes(place)?'End of lap':'Finish'),'finish');
       await fits('race');
       await restore(race,['at','plan']);
+      if(place==='yose' && series==='high-sierra'){
+        for(const [photo,key] of [['yf4','stages-yose-05-middle'],['yf3','yose-view-421'],['yf2','yose-view-1007']]){
+          const field='/sierra/plates/'+photo+'.webp',game='/images/sierra/'+key+'.webp';
+          const pair=page.locator('figure[data-gallery]').filter({has:page.locator('a[href="'+field+'"]')});
+          const active=pair.locator('a.frame:visible');
+          check(await active.getAttribute('href')===field,'meadow photograph '+photo);
+          await pair.locator('[data-step="1"]').click();
+          check(await active.getAttribute('href')===game,'meadow game view '+key);
+          await active.click();
+          const screen=page.locator('#viewer img');
+          await screen.waitFor({state:'visible'});
+          check(await screen.evaluate(async (image,url)=>{
+            await image.decode();
+            return image.src.endsWith(url) && image.naturalWidth===3840 && image.naturalHeight===2160;
+          },game),'native meadow capture '+key);
+          await page.keyboard.press('Escape');
+          await pair.locator('[data-step="-1"]').click();
+          check(await active.getAttribute('href')===field,'back to photograph '+photo);
+          await fits('meadow '+key);
+          report.photographs++;
+        }
+      }
       if(place!==local?.classic){
         const starts=page.locator('#starts-'+district);
         await starts.locator('summary').click();

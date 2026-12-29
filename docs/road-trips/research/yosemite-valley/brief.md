@@ -26,6 +26,8 @@ Preserve the [walking guide](../../../../geography/explore/yose.md), which inclu
 
 At 376 m on the timing line look east, approximately 91° grid, toward [Half Dome](../../../../geography/fieldwork/high-sierra/plates/yv2.webp). The measured rim appears at 16.3° elevation and 86 m in front of the summit. Compare it to the eastern view from Sentinel Bridge, where the rim is about 97 m in front. The summit point fails the single-ray test in both cases. Most of the surrounding outline clears the skyline. At 962 m turn to 345° and compare the actual waterfall face with the low gazetteer point. Keep the boardwalk joints audible and place the falls well beyond the path.
 
+For the Mac camera comparisons, measure along the projected course line from the start. The view at 421 m faces [Half Dome](../../../../geography/fieldwork/high-sierra/plates/yf3.webp). The one at 1,007 m faces [Yosemite Falls](../../../../geography/fieldwork/high-sierra/plates/yf2.webp). Each is 45 m beyond the corresponding survey anchor, where the foreground trunks clear the landmark. These are in-game camera positions. The original photographs have no confirmed matching camera position. [Cook’s Meadow](../../../../geography/fieldwork/high-sierra/plates/yf4.webp) shows the grass and forest edge beside the course. [Credits and licences](../../../../geography/fieldwork/high-sierra/plates/README.md)
+
 [Camera anchors](../../../../geography/fieldwork/high-sierra/profiles/sightlines.json) · [Moving views](../../../../geography/fieldwork/high-sierra/profiles/reveal.json) · [Frame widths](../../../../geography/fieldwork/high-sierra/profiles/rims.json) · [Photo credits](../../../../geography/fieldwork/high-sierra/plates/README.md)
 
 ## Use and limits

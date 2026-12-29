@@ -13,6 +13,7 @@ node bible/serve.mjs
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
+- [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/) links Sequoia, Kings Canyon, Yosemite Valley and Tioga Pass. Compare the [opening through Tunnel Log](http://127.0.0.1:4178/world/courses/sequ/#explore-views) with the [route through the grove](http://127.0.0.1:4178/world/courses/sequ/#route-study).
 - [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/) crosses the North Cascades, two steel bridges and Admiralty Inlet. Compare [the two views of Diablo Dam](http://127.0.0.1:4178/world/courses/diab/#explore-views) and follow the [ferry](http://127.0.0.1:4178/world/trips/pacific-passage/#crossing-admiralty-inlet) from Coupeville to Port Townsend.
 - [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/#stops) climbs from the San Juan to Natural Bridges. Try [the two sides of Cedar Mesa](http://127.0.0.1:4178/world/trips/canyon-country/#two-sides-of-the-climb), [Rim camp at first light](http://127.0.0.1:4178/world/courses/goos/#rim-camp) and [three bridge profiles](http://127.0.0.1:4178/world/courses/nabr/#three-spans-at-the-same-scale).
 - [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/#stops) follows four Utah races. Visit [Slickrock camp at sunrise](http://127.0.0.1:4178/world/courses/lcyn/#slickrock-camp) or [find the other karts at the Fold](http://127.0.0.1:4178/world/courses/burr/#two-turns-below).
@@ -40,7 +41,7 @@ node bible/verify.mjs --live
 
 Refresh the open tab after a rebuild. After staging, add `--sources` to check repository links against the Git index and pinned game revisions. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
-For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For Washington, Utah, California or Arizona, open [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/), [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/), [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/), [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
+For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For Washington, Utah, California or Arizona, open [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/), [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/), [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/), [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/), [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
 
 The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the bible source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
@@ -50,9 +51,9 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 
 - `assets/` contains the selected 3840 × 2160 WebP illustrations. The Mac game supplies the environments, interface, gestures and driver models. `tools/Studio.swift` also frames the live scenes from alternate camera angles, verifies saved viewpoints against the photo assignments and checks trick outcomes through normal inputs. It uses an offscreen target and a separate, empty session.
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
-- The H.264 clips in `movies/` keep the native image size. Pacific Passage, Canyon Country, Rim sunrise, The Grand Staircase, Slickrock sunrise and California Dreamin’ carry stereo game sound. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
+- The H.264 clips in `movies/` keep the native image size. High Sierra, Pacific Passage, Canyon Country, Rim sunrise, The Grand Staircase, Slickrock sunrise and California Dreamin’ carry stereo game sound. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music. [Grandview](http://127.0.0.1:4178/sound/music/#grandview) is a separate [in-game score](../apple/Tools/grandview/README.md). The 27-second listening example follows a 30 m/s approach to the South Rim finish. [Grandview in motion](http://127.0.0.1:4178/sound/music/#grandview-in-motion) uses the [actual remaining metres](measurements/grandview-approach.json) from Maple’s Watch run. Each sample controls 800 stereo frames at 48 kHz. The five jumps land on the first frame at 695, 515, 124, 32 and 0 metres or closer.
-- [The measurement table](measurements/races-4k.json) covers all 43 races through [Parkbound 0.16.0 build 27](https://github.com/rustyameadows/national-park-racer/commit/3522906635af2484869f7b8c548ccca785d4ebae) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) covers all 46 races through [Parkbound 0.17.0 build 28](https://github.com/rustyameadows/national-park-racer/commit/447b60cab9ab52a850cd0442d0934278d2f24338) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
 
 ## Refresh the itineraries and full trip records
 
@@ -78,6 +79,47 @@ node bible/tools/atlas.mjs --bases
 ```
 
 For just the ten itinerary screens add `--itineraries` to the menu capture and skip the arrivals export.
+
+## Refresh High Sierra
+
+[Trip 08](http://127.0.0.1:4178/world/trips/high-sierra/#stops) has three road stages and the existing Cook’s Meadow Loop. The [High Sierra survey](../geography/fieldwork/high-sierra/README.md) records the four race lines, eight alternatives and 32 field photos with credits. The Valley race uses the coordinate frame of its [original chart](../geography/tour/charts/YOSE-line.csv). The bible checks every vertex against that chart before drawing the loop on the aerial. For the two meadow views, Studio measures 421 m and 1,007 m along the projected line and aims at the Half Dome and Yosemite Falls coordinates in the [sightline survey](../geography/fieldwork/high-sierra/profiles/sightlines.json). Both use the playable walk at eye height. The photographs show the same subjects from other positions.
+
+The [4K table](http://127.0.0.1:4178/graphics/quality/#high-sierra-at-4k) records offscreen Metal timings, including 16 moving split-screen samples and 12 guide starts. The images cover all 51 road arrivals and 60 camera sweeps. The [Moro Rock comparison](http://127.0.0.1:4178/graphics/light/#high-sierra) uses the same summit approach from SEQU camera 07 at golden hour and at night. Each three-second film segment has a fresh race clock. The sound comes from the same game state as the picture.
+
+Run from the repo root against the matching signed app. Keep the captures outside the published site and regenerate the two map layers together.
+
+```sh
+set -e
+app="${PARKBOUND_APP:-$PWD/build/Parkbound.app}"
+capture="$(mktemp -d "$PWD/build/HighSierra-review.XXXXXX")"
+revision="$(git rev-parse HEAD)"
+pass="$capture/park"
+game="$app/Contents/MacOS/Parkbound"
+apple/Tests/HighSierra4K.sh "$app" "$pass"
+"$game" --race-smoke "$pass/Forecast" --high-sierra --local-forecast --4k
+"$game" --menu-smoke "$capture/menus" --4k
+"$game" --menu-smoke "$capture/bests" --4k --high-sierra --trip-bests
+python3 -B apple/Tools/ridge_cards.py "$pass/Angles" --app "$app" --high-sierra --encode-only --compare
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --build-only
+studio="$PWD/bible/.work/Studio.app/Contents/MacOS/Studio"
+mkdir -p "$pass/Plans" "$capture/races"
+"$studio" "$pass/Plans" --sierra-plans --4k
+"$studio" "$capture/races" --sierra-film --4k
+bash bible/tools/movies.sh --sierra-master "$capture/races"
+"$pass/review" "$capture/races" --sierra-film
+cp "$capture/races/Sierra.json" bible/measurements/sierra-sound.json
+bash bible/tools/movies.sh --sierra-only "$capture/races/High-Sierra.mp4"
+"$pass/review" "$capture/races" --sierra-film bible/movies/high-sierra.mp4
+node bible/tools/measure-render.mjs "$pass" "$revision" --high-sierra
+PARKBOUND_SIERRA="$pass" PARKBOUND_MENUS="$capture/menus" REFRESH=sierra node bible/tools/export.mjs menus races sierra
+python3 -B bible/tools/local_layers.py high-sierra
+# Update both layers together after a change to the itinerary map.
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --maps
+node bible/tools/atlas.mjs
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --map-base high-sierra
+node bible/tools/atlas.mjs --bases
+node bible/verify.mjs
+```
 
 ## Refresh Pacific Passage
 

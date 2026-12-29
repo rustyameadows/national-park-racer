@@ -1,4 +1,4 @@
-import {read,route,ridge,islands,texas,canyonRaces,californiaRaces,staircaseRaces,passage,mesa} from './game.mjs';
+import {read,route,ridge,islands,texas,canyonRaces,californiaRaces,staircaseRaces,sierra,passage,mesa} from './game.mjs';
 import assert from 'node:assert/strict';
 
 // East and south in metres from each game's local origin. All backdrops
@@ -53,13 +53,34 @@ export const stairSheets={
   BURR:['ctr','fold','post','muley','strike','floor','drop','turns']
 };
 export const bryceRelief={file:'brca.webp',left:-500,top:-600,width:1300,height:1500,step:1};
+export const sierraSheets={
+  SEQU:["seq-forest","seq-wolverton","seq-generals","seq-four","seq-sherman","seq-sherman-south","seq-museum","seq-log","seq-crescent","seq-moro","seq-bends","seq-grade","seq-ledge","seq-foot","seq-reach","seq-hill"],
+  KICA:["kin-valley","kin-cedar","kin-entry","kin-camp","kin-bridge","kin-river","kin-falls","kin-meadow","kin-end"],
+  YOSE:["val-floor","val-merced","val-oak","val-fork","val-rock","val-view","val-bridge","val-cooks","val-junction"],
+  TIOG:["tio-crest","tio-dana","tio-cathedral","tio-west","tio-pothole","tio-bridge","tio-camp","tio-dome","tio-lyell","tio-fork","tio-mono","tio-bend","tio-rise","tio-gate","tio-basin","tio-walk"]
+};
+export const sierraCredit='USDA FSA · NAIP · California 2024';
+export const sierraLayers=JSON.parse(read('geography/fieldwork/high-sierra/maps/layers.json'));
+export const sierraWindows=JSON.parse(read('geography/fieldwork/high-sierra/imagery/register.json')).sheets;
+export const sierraOrigin=code=>code==='YOSE'?[271680,4180720,1208]:sierra[code].utm;
 export const passageSheets={"DIAB":["dia-basin","dia-gorge","dia-dam","dia-arm","dia-dual"],"DECP":["pas-sound","pas-north","pas-lake","pas-bridges","pas-beach"],"EBEY":["pra-reserve","pra-bluff","pra-landing","pra-engle","pra-wayside","pra-barns","pra-ferry"],"OLYM":["hoh-mosses"]};
 export const passageCredit='USDA FSA · NAIP · Washington 2023. Grey marks offshore gaps';
 export const passageLayers=JSON.parse(read('geography/fieldwork/pacific-passage/maps/layers.json'));
 export const passageWindows=JSON.parse(read('geography/fieldwork/pacific-passage/imagery/register.json')).sheets;
 export const passageOrigin=code=>code==='OLYM'?[430240,5301520,189]:passage[code].utm;
 
-export function terrain(code){
+export function terrain(code,{itinerary=false}={}){
+  if(sierraSheets[code]){
+    // The 9 km north–south span of the valley photo is too short
+    // for a square around the 9.7 km east–west course.
+    const key=itinerary&&code==='KICA'?'kin-cedar':sierraSheets[code][0];
+    const layer=sierraLayers[key]??sierraWindows[key];
+    const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=layer;
+    const [e,n]=sierraOrigin(code);
+    assert(Math.abs(width*step-east+west)<.01 && Math.abs(height*step-north+south)<.01);
+    return {file,folder:'sierra/'+(sierraLayers[key]?'maps':'imagery'),aerial:true,step,width,height,
+      left:west-e,top:n-north,credit:sierraCredit};
+  }
   if(passageSheets[code]){
     const layer=passageLayers[passageSheets[code][0]]??passageWindows[passageSheets[code][0]];
     const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=layer;

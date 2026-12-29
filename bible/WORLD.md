@@ -2,13 +2,13 @@
 
 [Overview](http://127.0.0.1:4178/world/) · [Itineraries](http://127.0.0.1:4178/world/map/) · [Races](http://127.0.0.1:4178/world/courses/) · [Explore](http://127.0.0.1:4178/world/areas/) · [Field comparisons](http://127.0.0.1:4178/world/real-places/)
 
-[Researching a place](http://127.0.0.1:4178/world/field-guide/) · [Archive](http://127.0.0.1:4178/world/archive/) · [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) · [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/) · [Island Time](http://127.0.0.1:4178/world/trips/island-time/) · [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/) · [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/) · [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) · [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) · [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/)
+[Researching a place](http://127.0.0.1:4178/world/field-guide/) · [Archive](http://127.0.0.1:4178/world/archive/) · [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) · [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/) · [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/) · [Island Time](http://127.0.0.1:4178/world/trips/island-time/) · [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/) · [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/) · [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) · [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) · [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/)
 
 ## What counts as a stop
 
-The atlas has its own reading order outside the sixty numbered pages. Four index pages cover courses, Explore, the research method and the archive. The atlas also has ten itinerary pages, 43 playable race pages and three previews. There are 37 race stops across the ten trips. Six other races open from Quick Race. High Sierra has the existing Cook’s Meadow circuit and three map previews.
+The atlas has its own reading order outside the sixty numbered pages. Four index pages cover courses, Explore, the research method and the archive. The ten itinerary pages link to 40 race stops. Each one opens in Race or Explore. Six more courses open from Quick Race, bringing the total to 46 course pages.
 
-The [catalog](../docs/road-trips/catalog.json) sets the order. The native [road trip menu](../apple/Platform/RoadTrips.swift) and [survey overrides](../apple/Platform/RoadSurvey.swift) determine which activities actually open. The [trip document](../docs/Parkbound-Road-Trips-and-Destinations.md) supplies the intent for previews. Mojave Madness, California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas each link four local races through the finish screen. Each destination starts a fresh clock. The game keeps a running total per seat. Players can choose any single race or visit.
+The [catalog](../docs/road-trips/catalog.json) sets the order. The native [road trip menu](../apple/Platform/RoadTrips.swift) and [survey overrides](../apple/Platform/RoadSurvey.swift) determine which activities actually open. The [trip document](../docs/Parkbound-Road-Trips-and-Destinations.md) supplies the intent for previews. Mojave Madness, California Dreamin’, Canyon Country, The Grand Staircase, Pacific Passage, Blue Ridge Run, Island Time, High Sierra, Grand Canyon Country and Far West Texas each link four local races through the finish screen. Each destination starts a fresh clock. The game keeps a running total per seat. Players can choose any single race or visit.
 
 Edit [the chapter](content/world.mjs), [stop descriptions](content/places.mjs) or [course notes](content/course-notes.mjs). The map links and stop pages come from [the atlas data](src/atlas.mjs). The build checks native pins against catalog order, game course codes and the survey overrides. The [native export](measurements/atlas.json) includes the game’s adjusted marker centers and label hit boxes. Regional lines show stop order only. The [map credits and license](../apple/Tools/roadmap/README.md) also appear with the maps.
 
@@ -45,6 +45,17 @@ Use the [Blue Ridge Run package](../geography/fieldwork/blue-ridge/README.md) as
 For a new landscape, extend the study manifest and [catalogue](../geography/fieldwork/index/catalog.json) where appropriate. Keep a survey separate from the playable catalogue. Connect the trip and stops to their papers and permitted assets. Preserve an alternative and a separate Explore study. Verify a clean build, an exact-position link and a source lookup. The guide and archive belong to the unnumbered World atlas.
 
 The Blue Ridge field photographs keep their [credits and original dimensions](../geography/fieldwork/blue-ridge/data/photos.json). Air photos are [USDA NAIP via USGS](../geography/fieldwork/blue-ridge/data/rasters.json). Shaded relief uses [3DEP bare earth](../geography/fieldwork/blue-ridge/terrain/grids.json). Read the [method and limits](../geography/fieldwork/blue-ridge/METHOD.md) before interpreting them. These are real-world study images, separate from the game captures.
+
+## High Sierra
+
+[California · Trip 08](http://127.0.0.1:4178/world/trips/high-sierra/#stops) runs from the sequoias to the high country. Race time stops between parks and during the transfer from the valley to the pass.
+
+- [Sequoia National Park](http://127.0.0.1:4178/world/courses/sequ/) follows the Generals Highway and the narrower road through Tunnel Log. Take the bypass on foot for a side view of the opening.
+- [Kings Canyon National Park](http://127.0.0.1:4178/world/courses/kica/) descends from Road’s End to Lewis Creek. Leave the road at Roaring River Falls or cross the South Fork at Cedar Grove.
+- [Yosemite National Park · Valley](http://127.0.0.1:4178/world/courses/yose/) keeps the original three laps of Cook’s Meadow and the walk on the valley floor.
+- [Yosemite National Park · High country](http://127.0.0.1:4178/world/courses/tiog/) crosses Tuolumne Meadows and climbs to Tioga Pass. Explore continues to Tioga Lake in Inyo National Forest.
+
+Each page has a measured race line and two alternative studies. The three road areas have 17 starts apiece, including four guides each. Compare [park photos and game cameras](http://127.0.0.1:4178/world/courses/sequ/#explore-views) or open the [field archive](../geography/fieldwork/high-sierra/README.md).
 
 ## Pacific Passage
 

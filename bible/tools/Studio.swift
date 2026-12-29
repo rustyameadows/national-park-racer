@@ -54,20 +54,20 @@ struct Studio {
             try checkGrandview(at:dest,device:device,pass:pass,target:target)
             return
         }
-        if args.contains("--passage-film") || args.contains("--mesa-film") || args.contains("--staircase-film") || args.contains("--california-film") || args.contains("--grandview-film") || args.contains("--ridge-film") || args.contains("--island-film") || args.contains("--texas-film") || args.contains("--canyon-film") {
-            try recordRidge(at:dest,device:device,pass:pass,target:target,islands:args.contains("--island-film"),texas:args.contains("--texas-film"),canyon:args.contains("--canyon-film"),california:args.contains("--california-film"),staircase:args.contains("--staircase-film"),passage:args.contains("--passage-film"),mesa:args.contains("--mesa-film"),approach:args.contains("--grandview-film"))
+        if args.contains("--sierra-film") || args.contains("--passage-film") || args.contains("--mesa-film") || args.contains("--staircase-film") || args.contains("--california-film") || args.contains("--grandview-film") || args.contains("--ridge-film") || args.contains("--island-film") || args.contains("--texas-film") || args.contains("--canyon-film") {
+            try recordRidge(at:dest,device:device,pass:pass,target:target,islands:args.contains("--island-film"),texas:args.contains("--texas-film"),canyon:args.contains("--canyon-film"),california:args.contains("--california-film"),staircase:args.contains("--staircase-film"),sierra:args.contains("--sierra-film"),passage:args.contains("--passage-film"),mesa:args.contains("--mesa-film"),approach:args.contains("--grandview-film"))
             return
         }
-        if args.contains("--passage-plans") || args.contains("--mesa-plans") || args.contains("--staircase-plans") || args.contains("--california-plans") || args.contains("--island-plans") || args.contains("--texas-plans") || args.contains("--canyon-plans") {
+        if args.contains("--sierra-plans") || args.contains("--passage-plans") || args.contains("--mesa-plans") || args.contains("--staircase-plans") || args.contains("--california-plans") || args.contains("--island-plans") || args.contains("--texas-plans") || args.contains("--canyon-plans") {
             try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
             struct Plan:Decodable { let x,z,y,width:Float }
-            let name=args.contains("--passage-plans") ? "passage":args.contains("--mesa-plans") ? "mesa":args.contains("--staircase-plans") ? "staircase":args.contains("--california-plans") ? "california":args.contains("--canyon-plans") ? "canyon":args.contains("--texas-plans") ? "bend":"island"
+            let name=args.contains("--sierra-plans") ? "sierra":args.contains("--passage-plans") ? "passage":args.contains("--mesa-plans") ? "mesa":args.contains("--staircase-plans") ? "staircase":args.contains("--california-plans") ? "california":args.contains("--canyon-plans") ? "canyon":args.contains("--texas-plans") ? "bend":"island"
             let config=URL(fileURLWithPath:"bible/measurements/"+name+"-plans.json")
             let plans=try JSONDecoder().decode([String:Plan].self,from:Data(contentsOf:config))
             for code in plans.keys.sorted() {
                 try autoreleasepool {
                     guard let p=plans[code],p.width>0 else { throw ParkContentError.invalid(code) }
-                    if code=="SUCR" || code=="REDW" || code=="OLYM" || code=="BRCA" {
+                    if code=="YOSE" || code=="SUCR" || code=="REDW" || code=="OLYM" || code=="BRCA" {
                         // Each original lap has its own origin and scale.
                         // BONI, BALD and AMPH are separate drives.
                         let assets=try DriveAssets.load(driver:0,course:code)
@@ -96,6 +96,55 @@ struct Studio {
                     renderer.resetSampling(phase:0)
                     try take(renderer,assets.ground,drive.pose,Chase(sight:sight),explore:drive.explore)
                     try save(code+"-Plan")
+                }
+            }
+            if args.contains("--sierra-plans") {
+                // Use the playable meadow and its walk camera. Bearings are
+                // clockwise from grid north. Subtract the survey origin in
+                // Double before handing local metres to the renderer.
+                struct Look:Decodable {
+                    let path,target:String
+                    let aim:SIMD2<Double>
+                }
+                let file=URL(fileURLWithPath:"geography/fieldwork/high-sierra/profiles/sightlines.json")
+                let views=try JSONDecoder().decode([String:[Look]].self,from:Data(contentsOf:file))
+                // The game distance column includes course scaling. Walk the
+                // projected line in real metres so the plate and plan agree.
+                let route=URL(fileURLWithPath:"geography/tour/charts/YOSE-line.csv")
+                let rows=try String(contentsOf:route,encoding:.utf8).split(whereSeparator:\.isNewline)
+                let path=try rows.dropFirst().map { row -> SIMD2<Double> in
+                    let v=row.split(separator:",")
+                    guard v.count>=3,let x=Double(v[1]),let y=Double(v[2]) else {
+                        throw ParkContentError.invalid("Cook’s Meadow chart")
+                    }
+                    return SIMD2(x,y)
+                }
+                func at(_ station:Int) throws -> SIMD2<Double> {
+                    var remaining=Double(station)
+                    for (a,b) in zip(path,path.dropFirst()) {
+                        let length=simd_distance(a,b)
+                        if remaining<=length && length>0 {return a+(b-a)*(remaining/length)}
+                        remaining-=length
+                    }
+                    throw ParkContentError.invalid("Station outside Cook’s Meadow")
+                }
+                let assets=try DriveAssets.load(driver:0,rivals:false,exploreCode:"YOSE")
+                let renderer=try Renderer(device:device,assets:assets)
+                let drive=try Drive(ground:assets.ground,defaults:nil)
+                renderer.conditions=Conditions(code:"YOSE")
+                for (station,target,pitch,span) in [(421,"Half Dome",9.0,33.0),(1007,"Yosemite Falls",20.0,50.0)] {
+                    guard let look=views["YOSE"]?.first(where:{$0.path=="classic" && $0.target==target}) else {
+                        throw ParkContentError.invalid("Missing Cook’s Meadow sightline to "+target)
+                    }
+                    let point=try at(station)
+                    let x=point.x-271680, z=4180720-point.y
+                    let eye=V3(Float(x),Float(assets.ground.elevation(SIMD2(x,z))+1.65),Float(z))
+                    let yaw=atan2(look.aim.x-point.x,look.aim.y-point.y)
+                    let direction=normalize(V3(Float(sin(yaw)),Float(tan(pitch * .pi/180)),Float(-cos(yaw))))
+                    let sight=Sight(eye:eye,direction:direction,fov:Float(span * .pi/180),showKart:false,shadowCenter:eye)
+                    renderer.resetSampling(phase:0)
+                    try take(renderer,assets.ground,drive.pose,Chase(sight:sight),explore:drive.explore)
+                    try save("YOSE-View-\(station)")
                 }
             }
             return

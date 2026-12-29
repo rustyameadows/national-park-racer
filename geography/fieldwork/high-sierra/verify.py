@@ -102,7 +102,7 @@ def verify():
         assert d['id'] in allids and d['area']>0 and d['level']>2500
     photos=read('data/photos.json')['photos']
     credit=(ROOT/'plates/README.md').read_text()
-    assert len(photos)==29
+    assert len(photos)==32 and all(photos[key]["code"]=="YOSE" for key in ("yf2","yf3","yf4"))
     for k,r in photos.items():
         assert sha(ROOT/'plates'/(k+'.webp'))==r['webp_sha256']
         assert all(r[s] and r[s] in credit for s in ('page','credit','licence','terms')),k

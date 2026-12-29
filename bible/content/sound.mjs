@@ -114,6 +114,10 @@ export default [
         ['island_vents.m4a','Steam vents','A short, low hiss near the summit vents.'],
         ['island_surf.m4a','Pacific surf','Waves below the road at the edge of the lava shelf.']
       ])),
+    h('High Sierra',
+      `At the start of ${link('world/trips/high-sierra#four-races-in-motion','Four races in motion')}, listen as the kart passes under Tunnel Log. Inside the cut the wind drops, the engine reflects off the wood and less rain reaches the kart in wet weather.`,
+      'In Kings Canyon the South Fork is audible under the bridge. The pool at Roaring River Falls adds the rush of water near the rock face. Above Tuolumne Meadows the sound of the trees falls away as the road climbs.',
+      gallery([['sierra/stages-sequ-trunk-drive','Tunnel Log · Under the trunk'],['sierra/stages-kica-fork-drive','South Fork · The bridge deck'],['sierra/stages-tiog-dana-drive','Dana Meadows · Open country']])),
     h('Pacific Passage',
       'On the road to Diablo Lake, the sound of the trees recedes at Thunder Arm. The game samples the distance to water beneath the deck even when the tyres are dry.',
       'At Deception Pass the current rises below the bridges. Beside Cranberry Lake the same stretch of asphalt carries the softer sound of fresh water. Listen for the surf again on the beach road at Ebey’s Landing.',
@@ -161,5 +165,5 @@ export default [
         ['return','Return','The ranger receives the bag.'],
         ['patch','Patch','A journal patch or a newly discovered Freestyle stamp.']
       ])),
-    [engine,events,'apple/World/RidgeSound.swift','bible/measurements/passage-sound.json','bible/measurements/mesa-sound.json','bible/measurements/mesa-sunrise.json','bible/measurements/staircase-sound.json','bible/measurements/staircase-sunrise.json','apple/Tools/ridge_ambience.py','apple/Tools/island_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
+    [engine,events,'apple/World/RidgeSound.swift','bible/measurements/sierra-sound.json','bible/measurements/passage-sound.json','bible/measurements/mesa-sound.json','bible/measurements/mesa-sunrise.json','bible/measurements/staircase-sound.json','bible/measurements/staircase-sunrise.json','apple/Tools/ridge_ambience.py','apple/Tools/island_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
 ];

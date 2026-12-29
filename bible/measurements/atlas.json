@@ -39,7 +39,10 @@
       {"box":[0,0,0,0],"center":[238.508,314.578],"detail":"Natural Bridges National Monument  ·  Utah","explore":"NABR","name":"Bridge View Drive","race":"NABR"},
       {"box":[0,0,0,0],"center":[122.938,26.041],"detail":"Ross Lake National Recreation Area  ·  Washington","explore":"DIAB","name":"Diablo Lake","race":"DIAB"},
       {"box":[0,0,0,0],"center":[105.751,70.467],"detail":"Deception Pass State Park  ·  Washington","explore":"DECP","name":"Deception Pass","race":"DECP"},
-      {"box":[0,0,0,0],"center":[63.254,82.824],"detail":"Ebey’s Landing National Historical Reserve  ·  Washington","explore":"EBEY","name":"Ebey’s Landing","race":"EBEY"}
+      {"box":[0,0,0,0],"center":[63.254,82.824],"detail":"Ebey’s Landing National Historical Reserve  ·  Washington","explore":"EBEY","name":"Ebey’s Landing","race":"EBEY"},
+      {"box":[0,0,0,0],"center":[84.413,163.736],"detail":"Sequoia National Park  ·  California","explore":"SEQU","name":"Sequoia","race":"SEQU"},
+      {"box":[0,0,0,0],"center":[27.571,287.516],"detail":"Kings Canyon National Park  ·  California","explore":"KICA","name":"Kings Canyon","race":"KICA"},
+      {"box":[0,0,0,0],"center":[109.641,129.544],"detail":"Yosemite National Park  ·  California","explore":"TIOG","name":"Tioga Pass","race":"TIOG"}
     ]
   },
   "blue-ridge-run": {
@@ -113,7 +116,10 @@
       {"box":[0,0,0,0],"center":[142.288,316.271],"detail":"Bridge View Drive  ·  5.65 mi","explore":"NABR","name":"Natural Bridges","race":"NABR"},
       {"box":[0,0,0,0],"center":[136.935,24.142],"detail":"North Cascades Highway  ·  4.44 mi","explore":"DIAB","name":"Diablo Lake","race":"DIAB"},
       {"box":[0,0,0,0],"center":[66.069,80.394],"detail":"West Beach  ·  3.96 mi","explore":"DECP","name":"Deception Pass","race":"DECP"},
-      {"box":[0,0,0,0],"center":[35.461,44.032],"detail":"Prairie loop  ·  4.28 mi","explore":"EBEY","name":"Ebey’s Landing","race":"EBEY"}
+      {"box":[0,0,0,0],"center":[35.461,44.032],"detail":"Prairie loop  ·  4.28 mi","explore":"EBEY","name":"Ebey’s Landing","race":"EBEY"},
+      {"box":[0,0,0,0],"center":[31.201,275.978],"detail":"Giant Forest  ·  5.14 mi","explore":"SEQU","name":"Sequoia","race":"SEQU"},
+      {"box":[0,0,0,0],"center":[101.984,327.221],"detail":"Road’s End to Lewis Creek  ·  7.31 mi","explore":"KICA","name":"Kings Canyon","race":"KICA"},
+      {"box":[0,0,0,0],"center":[106.725,128.745],"detail":"Tuolumne Meadows to the crest  ·  9.84 mi","explore":"TIOG","name":"Tioga Pass","race":"TIOG"}
     ]
   },
   "far-west-texas": {
@@ -146,10 +152,10 @@
   "high-sierra": {
     "note": "Trade the shade of the giant sequoias for the granite walls of Yosemite and the open sky at Tioga Pass.",
     "pins": [
-      {"box":[162,392,259,48],"center":[445.261,394.5],"detail":"Proposed stop","name":"Sequoia"},
-      {"box":[136,333,282,48],"center":[458.842,341.756],"detail":"Proposed stop","name":"Kings Canyon"},
+      {"box":[162,392,259,48],"center":[445.261,394.5],"detail":"Giant Forest  ·  5.14 mi","explore":"SEQU","name":"Sequoia","race":"SEQU"},
+      {"box":[136,333,282,48],"center":[458.842,341.756],"detail":"Road’s End to Lewis Creek  ·  7.31 mi","explore":"KICA","name":"Kings Canyon","race":"KICA"},
       {"box":[14,102,258,48],"center":[295.158,128.533],"detail":"Cook’s Meadow Loop","explore":"YOSE","name":"Yosemite Valley","race":"YOSE"},
-      {"box":[378,66,262,48],"center":[354.485,91.5],"detail":"Proposed stop","name":"Tioga Pass"}
+      {"box":[378,66,262,48],"center":[354.485,91.5],"detail":"Tuolumne Meadows to the crest  ·  9.84 mi","explore":"TIOG","name":"Tioga Pass","race":"TIOG"}
     ]
   },
   "island-time": {

@@ -1,4 +1,4 @@
-import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs,californiaBriefs,staircaseBriefs,passageBriefs,mesaBriefs} from '../src/game.mjs';
+import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs,californiaBriefs,staircaseBriefs,sierraBriefs,passageBriefs,mesaBriefs} from '../src/game.mjs';
 import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug,parkLine} from '../src/blocks.mjs';
 import {locationFor} from '../src/locations.mjs';
 
@@ -56,6 +56,10 @@ export default [
         ['ridge/abbt-abbt-stamp','Peaks of Otter · A freestyle stamp in Explore.'],
         ['island/cocr-cocr-stamp','Wave Break · A combo on the coast below Hōlei Pali.']]),
       `<div class="folds">${passports.map(passport).join('')}</div>`),
+    h('High Sierra',
+      'Start at Giant Forest in Sequoia. Jump, then tap Jump again in the air without steering. Land the wave to earn Grove Hello. Open the passport to see the score or pin another challenge to the park map.',
+      gallery([['sierra/sequ-sequ-stamp','Grove Hello · After landing'],['sierra/sequ-sequ-passport','Giant Forest · The saved score'],
+        ['menus/high-sierra-stamps','High Sierra · The three road areas']])),
     h('Pacific Passage',
       'Drive east above Diablo Lake. Jump, tap jump again without steering to wave, then land to earn Lake Hello. Each of the three road areas has its own set of seventeen stamps.',
       gallery([['passage/diab-diab-stamp','Lake Hello · Landing the wave'],['passage/diab-diab-passport','Diablo Lake · The stamp in the passport'],
@@ -112,6 +116,10 @@ export default [
       'At the grove, point straight up through the branches, then look down from the footbridge at the road you just drove. At Point Sur, return after dark. Start on the Lantern room walk and narrow the lens until the lamp fills the frame.',
       gallery([['california/bald-02-vista-golden','Lady Bird Johnson Grove · The footbridge from below'],['california/psur-11-vista-night','Point Sur · Facing the lantern room at night']]),
       `<div class="folds">${californiaBriefs.map(assignments).join('')}</div>`),
+    h('High Sierra assignments',
+      'Look up the trunk of General Sherman from the rail. In Kings Canyon, follow the trail to the water below Roaring River Falls. The high country has two lake assignments, one above Tioga Pass and one east of it.',
+      gallery([['sierra/angles-sequ-18-view','General Sherman · The first fork'],['sierra/angles-kica-18-view','Roaring River Falls · Below the notch'],['sierra/tiog-10-walk','Gaylor Lakes · The high basin']]),
+      `<div class="folds">${sierraBriefs.map(assignments).join('')}</div>`),
     h('Pacific Passage assignments',
       'Frame the peaks above Diablo Lake. At Deception Pass try the bridge from both above and below. On Whidbey Island the subjects include the lantern room and the ferry passage.',
       gallery([['passage/diab-10-vista-golden','Diablo Lake overlook'],['passage/decp-05-vista-golden','The arch at Canoe Pass'],['passage/ebey-11-vista-night','The tower at Admiralty Head']]),
@@ -146,6 +154,9 @@ export default [
         ['Hidden Valley','Desert sun, Rock garden, Joshua tree',locationFor('JOTR')],
         ['Hall of Mosses','Sword fern, Old growth, Raindrop',locationFor('OLYM')],
         ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River',locationFor('YOSE')],
+        ['Giant Forest Museum','Double print, Meadow ring, Switchback glass',locationFor('SEQU')],
+        ['Cedar Grove','River mug, Meadow glass, Falls spray',locationFor('KICA')],
+        ['Tuolumne Meadows','Meadow sketch, Blue spring, Feather band',locationFor('TIOG')],
         ['Thunder Knob','Ridge frame, Thunder Knob, Launch bell',locationFor('DIAB')],
         ['Cranberry Lake road','Lake blue, Bay glass, Twin spans',locationFor('DECP')],
         ['Coupeville','Field hat, Tide line, Bluff light',locationFor('EBEY')],

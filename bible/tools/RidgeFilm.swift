@@ -67,16 +67,21 @@ extension Studio {
     // The same 12 drivers, seed, input and camera as the stage inspection.
     // Advance from the grid. A cut is a distance in GPS metres, never a teleport.
     static func recordRidge(at dest:URL, device:MTLDevice, pass:MTLRenderPassDescriptor,
-                            target:MTLTexture, islands:Bool, texas:Bool, canyon:Bool, california:Bool, staircase:Bool, passage:Bool, mesa:Bool, approach:Bool) throws {
+                            target:MTLTexture, islands:Bool, texas:Bool, canyon:Bool, california:Bool, staircase:Bool, sierra:Bool, passage:Bool, mesa:Bool, approach:Bool) throws {
         let capture=ReplayCapture()
         guard capture.width==w,capture.height==h else { throw ParkContentError.invalid("Use --4k") }
         try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
-        let movie=try ReplayMovie(url:dest.appendingPathComponent(passage ? "Pacific-Passage.mp4" : mesa ? "Canyon-Country.mp4" : staircase ? "Grand-Staircase.mp4" : california ? "California-Dreamin.mp4" : approach ? "Grandview.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
+        let movie=try ReplayMovie(url:dest.appendingPathComponent(sierra ? "High-Sierra.mp4" : passage ? "Pacific-Passage.mp4" : mesa ? "Canyon-Country.mp4" : staircase ? "Grand-Staircase.mp4" : california ? "California-Dreamin.mp4" : approach ? "Grandview.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
                                   width:w,height:h,fps:60,bitRate:180_000_000)
         // On the continuous take, start by remaining distance and run to
         // the last camera hold. The frame cap only guards a stalled race.
         var toFlag=[Double]()
-        let cuts:[(String,Double,Int)] = approach ? [("GRCA",0,3600)] : passage ? [
+        let cuts:[(String,Double,Int)] = approach ? [("GRCA",0,3600)] : sierra ? [
+            ("SEQU",6708,180),  // On approach and through Tunnel Log
+            ("KICA",2784,180),  // Granite and pines above the South Fork
+            ("YOSE",25,180),    // Original Cook’s Meadow loop
+            ("TIOG",4542,180)   // From the river toward Lembert Dome
+        ] : passage ? [
             ("DIAB",4391,180),   // Low across Thunder Arm
             ("DECP",3870,180),   // Second span above the moving channel
             ("EBEY",2964,180),   // Run along the beach beneath the bluff
@@ -117,7 +122,7 @@ extension Studio {
             ("LINN",2028,150), // First bank over the ravine
             ("GRSM",80,135)    // First pickups in the woods
         ]
-        var sound=(california || staircase || passage || mesa) ? try RaceSound(canyon:staircase || passage || mesa):nil
+        var sound=(california || staircase || sierra || passage || mesa) ? try RaceSound(canyon:staircase || sierra || passage || mesa):nil
         var frame=0
         for (code,start,frames) in cuts {
             try autoreleasepool {
@@ -148,21 +153,21 @@ extension Studio {
                     // Classic loops carry the station on the original trail,
                     // which wraps away from the grid and can skip sections.
                     // Their lap odometer, like the HUD, starts at the line.
-                    let fitted = (passage || mesa) && code != "OLYM" && code != "YOSE" && kart.station >= 0
+                    let fitted = (sierra || passage || mesa) && code != "OLYM" && code != "YOSE" && kart.station >= 0
                     let metres=fitted ? race.route.surveyMetres(at:kart.station):kart.station/race.route.scale
                     try sound?.advance(pose,ground:assets.ground,route:race.route,conditions:conditions,
                                    station:metres,record:shot>=0,
                                    preroll:metres > start-100)
                     if shot == -12 {
-                        if passage && kart.station < 0 { continue }
+                        if (sierra || passage) && kart.station < 0 { continue }
                         if approach {
                             guard let m=hud.remainingMetres else { throw ParkContentError.invalid("Expected a stage") }
                             if m > 720 { continue }
                         } else if metres < start { continue }
                     }
-                    if (california || staircase || passage || mesa) && shot>=0 {
+                    if (california || staircase || sierra || passage || mesa) && shot>=0 {
                         // Keep each view unbroken. Fail if Watch moves a cut.
-                        let scenic=["MEND","PSUR","HOGB","BURR","DIAB","DECP","VALL","MOKI","NABR"].contains(code)
+                        let scenic=["SEQU","KICA","TIOG","MEND","PSUR","HOGB","BURR","DIAB","DECP","VALL","MOKI","NABR"].contains(code)
                         guard (race.scenic != nil)==scenic else {
                             throw ParkContentError.invalid("Camera cut at "+code+" frame "+String(shot))
                         }
@@ -226,7 +231,7 @@ extension Studio {
             }
         }
         try movie.finish()
-        try sound?.write(to:dest,name:passage ? "Passage" : mesa ? "Mesa":nil)
-        print("\(passage ? "Pacific Passage" : mesa ? "Canyon Country" : staircase ? "The Grand Staircase" : california ? "California Dreamin’" : approach ? "Grandview" : canyon ? "Grand Canyon Country" : texas ? "Far West Texas" : islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
+        try sound?.write(to:dest,name:sierra ? "Sierra" : passage ? "Passage" : mesa ? "Mesa":nil)
+        print("\(sierra ? "High Sierra" : passage ? "Pacific Passage" : mesa ? "Canyon Country" : staircase ? "The Grand Staircase" : california ? "California Dreamin’" : approach ? "Grandview" : canyon ? "Grand Canyon Country" : texas ? "Far West Texas" : islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
     }
 }

@@ -21,7 +21,7 @@ export function localSheets(t,native,{root,prefix,origin,reliefFor,credit}){
       const {race}=s;
       const [e,n]=origin(s);
       const {samples}=route(race);
-      const m=terrain(race);
+      const m=terrain(race,{itinerary:true});
       const x=samples.map(s=>s.x),z=samples.map(s=>s.z);
       const l=Math.min(...x),r=Math.max(...x),a=Math.min(...z),b=Math.max(...z);
       const w=Math.min(m.step*m.width,m.step*m.height,Math.max(r-l,b-a)*1.20),h=w;
@@ -29,6 +29,8 @@ export function localSheets(t,native,{root,prefix,origin,reliefFor,credit}){
       const left=Math.min(m.left+m.width*m.step-w,Math.max(m.left,(l+r-w)/2));
       const top=Math.min(m.top+m.height*m.step-h,Math.max(m.top,(a+b-h)/2));
       const px=520/Math.max(w,h);
+      // Check the final crop after clamping to the edge of the photograph.
+      assert(Math.min(l-left,left+w-r,a-top,top+h-b)*px>=12,race+' itinerary marker clipped');
       const at=(u,v)=>[(260+(u-left-w*.5)*px).toFixed(2),(260+(v-top-h*.5)*px).toFixed(2)];
       const {src,bounds:[W,S,E,N]}=reliefFor(s);
       const corner=relief?at(W-e,n-N):at(m.left,m.top);

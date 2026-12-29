@@ -8,7 +8,7 @@ import './build.mjs';
 import {routes,areas,stops,courseKey} from './src/atlas.mjs';
 import {locationFor} from './src/locations.mjs';
 import {esc,locationLine,parkLine} from './src/blocks.mjs';
-import {courses,read,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,passage,mesa,mesaDisplay} from './src/game.mjs';
+import {courses,read,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,sierra,passage,mesa,mesaDisplay} from './src/game.mjs';
 import {terrain,bendNames,bryceRelief} from './src/route-maps.mjs';
 import {createHash} from 'node:crypto';
 
@@ -103,7 +103,7 @@ for(const t of routes){
   checkSheet(directory,t);
   assert(html.includes('href="/atlas/'+t.id+'.webp"'),t.id+' original sheet');
   const lists=html.split('<ol class="pin-list">').slice(1).map(list=>list.split('</ol>')[0]);
-  assert.equal(lists.length,['pacific-passage','canyon-country','grand-staircase','california-dreamin','island-time','grand-canyon-country','far-west-texas'].includes(t.id)?3:1,t.id+' map keys');
+  assert.equal(lists.length,['high-sierra','pacific-passage','canyon-country','grand-staircase','california-dreamin','island-time','grand-canyon-country','far-west-texas'].includes(t.id)?3:1,t.id+' map keys');
   for(const s of t.stops){
     const link='href="/'+s.key+'/"',line=parkLine(s.location,s.name);
     const [x,y,w]=s.captionBox;
@@ -376,6 +376,9 @@ assert(bodyOf('graphics/quality').includes('id="the-grand-staircase-at-4k"'));
 // Road trips which include an existing walking circuit use the same
 // survey controls at every stop but only the new roads have guide data.
 const localStudies=[
+  {districts:sierra,folder:'sierra',slug:'high-sierra',classic:'YOSE',
+   charts:{SEQU:'seq-forest',KICA:'kin-valley',YOSE:['val-cooks','val-merced','val-merced'],TIOG:'tio-crest'},
+   photos:{SEQU:4,KICA:3,TIOG:4},counts:{SEQU:25,KICA:27,YOSE:17,TIOG:29},pans:60},
   {districts:passage,folder:'passage',slug:'pacific-passage',classic:'OLYM',
    charts:{DIAB:'dia-basin',DECP:'pas-sound',EBEY:'pra-reserve',OLYM:['hoh-mosses','hoh-river','hoh-river']},
    photos:{DIAB:3,DECP:4,EBEY:4},counts:{DIAB:19,DECP:23,EBEY:17,OLYM:17},pans:57}
@@ -419,6 +422,13 @@ for(const local of localStudies){
       assert(html.includes('data-overhead="" href="/images/'+folder+'/'+code.toLowerCase()+'-plan.webp"'));
       assert.equal(html.match(/data-stations="([^"]+)"/)[1].split(',').length,counts[code]);
       assert(html.includes('/'+folder+'/plates/'));
+      if(code==='YOSE'){
+        for(const [plate,frame] of [['yf4','stages-yose-05-middle'],['yf3','yose-view-421'],['yf2','yose-view-1007']]){
+          const pair=Array.from(html.matchAll(/<figure [^>]*data-gallery[^>]*>[\s\S]*?<\/figure>/g),m=>m[0])
+            .find(g=>g.includes('/sierra/plates/'+plate+'.webp'));
+          assert(pair&&pair.includes('/images/sierra/'+frame+'.webp'),plate+' and '+frame);
+        }
+      }
     }
   }
   Object.assign(local,{images,sheets,layers,trip,frames,lines,overhead});
@@ -497,7 +507,11 @@ for(const [slug,folder,trip] of [...localStudies.map(s=>[s.slug,s.folder,s.trip]
       assert(courseGrid.includes('/images/'+folder+'/'+s.race.toLowerCase()+suffix+'.webp'),s.id+suffix);
     const tiles=trip.split('<a class="coast-window" href="/'+s.key+'/"').slice(1).map(v=>v.split('</a>')[0]);
     assert.equal(tiles.length,2);
-    const map=terrain(s.race);
+    const map=terrain(s.race,{itinerary:true});
+    if(s.race==='KICA'){
+      assert(tiles[0].includes('/sierra/maps/kin-cedar.webp'));
+      assert.equal(terrain(s.race).file,'kin-valley.webp');
+    }
     assert(tiles[0].includes('/'+map.folder+'/'+map.file)&&tiles[1].includes(s.course.stage||localStudies.some(d=>d.slug===slug)?'-relief.webp':'-circuit.webp'));
     for(const tile of tiles){
       assert(tile.includes(esc(s.compact))&&tile.includes(esc(s.location))&&tile.includes(esc(s.course.trail)));
@@ -738,9 +752,9 @@ for(const [code,{atlas}] of Object.entries(collection)){
     assert(image&&image[1]===images+race.toLowerCase()+'-plan.webp',code+' overhead');
     const [l,t,w,h]=image.slice(2).map(Number);
     const [viewW,viewH]=html.match(/<svg class="course-plan"[^>]+viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
-    // A short aerial can limit the visible map height. Check coverage against
+    // A short aerial or wide overhead can limit chart height. Check coverage against
     // the chart itself and every timed sample at the rendered scale.
-    const expectedSize=({HOGB:[661.92,625],PSUR:[617.68,625],BOQU:[800,591.55],WACA:[503.44,625],WUPA:[744.41,625],GRCA:[800,498.62]})[code]??[800,625];
+    const expectedSize=({KICA:[800,432.4],TIOG:[800,430.52],HOGB:[661.92,625],PSUR:[617.68,625],BOQU:[800,591.55],WACA:[503.44,625],WUPA:[744.41,625],GRCA:[800,498.62]})[code]??[800,625];
     assert.deepEqual([viewW,viewH],expectedSize,code+' chart size');
     assert(l<=0&&t<=0&&l+w>=viewW&&t+h>=viewH&&Math.abs(w/h-16/9)<.0001,code+' full race window');
     assert(timed.every(([x,y])=>x>=0&&y>=0&&x<=viewW&&y<=viewH),code+' clipped timing sample');
@@ -889,7 +903,7 @@ for(const key of assets){
     assert.deepEqual(webp(bytes(file,64)),[3840,2160],key); photos++;
   }else if(key.startsWith('/paths/')){
     const code=key.slice('/paths/'.length,-4);
-    const {atlas}=islands[code]??texas[code]??canyon[code]??california[code]??staircase[code]??passage[code]??mesa[code],buf=bytes(file,30);
+    const {atlas}=islands[code]??texas[code]??canyon[code]??california[code]??staircase[code]??sierra[code]??passage[code]??mesa[code],buf=bytes(file,30);
     const step=atlas.paper.step;
     assert.deepEqual([buf.readUInt32BE(16),buf.readUInt32BE(20),buf[25]],
       [atlas.bounds[2]/step,atlas.bounds[3]/step,3]);

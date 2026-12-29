@@ -26,8 +26,16 @@ export function localTrip({id,prefix,classic,zone,flag,origin,sheets,layers,wind
     const plan=lines[code][0],{samples,metres}=route(code);
     const [e,n,h]=origin(code);
     if(code===classic){
-      // The original chart has its own 3D odometer. Verify the two ends
-      // against the game, then use the chart heights along its planar axis.
+      // Earlier loops use the original chart frame, which can differ from
+      // the surrounding survey. Check every vertex before drawing the line.
+      const chart='geography/tour/charts/'+code+'-line.csv';
+      const rows=read(chart).trim().split('\n').slice(1);
+      assert.equal(samples.length,rows.length+1,code+' closed circuit');
+      for(const [i,row] of rows.entries()){
+        const [,east,north,height]=row.split(',').map(Number);
+        const {x,y,z}=samples[i];
+        assert(Math.hypot(e+x-east,n-z-north,h+y-height)<.001,code+' chart at '+i);
+      }
       const [start]=plan.profile;
       assert(Math.hypot(samples[0].x+e-start[1],n-samples[0].z-start[2],samples[0].y+h-start[4])<.1);
       assert(plan.ring&&Math.abs(plan.length-metres)<2);
@@ -42,6 +50,7 @@ export function localTrip({id,prefix,classic,zone,flag,origin,sheets,layers,wind
     assert(s.cross_track_m<=.05&&s.max_offset_m<=.07,code+' position');
   }
   const refs=stop=>[
+    'geography/tour/charts/'+classic+'-line.csv',
     'docs/road-trips/research/'+(stop??'trip/'+id)+'/brief.md',
     root+'README.md',root+'study.json',root+'data/photos.json',root+'data/vectors.json',root+'imagery/register.json',
     root+'maps/layers.json',root+'profiles/options.json',root+'profiles/reveal.json',root+'profiles/sightlines.json',
