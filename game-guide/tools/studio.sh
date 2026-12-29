@@ -30,6 +30,6 @@ fi
 xcrun --sdk macosx swiftc -swift-version 6 -O -parse-as-library -module-cache-path "$base/modules" -j 5 \
   -import-objc-header apple/Core/Explore.h "$base/explore.o" -lc++ -lz \
   "${sources[@]}" \
-  game-guide/tools/Studio.swift game-guide/tools/CourseAtlas.swift game-guide/tools/RidgeFilm.swift game-guide/tools/RaceSound.swift game-guide/tools/GrandviewReview.swift -o "$bundle/MacOS/Studio"
+  game-guide/tools/Studio.swift game-guide/tools/InterfaceCapture.swift game-guide/tools/CourseAtlas.swift game-guide/tools/RidgeFilm.swift game-guide/tools/RaceSound.swift game-guide/tools/GrandviewReview.swift -o "$bundle/MacOS/Studio"
 if [[ "${1:-}" == "--build-only" ]]; then exit; fi
 "$bundle/MacOS/Studio" "$base/studio" "$@" --4k

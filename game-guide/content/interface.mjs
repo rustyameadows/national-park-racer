@@ -68,14 +68,15 @@ export default [
       ['menus/activities','Explore activities · Return to driving or pick an activity.']
     ]),
     h('From the desk',
+      `Open the ${link('interface','screen index')} to compare the keyboard, full-size controller and 8BitDo Zero 2 versions of the desk.`,
       'Return starts a race using the current choices. Space opens the selected desk card. On a full-size controller, use the left stick and A to open a card. The D-pad changes course and driver from the desk itself. Yellow marks the active choice.',
       `The same driver follows you into Race and Explore. In ${link('playing-together/split-screen','split screen')}, each player picks a driver on their own side of the lobby.`),
     h('Reading the race',
       gallery([
-        ['racefilm/yose','Yosemite · Position and lap at left, clock and item at right, route below.'],
+        ['racefilm/yose','Yosemite · Position, lap and Firefly Trail at left, clock and speed at right.'],
         ['racefilm/jotr','Joshua Tree · Watch adds a prompt to take over.'],
         ['races/jotr-catch','A pin reveals the Canopy symbol above the kart.'],
-        ['menus/results','Results · The winner, times, standings and three ways out.']
+        ['menus/results','Results · The final standings, the next race at Tioga Pass and the option to explore Yosemite.']
       ]),
       'Speed reads in miles per hour. The three boost charges sit with the speedometer. A circuit shows laps, while an open stage shows distance remaining. The route map keeps the next bend in view. A pickup fills the item slot and plays a short cue.'),
     h('Notices in Explore',
@@ -95,6 +96,7 @@ export default [
       ['menus/zero-2-camera','Controls · Compact camera and exploration shortcuts.']
     ]),
     h('Full-size controllers',
+      `The ${link('interface#mac-controls','settings and controls screens')} show each input sheet, the controller tester and the extra auto gas option for split screen.`,
       'Connect over Bluetooth or USB. Open Controls from the desk with Menu, F1 or /. Use either bumper or Tab to change sheets. Test controller shows the sticks, triggers and buttons. Press A there to test vibration on supported hardware.',
       'The tables use Xbox labels. Follow the symbols on screen for PlayStation and Nintendo. L3 and R3 mean clicking a stick. View can appear as Create or −, and Menu as Options or +.',
       `<div class="folds">${fold('At the desk',desk)}${fold('In a race',race,true)}${fold('Explore and free camera',explore)}</div>`),

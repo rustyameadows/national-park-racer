@@ -5,6 +5,7 @@ import {join,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import './build.mjs';
+import {groups as screenGroups,screens as macScreens,views as macViews,screenURL} from './content/screens.mjs';
 import {routes,areas,stops,courseKey,otherRaces} from './src/atlas.mjs';
 import {locationFor} from './src/locations.mjs';
 import {esc,locationLine,parkLine} from './src/blocks.mjs';
@@ -1015,6 +1016,45 @@ for(const [code,{atlas}] of Object.entries(collection)){
   }
 }
 const allowedLinks=new Set([...soloStudyURLs,...Object.values(referencePhotos).flatMap(p=>[p.page,p.license]),...localStudies.flatMap(s=>Object.values(s.images).flatMap(p=>[p.page,p.terms])),'https://gis.utah.gov/products/sgid/transportation/road-centerlines/',...Object.values(mesaPhotos).flatMap(p=>[p.page,p.terms]),'https://gis.utah.gov/documentation/policy/license/#disclaimer','https://creativecommons.org/licenses/by/4.0/',...Object.values(stairPhotos).flatMap(p=>[p.page,p.terms]),...Object.values(coastPhotos).flatMap(p=>[p.page,p.terms]),canyonPhotos.policy,...Object.values(canyonPhotos.photos).map(p=>p.page),...[...Object.values(photosByName),...Object.values(bendPhotos)].flatMap(p=>[p.page,p.license]),...Object.values(plates).map(p=>p.page),...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
+// Screen states have their own static URLs, separate from chapter pagination.
+// Run the normal link, native-image and HTTP checks on every state as well.
+const directory=pages.get('/interface/').html;
+const screenSubjects=docs.find(d=>d.path==='/interface/').subjects.filter(s=>s.path);
+assert.deepEqual(screenSubjects.map(s=>s.path),macViews.map(v=>screenURL(v.key)));
+assert.deepEqual([...directory.matchAll(/class="screen-card"[^>]* href="([^"]+)"/g)].map(m=>m[1]),
+  macScreens.map(s=>screenURL(s.id)));
+assert.equal(new Set(macViews.map(v=>v.image)).size,macViews.length,'Duplicate Mac screen plate');
+for(const group of screenGroups){
+  assert(directory.includes('id="mac-'+group.id+'"') && directory.includes('data-category="'+group.id+'"'));
+}
+for(const [i,screen] of macScreens.entries()){
+  assert.equal(screen.views[0].key,screen.id);
+  assert(directory.includes('src="/previews/'+screen.id+'.webp"'));
+  const adjacent=d=>screenURL(macScreens[(i+d+macScreens.length)%macScreens.length].id);
+  for(const view of screen.views){
+    const path=screenURL(view.key),html=from(path+'index.html');
+    assert(!pages.has(path),path);
+    assert(html.includes('href="/interface/#screen-'+screen.id+'"'),path);
+    assert(html.includes('src="/images/'+view.image+'.webp"') && html.includes('href="/images/'+view.image+'.webp"'),path);
+    assert(html.includes('src="/screens.js"')&&html.includes('href="/screens.css"'),path);
+    assert.equal(html.match(/<img\b/g)?.length,1,path);
+    assert(!/<[^>]+\sstyle\s*=/i.test(html) && !/\b(?:undefined|NaN|FIXME|TBD)\b/.test(html),path);
+    assert(html.includes('<h1>'+esc(screen.name)+'</h1>') && html.includes(esc(view.entry)) && html.includes(esc(view.note)),path);
+    assert(html.includes('/apple/Platform/'+view.source+'.swift"'),path);
+    for(const [relation,delta] of [['prev',-1],['next',1]]){
+      assert(html.includes('rel="'+relation+'"') && html.includes('href="'+adjacent(delta)+'"'),path);
+    }
+    const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
+    assert.equal(ids.length,new Set(ids).size,path);
+    if(screen.views.length>1){
+      for(const v of screen.views)assert(html.includes('href="'+screenURL(v.key)+'"'),v.key);
+      assert(html.includes('href="'+path+'" aria-current="page"'),path);
+      assert.equal(html.match(/aria-current="page"/g)?.length,1,path);
+    }
+    pages.set(path,{html,ids:new Set(ids)});
+  }
+}
+console.log(`Checked ${macScreens.length} Mac screens and ${macViews.length} full-resolution views.`);
 for(const [path,{html,ids}] of pages){
   for(const [,attribute,uri] of html.matchAll(/\b(href|poster|src|data-carving)="([^"]+)"/g)){
     const u=new URL(uri,host+path);
@@ -1068,6 +1108,8 @@ for(const key of assets){
   assert(file.startsWith(base)&&existsSync(file)&&statSync(file).isFile()&&statSync(file).size>0,key);
   if(key.startsWith('/images/')){
     assert.deepEqual(webp(bytes(file,64)),[3840,2160],key); photos++;
+  }else if(key.startsWith('/previews/')){
+    assert.deepEqual(webp(bytes(file,64)),[800,450],key);
   }else if(key.startsWith('/paths/')){
     const code=key.slice('/paths/'.length,-4);
     const {atlas}=islands[code]??texas[code]??canyon[code]??california[code]??staircase[code]??sierra[code]??passage[code]??mesa[code],buf=bytes(file,30);
@@ -1156,6 +1198,7 @@ function verifyUsage(dir,stem){
   }
 }
 verifyUsage('assets','/images');
+verifyUsage('previews','/previews');
 verifyUsage('atlas','/atlas');
 verifyUsage('references','/references');
 verifyUsage('movies','/movies');

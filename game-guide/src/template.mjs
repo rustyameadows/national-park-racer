@@ -82,6 +82,7 @@ ${hasAllo?'<link rel="preload" as="font" type="font/ttf" crossorigin href="/font
 <script defer src="/index.js"></script>
 ${page.html.includes('data-series=')||page.html.includes('data-deck=')||page.html.includes('data-guide-stop=')?'<script defer src="/field.js"></script>':''}
 <script defer src="/book.js"></script>
+${page.key==='interface'?'<link rel="stylesheet" href="/screens.css"><script defer src="/screens.js"></script>':''}
 ${chapter.overview.key==='world'?'<script defer src="/world.js"></script>':''}
 ${page.key==='world/archive'?'<script defer src="/registers.js"></script><script defer src="/archive.js"></script>':''}
 ${page.key==='world/real-places'?'<script defer src="/stone.js"></script>':''}

@@ -46,6 +46,10 @@ struct Studio {
                 }
             }
         }
+        if args.contains("--interface") {
+            try await InterfaceCapture(output: dest.appendingPathComponent("interface"), target: target, pass: pass).run()
+            return
+        }
         if args.contains("--course-arrivals") {
             try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
             try atlasArrivals(device:device,save:save) {

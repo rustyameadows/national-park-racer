@@ -68,9 +68,9 @@
       for(const s of p.subjects){
         const value=Math.max(...s.keys.map(rank));
         // A park can have several independent Explore starts on the same page.
-        if(s.location&&value){
+        if((s.location||s.path)&&value){
           areaMatch=true;
-          matches.push({...s,path:p.path+'#'+s.id,score:value-.5,chapter:p.title});
+          matches.push({...s,path:s.path??p.path+'#'+s.id,score:value-.5,chapter:p.title});
           continue;
         }
         if(value>score){score=value;best=s}

@@ -9,11 +9,14 @@ import {openings,chapterGuide} from './content/chapters.mjs';
 import {registers} from './content/field-guide.mjs';
 import {atlasPages} from './content/places.mjs';
 import {stops} from './src/atlas.mjs';
+import {screenDirectory,screenHTML} from './src/screens.mjs';
+import {screens,views,screenURL} from './content/screens.mjs';
 
 process.chdir(here);
 const out=resolve('_site');
 const revision='5ea57670';
 const version=read('apple/project.yml').match(/MARKETING_VERSION: (.*)/)[1].trim();
+const build=read('apple/project.yml').match(/CURRENT_PROJECT_VERSION: (.*)/)[1].trim();
 const layout=[
   ['The Vision','vision',3],['The World','world',2],['Characters','characters',13],
   ['Driving & Karts','driving',16],['Racing','racing',3],['Explore','explore',6],
@@ -48,6 +51,7 @@ for(const [name,file,expected] of layout){
   overview.alias=overview.title;
   overview.title=name;
   if(overview.number===null)overview.html=chapterGuide(chapter);
+  if(file==='interface')overview.html=screenDirectory()+overview.html;
 }
 assert.equal(count,60);
 // Atlas pages have their own reading order. Continue from the second
@@ -88,8 +92,19 @@ else console.warn('Using local Allo or the system fallback. Set ALLO_FONT to sup
 for(const name of ['Junicode2-Variable-Roman.woff2','Junicode2-Variable-Italic.woff2','OFL.txt']) asset('junicode-2/'+name,'fonts/'+name);
 write('book.css',(readFileSync('src/book.css','utf8')+'\n'+readFileSync('src/world.css','utf8')+'\n'+readFileSync('src/field.css','utf8')).replace('/* Local face */',hasAllo?'url("/fonts/AlloVariable.ttf") format("truetype"),':''));
 asset('measurements/stone.bin','stone.bin');
-for(const name of ['book.js','world.js','archive.js','field.js','stone.js','book.svg'])write(name,readFileSync('src/'+name));
+for(const name of ['book.js','world.js','archive.js','field.js','stone.js','book.svg','screens.css','screens.js'])write(name,readFileSync('src/'+name));
 write('registers.js','window.parkRegisters=JSON.parse('+JSON.stringify(JSON.stringify(registers))+');');
+// These are individual plates from the Interface chapter, outside the
+// numbered reading order. Direct links work even with scripts disabled.
+for(const {id} of screens)asset('previews/'+id+'.webp','previews/'+id+'.webp');
+const routes=new Set(pages.map(url));
+for(const view of views){
+  assert(/^[a-z0-9-]+$/.test(view.key)&&!routes.has(screenURL(view.key)),view.key);
+  routes.add(screenURL(view.key));
+  assert(existsSync(join(repo,'apple/Platform/'+view.source+'.swift')),view.source);
+  asset('assets/'+view.image+'.webp','images/'+view.image+'.webp');
+  write(join(screenURL(view.key),'index.html'),screenHTML(view,version,build,revision));
+}
 const search=[];
 for(const page of pages){
   const html=documentHTML(chapters,page,revision,version,hasAllo,count);
@@ -101,11 +116,16 @@ for(const page of pages){
     asset(join(from,fileName),folder+'/'+name);
   }
   for(const [,to] of page.html.matchAll(/href="(\/[^"#]*\/)(?:#[^"]+)?"/g)){
-    assert(pages.some(p=>url(p)===to),page.key+' → '+to);
+    assert(routes.has(to),page.key+' → '+to);
   }
   const subjects=[...page.html.matchAll(/id="([^"]+)" data-search="([^"]+)"(?: data-location="([^"]+)")?/g)].map(([,id,name,location])=>({
     id, title:name.replaceAll('&amp;','&').replaceAll('&quot;','"'),location:location?.replaceAll('&amp;','&')
   }));
+  if(page.key==='interface'){
+    for(const {screen,key,label} of views)subjects.push({
+      id:'screen-'+screen.id,path:screenURL(key),title:screen.name+(screen.views.length>1?' · '+label:'')
+    });
+  }
   // A cross-link to another stop on this trip does not put the current race
   // in that park. Index the whole route only on the itinerary and directory.
   const article=page.stop?page.html

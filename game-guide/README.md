@@ -12,6 +12,8 @@ node game-guide/serve.mjs
 
 Open [the Game Guide](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `game-guide/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
+- [Interface](http://127.0.0.1:4178/interface/) groups the Mac screens by activity. Open [the desk](http://127.0.0.1:4178/interface/screens/desk/) to compare keyboard, full-size controller and Zero 2 prompts. The tabs switch views of the same screen. Left and Right move between screens. Click the image to inspect a detail at 1:1, drag to pan and press Escape to fit.
+- Choose **Mark** to click a point or drag a box. With the keyboard, use the arrows, Shift for single pixels, then Enter. **Copy marked link** includes the coordinates on the 3840 × 2160 frame. Type a comment and choose **Copy note** to paste the screen name, comment and link into chat. The URL contains only the position or box. The site never stores or sends the comment. Clear removes the mark.
 - [Standalone courses](http://127.0.0.1:4178/world/courses/#standalone-courses) opens the six Quick Race laps. Try [Mount Rainier](http://127.0.0.1:4178/world/courses/mora/) for the film, the trail fit and the turn below the vista. The same [course controls](WORLD.md#reviewing-a-race) work throughout the atlas.
 - [Mojave Madness](http://127.0.0.1:4178/world/trips/mojave-madness/) begins with the four parks and their race lengths. Choose a stop, compare the game and aerial maps, then follow one of 25 guides from the 58 Explore starts. The [capture notes](WORLD.md#refresh-the-course-atlas) cover Mojave, Blue Ridge and the standalone laps.
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
@@ -43,7 +45,7 @@ node game-guide/verify.mjs --live
 
 Refresh the open tab after a rebuild. After staging, add `--sources` to check repository links against the Git index and pinned game revisions. Run `node game-guide/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
-For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [all 46 course pages](tools/check-courses.js), [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For Washington, Utah, California or Arizona, open [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/), [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/), [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/), [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/), [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
+For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the Mac interface](tools/check-screens.js), [all 46 course pages](tools/check-courses.js), [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For Washington, Utah, California or Arizona, open [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/), [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/), [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/), [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/), [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
 
 The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the Game Guide source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
@@ -56,6 +58,37 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 - The H.264 clips in `movies/` keep the native image size. High Sierra, Pacific Passage, Canyon Country, Rim sunrise, The Grand Staircase, Slickrock sunrise and California Dreamin’ carry stereo game sound. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music. [Grandview](http://127.0.0.1:4178/sound/music/#grandview) is a separate [in-game score](../apple/Tools/grandview/README.md). The 27-second listening example follows a 30 m/s approach to the South Rim finish. [Grandview in motion](http://127.0.0.1:4178/sound/music/#grandview-in-motion) uses the [actual remaining metres](measurements/grandview-approach.json) from Maple’s Watch run. Each sample controls 800 stereo frames at 48 kHz. The five jumps land on the first frame at 695, 515, 124, 32 and 0 metres or closer.
 - [The measurement table](measurements/races-4k.json) covers all 46 races through [Parkbound 0.17.0 build 31](https://github.com/rustyameadows/national-park-racer/commit/5ea5767012b20b75900e4250ca3e5a489d4efad3) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh the Mac screens
+
+[The screen list](content/screens.mjs) owns the groups, entry points, state descriptions, image paths and source files. Keep the screen ID and view suffix stable for shared links. The first image supplies the preview. The screen pages use the same local files as the rest of the Guide. They sit outside the numbered chapters. To refresh just the previews, run `node game-guide/tools/screen-media.mjs` before rebuilding.
+
+Use a matching [Mac build](../apple/README.md) and checkout for new captures. The game’s built-in checks export menu and gameplay frames. [Studio](tools/InterfaceCapture.swift) renders additional states offscreen with the game’s SwiftUI overlay and Metal renderer. Sample progress, postcards and simulated controllers make the examples repeatable. A controller picture shows the button prompts for that layout. It does not test a physical device.
+
+From the repository root, use a fresh scratch directory for the raw 4K files. Allow several GB for the intermediate PNGs and race movie. The export uses `cwebp`. Each section can be run independently after setting the two variables.
+
+```sh
+game="${PARKBOUND_APP:-$PWD/build/Parkbound.app}/Contents/MacOS/Parkbound"
+export PARKBOUND_CAPTURES="$(mktemp -d "$TMPDIR/parkbound-screens.XXXXXXXX")"
+
+# Menus and additional native views
+"$game" --menu-smoke "$PARKBOUND_CAPTURES/menus" --4k
+bash game-guide/tools/studio.sh --interface
+node game-guide/tools/screen-media.mjs --captures
+
+# In-game frames shared across chapters
+"$game" --menu-smoke "$PARKBOUND_CAPTURES/records" --4k --trip-bests --canyon-country
+"$game" --visit-smoke "$PARKBOUND_CAPTURES/places" --4k
+"$game" --flight-smoke "$PARKBOUND_CAPTURES/flight" --4k
+"$game" --split-smoke "$PARKBOUND_CAPTURES/split" --4k
+"$game" --race-smoke "$PARKBOUND_CAPTURES/passage" --4k --ferry-smoke
+"$game" --race-smoke "$PARKBOUND_CAPTURES/canyon" --4k --stage-tour --course GRCA
+"$game" --region-smoke "$PARKBOUND_CAPTURES/mesa" --4k --district GOOS --review-stops 0
+"$game" --race-movie "$PARKBOUND_CAPTURES/racefilm" --4k
+node game-guide/tools/screen-media.mjs --gameplay
+```
+
+Rebuild and [verify the Guide](#edit-and-verify). Inspect the full-size views, including the selected row, button names, item status and first and last grid rows. Check a marked link after resizing. Keep the WebP originals and previews in Git. Discard the temporary capture directory and the generated PNGs in `game-guide/.work/studio/interface/` after review.
 
 ## Refresh the itineraries and full trip records
 

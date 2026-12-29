@@ -63,7 +63,7 @@ export const openings = {
     }
   },
   interface: {
-    lead:'The desk is where you choose a driver and set up a run. Once you’re moving, the corners of the screen carry the clock, map and prompts for the controls in your hands.',
+    lead:'Browse the Mac game in 4K. Open a screen to switch views or mark a detail.',
     topics:{
       menus:['racefilm/jotr','Read the desk, the race display and the messages that appear in Explore.'],
       controls:['menus/zero-2','Find the bindings for a full-size pad, the 8BitDo Zero 2, a keyboard or a mouse.']
