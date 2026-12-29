@@ -73,6 +73,10 @@ def verify():
     spans=read('data/spans.json')['spans']
     assert len(set(v['source'] for v in spans.values()))==len(spans)==10
     for k,s in spans.items():
+        row=read('data/inventory-bridges.json')['rows'][s['source']]
+        assert s['count']==row['SpanSets'][0]['BSP02'] and s['spanType']==row['SpanSets'][0]['BSP06']
+        assert s['longest_m']>0 and abs(s['longest_m']-.3048*row['BG03'])<.001
+        assert (s['longest_m']>s['length_m'])==s['spanLongerThanTotal']==(k=='yosemite'),k
         assert s['pinDistance']<3.2 and s['sheet'] in read('imagery/register.json')['sheets'],k
         assert abs(s['bounds'][1]-s['bounds'][0]-s['length_m'])<.01,k
     paths=read('data/walkways.json')['walks']

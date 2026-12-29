@@ -33,12 +33,13 @@ def collect(cache):
     sample={}
     for name,(bid,key,station,sheet) in DECK.items():
         record,=[r for r in rows if r['BID01']==bid+'0000000']
-        sample[record['BID01']]={k:record[k] for k in ('BID01','BL05','BL06','BL11','BG02','BG05','BG06')}
+        sample[record['BID01']]={k:record[k] for k in ('BID01','BL05','BL06','BL11','BG02','BG03','BG05','BG06','SpanSets')}
         sample[record['BID01']]['crossed']=[f.get('BF03') for f in record['Features'] if f['BF02']!='C']
     info=dict(file=path.name,url=URL,sha256=digest(path),bytes=path.stat().st_size,accessed='2026-12-29',
               source='FHWA • 2025 National Bridge Inventory, California',
-              units='BL05/06 latitude and longitude in decimal degrees. BG02 total length, BG05 overall and BG06 curb width in feet.',
-              dictionary='https://www.fhwa.dot.gov/bridge/snbi/datacrosswalk.cfm',rows=sample)
+              units='BL05/06 latitude and longitude in decimal degrees. BG02 total length, BG03 longest span, BG05 overall and BG06 curb width in feet.',
+              dictionary='https://www.fhwa.dot.gov/bridge/snbi/datacrosswalk.cfm',
+              interpretation='https://www.fhwa.dot.gov/bridge/snbi/codemapping.cfm',rows=sample)
     write(DATA/'inventory-bridges.json',info)
 
 def build():
@@ -69,14 +70,18 @@ def build():
         chord=sh.LineString([p[0],p[-1]])
         offset=sh.distance(sh.points(p),chord)
         m=lambda x:round(float(x),4)
+        span,=row['SpanSets']
+        assert span['BSP02'] in (1,3) and span['BSP01']=='M01'
         result[name]=dict(key=key,source=row['BID01'],crossed=row['crossed'],sheet=sheet,
             pinDistance=m(g.distance(pin)),inventoryStation=m(g.project(pin)),bounds=[m(a),m(b)],
+            count=span['BSP02'],longest_m=m(row['BG03']*.3048),
+            spanLongerThanTotal=bool(row['BG03']>row['BG02']),spanType=span['BSP06'],material=span['BSP04'],
             length_m=m(length),width_m=m(width),pavement_m=m(curb),maxChordOffset_m=m(offset.max()),
             controls=[[m(x),m(z[0])],[m(y),m(z[1])]],endLevels_m=[m(v) for v in levels],
             gradePercent=m(slope*100),greatestLift_m=m(gap.max()),minLift_m=m(gap.min()))
         print(name,m(g.distance(pin)),m(length),m(offset.max()),m(slope*100),m(gap.max()),m(gap.min()))
     write(DATA/'spans.json',dict(source='inventory-bridges.json',units='metres, NAVD88. Distances from the fitted line origin.',
-        note='Positions use the reported point, photo, and break of slope. End levels extend the local approach grade over the gap in the bare-earth data. Structure, materials, parapets and furniture are interpretations.',
+        note='Positions use the reported point, photo, and break of slope. End levels extend the local approach grade over the gap in the bare-earth data. Use reported span families and materials. Interpret intermediate pier positions, sections, parapets and furniture for the game.',
         spans=result))
 
 @lru_cache(None)

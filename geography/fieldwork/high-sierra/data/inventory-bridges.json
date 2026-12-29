@@ -5,8 +5,9 @@
   "bytes": 43466411,
   "accessed": "2026-12-29",
   "source": "FHWA • 2025 National Bridge Inventory, California",
-  "units": "BL05/06 latitude and longitude in decimal degrees. BG02 total length, BG05 overall and BG06 curb width in feet.",
+  "units": "BL05/06 latitude and longitude in decimal degrees. BG02 total length, BG03 longest span, BG05 overall and BG06 curb width in feet.",
   "dictionary": "https://www.fhwa.dot.gov/bridge/snbi/datacrosswalk.cfm",
+  "interpretation": "https://www.fhwa.dot.gov/bridge/snbi/codemapping.cfm",
   "rows": {
     "8580001P0000000": {
       "BID01": "8580001P0000000",
@@ -14,8 +15,22 @@
       "BL06": -118.694683,
       "BL11": "KINGS CANYON HWY. MP 27.2",
       "BG02": 34.1,
+      "BG03": 32.8,
       "BG05": 29.5,
       "BG06": 23.0,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 1,
+          "BSP04": "CR-T",
+          "BSP05": "6",
+          "BSP06": "F-T",
+          "BSP09": "CR-T",
+          "BSP10": "0",
+          "BSP11": "0",
+          "BSP12": "0"
+        }
+      ],
       "crossed": [
         "LEWIS CREEK"
       ]
@@ -26,8 +41,22 @@
       "BL06": -118.686742,
       "BL11": "KINGS CANYON HWY MP 32.1",
       "BG02": 184.1,
+      "BG03": 68.9,
       "BG05": 32.8,
       "BG06": 23.0,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 3,
+          "BSP04": "S-T",
+          "BSP05": "1",
+          "BSP06": "GB-T",
+          "BSP09": "CR-T",
+          "BSP10": "0",
+          "BSP11": "0",
+          "BSP12": "0"
+        }
+      ],
       "crossed": [
         "SOUTH FORK KINGS RIVER"
       ]
@@ -38,8 +67,22 @@
       "BL06": -118.622844,
       "BL11": "KINGS CANYON HWY. MP 31.9",
       "BG02": 109.9,
+      "BG03": 105.0,
       "BG05": 32.8,
       "BG06": 23.0,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 1,
+          "BSP04": "S-T",
+          "BSP05": "1",
+          "BSP06": "GB-T",
+          "BSP09": "CR-T",
+          "BSP10": "0",
+          "BSP11": "0",
+          "BSP12": "0"
+        }
+      ],
       "crossed": [
         "ROARING RIVER"
       ]
@@ -50,8 +93,22 @@
       "BL06": -118.61655,
       "BL11": "KINGS CANYON HWY. MP 32.3",
       "BG02": 144.0,
+      "BG03": 52.5,
       "BG05": 32.8,
       "BG06": 23.0,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 3,
+          "BSP04": "S-T",
+          "BSP05": "C-T",
+          "BSP06": "GB-T",
+          "BSP09": "CR-T",
+          "BSP10": "0",
+          "BSP11": "0",
+          "BSP12": "0"
+        }
+      ],
       "crossed": [
         "SOUTH FORK KINGS RIVER"
       ]
@@ -62,8 +119,22 @@
       "BL06": -118.603025,
       "BL11": "KINGS CANYON HWY MP 33.1",
       "BG02": 34.1,
+      "BG03": 32.8,
       "BG05": 29.5,
       "BG06": 23.0,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 1,
+          "BSP04": "CR-T",
+          "BSP05": "6",
+          "BSP06": "F-T",
+          "BSP09": "CR-T",
+          "BSP10": "0",
+          "BSP11": "0",
+          "BSP12": "0"
+        }
+      ],
       "crossed": [
         "GRANITE CREEK"
       ]
@@ -74,8 +145,21 @@
       "BL06": -118.669664,
       "BL11": "KINGS CANYON HWY. MP 28.8",
       "BG02": 279.9,
+      "BG03": 111.5,
       "BG05": 39.4,
       "BG06": 29.5,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 3,
+          "BSP04": "S-T",
+          "BSP05": "C-T",
+          "BSP06": "GB-T",
+          "BSP09": "CR-T",
+          "BSP11": "0",
+          "BSP12": "0"
+        }
+      ],
       "crossed": [
         "SOUTH FORK KINGS RIVER"
       ]
@@ -86,8 +170,22 @@
       "BL06": -119.354889,
       "BL11": "7.0 miles E from El Porta",
       "BG02": 86.9,
+      "BG03": 32.8,
       "BG05": 36.1,
       "BG06": 23.0,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 3,
+          "BSP04": "CR-T",
+          "BSP05": "1",
+          "BSP06": "GT-T",
+          "BSP09": "CR-T",
+          "BSP10": "0",
+          "BSP11": "0",
+          "BSP12": "0"
+        }
+      ],
       "crossed": [
         "TUOLUMNE RIVER"
       ]
@@ -98,8 +196,19 @@
       "BL06": -119.666214,
       "BL11": "7.9 miles east from El Po",
       "BG02": 80.1,
+      "BG03": 78.7,
       "BG05": 36.1,
       "BG06": 26.2,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 1,
+          "BSP04": "CR-T",
+          "BSP05": "2",
+          "BSP06": "AD-T",
+          "BSP09": "0"
+        }
+      ],
       "crossed": [
         "MERCED RIVER"
       ]
@@ -110,8 +219,22 @@
       "BL06": -119.589697,
       "BL11": "13.2 miles east from El P",
       "BG02": 116.1,
+      "BG03": 111.5,
       "BG05": 49.2,
       "BG06": 29.5,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 1,
+          "BSP04": "CP-T",
+          "BSP05": "1",
+          "BSP06": "BS-T",
+          "BSP09": "CR-T",
+          "BSP10": "0",
+          "BSP11": "0",
+          "BSP12": "0"
+        }
+      ],
       "crossed": [
         "MERCED RIVER"
       ]
@@ -122,8 +245,19 @@
       "BL06": -119.595253,
       "BL11": "In Yosemite Valley, on tw",
       "BG02": 47.9,
+      "BG03": 49.2,
       "BG05": 26.2,
       "BG06": 23.0,
+      "SpanSets": [
+        {
+          "BSP01": "M01",
+          "BSP02": 1,
+          "BSP04": "CR-T",
+          "BSP05": "2",
+          "BSP06": "AD-T",
+          "BSP09": "0"
+        }
+      ],
       "crossed": [
         "YOSEMITE CREEK"
       ]
