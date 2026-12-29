@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "trip": "high-sierra",
+  "name": "High Sierra",
+  "tripAliases": [
+    "Sierra Nevada",
+    "California 08",
+    "SEKI",
+    "Yosemite high country"
+  ],
+  "units": [
+    {
+      "code": "SEQU",
+      "name": "Sequoia National Park",
+      "stops": [
+        "sequoia"
+      ]
+    },
+    {
+      "code": "KICA",
+      "name": "Kings Canyon National Park",
+      "stops": [
+        "kings-canyon"
+      ]
+    },
+    {
+      "code": "YOSE",
+      "name": "Yosemite National Park",
+      "stops": [
+        "yosemite-valley",
+        "tioga-pass"
+      ]
+    }
+  ],
+  "aliases": {
+    "sequoia": [
+      "SEQU",
+      "Giant Forest",
+      "Crescent Meadow",
+      "Generals Highway",
+      "General Sherman Tree",
+      "Tunnel Log",
+      "Moro Rock",
+      "Big Trees Trail",
+      "Auto Log"
+    ],
+    "kings-canyon": [
+      "KICA",
+      "Kings Canyon Scenic Byway",
+      "Cedar Grove",
+      "Road's End",
+      "Zumwalt Meadow",
+      "Roaring River Falls",
+      "South Fork Kings River",
+      "Grand Sentinel",
+      "North Side Road"
+    ],
+    "yosemite-valley": [
+      "YOSE",
+      "Cook's Meadow",
+      "Cook’s Meadow Loop",
+      "Sentinel Bridge",
+      "Yosemite Valley",
+      "Merced River",
+      "Half Dome",
+      "Yosemite Falls"
+    ],
+    "tioga-pass": [
+      "TIOG",
+      "Yosemite National Park",
+      "Tioga Road",
+      "CA 120",
+      "Tuolumne Meadows",
+      "Pothole Dome",
+      "Lembert Dome",
+      "Dana Meadows",
+      "Mount Dana",
+      "Tioga Lake",
+      "Inyo National Forest",
+      "Parsons Memorial Lodge",
+      "Soda Springs"
+    ]
+  },
+  "registers": {
+    "data/vectors.json": [
+      ""
+    ],
+    "data/features.geojson": [
+      "features"
+    ],
+    "data/assembly.json": [
+      ""
+    ],
+    "data/context.geojson": [
+      "features"
+    ],
+    "data/elevation.json": [
+      ""
+    ],
+    "data/fit.json": [
+      "roads",
+      "ties"
+    ],
+    "data/inventory-bridges.json": [
+      "url",
+      "dictionary",
+      "rows"
+    ],
+    "data/spans.json": [
+      "spans"
+    ],
+    "data/sides.json": [
+      "axes"
+    ],
+    "data/laser.json": [
+      "register",
+      "surveys"
+    ],
+    "data/groves.json": [
+      "areas"
+    ],
+    "data/timber.json": [
+      "sherman",
+      "tunnel"
+    ],
+    "data/roaring.json": [
+      "path",
+      "bed"
+    ],
+    "data/photos.json": [
+      "photos"
+    ],
+    "imagery/register.json": [
+      "search",
+      "items",
+      "sheets",
+      "rights"
+    ],
+    "maps/network.geojson": [
+      "features"
+    ],
+    "maps/layers.json": [
+      ""
+    ],
+    "profiles/options.json": [
+      ""
+    ],
+    "profiles/sightlines.json": [
+      ""
+    ],
+    "profiles/reveal.json": [
+      "sweeps"
+    ],
+    "terrain/seq.json": [
+      "regional",
+      "skyline",
+      "corridor"
+    ],
+    "terrain/kin.json": [
+      "regional",
+      "skyline",
+      "corridor"
+    ],
+    "terrain/val.json": [
+      "regional",
+      "skyline",
+      "corridor"
+    ],
+    "terrain/tio.json": [
+      "regional",
+      "skyline",
+      "corridor"
+    ],
+    "data/channels.json": [
+      "reaches",
+      "lakes"
+    ],
+    "profiles/rims.json": [
+      "frames"
+    ],
+    "data/walkways.json": [
+      "walks",
+      "ford"
+    ]
+  }
+}

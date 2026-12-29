@@ -1,0 +1,357 @@
+{
+  "source": "inventory-bridges.json",
+  "units": "metres, NAVD88. Distances from the fitted line origin.",
+  "note": "Positions use the reported point, photo, and break of slope. End levels extend the local approach grade over the gap in the bare-earth data. Structure, materials, parapets and furniture are interpretations.",
+  "spans": {
+    "lewis": {
+      "key": "canyon",
+      "source": "8580001P0000000",
+      "crossed": [
+        "LEWIS CREEK"
+      ],
+      "sheet": "kin-entry",
+      "pinDistance": 1.1363,
+      "inventoryStation": 280.7735,
+      "bounds": [
+        277.8032,
+        288.1968
+      ],
+      "length_m": 10.3937,
+      "width_m": 8.9916,
+      "pavement_m": 7.0104,
+      "maxChordOffset_m": 0.0602,
+      "controls": [
+        [
+          267.8032,
+          1389.6022
+        ],
+        [
+          298.1968,
+          1389.2212
+        ]
+      ],
+      "endLevels_m": [
+        1389.4769,
+        1389.3466
+      ],
+      "gradePercent": -1.2537,
+      "greatestLift_m": 3.8306,
+      "minLift_m": 2.1645
+    },
+    "westFork": {
+      "key": "canyon",
+      "source": "8580004P0000000",
+      "crossed": [
+        "SOUTH FORK KINGS RIVER"
+      ],
+      "sheet": "kin-entry",
+      "pinDistance": 0.5231,
+      "inventoryStation": 1092.7438,
+      "bounds": [
+        1075.9432,
+        1132.0568
+      ],
+      "length_m": 56.1137,
+      "width_m": 9.9974,
+      "pavement_m": 7.0104,
+      "maxChordOffset_m": 0.3679,
+      "controls": [
+        [
+          1066.9432,
+          1385.6581
+        ],
+        [
+          1141.0568,
+          1385.7245
+        ]
+      ],
+      "endLevels_m": [
+        1385.6661,
+        1385.7164
+      ],
+      "gradePercent": 0.0896,
+      "greatestLift_m": 4.3738,
+      "minLift_m": 1.4701
+    },
+    "roaring": {
+      "key": "canyon",
+      "source": "8580003P0000000",
+      "crossed": [
+        "ROARING RIVER"
+      ],
+      "sheet": "kin-falls",
+      "pinDistance": 3.1782,
+      "inventoryStation": 7522.6355,
+      "bounds": [
+        7499.2512,
+        7532.7488
+      ],
+      "length_m": 33.4975,
+      "width_m": 9.9974,
+      "pavement_m": 7.0104,
+      "maxChordOffset_m": 0.213,
+      "controls": [
+        [
+          7489.2512,
+          1478.591
+        ],
+        [
+          7542.7488,
+          1479.9558
+        ]
+      ],
+      "endLevels_m": [
+        1478.8461,
+        1479.7006
+      ],
+      "gradePercent": 2.5512,
+      "greatestLift_m": 5.1869,
+      "minLift_m": 1.6695
+    },
+    "eastFork": {
+      "key": "canyon",
+      "source": "8580005P0000000",
+      "crossed": [
+        "SOUTH FORK KINGS RIVER"
+      ],
+      "sheet": "kin-falls",
+      "pinDistance": 0.4896,
+      "inventoryStation": 8239.0489,
+      "bounds": [
+        8212.0544,
+        8255.9456
+      ],
+      "length_m": 43.8912,
+      "width_m": 9.9974,
+      "pavement_m": 7.0104,
+      "maxChordOffset_m": 0.1479,
+      "controls": [
+        [
+          8201.0544,
+          1477.4606
+        ],
+        [
+          8266.9456,
+          1479.6034
+        ]
+      ],
+      "endLevels_m": [
+        1477.8183,
+        1479.2457
+      ],
+      "gradePercent": 3.252,
+      "greatestLift_m": 6.1581,
+      "minLift_m": 1.6314
+    },
+    "granite": {
+      "key": "canyon",
+      "source": "8580002P0000000",
+      "crossed": [
+        "GRANITE CREEK"
+      ],
+      "sheet": "kin-meadow",
+      "pinDistance": 0.4823,
+      "inventoryStation": 9566.009,
+      "bounds": [
+        9563.8032,
+        9574.1968
+      ],
+      "length_m": 10.3937,
+      "width_m": 8.9916,
+      "pavement_m": 7.0104,
+      "maxChordOffset_m": 0.1019,
+      "controls": [
+        [
+          9553.8032,
+          1511.8192
+        ],
+        [
+          9584.1968,
+          1513.4322
+        ]
+      ],
+      "endLevels_m": [
+        1512.3499,
+        1512.9015
+      ],
+      "gradePercent": 5.3071,
+      "greatestLift_m": 4.5637,
+      "minLift_m": 2.4718
+    },
+    "cedar": {
+      "key": "lodge",
+      "source": "8580006P0000000",
+      "crossed": [
+        "SOUTH FORK KINGS RIVER"
+      ],
+      "sheet": "kin-camp",
+      "pinDistance": 0.673,
+      "inventoryStation": 315.182,
+      "bounds": [
+        261.3432,
+        346.6568
+      ],
+      "length_m": 85.3135,
+      "width_m": 12.0091,
+      "pavement_m": 8.9916,
+      "maxChordOffset_m": 0.5936,
+      "controls": [
+        [
+          249.3432,
+          1408.8024
+        ],
+        [
+          358.6568,
+          1409.3196
+        ]
+      ],
+      "endLevels_m": [
+        1408.8592,
+        1409.2628
+      ],
+      "gradePercent": 0.4731,
+      "greatestLift_m": 6.2192,
+      "minLift_m": 0.0042
+    },
+    "tuolumne": {
+      "key": "pass",
+      "source": "8800023P0000000",
+      "crossed": [
+        "TUOLUMNE RIVER"
+      ],
+      "sheet": "tio-camp",
+      "pinDistance": 2.0458,
+      "inventoryStation": 8188.9144,
+      "bounds": [
+        8175.7564,
+        8202.2436
+      ],
+      "length_m": 26.4871,
+      "width_m": 11.0033,
+      "pavement_m": 7.0104,
+      "maxChordOffset_m": 0.0089,
+      "controls": [
+        [
+          8165.7564,
+          2619.25
+        ],
+        [
+          8212.2436,
+          2618.921
+        ]
+      ],
+      "endLevels_m": [
+        2619.1792,
+        2618.9917
+      ],
+      "gradePercent": -0.7078,
+      "greatestLift_m": 2.7887,
+      "minLift_m": 1.9528
+    },
+    "pohono": {
+      "key": "drives",
+      "source": "8800001P0000000",
+      "crossed": [
+        "MERCED RIVER"
+      ],
+      "sheet": "val-fork",
+      "pinDistance": 1.8698,
+      "inventoryStation": 20.4848,
+      "bounds": [
+        9.7928,
+        34.2072
+      ],
+      "length_m": 24.4145,
+      "width_m": 11.0033,
+      "pavement_m": 7.9858,
+      "maxChordOffset_m": 0.081,
+      "controls": [
+        [
+          3.7928,
+          1182.1708
+        ],
+        [
+          40.2072,
+          1182.9966
+        ]
+      ],
+      "endLevels_m": [
+        1182.3068,
+        1182.8605
+      ],
+      "gradePercent": 2.2679,
+      "greatestLift_m": 4.6338,
+      "minLift_m": 3.5182
+    },
+    "sentinel": {
+      "key": "drives",
+      "source": "8800004P0000000",
+      "crossed": [
+        "MERCED RIVER"
+      ],
+      "sheet": "val-cooks",
+      "pinDistance": 1.5955,
+      "inventoryStation": 8183.6749,
+      "bounds": [
+        8165.3064,
+        8200.6936
+      ],
+      "length_m": 35.3873,
+      "width_m": 14.9962,
+      "pavement_m": 8.9916,
+      "maxChordOffset_m": 0.8507,
+      "controls": [
+        [
+          8155.3064,
+          1209.6417
+        ],
+        [
+          8210.6936,
+          1209.0857
+        ]
+      ],
+      "endLevels_m": [
+        1209.5413,
+        1209.1861
+      ],
+      "gradePercent": -1.0038,
+      "greatestLift_m": 4.1892,
+      "minLift_m": 2.2941
+    },
+    "yosemite": {
+      "key": "exit",
+      "source": "8800003P0000000",
+      "crossed": [
+        "YOSEMITE CREEK"
+      ],
+      "sheet": "val-cooks",
+      "pinDistance": 0.6323,
+      "inventoryStation": 1020.0447,
+      "bounds": [
+        1012.7,
+        1027.3
+      ],
+      "length_m": 14.5999,
+      "width_m": 7.9858,
+      "pavement_m": 7.0104,
+      "maxChordOffset_m": 0.0826,
+      "controls": [
+        [
+          1002.7,
+          1209.2592
+        ],
+        [
+          1037.3,
+          1209.5436
+        ]
+      ],
+      "endLevels_m": [
+        1209.3414,
+        1209.4614
+      ],
+      "gradePercent": 0.8219,
+      "greatestLift_m": 3.7229,
+      "minLift_m": 2.7318
+    }
+  }
+}

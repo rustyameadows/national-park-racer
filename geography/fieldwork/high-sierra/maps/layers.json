@@ -1,0 +1,211 @@
+{
+  "kin-cedar": {
+    "file": "kin-cedar.webp",
+    "bounds": [
+      346800,
+      4068400,
+      360600,
+      4080400
+    ],
+    "pitch": 6,
+    "shape": [
+      2000,
+      2300
+    ],
+    "sources": [
+      "imagery/kin-cedar.tif"
+    ],
+    "sha256": "7c3f1813133c9290565e682f05e37b300380257003f4b90e83993b3030880649",
+    "masked": 0
+  },
+  "tio-crest": {
+    "file": "tio-crest.webp",
+    "bounds": [
+      287000,
+      4185600,
+      303500,
+      4202100
+    ],
+    "pitch": 6,
+    "shape": [
+      2750,
+      2750
+    ],
+    "sources": [
+      "imagery/tio-crest.tif"
+    ],
+    "sha256": "98f0b2651f611167ea53bdd9c833233dff1c8b92a9a0e624a80870c67b099e31",
+    "masked": 0
+  },
+  "val-merced": {
+    "file": "val-merced.webp",
+    "bounds": [
+      261500,
+      4176200,
+      276500,
+      4184200
+    ],
+    "pitch": 5,
+    "shape": [
+      1600,
+      3000
+    ],
+    "sources": [
+      "imagery/val-merced.tif"
+    ],
+    "sha256": "c1b5c5ecfa9feb8bffe0652f7bcd844536e11b9fffa1829adf8972e6f8b0abc0",
+    "masked": 0
+  },
+  "seq-forest": {
+    "file": "seq-forest.webp",
+    "bounds": [
+      336100,
+      4043000,
+      346500,
+      4052600
+    ],
+    "pitch": 4,
+    "shape": [
+      2400,
+      2600
+    ],
+    "sources": [
+      "imagery/seq-forest.tif"
+    ],
+    "sha256": "35310911050be6bdbb96213d2ea67a11663b5291b1d78b6edcd56885064b714f",
+    "masked": 0
+  },
+  "kin-valley": {
+    "file": "kin-valley.webp",
+    "bounds": [
+      346000,
+      4068400,
+      361000,
+      4077400
+    ],
+    "pitch": 5,
+    "shape": [
+      1800,
+      3000
+    ],
+    "sources": [
+      "imagery/kin-valley.tif"
+    ],
+    "sha256": "e8c5f3cfe97ed4406b18264582ffac3ff8613e93bae4338e951c8994d640f161",
+    "masked": 0
+  },
+  "tio-dana": {
+    "file": "tio-dana.webp",
+    "bounds": [
+      288000,
+      4190900,
+      304000,
+      4200900
+    ],
+    "pitch": 5,
+    "shape": [
+      2000,
+      3200
+    ],
+    "sources": [
+      "imagery/tio-dana.tif"
+    ],
+    "sha256": "4fb96a43df85e330ed47cdd7f176ef4ed1b4f3aa0ae44cc5c851373218f7a5cc",
+    "masked": 0
+  },
+  "val-floor": {
+    "file": "val-floor.webp",
+    "bounds": [
+      264000,
+      4178100,
+      275520,
+      4183860
+    ],
+    "pitch": 4,
+    "shape": [
+      1440,
+      2880
+    ],
+    "sources": [
+      "imagery/val-floor.tif"
+    ],
+    "sha256": "95ae9df0d03049604fe65fbfd2d1256c90f79b8fd68f351812a395ad535fc792",
+    "masked": 0
+  },
+  "kin-relief": {
+    "file": "kin-relief.webp",
+    "bounds": [
+      345558,
+      4064708,
+      361942,
+      4081092
+    ],
+    "pitch": 16,
+    "shape": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "terrain/kin-regional.tif",
+      "terrain/kin-skyline.tif"
+    ],
+    "sha256": "6354a6fbe545bd208fef529b71d3f1b96cf9b1bfad57a6f79b7f2fcd72b28471"
+  },
+  "tio-relief": {
+    "file": "tio-relief.webp",
+    "bounds": [
+      286992,
+      4185600,
+      304000,
+      4203904
+    ],
+    "pitch": 16,
+    "shape": [
+      1144,
+      1063
+    ],
+    "sources": [
+      "terrain/tio-regional.tif",
+      "terrain/tio-skyline.tif"
+    ],
+    "sha256": "c331fe605a73d06a46642ad9a8835ed40c7b00e302b2b29ba5755668cae6f259"
+  },
+  "val-relief": {
+    "file": "val-relief.webp",
+    "bounds": [
+      261488,
+      4172408,
+      279920,
+      4188792
+    ],
+    "pitch": 16,
+    "shape": [
+      1024,
+      1152
+    ],
+    "sources": [
+      "terrain/val-regional.tif",
+      "terrain/val-skyline.tif"
+    ],
+    "sha256": "2e4d83aec39968f895a579112ea87e13c0bdbf624edfa1f12c9a0b610b5c0708"
+  },
+  "seq-relief": {
+    "file": "seq-relief.webp",
+    "bounds": [
+      334008,
+      4039458,
+      350392,
+      4055842
+    ],
+    "pitch": 16,
+    "shape": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "terrain/seq-regional.tif",
+      "terrain/seq-skyline.tif"
+    ],
+    "sha256": "870c98d7c1103a26c7f1d01d8212d2bea775a3c165101b7b7a0943d02df3199c"
+  }
+}

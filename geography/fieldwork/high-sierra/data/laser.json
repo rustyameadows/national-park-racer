@@ -1,0 +1,204 @@
+{
+  "register": {
+    "LA4246": {
+      "file": "LA4246.laz",
+      "bytes": 308316334,
+      "sha256": "cc7991bf21da0fa40caeede35e1c6f7d91c01c222c1dfb59a9c338acd1390448",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SierraNevada_B22/CA_SierraNevada_14_B22/LAZ/USGS_LPC_CA_SierraNevada_B22_11SLA4246.laz",
+      "provider": "USGS 3DEP • CA Sierra Nevada B22 • 11SLA4246",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+      "sourceId": "672466b3d34e4f57573ed8a2",
+      "catalogue": "https://www.sciencebase.gov/catalog/item/672466b3d34e4f57573ed8a2",
+      "subject": "Tunnel Log and Crescent Meadow Road"
+    },
+    "LA4146": {
+      "file": "LA4146.laz",
+      "bytes": 326135822,
+      "sha256": "92903ac777bf6b46c2dec0f7d48f014427bd346f2e097f70236d120d2eeb28bf",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SierraNevada_B22/CA_SierraNevada_14_B22/LAZ/USGS_LPC_CA_SierraNevada_B22_11SLA4146.laz",
+      "provider": "USGS 3DEP • CA Sierra Nevada B22 • 11SLA4146",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+      "sourceId": "67248e58d34e4f57573efbe9",
+      "catalogue": "https://www.sciencebase.gov/catalog/item/67248e58d34e4f57573efbe9",
+      "subject": "Moro Rock Road and the approach to the loop"
+    },
+    "LA4147": {
+      "file": "LA4147.laz",
+      "bytes": 320787163,
+      "sha256": "64fc0b86c399691d2ca43f79cff4f3a1560f3fa4ae4529018eef7a51b57b1070",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SierraNevada_B22/CA_SierraNevada_14_B22/LAZ/USGS_LPC_CA_SierraNevada_B22_11SLA4147.laz",
+      "provider": "USGS 3DEP • CA Sierra Nevada B22 • 11SLA4147",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+      "sourceId": "67246bcdd34e4f57573edc82",
+      "catalogue": "https://www.sciencebase.gov/catalog/item/67246bcdd34e4f57573edc82",
+      "subject": "Museum approach, Auto Log and Big Trees Trail"
+    },
+    "LA4148": {
+      "file": "LA4148.laz",
+      "bytes": 346007836,
+      "sha256": "8b3878a90c389b414503497e606a3fb026197129ced231dc8c3694ff1227eff5",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SierraNevada_B22/CA_SierraNevada_14_B22/LAZ/USGS_LPC_CA_SierraNevada_B22_11SLA4148.laz",
+      "provider": "USGS 3DEP • CA Sierra Nevada B22 • 11SLA4148",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+      "sourceId": "6724af53d34e4f57573f18a7",
+      "catalogue": "https://www.sciencebase.gov/catalog/item/6724af53d34e4f57573f18a7",
+      "subject": "Giant Forest Museum and Round Meadow"
+    },
+    "LA4349": {
+      "file": "LA4349.laz",
+      "bytes": 291823748,
+      "sha256": "8cce54542a3bf5f7ad58a7f1db986ed6995c14de846e442f1d166cefdde87a14",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SierraNevada_B22/CA_SierraNevada_14_B22/LAZ/USGS_LPC_CA_SierraNevada_B22_11SLA4349.laz",
+      "provider": "USGS 3DEP • CA Sierra Nevada B22 • 11SLA4349",
+      "accessed": "2026-12-29",
+      "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied.",
+      "sourceId": "67242a2bd34e4f57573e92bc",
+      "catalogue": "https://www.sciencebase.gov/catalog/item/67242a2bd34e4f57573e92bc",
+      "subject": "General Sherman Tree and Congress Trail"
+    }
+  },
+  "surveys": {
+    "LA4246": {
+      "file": "trees/LA4246.npz",
+      "sha256": "7ec7f7d66f5b009c34bb01bf8f317a5d8edb2ba0dd524c9990d6f25a11f2c864",
+      "bytes": 14549472,
+      "records": 60825105,
+      "crs": "NAD83(2011) / UTM zone 11N + NAVD88 height - Geoid18 (m)",
+      "classes": {
+        "1": 52299814,
+        "2": 8283721,
+        "7": 82515,
+        "18": 159055
+      },
+      "columnCount": 4100599,
+      "cellsWithData": 999940,
+      "accepted": 60581297,
+      "origin": [
+        342000,
+        4046000
+      ],
+      "detailWindow": [
+        "tunnel",
+        342361,
+        4046668,
+        26,
+        46,
+        -1.0,
+        10.0
+      ],
+      "detailPoints": 157953
+    },
+    "LA4146": {
+      "file": "trees/LA4146.npz",
+      "sha256": "8e878410ff19bde183952dc6eddcdf115717d658c7bdb7330e79c01920662580",
+      "bytes": 20706001,
+      "records": 61994551,
+      "crs": "NAD83(2011) / UTM zone 11N + NAVD88 height - Geoid18 (m)",
+      "classes": {
+        "1": 54606822,
+        "2": 7098706,
+        "7": 131232,
+        "18": 157791
+      },
+      "columnCount": 6397219,
+      "cellsWithData": 999978,
+      "accepted": 61695686,
+      "origin": [
+        341000,
+        4046000
+      ],
+      "detailWindow": null,
+      "detailPoints": 0
+    },
+    "LA4147": {
+      "file": "trees/LA4147.npz",
+      "sha256": "99702234740384abd4c7e2b4212176cca00bd345417e797de9c204d0753f41d4",
+      "bytes": 12141963,
+      "records": 62087515,
+      "crs": "NAD83(2011) / UTM zone 11N + NAVD88 height - Geoid18 (m)",
+      "classes": {
+        "1": 53275671,
+        "2": 8527631,
+        "7": 90506,
+        "18": 193707
+      },
+      "columnCount": 3531401,
+      "cellsWithData": 999987,
+      "accepted": 61802278,
+      "origin": [
+        341000,
+        4047000
+      ],
+      "detailWindow": null,
+      "detailPoints": 0
+    },
+    "LA4148": {
+      "file": "trees/LA4148.npz",
+      "sha256": "0dc2f39ab58d98ce4713f62b6df6cbf17bf557656ecea74401b3168db1ad0162",
+      "bytes": 21505992,
+      "records": 66778369,
+      "crs": "NAD83(2011) / UTM zone 11N + NAVD88 height - Geoid18 (m)",
+      "classes": {
+        "1": 57966898,
+        "2": 8740981,
+        "7": 50740,
+        "18": 19750
+      },
+      "columnCount": 4557033,
+      "cellsWithData": 999987,
+      "accepted": 66704929,
+      "origin": [
+        341000,
+        4048000
+      ],
+      "detailWindow": [
+        "museum",
+        341281,
+        4048075,
+        78,
+        72,
+        0.9,
+        96.0
+      ],
+      "detailPoints": 768469
+    },
+    "LA4349": {
+      "file": "trees/LA4349.npz",
+      "sha256": "d990239473e54208c15409267c217b86a5be69c971dfd9b83ede0f311f031b63",
+      "bytes": 17836619,
+      "records": 55056815,
+      "crs": "NAD83(2011) / UTM zone 11N + NAVD88 height - Geoid18 (m)",
+      "classes": {
+        "1": 47668918,
+        "2": 7261371,
+        "7": 64754,
+        "18": 61772
+      },
+      "columnCount": 3517816,
+      "cellsWithData": 999926,
+      "accepted": 54926122,
+      "origin": [
+        343000,
+        4049000
+      ],
+      "detailWindow": [
+        "sherman",
+        343288,
+        4049878,
+        62,
+        64,
+        0.24,
+        94.0
+      ],
+      "detailPoints": 704896
+    }
+  },
+  "cells": "Row north, column east. Each cell covers 1 square metre. Canopy is maximum observed height above ground in decimetres. Counts cap at 255. No measurements in cells with zero count.",
+  "columns": "Quarter-metre x,y from the southwest tile corner plus a 16-bit observed occupancy mask at 1.25 m steps from 1.25 to 21.25 m above ground.",
+  "detail": "Window tag, easting, northing, half width, half depth and height range in metres. Per point dE, dN, elevation relative to 1950 m NAVD88, height above ground in centimetres and LAS classification.",
+  "rules": "Use class 1 and 2 only. Clip observations below -1 or above 96 m relative to the matching USGS bare earth raster x34y405. Vegetation and historic structures cannot be separated from height alone."
+}

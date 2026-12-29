@@ -1,0 +1,173 @@
+{
+  "n37w119": {
+    "file": "n37w119.tif",
+    "bytes": 448817245,
+    "sha256": "c8be4fc0bd3e017a25cb5806ea3637d926dc3a878c21fd354664868361b9e3d7",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n37w119/USGS_13_n37w119_20260610.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "n37w120": {
+    "file": "n37w120.tif",
+    "bytes": 436325359,
+    "sha256": "32a8364181a2496ef1a62723c9325e0a36dcdecd685d7d7e99f6a9c2b8ddb0b2",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n37w120/USGS_13_n37w120_20250514.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "n38w120": {
+    "file": "n38w120.tif",
+    "bytes": 451129925,
+    "sha256": "a87398160cbf7afe39e6a6cc83358a6d3be7fa9cc83a3656a83ee7ebcb504e17",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n38w120/USGS_13_n38w120_20250514.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "n39w120": {
+    "file": "n39w120.tif",
+    "bytes": 418930984,
+    "sha256": "2d658942861cc01b820587e325ad4873ee8a993e77bc51eccca52b775e7a590c",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n39w120/USGS_13_n39w120_20260519.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x33y405": {
+    "file": "USGS_1M_11_x33y405_CA_SierraNevada_B22.tif",
+    "bytes": 340890679,
+    "sha256": "75df57f50fdfab21101617f06e6414a77c9f7a7a91f3071738927290dbb2b47e",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SierraNevada_B22/TIFF/USGS_1M_11_x33y405_CA_SierraNevada_B22.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x34y405": {
+    "file": "USGS_1M_11_x34y405_CA_SierraNevada_B22.tif",
+    "bytes": 318360211,
+    "sha256": "b3b685fba344fd42862e0095ee6f7dec9ca9a0f3fdc660ef7a970160a1c109e0",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SierraNevada_B22/TIFF/USGS_1M_11_x34y405_CA_SierraNevada_B22.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x34y406": {
+    "file": "USGS_1M_11_x34y406_CA_SierraNevada_B22.tif",
+    "bytes": 283392966,
+    "sha256": "8969590771dbc0930e8d71c99885157e5e0eb8732838f239f9c42cc466043cce",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SierraNevada_B22/TIFF/USGS_1M_11_x34y406_CA_SierraNevada_B22.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x34y408": {
+    "file": "USGS_1M_11_x34y408_CA_SierraNevada_B22.tif",
+    "bytes": 305132613,
+    "sha256": "792c9cd40dd5dbd9d4741e600b34161e20de438771a924e25dc21ce40e465aaf",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SierraNevada_B22/TIFF/USGS_1M_11_x34y408_CA_SierraNevada_B22.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x35y408": {
+    "file": "USGS_1M_11_x35y408_CA_SierraNevada_B22.tif",
+    "bytes": 301552402,
+    "sha256": "5d0fc0ab65be5dc2c386d34e69948fad7bc8a7d13364149ca9e7acb28ae21690",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SierraNevada_B22/TIFF/USGS_1M_11_x35y408_CA_SierraNevada_B22.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x26y418": {
+    "file": "USGS_1M_11_x26y418_CA_YosemiteNP_2019_D19.tif",
+    "bytes": 291737564,
+    "sha256": "900190f5a727ab908a24b63019100cbffc2b9042c8b8f96dfcca1c23e1194e1b",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_YosemiteNP_2019_D19/TIFF/USGS_1M_11_x26y418_CA_YosemiteNP_2019_D19.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x27y418": {
+    "file": "USGS_1M_11_x27y418_CA_YosemiteNP_2019_D19.tif",
+    "bytes": 277283802,
+    "sha256": "d7b055eee4837576ef07156a5c8eec0523c741e11a51fdcb20151ef95c432bfc",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_YosemiteNP_2019_D19/TIFF/USGS_1M_11_x27y418_CA_YosemiteNP_2019_D19.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x26y419": {
+    "file": "USGS_1M_11_x26y419_CA_YosemiteNP_2019_D19.tif",
+    "bytes": 269979982,
+    "sha256": "4262943f117050a03459c42596331a65823c4d5439f495cee010b1b4984d3146",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_YosemiteNP_2019_D19/TIFF/USGS_1M_11_x26y419_CA_YosemiteNP_2019_D19.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x27y419": {
+    "file": "USGS_1M_11_x27y419_CA_YosemiteNP_2019_D19.tif",
+    "bytes": 284799987,
+    "sha256": "2961266cb9484840cdea00b72451c0bc5c5ad5966352c3ed18d80303050d7393",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_YosemiteNP_2019_D19/TIFF/USGS_1M_11_x27y419_CA_YosemiteNP_2019_D19.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x28y420": {
+    "file": "USGS_1M_11_x28y420_CA_YosemiteNP_2019_D19.tif",
+    "bytes": 284119969,
+    "sha256": "72c2a5039e680c085736251713745db4e9d94a68a6153918628b16691d350b54",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_YosemiteNP_2019_D19/TIFF/USGS_1M_11_x28y420_CA_YosemiteNP_2019_D19.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x29y420": {
+    "file": "USGS_1M_11_x29y420_CA_YosemiteNP_2019_D19.tif",
+    "bytes": 265497109,
+    "sha256": "e2fd67e9f3e6e72106ee71cd24cd3c90581a033db28e5d71939881d98eb094a9",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_YosemiteNP_2019_D19/TIFF/USGS_1M_11_x29y420_CA_YosemiteNP_2019_D19.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x30y420d": {
+    "file": "USGS_1M_11_x30y420_CA_YosemiteNP_2019_D19.tif",
+    "bytes": 161284167,
+    "sha256": "df65d3da8db31446fcd31533e8a1ecdc0529f5b02cc5f900efca9a1cf2da50c6",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_YosemiteNP_2019_D19/TIFF/USGS_1M_11_x30y420_CA_YosemiteNP_2019_D19.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x30y420": {
+    "file": "USGS_1M_11_x30y420_CA_SierraNevada_B22.tif",
+    "bytes": 129096988,
+    "sha256": "afae0c4e6579e15fcd0fd5de1c53be604591acb9ab450d612bf07acf6339c4d1",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SierraNevada_B22/TIFF/USGS_1M_11_x30y420_CA_SierraNevada_B22.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x30y421d": {
+    "file": "USGS_1M_11_x30y421_CA_YosemiteNP_2019_D19.tif",
+    "bytes": 11486695,
+    "sha256": "21e1fde140c005905d16aad1a64301b4098a45e8034630deabdab67517d2dd97",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_YosemiteNP_2019_D19/TIFF/USGS_1M_11_x30y421_CA_YosemiteNP_2019_D19.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  },
+  "x30y421": {
+    "file": "USGS_1M_11_x30y421_CA_SierraNevada_B22.tif",
+    "bytes": 278596392,
+    "sha256": "b2b923c6810442a77a8e945151165cba93a1a3326ef31ab385723a1cf48d0553",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SierraNevada_B22/TIFF/USGS_1M_11_x30y421_CA_SierraNevada_B22.tif",
+    "provider": "USGS 3DEP / National Elevation Dataset",
+    "accessed": "2026-12-29",
+    "usage": "US federal open data. Retain agency, dataset and source IDs. No endorsement or road access implied."
+  }
+}

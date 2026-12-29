@@ -1,0 +1,204 @@
+{
+  "file": "sides.npz",
+  "sha256": "90d913ef79696bf0d859128716562de867d4c378451913b61a603fe14d372de3",
+  "bytes": 9001709,
+  "note": "Positions every 2 m, right positive, lateral interval 1 m. Centre at 26. Image IDs count from 1. Zero is unobserved.",
+  "sheets": [
+    "kin-cedar",
+    "tio-crest",
+    "val-merced",
+    "seq-forest",
+    "kin-valley",
+    "tio-dana",
+    "val-floor",
+    "seq-wolverton",
+    "seq-foot",
+    "seq-reach",
+    "seq-bends",
+    "seq-ledge",
+    "val-oak",
+    "val-fork",
+    "val-rock",
+    "val-view",
+    "val-bridge",
+    "seq-generals",
+    "seq-sherman-south",
+    "seq-grade",
+    "seq-hill",
+    "tio-cathedral",
+    "tio-west",
+    "seq-log",
+    "seq-moro",
+    "seq-museum",
+    "seq-crescent",
+    "seq-four",
+    "seq-sherman",
+    "kin-entry",
+    "kin-camp",
+    "kin-bridge",
+    "kin-river",
+    "kin-falls",
+    "kin-meadow",
+    "kin-end",
+    "tio-pothole",
+    "tio-bridge",
+    "tio-camp",
+    "tio-dome",
+    "tio-lyell",
+    "tio-fork",
+    "tio-mono",
+    "tio-bend",
+    "tio-rise",
+    "tio-gate",
+    "tio-basin",
+    "val-cooks",
+    "val-junction",
+    "tio-walk"
+  ],
+  "axes": {
+    "generals": {
+      "count": 2191,
+      "observed": 2191,
+      "native": 2191,
+      "support": 2191
+    },
+    "front": {
+      "count": 1273,
+      "observed": 1273,
+      "native": 1273,
+      "support": 1273
+    },
+    "fork": {
+      "count": 102,
+      "observed": 102,
+      "native": 102,
+      "support": 102
+    },
+    "grove": {
+      "count": 795,
+      "observed": 795,
+      "native": 795,
+      "support": 795
+    },
+    "crescentLot": {
+      "count": 106,
+      "observed": 106,
+      "native": 106,
+      "support": 106
+    },
+    "moro": {
+      "count": 65,
+      "observed": 65,
+      "native": 65,
+      "support": 65
+    },
+    "turn": {
+      "count": 675,
+      "observed": 675,
+      "native": 675,
+      "support": 675
+    },
+    "grade": {
+      "count": 1703,
+      "observed": 1703,
+      "native": 1703,
+      "support": 1703
+    },
+    "climb": {
+      "count": 6706,
+      "observed": 6706,
+      "native": 6706,
+      "support": 6706
+    },
+    "museum": {
+      "count": 80,
+      "observed": 80,
+      "native": 80,
+      "support": 80
+    },
+    "wolverton": {
+      "count": 969,
+      "observed": 969,
+      "native": 969,
+      "support": 969
+    },
+    "canyon": {
+      "count": 6012,
+      "observed": 6012,
+      "native": 6012,
+      "support": 6012
+    },
+    "north": {
+      "count": 3554,
+      "observed": 3554,
+      "native": 3554,
+      "support": 3554
+    },
+    "lodge": {
+      "count": 371,
+      "observed": 371,
+      "native": 371,
+      "support": 371
+    },
+    "river": {
+      "count": 107,
+      "observed": 107,
+      "native": 107,
+      "support": 107
+    },
+    "moraine": {
+      "count": 329,
+      "observed": 329,
+      "native": 329,
+      "support": 329
+    },
+    "pass": {
+      "count": 9765,
+      "observed": 9765,
+      "native": 9765,
+      "support": 9765
+    },
+    "lake": {
+      "count": 1020,
+      "observed": 1020,
+      "native": 1020,
+      "support": 1020
+    },
+    "lodgeRoad": {
+      "count": 545,
+      "observed": 545,
+      "native": 545,
+      "support": 545
+    },
+    "campRoad": {
+      "count": 310,
+      "observed": 310,
+      "native": 310,
+      "support": 310
+    },
+    "meadows": {
+      "count": 725,
+      "observed": 725,
+      "native": 725,
+      "support": 725
+    },
+    "drives": {
+      "count": 4279,
+      "observed": 4279,
+      "native": 4279,
+      "support": 4279
+    },
+    "exit": {
+      "count": 1064,
+      "observed": 1064,
+      "native": 1064,
+      "support": 1064
+    },
+    "oak": {
+      "count": 4891,
+      "observed": 4891,
+      "native": 4891,
+      "support": 4891
+    }
+  }
+}

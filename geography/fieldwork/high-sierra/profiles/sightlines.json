@@ -1,0 +1,1063 @@
+{
+  "SEQU": [
+    {
+      "name": "Sherman from the rail",
+      "offPath": 0.0,
+      "path": "returnGiant",
+      "station": 78,
+      "utm": [
+        343305.356,
+        4049889.832
+      ],
+      "altitude": 2087.119,
+      "forward": 91.26,
+      "target": "General Sherman Tree",
+      "id": null,
+      "photo": "sq29",
+      "aim": [
+        343309.1,
+        4049899.387
+      ],
+      "aimHeight": 2097.7,
+      "bearing": 21.397,
+      "turn": -69.87,
+      "ridgeBeforeTarget": 4.26,
+      "low": {
+        "distance": 10.262,
+        "target": 42.5852,
+        "highAt": 6.0,
+        "margin": 41.821,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -45.9034
+      },
+      "chase": {
+        "distance": 10.262,
+        "target": 34.9849,
+        "highAt": 6.0,
+        "margin": 54.868,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -53.4576
+      }
+    },
+    {
+      "name": "Around Round Meadow",
+      "offPath": 0.0,
+      "path": "bigTrees",
+      "station": 155,
+      "utm": [
+        341799.155,
+        4048299.022
+      ],
+      "altitude": 1944.143,
+      "forward": 60.94,
+      "target": "Round Meadow",
+      "id": "seqgnis5-118881",
+      "photo": "sq49",
+      "aim": [
+        341682.612,
+        4048377.318
+      ],
+      "aimHeight": 1944.8964177842122,
+      "bearing": 303.894,
+      "turn": -117.04,
+      "ridgeBeforeTarget": 4.4,
+      "low": {
+        "distance": 140.4012,
+        "target": -0.1618,
+        "highAt": 136.0,
+        "margin": 0.7639,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -11.8794
+      },
+      "chase": {
+        "distance": 140.4012,
+        "target": -1.0799,
+        "highAt": 136.0,
+        "margin": 0.7932,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -11.879
+      }
+    },
+    {
+      "name": "The summit path",
+      "offPath": 0.0,
+      "path": "summit",
+      "station": 312,
+      "utm": [
+        342005.468,
+        4045787.497
+      ],
+      "altitude": 2048.731,
+      "forward": 165.54,
+      "target": "Moro Rock",
+      "id": "seqgnis5-38636",
+      "photo": "sq14",
+      "aim": [
+        342012.536,
+        4045754.987
+      ],
+      "aimHeight": 2051.5209311697517,
+      "bearing": 167.734,
+      "turn": 2.2,
+      "ridgeBeforeTarget": 4.27,
+      "low": {
+        "distance": 33.2696,
+        "target": 2.8215,
+        "highAt": 29.0,
+        "margin": 2.6737,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 2.6737
+      },
+      "chase": {
+        "distance": 33.2696,
+        "target": -1.051,
+        "highAt": 29.0,
+        "margin": 3.2386,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 3.2386
+      }
+    },
+    {
+      "name": "Through the trunk",
+      "offPath": 0.0,
+      "path": "giants",
+      "station": 6891,
+      "utm": [
+        342335.499,
+        4046668.636
+      ],
+      "altitude": 1993.524,
+      "forward": 51.3,
+      "target": "Tunnel Log",
+      "id": null,
+      "photo": "sq7",
+      "aim": [
+        342359.54,
+        4046681.85
+      ],
+      "aimHeight": 1996.6670000000001,
+      "bearing": 61.205,
+      "turn": 9.9,
+      "ridgeBeforeTarget": 4.43,
+      "low": {
+        "distance": 27.4333,
+        "target": 4.1553,
+        "highAt": 23.0,
+        "margin": 4.2665,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.4863
+      },
+      "chase": {
+        "distance": 27.4333,
+        "target": -0.5366,
+        "highAt": 23.0,
+        "margin": 5.1608,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 3.3666
+      }
+    },
+    {
+      "name": "From the bypass",
+      "offPath": 0.0,
+      "path": "bypass",
+      "station": 30,
+      "utm": [
+        342351.099,
+        4046706.443
+      ],
+      "altitude": 1996.125,
+      "forward": 19.75,
+      "target": "Tunnel Log",
+      "id": null,
+      "photo": "sq5",
+      "aim": [
+        342359.54,
+        4046681.85
+      ],
+      "aimHeight": 1996.6670000000001,
+      "bearing": 161.055,
+      "turn": 141.3,
+      "ridgeBeforeTarget": 4.0,
+      "low": {
+        "distance": 26.0012,
+        "target": -1.3399,
+        "highAt": 20.0,
+        "margin": 2.9408,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -82.9431
+      },
+      "chase": {
+        "distance": 26.0012,
+        "target": -6.2731,
+        "highAt": 22.0,
+        "margin": 4.1434,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -86.2354
+      }
+    },
+    {
+      "name": "Western light across the grass",
+      "offPath": 0.0,
+      "path": "crescent",
+      "station": 1030,
+      "utm": [
+        343638.771,
+        4047418.429
+      ],
+      "altitude": 2054.123,
+      "forward": 317.22,
+      "target": "Crescent Meadow",
+      "id": "seqgnis5-27492",
+      "photo": "sq24",
+      "aim": [
+        343529.105,
+        4047357.039
+      ],
+      "aimHeight": 2046.12690403633,
+      "bearing": 240.761,
+      "turn": -76.46,
+      "ridgeBeforeTarget": 38.68,
+      "low": {
+        "distance": 125.6803,
+        "target": -4.1623,
+        "highAt": 87.0,
+        "margin": -0.0291,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -0.0291
+      },
+      "chase": {
+        "distance": 125.6803,
+        "target": -5.1812,
+        "highAt": 87.0,
+        "margin": 0.423,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.423
+      }
+    }
+  ],
+  "KICA": [
+    {
+      "name": "Road’s End",
+      "offPath": 0.0,
+      "path": "canyon",
+      "station": 10940,
+      "utm": [
+        358209.558,
+        4073204.728
+      ],
+      "altitude": 1522.618,
+      "forward": 277.4,
+      "target": "North Dome",
+      "id": "kingnis5-214257",
+      "photo": "kr0",
+      "aim": [
+        357635.52,
+        4074638.326
+      ],
+      "aimHeight": 2580.298681640625,
+      "bearing": 338.178,
+      "turn": 60.77,
+      "ridgeBeforeTarget": 9.25,
+      "low": {
+        "distance": 1544.2546,
+        "target": 34.3787,
+        "highAt": 1535.0,
+        "margin": 0.0329,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0329
+      },
+      "chase": {
+        "distance": 1544.2546,
+        "target": 34.3218,
+        "highAt": 1535.0,
+        "margin": 0.0333,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0333
+      }
+    },
+    {
+      "name": "Looking back to North Dome",
+      "offPath": 0.0,
+      "path": "talus",
+      "station": 1140,
+      "utm": [
+        358269.988,
+        4073072.695
+      ],
+      "altitude": 1524.01,
+      "forward": 109.69,
+      "target": "North Dome",
+      "id": "kingnis5-214257",
+      "photo": "kr0",
+      "aim": [
+        357635.52,
+        4074638.326
+      ],
+      "aimHeight": 2580.298681640625,
+      "bearing": 337.94,
+      "turn": -131.75,
+      "ridgeBeforeTarget": 7.3,
+      "low": {
+        "distance": 1689.3043,
+        "target": 31.9889,
+        "highAt": 1682.0,
+        "margin": 0.0382,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0382
+      },
+      "chase": {
+        "distance": 1689.3043,
+        "target": 31.9339,
+        "highAt": 1682.0,
+        "margin": 0.0385,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0385
+      }
+    },
+    {
+      "name": "Footbridge over the South Fork",
+      "offPath": 0.0,
+      "path": "zumwalt",
+      "station": 383,
+      "utm": [
+        357201.386,
+        4072926.006
+      ],
+      "altitude": 1517.322,
+      "forward": 231.02,
+      "target": "South Fork",
+      "id": null,
+      "photo": "kg5",
+      "aim": [
+        357205.085,
+        4072900.186
+      ],
+      "aimHeight": 1518.1878980317765,
+      "bearing": 171.846,
+      "turn": -59.17,
+      "ridgeBeforeTarget": 4.08,
+      "low": {
+        "distance": 26.0837,
+        "target": -0.6237,
+        "highAt": 22.0,
+        "margin": 10.9198,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 10.9198
+      },
+      "chase": {
+        "distance": 26.0837,
+        "target": -5.5487,
+        "highAt": 22.0,
+        "margin": 11.4924,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 11.4924
+      }
+    },
+    {
+      "name": "The meadow opens",
+      "offPath": 0.0,
+      "path": "zumwalt",
+      "station": 700,
+      "utm": [
+        357412.716,
+        4072932.896
+      ],
+      "altitude": 1517.158,
+      "forward": 31.05,
+      "target": "Zumwalt Meadow",
+      "id": "kingnis5-18077",
+      "photo": "kg5",
+      "aim": [
+        357606.745,
+        4072912.582
+      ],
+      "aimHeight": 1518.8789715741937,
+      "bearing": 95.977,
+      "turn": 64.93,
+      "ridgeBeforeTarget": 5.09,
+      "low": {
+        "distance": 195.0901,
+        "target": 0.1677,
+        "highAt": 172.0,
+        "margin": 0.416,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.416
+      },
+      "chase": {
+        "distance": 195.0901,
+        "target": -0.4931,
+        "highAt": 190.0,
+        "margin": 0.4496,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.4496
+      }
+    },
+    {
+      "name": "At the river bend",
+      "offPath": 0.0,
+      "path": "canyon",
+      "station": 8370,
+      "utm": [
+        355863.066,
+        4072534.723
+      ],
+      "altitude": 1484.946,
+      "forward": 233.21,
+      "target": "Grand Sentinel",
+      "id": "kingnis5-153395",
+      "photo": "kg9",
+      "aim": [
+        358633.472,
+        4072032.372
+      ],
+      "aimHeight": 2582.703466796875,
+      "bearing": 100.278,
+      "turn": -132.94,
+      "ridgeBeforeTarget": 6.58,
+      "low": {
+        "distance": 2815.5829,
+        "target": 21.2798,
+        "highAt": 2809.0,
+        "margin": 0.0221,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0221
+      },
+      "chase": {
+        "distance": 2815.5829,
+        "target": 21.2401,
+        "highAt": 2809.0,
+        "margin": 0.0222,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0222
+      }
+    },
+    {
+      "name": "Against the sky",
+      "offPath": 0.0,
+      "path": "north",
+      "station": 6440,
+      "utm": [
+        355228.034,
+        4072452.003
+      ],
+      "altitude": 1472.907,
+      "forward": 79.32,
+      "target": "Grand Sentinel",
+      "id": "kingnis5-153395",
+      "photo": "kg9",
+      "aim": [
+        358633.472,
+        4072032.372
+      ],
+      "aimHeight": 2582.703466796875,
+      "bearing": 97.025,
+      "turn": 17.71,
+      "ridgeBeforeTarget": 34.2,
+      "low": {
+        "distance": 3431.1951,
+        "target": 17.9061,
+        "highAt": 3397.0,
+        "margin": 0.2343,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.2343
+      },
+      "chase": {
+        "distance": 3431.1951,
+        "target": 17.872,
+        "highAt": 3397.0,
+        "margin": 0.2347,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.2347
+      }
+    },
+    {
+      "name": "Through the granite chute",
+      "offPath": 0.0,
+      "path": "falls",
+      "station": 246,
+      "utm": [
+        355277.777,
+        4071895.994
+      ],
+      "altitude": 1487.109,
+      "forward": 239.99,
+      "target": "Roaring River Falls",
+      "id": null,
+      "photo": "kg0",
+      "aim": [
+        355273.763,
+        4071850.361
+      ],
+      "aimHeight": 1500.1899999999998,
+      "bearing": 185.027,
+      "turn": -54.96,
+      "ridgeBeforeTarget": 4.81,
+      "low": {
+        "distance": 45.8094,
+        "target": 14.5988,
+        "highAt": 41.0,
+        "margin": 5.717,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 5.717
+      },
+      "chase": {
+        "distance": 45.8094,
+        "target": 11.9334,
+        "highAt": 41.0,
+        "margin": 6.1438,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 6.1438
+      }
+    },
+    {
+      "name": "The lower pool",
+      "offPath": 0.0,
+      "path": "falls",
+      "station": 239,
+      "utm": [
+        355283.578,
+        4071899.905
+      ],
+      "altitude": 1488.617,
+      "forward": 225.69,
+      "target": "Lower pool",
+      "id": null,
+      "photo": "kr9",
+      "aim": [
+        355277.0,
+        4071877.0
+      ],
+      "aimHeight": 1487.636,
+      "bearing": 196.024,
+      "turn": -29.67,
+      "ridgeBeforeTarget": 4.83,
+      "low": {
+        "distance": 23.8308,
+        "target": -5.1107,
+        "highAt": 19.0,
+        "margin": 2.9915,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 2.9915
+      },
+      "chase": {
+        "distance": 23.8308,
+        "target": -10.4176,
+        "highAt": 19.0,
+        "margin": 4.1985,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 4.1985
+      }
+    },
+    {
+      "name": "West Side Drive",
+      "offPath": 0.0,
+      "path": "lodge",
+      "station": 256,
+      "utm": [
+        350967.431,
+        4072864.647
+      ],
+      "altitude": 1408.768,
+      "forward": 88.15,
+      "target": "West Side bridge",
+      "id": null,
+      "photo": "kg23",
+      "aim": [
+        351026.257,
+        4072870.751
+      ],
+      "aimHeight": 1409.8638995986573,
+      "bearing": 84.076,
+      "turn": -4.07,
+      "ridgeBeforeTarget": 4.14,
+      "low": {
+        "distance": 59.1427,
+        "target": -0.0523,
+        "highAt": 55.0,
+        "margin": 7.1183,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 7.1183
+      },
+      "chase": {
+        "distance": 59.1427,
+        "target": -2.2309,
+        "highAt": 55.0,
+        "margin": 7.2342,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 7.2342
+      }
+    }
+  ],
+  "YOSE": [
+    {
+      "name": "Half Dome from Sentinel Bridge",
+      "offPath": 0.0,
+      "path": "drives",
+      "station": 8184,
+      "utm": [
+        271823.505,
+        4180501.917
+      ],
+      "altitude": 1209.354,
+      "forward": 10.21,
+      "target": "Half Dome",
+      "id": "valgnis5-153560",
+      "photo": "yv2",
+      "aim": [
+        276745.382,
+        4180456.626
+      ],
+      "aimHeight": 2685.95078125,
+      "bearing": 90.527,
+      "turn": 80.32,
+      "ridgeBeforeTarget": 97.08,
+      "low": {
+        "distance": 4922.0848,
+        "target": 16.6867,
+        "highAt": 4825.0,
+        "margin": -0.1297,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -0.1297
+      },
+      "chase": {
+        "distance": 4922.0848,
+        "target": 16.6626,
+        "highAt": 4825.0,
+        "margin": -0.1293,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -0.1293
+      }
+    },
+    {
+      "name": "Looking down the Merced",
+      "offPath": 0.0,
+      "path": "drives",
+      "station": 8146,
+      "utm": [
+        271803.539,
+        4180474.098
+      ],
+      "altitude": 1209.797,
+      "forward": 85.34,
+      "target": "Sentinel Bridge",
+      "id": null,
+      "photo": "yv5",
+      "aim": [
+        271823.448,
+        4180501.597
+      ],
+      "aimHeight": 1210.1069256725596,
+      "bearing": 35.904,
+      "turn": -49.44,
+      "ridgeBeforeTarget": 4.95,
+      "low": {
+        "distance": 33.9493,
+        "target": -1.4178,
+        "highAt": 29.0,
+        "margin": 9.5777,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 9.5777
+      },
+      "chase": {
+        "distance": 33.9493,
+        "target": -5.2011,
+        "highAt": 29.0,
+        "margin": 10.0092,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 10.0092
+      }
+    },
+    {
+      "name": "The meadow edge",
+      "offPath": 0.0,
+      "path": "classic",
+      "station": 962,
+      "utm": [
+        271710.628,
+        4180918.485
+      ],
+      "altitude": 1210.822,
+      "forward": 258.86,
+      "target": "Yosemite Falls",
+      "id": "valgnis7-25477",
+      "photo": null,
+      "aim": [
+        271384.619,
+        4182165.974
+      ],
+      "aimHeight": 2080.151953125,
+      "bearing": 345.354,
+      "turn": 86.49,
+      "ridgeBeforeTarget": 181.38,
+      "low": {
+        "distance": 1289.3843,
+        "target": 33.9535,
+        "highAt": 1108.0,
+        "margin": -4.1426,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -4.1426
+      },
+      "chase": {
+        "distance": 1289.3843,
+        "target": 33.8847,
+        "highAt": 1108.0,
+        "margin": -4.1394,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -4.1394
+      }
+    },
+    {
+      "name": "Across Cook’s Meadow",
+      "offPath": 0.0,
+      "path": "classic",
+      "station": 376,
+      "utm": [
+        271667.66,
+        4180575.964
+      ],
+      "altitude": 1207.557,
+      "forward": 72.7,
+      "target": "Half Dome",
+      "id": "valgnis5-153560",
+      "photo": "yv2",
+      "aim": [
+        276745.382,
+        4180456.626
+      ],
+      "aimHeight": 2685.95078125,
+      "bearing": 91.346,
+      "turn": 18.65,
+      "ridgeBeforeTarget": 86.12,
+      "low": {
+        "distance": 5079.1234,
+        "target": 16.2169,
+        "highAt": 4993.0,
+        "margin": -0.1147,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -0.1147
+      },
+      "chase": {
+        "distance": 5079.1234,
+        "target": 16.1935,
+        "highAt": 4993.0,
+        "margin": -0.1143,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -0.1143
+      }
+    }
+  ],
+  "TIOG": [
+    {
+      "name": "From the western road",
+      "offPath": 0.0,
+      "path": "pass",
+      "station": 3700,
+      "utm": [
+        288950.449,
+        4195368.082
+      ],
+      "altitude": 2625.135,
+      "forward": 106.03,
+      "target": "Pothole Dome",
+      "id": "tiognis5-184105",
+      "photo": null,
+      "aim": [
+        289469.564,
+        4195263.834
+      ],
+      "aimHeight": 2684.663621475935,
+      "bearing": 101.355,
+      "turn": -4.68,
+      "ridgeBeforeTarget": 6.48,
+      "low": {
+        "distance": 529.4795,
+        "target": 6.2919,
+        "highAt": 523.0,
+        "margin": 0.2384,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.2384
+      },
+      "chase": {
+        "distance": 529.4795,
+        "target": 6.0512,
+        "highAt": 523.0,
+        "margin": 0.2416,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.2416
+      }
+    },
+    {
+      "name": "Grass and granite",
+      "offPath": 0.0,
+      "path": "pass",
+      "station": 5320,
+      "utm": [
+        290186.675,
+        4194455.019
+      ],
+      "altitude": 2611.815,
+      "forward": 103.84,
+      "target": "Cathedral Peak",
+      "id": "tiognis5-132794",
+      "photo": "tg29",
+      "aim": [
+        288355.566,
+        4191653.347
+      ],
+      "aimHeight": 3315.4869140625,
+      "bearing": 213.168,
+      "turn": 109.33,
+      "ridgeBeforeTarget": 2886.99,
+      "low": {
+        "distance": 3346.9876,
+        "target": 11.8541,
+        "highAt": 460.0,
+        "margin": -0.177,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -0.177
+      },
+      "chase": {
+        "distance": 3346.9876,
+        "target": 11.8172,
+        "highAt": 460.0,
+        "margin": 0.0545,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0545
+      }
+    },
+    {
+      "name": "Lembert over the meadows",
+      "offPath": 0.0,
+      "path": "pass",
+      "station": 5850,
+      "utm": [
+        290713.817,
+        4194473.131
+      ],
+      "altitude": 2611.011,
+      "forward": 85.82,
+      "target": "Lembert Dome",
+      "id": "tiognis5-38896",
+      "photo": "tg3",
+      "aim": [
+        293598.057,
+        4195314.827
+      ],
+      "aimHeight": 2882.381063934749,
+      "bearing": 73.731,
+      "turn": -12.09,
+      "ridgeBeforeTarget": 48.55,
+      "low": {
+        "distance": 3004.5453,
+        "target": 5.1392,
+        "highAt": 2956.0,
+        "margin": 0.0726,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0726
+      },
+      "chase": {
+        "distance": 3004.5453,
+        "target": 5.0966,
+        "highAt": 2956.0,
+        "margin": 0.0733,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0733
+      }
+    },
+    {
+      "name": "Back from Parsons",
+      "offPath": 0.0,
+      "path": "parsons",
+      "station": 280,
+      "utm": [
+        291729.888,
+        4194458.639
+      ],
+      "altitude": 2611.41,
+      "forward": 41.17,
+      "target": "Lembert Dome",
+      "id": "tiognis5-38896",
+      "photo": "tg21",
+      "aim": [
+        293598.057,
+        4195314.827
+      ],
+      "aimHeight": 2882.381063934749,
+      "bearing": 65.378,
+      "turn": 24.21,
+      "ridgeBeforeTarget": 93.02,
+      "low": {
+        "distance": 2055.0211,
+        "target": 7.4801,
+        "highAt": 1962.0,
+        "margin": 0.073,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.073
+      },
+      "chase": {
+        "distance": 2055.0211,
+        "target": 7.4184,
+        "highAt": 1962.0,
+        "margin": 0.0759,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0759
+      }
+    },
+    {
+      "name": "Near the river",
+      "offPath": 0.0,
+      "path": "pass",
+      "station": 7480,
+      "utm": [
+        292302.222,
+        4194312.686
+      ],
+      "altitude": 2617.09,
+      "forward": 75.28,
+      "target": "Lembert Dome",
+      "id": "tiognis5-38896",
+      "photo": "tg24",
+      "aim": [
+        293598.057,
+        4195314.827
+      ],
+      "aimHeight": 2882.381063934749,
+      "bearing": 52.283,
+      "turn": -22.99,
+      "ridgeBeforeTarget": 5.13,
+      "low": {
+        "distance": 1638.1311,
+        "target": 9.1598,
+        "highAt": 1633.0,
+        "margin": 0.0463,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0463
+      },
+      "chase": {
+        "distance": 1638.1311,
+        "target": 9.0831,
+        "highAt": 1633.0,
+        "margin": 0.0466,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0466
+      }
+    },
+    {
+      "name": "Dana and the upper river",
+      "offPath": 0.0,
+      "path": "pass",
+      "station": 17360,
+      "utm": [
+        301165.011,
+        4196243.661
+      ],
+      "altitude": 2967.512,
+      "forward": 53.65,
+      "target": "Mount Dana",
+      "id": "tiognis5-218722",
+      "photo": "tg32",
+      "aim": [
+        304722.68,
+        4197011.777
+      ],
+      "aimHeight": 3971.81259765625,
+      "bearing": 77.817,
+      "turn": 24.17,
+      "ridgeBeforeTarget": 32.64,
+      "low": {
+        "distance": 3639.6437,
+        "target": 15.4092,
+        "highAt": 3607.0,
+        "margin": 0.0261,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0261
+      },
+      "chase": {
+        "distance": 3639.6437,
+        "target": 15.3762,
+        "highAt": 3607.0,
+        "margin": 0.0264,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0264
+      }
+    },
+    {
+      "name": "Across the saddle",
+      "offPath": 0.0,
+      "path": "gaylor",
+      "station": 2340,
+      "utm": [
+        300944.484,
+        4198266.106
+      ],
+      "altitude": 3176.054,
+      "forward": 148.0,
+      "target": "Mount Dana",
+      "id": "tiognis5-218722",
+      "photo": "tg14",
+      "aim": [
+        304722.68,
+        4197011.777
+      ],
+      "aimHeight": 3971.81259765625,
+      "bearing": 108.366,
+      "turn": -39.63,
+      "ridgeBeforeTarget": 37.97,
+      "low": {
+        "distance": 3980.9677,
+        "target": 11.288,
+        "highAt": 3943.0,
+        "margin": 0.0395,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0395
+      },
+      "chase": {
+        "distance": 3980.9677,
+        "target": 11.2569,
+        "highAt": 3943.0,
+        "margin": 0.0398,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.0398
+      }
+    },
+    {
+      "name": "Over the eastern shore",
+      "offPath": 0.0,
+      "path": "lake",
+      "station": 1330,
+      "utm": [
+        301785.555,
+        4199595.546
+      ],
+      "altitude": 2968.77,
+      "forward": 332.29,
+      "target": "Tioga Lake",
+      "id": "tiognis7-97883",
+      "photo": "tg55",
+      "aim": [
+        301997.895,
+        4199854.955
+      ],
+      "aimHeight": 2944.275,
+      "bearing": 39.302,
+      "turn": 67.02,
+      "ridgeBeforeTarget": 4.23,
+      "low": {
+        "distance": 335.2335,
+        "target": -4.3745,
+        "highAt": 331.0,
+        "margin": 0.2965,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.2965
+      },
+      "chase": {
+        "distance": 335.2335,
+        "target": -4.7567,
+        "highAt": 331.0,
+        "margin": 0.3011,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.3011
+      }
+    }
+  ]
+}

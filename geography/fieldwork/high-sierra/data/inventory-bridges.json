@@ -1,0 +1,132 @@
+{
+  "file": "CA25.json",
+  "url": "https://www.fhwa.dot.gov/bridge/nbi/2025/JSON/CA25.json",
+  "sha256": "4992b06125b760e316fe1eff8d5c66b585d5ed31f1687412d55e38995e6b55ad",
+  "bytes": 43466411,
+  "accessed": "2026-12-29",
+  "source": "FHWA • 2025 National Bridge Inventory, California",
+  "units": "BL05/06 latitude and longitude in decimal degrees. BG02 total length, BG05 overall and BG06 curb width in feet.",
+  "dictionary": "https://www.fhwa.dot.gov/bridge/snbi/datacrosswalk.cfm",
+  "rows": {
+    "8580001P0000000": {
+      "BID01": "8580001P0000000",
+      "BL05": 36.800583,
+      "BL06": -118.694683,
+      "BL11": "KINGS CANYON HWY. MP 27.2",
+      "BG02": 34.1,
+      "BG05": 29.5,
+      "BG06": 23.0,
+      "crossed": [
+        "LEWIS CREEK"
+      ]
+    },
+    "8580004P0000000": {
+      "BID01": "8580004P0000000",
+      "BL05": 36.797897,
+      "BL06": -118.686742,
+      "BL11": "KINGS CANYON HWY MP 32.1",
+      "BG02": 184.1,
+      "BG05": 32.8,
+      "BG06": 23.0,
+      "crossed": [
+        "SOUTH FORK KINGS RIVER"
+      ]
+    },
+    "8580003P0000000": {
+      "BID01": "8580003P0000000",
+      "BL05": 36.783119,
+      "BL06": -118.622844,
+      "BL11": "KINGS CANYON HWY. MP 31.9",
+      "BG02": 109.9,
+      "BG05": 32.8,
+      "BG06": 23.0,
+      "crossed": [
+        "ROARING RIVER"
+      ]
+    },
+    "8580005P0000000": {
+      "BID01": "8580005P0000000",
+      "BL05": 36.786922,
+      "BL06": -118.61655,
+      "BL11": "KINGS CANYON HWY. MP 32.3",
+      "BG02": 144.0,
+      "BG05": 32.8,
+      "BG06": 23.0,
+      "crossed": [
+        "SOUTH FORK KINGS RIVER"
+      ]
+    },
+    "8580002P0000000": {
+      "BID01": "8580002P0000000",
+      "BL05": 36.791069,
+      "BL06": -118.603025,
+      "BL11": "KINGS CANYON HWY MP 33.1",
+      "BG02": 34.1,
+      "BG05": 29.5,
+      "BG06": 23.0,
+      "crossed": [
+        "GRANITE CREEK"
+      ]
+    },
+    "8580006P0000000": {
+      "BID01": "8580006P0000000",
+      "BL05": 36.78995,
+      "BL06": -118.669664,
+      "BL11": "KINGS CANYON HWY. MP 28.8",
+      "BG02": 279.9,
+      "BG05": 39.4,
+      "BG06": 29.5,
+      "crossed": [
+        "SOUTH FORK KINGS RIVER"
+      ]
+    },
+    "8800023P0000000": {
+      "BID01": "8800023P0000000",
+      "BL05": 37.876233,
+      "BL06": -119.354889,
+      "BL11": "7.0 miles E from El Porta",
+      "BG02": 86.9,
+      "BG05": 36.1,
+      "BG06": 23.0,
+      "crossed": [
+        "TUOLUMNE RIVER"
+      ]
+    },
+    "8800001P0000000": {
+      "BID01": "8800001P0000000",
+      "BL05": 37.716572,
+      "BL06": -119.666214,
+      "BL11": "7.9 miles east from El Po",
+      "BG02": 80.1,
+      "BG05": 36.1,
+      "BG06": 26.2,
+      "crossed": [
+        "MERCED RIVER"
+      ]
+    },
+    "8800004P0000000": {
+      "BID01": "8800004P0000000",
+      "BL05": 37.743389,
+      "BL06": -119.589697,
+      "BL11": "13.2 miles east from El P",
+      "BG02": 116.1,
+      "BG05": 49.2,
+      "BG06": 29.5,
+      "crossed": [
+        "MERCED RIVER"
+      ]
+    },
+    "8800003P0000000": {
+      "BID01": "8800003P0000000",
+      "BL05": 37.745317,
+      "BL06": -119.595253,
+      "BL11": "In Yosemite Valley, on tw",
+      "BG02": 47.9,
+      "BG05": 26.2,
+      "BG06": 23.0,
+      "crossed": [
+        "YOSEMITE CREEK"
+      ]
+    }
+  }
+}

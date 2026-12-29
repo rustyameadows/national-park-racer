@@ -1,0 +1,1610 @@
+{
+  "file": "centres.npz",
+  "sha256": "2eb4fa5743e9e747a7a57aad2b859db720c5d12e0edb15af36f0dfe24d8ca014",
+  "bytes": 475163,
+  "ties": {
+    "grade": [
+      {
+        "end": -1,
+        "base": "generals",
+        "distance": 4375.896,
+        "adjustment": 1.044
+      }
+    ],
+    "front": [
+      {
+        "end": 0,
+        "base": "generals",
+        "distance": 4375.896,
+        "adjustment": 2.865
+      },
+      {
+        "end": -1,
+        "base": "fork",
+        "distance": 92.29,
+        "adjustment": 4.15
+      }
+    ],
+    "grove": [
+      {
+        "end": 0,
+        "base": "fork",
+        "distance": 0,
+        "adjustment": 0.899
+      }
+    ],
+    "crescentLot": [
+      {
+        "end": 0,
+        "base": "grove",
+        "distance": 1437.569,
+        "adjustment": 1.793
+      },
+      {
+        "end": -1,
+        "base": "grove",
+        "distance": 1529.845,
+        "adjustment": 1.451
+      }
+    ],
+    "moro": [
+      {
+        "end": 0,
+        "base": "front",
+        "distance": 1923.174,
+        "adjustment": 0.662
+      },
+      {
+        "end": -1,
+        "base": "front",
+        "distance": 2029.464,
+        "adjustment": 5.17
+      }
+    ],
+    "turn": [
+      {
+        "end": 0,
+        "base": "moro",
+        "distance": 92.039,
+        "adjustment": 4.91
+      }
+    ],
+    "climb": [
+      {
+        "end": -1,
+        "base": "grade",
+        "distance": 0,
+        "adjustment": 1.0
+      }
+    ],
+    "museum": [
+      {
+        "end": 0,
+        "base": "grade",
+        "distance": 3327.706,
+        "adjustment": 1.932
+      }
+    ],
+    "museumLoop": [
+      {
+        "end": 0,
+        "base": "museum",
+        "distance": 154.565,
+        "adjustment": 2.683
+      }
+    ],
+    "wolverton": [
+      {
+        "end": 0,
+        "base": "generals",
+        "distance": 0,
+        "adjustment": 3.254
+      }
+    ],
+    "shermanParking": [
+      {
+        "end": 0,
+        "base": "wolverton",
+        "distance": 1922.072,
+        "adjustment": 0.918
+      }
+    ],
+    "returnGiant": [
+      {
+        "end": 0,
+        "base": "giant",
+        "distance": 263.969,
+        "adjustment": 0.0
+      },
+      {
+        "end": -1,
+        "base": "giant",
+        "distance": 0,
+        "adjustment": 0.0
+      }
+    ],
+    "sherman": [
+      {
+        "end": -1,
+        "base": "giant",
+        "distance": 0,
+        "adjustment": 0.0
+      }
+    ],
+    "photo": [
+      {
+        "end": 0,
+        "base": "giant",
+        "distance": 94.31,
+        "adjustment": 0.996
+      },
+      {
+        "end": -1,
+        "base": "returnGiant",
+        "distance": 152.124,
+        "adjustment": 0.094
+      }
+    ],
+    "accessible": [
+      {
+        "end": 0,
+        "base": "giant",
+        "distance": 142.564,
+        "adjustment": 0.186
+      }
+    ],
+    "congress": [
+      {
+        "end": 0,
+        "base": "giant",
+        "distance": 71.731,
+        "adjustment": 0.641
+      }
+    ],
+    "tharp": [
+      {
+        "end": 0,
+        "base": "crescent",
+        "distance": 493.695,
+        "adjustment": 0.9
+      }
+    ],
+    "roadsLoop": [
+      {
+        "end": 0,
+        "base": "canyon",
+        "distance": 12012.454,
+        "adjustment": 0.0
+      },
+      {
+        "end": -1,
+        "base": "canyon",
+        "distance": 11205.383,
+        "adjustment": 0.462
+      }
+    ],
+    "turnaround": [
+      {
+        "end": 0,
+        "base": "canyon",
+        "distance": 11287.215,
+        "adjustment": 0.33
+      },
+      {
+        "end": -1,
+        "base": "canyon",
+        "distance": 12012.454,
+        "adjustment": 0.0
+      }
+    ],
+    "north": [
+      {
+        "end": 0,
+        "base": "canyon",
+        "distance": 1061.88,
+        "adjustment": 0.496
+      },
+      {
+        "end": -1,
+        "base": "canyon",
+        "distance": 8286.876,
+        "adjustment": 2.005
+      }
+    ],
+    "lodge": [
+      {
+        "end": 0,
+        "base": "canyon",
+        "distance": 2788.535,
+        "adjustment": 2.104
+      },
+      {
+        "end": -1,
+        "base": "north",
+        "distance": 1771.775,
+        "adjustment": 5.632
+      }
+    ],
+    "river": [
+      {
+        "end": 0,
+        "base": "lodge",
+        "distance": 382.219,
+        "adjustment": 2.163
+      },
+      {
+        "end": -1,
+        "base": "lodge",
+        "distance": 481.433,
+        "adjustment": 1.897
+      }
+    ],
+    "sentinel": [
+      {
+        "end": 0,
+        "base": "lodge",
+        "distance": 154.36,
+        "adjustment": 1.011
+      }
+    ],
+    "sentinelLoop": [
+      {
+        "end": 0,
+        "base": "sentinel",
+        "distance": 176.278,
+        "adjustment": 0.986
+      }
+    ],
+    "swale": [
+      {
+        "end": 0,
+        "base": "canyon",
+        "distance": 3483.824,
+        "adjustment": 0.878
+      }
+    ],
+    "swaleLoop": [
+      {
+        "end": 0,
+        "base": "swale",
+        "distance": 39.719,
+        "adjustment": 0.813
+      }
+    ],
+    "moraine": [
+      {
+        "end": 0,
+        "base": "canyon",
+        "distance": 3971.389,
+        "adjustment": 1.226
+      }
+    ],
+    "stone": [
+      {
+        "end": 0,
+        "base": "moraine",
+        "distance": 655.942,
+        "adjustment": 4.0
+      },
+      {
+        "end": -1,
+        "base": "moraine",
+        "distance": 12.909,
+        "adjustment": 3.345
+      }
+    ],
+    "talus": [
+      {
+        "end": 0,
+        "base": "zumwalt",
+        "distance": 580.725,
+        "adjustment": 0.647
+      }
+    ],
+    "bank": [
+      {
+        "end": 0,
+        "base": "falls",
+        "distance": 190.736,
+        "adjustment": 0.391
+      },
+      {
+        "end": -1,
+        "base": "zumwalt",
+        "distance": 440.563,
+        "adjustment": 0.414
+      }
+    ],
+    "pool": [
+      {
+        "end": 0,
+        "base": "muir",
+        "distance": 86.235,
+        "adjustment": 0.736
+      }
+    ],
+    "lake": [
+      {
+        "end": 0,
+        "base": "pass",
+        "distance": 19520.463,
+        "adjustment": 1.001
+      }
+    ],
+    "eastLake": [
+      {
+        "end": 0,
+        "base": "lake",
+        "distance": 2028.531,
+        "adjustment": 3.0
+      }
+    ],
+    "lakeside": [
+      {
+        "end": 0,
+        "base": "eastLake",
+        "distance": 101.687,
+        "adjustment": 1.1
+      }
+    ],
+    "lodgeRoad": [
+      {
+        "end": 0,
+        "base": "pass",
+        "distance": 9039.791,
+        "adjustment": 1.995
+      }
+    ],
+    "campRoad": [
+      {
+        "end": 0,
+        "base": "pass",
+        "distance": 8088.074,
+        "adjustment": 1.624
+      }
+    ],
+    "campEast": [
+      {
+        "end": 0,
+        "base": "campRoad",
+        "distance": 608.65,
+        "adjustment": 1.675
+      }
+    ],
+    "campWest": [
+      {
+        "end": 0,
+        "base": "campRoad",
+        "distance": 238.184,
+        "adjustment": 3.631
+      }
+    ],
+    "campLoop": [
+      {
+        "end": 0,
+        "base": "campWest",
+        "distance": 935.1,
+        "adjustment": 1.158
+      }
+    ],
+    "meadows": [
+      {
+        "end": 0,
+        "base": "pass",
+        "distance": 8361.777,
+        "adjustment": 0.31
+      }
+    ],
+    "lodgeWalk": [
+      {
+        "end": 0,
+        "base": "parsons",
+        "distance": 925.339,
+        "adjustment": 0.516
+      },
+      {
+        "end": -1,
+        "base": "meadows",
+        "distance": 1444.356,
+        "adjustment": 0.261
+      }
+    ],
+    "soda": [
+      {
+        "end": 0,
+        "base": "meadows",
+        "distance": 1444.356,
+        "adjustment": 0.261
+      },
+      {
+        "end": -1,
+        "base": "meadows",
+        "distance": 1219.83,
+        "adjustment": 0.123
+      }
+    ],
+    "oldRoad": [
+      {
+        "end": 0,
+        "base": "parsons",
+        "distance": 783.788,
+        "adjustment": 1.243
+      },
+      {
+        "end": -1,
+        "base": "meadows",
+        "distance": 1132.209,
+        "adjustment": 2.383
+      }
+    ],
+    "dog": [
+      {
+        "end": 0,
+        "base": "dome",
+        "distance": 1915.29,
+        "adjustment": 1.069
+      }
+    ],
+    "spur": [
+      {
+        "end": -1,
+        "base": "dome",
+        "distance": 2869.75,
+        "adjustment": 1.009
+      }
+    ],
+    "exit": [
+      {
+        "end": 0,
+        "base": "drives",
+        "distance": 8545.614,
+        "adjustment": 1.004
+      }
+    ],
+    "oak": [
+      {
+        "end": 0,
+        "base": "exit",
+        "distance": 2130.975,
+        "adjustment": 0.0
+      }
+    ]
+  },
+  "percentiles": [
+    50,
+    90,
+    98,
+    100
+  ],
+  "roads": {
+    "generals": {
+      "metres": 4379.4895788592075,
+      "holdouts": 438,
+      "offset": [
+        1.742,
+        3.988,
+        6.973,
+        8.997
+      ],
+      "slopeBefore": [
+        0.075,
+        0.243,
+        0.466,
+        0.605
+      ],
+      "slopeAfter": [
+        0.048,
+        0.082,
+        0.123,
+        0.166
+      ],
+      "colourBefore": [
+        0.567,
+        1.473,
+        2.522,
+        3.052
+      ],
+      "colourAfter": [
+        0.565,
+        1.275,
+        2.389,
+        3.265
+      ],
+      "sourceToFit": [
+        1.661,
+        3.787,
+        6.384,
+        8.654
+      ],
+      "fitToSource": [
+        1.655,
+        3.815,
+        6.569,
+        8.655
+      ],
+      "length": 4375.896
+    },
+    "front": {
+      "metres": 2543.0139618153216,
+      "holdouts": 255,
+      "offset": [
+        1.686,
+        3.0,
+        4.405,
+        4.993
+      ],
+      "slopeBefore": [
+        0.087,
+        0.211,
+        0.272,
+        0.327
+      ],
+      "slopeAfter": [
+        0.047,
+        0.093,
+        0.12,
+        0.177
+      ],
+      "colourBefore": [
+        0.629,
+        2.612,
+        2.921,
+        3.322
+      ],
+      "colourAfter": [
+        0.623,
+        2.58,
+        3.04,
+        3.333
+      ],
+      "sourceToFit": [
+        1.544,
+        3.184,
+        4.077,
+        5.196
+      ],
+      "fitToSource": [
+        1.535,
+        3.188,
+        4.085,
+        5.188
+      ],
+      "length": 2532.056
+    },
+    "fork": {
+      "metres": 202.43398494614695,
+      "holdouts": 20,
+      "offset": [
+        2.39,
+        4.96,
+        5.0,
+        5.0
+      ],
+      "slopeBefore": [
+        0.059,
+        0.156,
+        0.16,
+        0.16
+      ],
+      "slopeAfter": [
+        0.043,
+        0.07,
+        0.082,
+        0.086
+      ],
+      "colourBefore": [
+        0.647,
+        3.005,
+        3.197,
+        3.275
+      ],
+      "colourAfter": [
+        0.498,
+        1.312,
+        1.945,
+        2.096
+      ],
+      "sourceToFit": [
+        2.22,
+        4.171,
+        4.99,
+        5.022
+      ],
+      "fitToSource": [
+        2.178,
+        4.212,
+        4.995,
+        5.018
+      ],
+      "length": 198.266
+    },
+    "grove": {
+      "metres": 1587.2830426317669,
+      "holdouts": 159,
+      "offset": [
+        1.941,
+        3.0,
+        3.694,
+        3.991
+      ],
+      "slopeBefore": [
+        0.085,
+        0.188,
+        0.309,
+        0.445
+      ],
+      "slopeAfter": [
+        0.046,
+        0.087,
+        0.118,
+        0.165
+      ],
+      "colourBefore": [
+        0.579,
+        2.05,
+        2.845,
+        3.172
+      ],
+      "colourAfter": [
+        0.474,
+        1.745,
+        2.67,
+        3.055
+      ],
+      "sourceToFit": [
+        1.808,
+        3.053,
+        3.679,
+        3.968
+      ],
+      "fitToSource": [
+        1.789,
+        3.044,
+        3.676,
+        3.968
+      ],
+      "length": 1574.623
+    },
+    "crescentLot": {
+      "metres": 209.66367044660745,
+      "holdouts": 21,
+      "offset": [
+        2.0,
+        5.913,
+        6.0,
+        6.0
+      ],
+      "slopeBefore": [
+        0.067,
+        0.118,
+        0.217,
+        0.217
+      ],
+      "slopeAfter": [
+        0.052,
+        0.076,
+        0.081,
+        0.081
+      ],
+      "colourBefore": [
+        0.366,
+        0.926,
+        1.854,
+        1.883
+      ],
+      "colourAfter": [
+        0.373,
+        0.554,
+        0.783,
+        0.927
+      ],
+      "sourceToFit": [
+        1.774,
+        5.458,
+        6.181,
+        6.497
+      ],
+      "fitToSource": [
+        1.722,
+        5.157,
+        6.077,
+        6.376
+      ],
+      "length": 207.336
+    },
+    "moro": {
+      "metres": 128.26302025138313,
+      "holdouts": 13,
+      "offset": [
+        1.0,
+        1.995,
+        2.0,
+        2.0
+      ],
+      "slopeBefore": [
+        0.042,
+        0.069,
+        0.11,
+        0.123
+      ],
+      "slopeAfter": [
+        0.031,
+        0.058,
+        0.061,
+        0.062
+      ],
+      "colourBefore": [
+        0.589,
+        3.082,
+        3.333,
+        3.374
+      ],
+      "colourAfter": [
+        0.608,
+        2.63,
+        3.179,
+        3.216
+      ],
+      "sourceToFit": [
+        0.726,
+        2.199,
+        2.859,
+        5.123
+      ],
+      "fitToSource": [
+        0.654,
+        2.036,
+        2.606,
+        2.654
+      ],
+      "length": 123.515
+    },
+    "turn": {
+      "metres": 1348.9121189789525,
+      "holdouts": 135,
+      "offset": [
+        1.0,
+        3.0,
+        3.995,
+        4.0
+      ],
+      "slopeBefore": [
+        0.071,
+        0.183,
+        0.319,
+        0.425
+      ],
+      "slopeAfter": [
+        0.045,
+        0.068,
+        0.117,
+        0.147
+      ],
+      "colourBefore": [
+        0.554,
+        1.866,
+        2.999,
+        3.262
+      ],
+      "colourAfter": [
+        0.483,
+        1.515,
+        2.609,
+        2.932
+      ],
+      "sourceToFit": [
+        1.131,
+        2.868,
+        3.142,
+        3.987
+      ],
+      "fitToSource": [
+        1.129,
+        2.873,
+        3.146,
+        3.986
+      ],
+      "length": 1348.398
+    },
+    "grade": {
+      "metres": 3404.1683714096976,
+      "holdouts": 341,
+      "offset": [
+        1.443,
+        3.856,
+        6.0,
+        8.74
+      ],
+      "slopeBefore": [
+        0.062,
+        0.306,
+        0.547,
+        0.605
+      ],
+      "slopeAfter": [
+        0.033,
+        0.062,
+        0.089,
+        0.12
+      ],
+      "colourBefore": [
+        0.48,
+        1.006,
+        2.488,
+        2.944
+      ],
+      "colourAfter": [
+        0.433,
+        0.658,
+        2.405,
+        2.97
+      ],
+      "sourceToFit": [
+        1.525,
+        3.657,
+        6.005,
+        8.326
+      ],
+      "fitToSource": [
+        1.519,
+        3.659,
+        6.006,
+        8.324
+      ],
+      "length": 3389.013
+    },
+    "climb": {
+      "metres": 13409.055837191581,
+      "holdouts": 1341,
+      "offset": [
+        1.055,
+        4.0,
+        7.0,
+        11.795
+      ],
+      "slopeBefore": [
+        0.072,
+        0.389,
+        0.65,
+        0.65
+      ],
+      "slopeAfter": [
+        0.039,
+        0.089,
+        0.143,
+        0.405
+      ],
+      "colourBefore": [
+        0.303,
+        1.504,
+        2.832,
+        3.496
+      ],
+      "colourAfter": [
+        0.288,
+        0.592,
+        2.462,
+        3.375
+      ],
+      "sourceToFit": [
+        1.298,
+        3.967,
+        6.984,
+        11.517
+      ],
+      "fitToSource": [
+        1.274,
+        3.952,
+        6.961,
+        11.519
+      ],
+      "length": 13215.816
+    },
+    "museum": {
+      "metres": 157.51913672180373,
+      "holdouts": 16,
+      "offset": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "slopeBefore": [
+        0.04,
+        0.083,
+        0.1,
+        0.103
+      ],
+      "slopeAfter": [
+        0.038,
+        0.084,
+        0.105,
+        0.111
+      ],
+      "colourBefore": [
+        0.452,
+        1.214,
+        2.172,
+        2.329
+      ],
+      "colourAfter": [
+        0.38,
+        0.662,
+        1.774,
+        2.234
+      ],
+      "sourceToFit": [
+        1.989,
+        2.298,
+        3.145,
+        3.924
+      ],
+      "fitToSource": [
+        1.979,
+        2.197,
+        2.684,
+        3.054
+      ],
+      "length": 154.565
+    },
+    "wolverton": {
+      "metres": 1936.3473040589568,
+      "holdouts": 194,
+      "offset": [
+        2.183,
+        5.526,
+        7.529,
+        8.0
+      ],
+      "slopeBefore": [
+        0.07,
+        0.255,
+        0.522,
+        0.541
+      ],
+      "slopeAfter": [
+        0.022,
+        0.049,
+        0.063,
+        0.074
+      ],
+      "colourBefore": [
+        0.472,
+        1.306,
+        2.539,
+        2.781
+      ],
+      "colourAfter": [
+        0.456,
+        0.584,
+        0.7,
+        1.925
+      ],
+      "sourceToFit": [
+        2.258,
+        5.422,
+        7.535,
+        8.568
+      ],
+      "fitToSource": [
+        2.259,
+        5.269,
+        7.397,
+        8.402
+      ],
+      "length": 1922.072
+    },
+    "canyon": {
+      "metres": 12022.378172189106,
+      "holdouts": 1202,
+      "offset": [
+        1.0,
+        2.995,
+        3.305,
+        6.397
+      ],
+      "slopeBefore": [
+        0.039,
+        0.072,
+        0.119,
+        0.65
+      ],
+      "slopeAfter": [
+        0.027,
+        0.055,
+        0.075,
+        0.332
+      ],
+      "colourBefore": [
+        0.34,
+        0.761,
+        1.741,
+        4.016
+      ],
+      "colourAfter": [
+        0.315,
+        0.709,
+        1.006,
+        3.372
+      ],
+      "sourceToFit": [
+        1.208,
+        2.83,
+        3.462,
+        6.929
+      ],
+      "fitToSource": [
+        1.207,
+        2.828,
+        3.436,
+        6.916
+      ],
+      "length": 12012.454
+    },
+    "north": {
+      "metres": 7105.6746605791495,
+      "holdouts": 711,
+      "offset": [
+        1.0,
+        2.0,
+        3.395,
+        5.0
+      ],
+      "slopeBefore": [
+        0.047,
+        0.137,
+        0.253,
+        0.464
+      ],
+      "slopeAfter": [
+        0.037,
+        0.098,
+        0.183,
+        0.349
+      ],
+      "colourBefore": [
+        0.632,
+        2.806,
+        3.553,
+        4.036
+      ],
+      "colourAfter": [
+        0.577,
+        2.492,
+        3.465,
+        3.969
+      ],
+      "sourceToFit": [
+        0.915,
+        2.168,
+        3.462,
+        5.713
+      ],
+      "fitToSource": [
+        0.909,
+        2.148,
+        3.369,
+        5.152
+      ],
+      "length": 7065.704
+    },
+    "lodge": {
+      "metres": 740.6958587582582,
+      "holdouts": 74,
+      "offset": [
+        1.0,
+        2.665,
+        3.0,
+        3.0
+      ],
+      "slopeBefore": [
+        0.043,
+        0.08,
+        0.136,
+        0.148
+      ],
+      "slopeAfter": [
+        0.031,
+        0.06,
+        0.073,
+        0.09
+      ],
+      "colourBefore": [
+        0.16,
+        1.159,
+        2.257,
+        3.172
+      ],
+      "colourAfter": [
+        0.146,
+        0.652,
+        1.73,
+        2.202
+      ],
+      "sourceToFit": [
+        1.008,
+        2.517,
+        3.023,
+        3.249
+      ],
+      "fitToSource": [
+        1.01,
+        2.6,
+        3.033,
+        5.043
+      ],
+      "length": 744.497
+    },
+    "river": {
+      "metres": 212.96682673100415,
+      "holdouts": 21,
+      "offset": [
+        0.969,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "slopeBefore": [
+        0.03,
+        0.045,
+        0.064,
+        0.07
+      ],
+      "slopeAfter": [
+        0.023,
+        0.054,
+        0.065,
+        0.07
+      ],
+      "colourBefore": [
+        0.254,
+        0.586,
+        0.601,
+        0.601
+      ],
+      "colourAfter": [
+        0.276,
+        0.586,
+        0.601,
+        0.601
+      ],
+      "sourceToFit": [
+        0.713,
+        1.557,
+        1.938,
+        2.195
+      ],
+      "fitToSource": [
+        0.643,
+        1.405,
+        1.699,
+        2.017
+      ],
+      "length": 199.747
+    },
+    "moraine": {
+      "metres": 656.5733644933961,
+      "holdouts": 66,
+      "offset": [
+        1.665,
+        3.003,
+        4.0,
+        4.0
+      ],
+      "slopeBefore": [
+        0.073,
+        0.113,
+        0.13,
+        0.132
+      ],
+      "slopeAfter": [
+        0.057,
+        0.088,
+        0.103,
+        0.121
+      ],
+      "colourBefore": [
+        0.471,
+        2.167,
+        2.746,
+        2.913
+      ],
+      "colourAfter": [
+        0.369,
+        1.664,
+        2.601,
+        2.899
+      ],
+      "sourceToFit": [
+        1.31,
+        3.077,
+        4.006,
+        4.239
+      ],
+      "fitToSource": [
+        1.29,
+        3.04,
+        4.005,
+        4.252
+      ],
+      "length": 655.942
+    },
+    "pass": {
+      "metres": 19528.218493308064,
+      "holdouts": 1953,
+      "offset": [
+        1.0,
+        3.0,
+        4.988,
+        8.0
+      ],
+      "slopeBefore": [
+        0.043,
+        0.123,
+        0.223,
+        0.565
+      ],
+      "slopeAfter": [
+        0.033,
+        0.054,
+        0.073,
+        0.499
+      ],
+      "colourBefore": [
+        0.421,
+        0.651,
+        2.949,
+        4.021
+      ],
+      "colourAfter": [
+        0.419,
+        0.551,
+        0.76,
+        3.893
+      ],
+      "sourceToFit": [
+        1.004,
+        3.04,
+        4.894,
+        8.07
+      ],
+      "fitToSource": [
+        1.004,
+        3.04,
+        4.891,
+        8.068
+      ],
+      "length": 19520.463
+    },
+    "lake": {
+      "metres": 2037.6712856746653,
+      "holdouts": 204,
+      "offset": [
+        2.0,
+        4.0,
+        5.0,
+        5.0
+      ],
+      "slopeBefore": [
+        0.046,
+        0.153,
+        0.47,
+        0.634
+      ],
+      "slopeAfter": [
+        0.03,
+        0.07,
+        0.079,
+        0.248
+      ],
+      "colourBefore": [
+        0.707,
+        0.928,
+        1.46,
+        4.229
+      ],
+      "colourAfter": [
+        0.737,
+        0.975,
+        1.015,
+        1.077
+      ],
+      "sourceToFit": [
+        2.012,
+        4.022,
+        5.042,
+        6.208
+      ],
+      "fitToSource": [
+        2.012,
+        4.017,
+        5.025,
+        6.03
+      ],
+      "length": 2028.531
+    },
+    "lodgeRoad": {
+      "metres": 1087.1835290794636,
+      "holdouts": 109,
+      "offset": [
+        1.0,
+        1.908,
+        2.0,
+        2.0
+      ],
+      "slopeBefore": [
+        0.035,
+        0.07,
+        0.111,
+        0.187
+      ],
+      "slopeAfter": [
+        0.036,
+        0.064,
+        0.088,
+        0.095
+      ],
+      "colourBefore": [
+        0.355,
+        1.204,
+        2.978,
+        3.154
+      ],
+      "colourAfter": [
+        0.296,
+        0.693,
+        1.236,
+        2.845
+      ],
+      "sourceToFit": [
+        1.0,
+        1.792,
+        2.006,
+        2.233
+      ],
+      "fitToSource": [
+        1.0,
+        1.779,
+        2.003,
+        2.169
+      ],
+      "length": 1086.675
+    },
+    "campRoad": {
+      "metres": 618.557980789553,
+      "holdouts": 62,
+      "offset": [
+        1.0,
+        3.0,
+        5.0,
+        5.0
+      ],
+      "slopeBefore": [
+        0.032,
+        0.091,
+        0.181,
+        0.192
+      ],
+      "slopeAfter": [
+        0.028,
+        0.081,
+        0.111,
+        0.117
+      ],
+      "colourBefore": [
+        0.633,
+        2.746,
+        3.644,
+        3.894
+      ],
+      "colourAfter": [
+        0.596,
+        1.883,
+        3.311,
+        3.878
+      ],
+      "sourceToFit": [
+        1.027,
+        3.008,
+        4.789,
+        5.095
+      ],
+      "fitToSource": [
+        1.022,
+        3.004,
+        4.763,
+        4.897
+      ],
+      "length": 608.65
+    },
+    "meadows": {
+      "metres": 1448.082603520872,
+      "holdouts": 145,
+      "offset": [
+        1.0,
+        2.696,
+        3.652,
+        4.0
+      ],
+      "slopeBefore": [
+        0.033,
+        0.097,
+        0.235,
+        0.267
+      ],
+      "slopeAfter": [
+        0.027,
+        0.077,
+        0.201,
+        0.299
+      ],
+      "colourBefore": [
+        0.517,
+        1.59,
+        3.195,
+        4.043
+      ],
+      "colourAfter": [
+        0.479,
+        1.035,
+        3.099,
+        4.021
+      ],
+      "sourceToFit": [
+        1.008,
+        2.596,
+        3.511,
+        3.998
+      ],
+      "fitToSource": [
+        1.007,
+        2.587,
+        3.524,
+        3.997
+      ],
+      "length": 1444.356
+    },
+    "drives": {
+      "metres": 8555.523659896427,
+      "holdouts": 856,
+      "offset": [
+        1.0,
+        2.0,
+        3.0,
+        4.812
+      ],
+      "slopeBefore": [
+        0.041,
+        0.076,
+        0.105,
+        0.184
+      ],
+      "slopeAfter": [
+        0.032,
+        0.06,
+        0.08,
+        0.139
+      ],
+      "colourBefore": [
+        0.529,
+        2.419,
+        3.423,
+        3.972
+      ],
+      "colourAfter": [
+        0.511,
+        2.256,
+        3.294,
+        3.953
+      ],
+      "sourceToFit": [
+        1.024,
+        2.124,
+        3.105,
+        3.922
+      ],
+      "fitToSource": [
+        1.023,
+        2.121,
+        3.104,
+        3.921
+      ],
+      "length": 8545.614
+    },
+    "exit": {
+      "metres": 2126.992392117191,
+      "holdouts": 213,
+      "offset": [
+        1.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "slopeBefore": [
+        0.025,
+        0.05,
+        0.059,
+        0.12
+      ],
+      "slopeAfter": [
+        0.025,
+        0.045,
+        0.054,
+        0.075
+      ],
+      "colourBefore": [
+        0.524,
+        2.705,
+        3.676,
+        3.811
+      ],
+      "colourAfter": [
+        0.514,
+        1.916,
+        3.611,
+        3.784
+      ],
+      "sourceToFit": [
+        0.962,
+        1.958,
+        2.004,
+        2.273
+      ],
+      "fitToSource": [
+        0.963,
+        1.957,
+        2.005,
+        2.268
+      ],
+      "length": 2130.975
+    },
+    "oak": {
+      "metres": 9780.393104004961,
+      "holdouts": 978,
+      "offset": [
+        1.0,
+        2.0,
+        4.0,
+        5.0
+      ],
+      "slopeBefore": [
+        0.039,
+        0.132,
+        0.276,
+        0.417
+      ],
+      "slopeAfter": [
+        0.034,
+        0.096,
+        0.225,
+        0.417
+      ],
+      "colourBefore": [
+        0.469,
+        2.525,
+        3.344,
+        3.925
+      ],
+      "colourAfter": [
+        0.416,
+        2.284,
+        3.264,
+        3.741
+      ],
+      "sourceToFit": [
+        0.874,
+        2.186,
+        4.001,
+        4.993
+      ],
+      "fitToSource": [
+        0.874,
+        2.184,
+        4.001,
+        4.993
+      ],
+      "length": 9769.098
+    }
+  },
+  "note": "Holdout colour and absolute cross-slope are at unscored sections before final attachment. Source distances use the final line both ways. Millimetre storage does not imply survey precision."
+}
