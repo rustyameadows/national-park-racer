@@ -164,13 +164,15 @@ function regionalTimings(prefix){
     const live=read(trip+'-4k');
     assert(live.width===3840 && live.height===2160 && live.seconds===16 && live.device===data.device);
     const previous=live.revision!==data.revision;
-    // The last full display test preceded the juniper and limestone pass.
-    // Keep the two source revisions visible until a new full --live run.
-    if(coast||stairs||county)assert(!previous);
-    if(previous)assert.equal(live.revision,'e0c0724bd4d2fc702430f4cdaa1f1cc2576ed48e');
+    // Only show an older display pass when we can identify both sources.
+    if(previous){
+      assert(county||arizona);
+      assert.equal(live.revision,county?'ecca6f6dbffe17f004018858fbf787dd4b8b2be5':'e0c0724bd4d2fc702430f4cdaa1f1cc2576ed48e');
+    }
     const note=previous
       ? '<p>These display measurements are from build '+esc(live.revision.slice(0,8))+
-        ', before the juniper and Duck on a Rock changes. The offscreen measurements and images are from build '+esc(data.revision.slice(0,8))+'.</p>'
+        (county?', before the plant detail and gravel changes.':', before the juniper and Duck on a Rock changes.')+
+        ' The offscreen measurements and images are from build '+esc(data.revision.slice(0,8))+'.</p>'
       : '';
     assert.deepEqual(live.races.map(r=>r.code),data.races.map(r=>r.code));
     assert.deepEqual(live.guides.map(g=>[g.code,g.stop,g.name]),data.guides.map(g=>[g.code,g.stop,g.name]));

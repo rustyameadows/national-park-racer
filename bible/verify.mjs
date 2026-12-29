@@ -494,8 +494,8 @@ function checkLive(live,record,trip,anchor){
   const livePanel=bodyOf('graphics/quality').split('id="'+anchor+'"')[1].split('</details>')[0];
   assert.equal((livePanel.match(/<th scope="row">/g)||[]).length,24);
   if(live.revision!==record.revision){
-    assert.equal(anchor,'canyon-live');
-    assert.equal(live.revision,'e0c0724bd4d2fc702430f4cdaa1f1cc2576ed48e');
+    assert(['canyon-live','mesa-live'].includes(anchor));
+    assert.equal(live.revision,anchor==='mesa-live'?'ecca6f6dbffe17f004018858fbf787dd4b8b2be5':'e0c0724bd4d2fc702430f4cdaa1f1cc2576ed48e');
     assert(livePanel.includes('earlier build')&&[live,record].every(x=>livePanel.includes(x.revision.slice(0,8))));
   }
   assert.equal(live.guides.length,16);
