@@ -92,10 +92,105 @@ async page=>{
       await fits('live measurements');
     }
     if(local){
+      if(local.id==='sierra'){
+        await visit('/graphics/quality/#sierra-solo-motion');
+        const solo=page.locator('#sierra-solo-motion');
+        check(await solo.evaluate(el=>el.open)&&await solo.locator('tbody tr').count()===4,'solo timing');
+        check((await solo.locator('tbody tr').allTextContents()).every(t=>t.includes(' / 840')&&t.includes(' / 7')),'solo repeats');
+        await fits('solo timing');
+        await visit('/graphics/quality/#sierra-camera-motion');
+        const camera=page.locator('#sierra-camera-motion');
+        check(await camera.evaluate(el=>el.open)&&await camera.locator('tbody tr').count()===4,'measured scenery motion');
+        check((await camera.locator('a[href*="high-sierra/#four-races-in-motion"]').count())===1,'compare motion with film');
+        await fits('camera motion');
+        // Check which frame the browser actually presented as well as
+        // the player time. Seek rounding can move one without the other.
+        if(width===3840)await page.addInitScript(()=>{
+          document.addEventListener('DOMContentLoaded',()=>{
+            const video=document.querySelector('.film-frames')?.closest('figure')?.querySelector('video');
+            if(!video?.requestVideoFrameCallback)return;
+            function painted(_,info){
+              video.dataset.presented=String(1+Math.round(info.mediaTime*60));
+              video.requestVideoFrameCallback(painted);
+            }
+            video.requestVideoFrameCallback(painted);
+          });
+        });
+        const times=page.locator('#sierra-camera-motion tbody a[href*="?frame="]');
+        const urls=await times.evaluateAll(links=>links.map(a=>a.href));
+        check(urls.length===4,'four frame links');
+        const shot=async number=>{
+          const i=number-1;
+          await page.waitForFunction(i=>{
+            const panel=document.querySelector('.film-frames');
+            if(!panel)return false;
+            const film=panel.closest('figure').querySelector('video');
+            return film.paused&&!film.seeking&&film.readyState>=2&&film.videoWidth===3840
+              &&(!film.requestVideoFrameCallback||Number(film.dataset.presented)===i+1)
+              &&film.videoHeight===2160&&Math.floor(film.currentTime*60)===i
+              &&Number(panel.querySelector('[data-frame]').textContent)===i+1
+              &&Number(new URL(panel.querySelector('a').href).searchParams.get('frame'))===i+1;
+          },i,{timeout:12000});
+          const reading=await page.evaluate(()=>{
+            const mark=document.querySelector('.coast-station');
+            return [document.querySelector('.coast-cues [aria-current="step"]').dataset.cue,
+              Number(mark.querySelector('b').textContent.replaceAll(',','')),
+              Number(mark.dataset.filmStations.split(',')[Number(document.querySelector('[data-frame]').textContent)-1])];
+          });
+          check(Number(reading[0])===3*Math.floor(i/180)&&reading[1]===reading[2],'park and station on frame '+number);
+          report.inspectedFrames=(report.inspectedFrames||0)+1;
+        };
+        for(const [i,url] of urls.entries()){
+          const n=Number(new URL(url).searchParams.get('frame'));
+          check(n>180*i&&n<=180*(i+1),'frame in park '+i);
+          if(width===3840||i===2){
+            await visit(url);
+            await shot(n);
+            await fits('film frame '+n);
+          }
+        }
+        const address=n=>'/world/trips/high-sierra/?frame='+n+'#four-races-in-motion';
+        const prev=page.getByRole('button',{name:'Previous frame',exact:true});
+        const next=page.getByRole('button',{name:'Next frame',exact:true});
+        if(width===3840){
+          await visit('/world/trips/high-sierra/#four-races-in-motion');
+          await next.click();
+          await shot(2);
+          await page.evaluate(()=>{
+            const advance=document.querySelector('.film-frames [data-step="1"]');
+            for(let i=0;i<12;i++)advance.click();
+          });
+          await shot(14);
+        }
+        await visit(address(360));
+        await shot(360);
+        await next.click();
+        await shot(361);
+        await prev.click();
+        await shot(360);
+        await page.evaluate(()=>{
+          Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async s=>{window.bendBookmark=s}}});
+        });
+        await page.locator('.film-frames .frame-link').click();
+        const copied=await page.evaluate(()=>window.bendBookmark);
+        check(copied===new URL(address(360),root).href,'frame-specific bookmark');
+        await visit(copied);
+        await shot(360);
+        await visit(address(1));
+        await shot(1);
+        check(await prev.isDisabled(),'start of film');
+        await visit(address(720));
+        await shot(720);
+        check(await next.isDisabled(),'end of film');
+      }
       await visit('/graphics/quality/#'+local.id+'-split-motion');
       const panel=page.locator('#'+local.id+'-split-motion');
       if(!await panel.evaluate(el=>el.open))await panel.locator('summary').click();
       check(await panel.locator('tbody tr').count()===16,'split timing');
+      if(local.id==='sierra'){
+        check((await panel.locator('tbody tr').allTextContents()).every(t=>t.includes(' / 840')),'split repeats');
+        await fits('split timing');
+      }
     }
     place=trip;
     await visit(trip);

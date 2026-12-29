@@ -13,7 +13,7 @@ node bible/serve.mjs
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
-- [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/) links Sequoia, Kings Canyon, Yosemite Valley and Tioga Pass. Compare the [opening through Tunnel Log](http://127.0.0.1:4178/world/courses/sequ/#explore-views) with the [route through the grove](http://127.0.0.1:4178/world/courses/sequ/#route-study).
+- [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/) links Sequoia, Kings Canyon, Yosemite Valley and Tioga Pass. Compare the [opening through Tunnel Log](http://127.0.0.1:4178/world/courses/sequ/#explore-views) with the [route through the grove](http://127.0.0.1:4178/world/courses/sequ/#route-study). Choose a time in [Camera movement in the film](http://127.0.0.1:4178/graphics/quality/#sierra-camera-motion) to open the 4K recording on that frame.
 - [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/) crosses the North Cascades, two steel bridges and Admiralty Inlet. Compare [the two views of Diablo Dam](http://127.0.0.1:4178/world/courses/diab/#explore-views) and follow the [ferry](http://127.0.0.1:4178/world/trips/pacific-passage/#crossing-admiralty-inlet) from Coupeville to Port Townsend.
 - [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/#stops) climbs from the San Juan to Natural Bridges. Try [the two sides of Cedar Mesa](http://127.0.0.1:4178/world/trips/canyon-country/#two-sides-of-the-climb), [Rim camp at first light](http://127.0.0.1:4178/world/courses/goos/#rim-camp) and [three bridge profiles](http://127.0.0.1:4178/world/courses/nabr/#three-spans-at-the-same-scale).
 - [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/#stops) follows four Utah races. Visit [Slickrock camp at sunrise](http://127.0.0.1:4178/world/courses/lcyn/#slickrock-camp) or [find the other karts at the Fold](http://127.0.0.1:4178/world/courses/burr/#two-turns-below).
@@ -53,7 +53,7 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
 - The H.264 clips in `movies/` keep the native image size. High Sierra, Pacific Passage, Canyon Country, Rim sunrise, The Grand Staircase, Slickrock sunrise and California Dreamin’ carry stereo game sound. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music. [Grandview](http://127.0.0.1:4178/sound/music/#grandview) is a separate [in-game score](../apple/Tools/grandview/README.md). The 27-second listening example follows a 30 m/s approach to the South Rim finish. [Grandview in motion](http://127.0.0.1:4178/sound/music/#grandview-in-motion) uses the [actual remaining metres](measurements/grandview-approach.json) from Maple’s Watch run. Each sample controls 800 stereo frames at 48 kHz. The five jumps land on the first frame at 695, 515, 124, 32 and 0 metres or closer.
-- [The measurement table](measurements/races-4k.json) covers all 46 races through [Parkbound 0.17.0 build 28](https://github.com/rustyameadows/national-park-racer/commit/447b60cab9ab52a850cd0442d0934278d2f24338) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) covers all 46 races through [Parkbound 0.17.0 build 31](https://github.com/rustyameadows/national-park-racer/commit/5ea5767012b20b75900e4250ca3e5a489d4efad3) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
 
 ## Refresh the itineraries and full trip records
 
@@ -84,18 +84,28 @@ For just the ten itinerary screens add `--itineraries` to the menu capture and s
 
 [Trip 08](http://127.0.0.1:4178/world/trips/high-sierra/#stops) has three road stages and the existing Cook’s Meadow Loop. The [High Sierra survey](../geography/fieldwork/high-sierra/README.md) records the four race lines, eight alternatives and 32 field photos with credits. The Valley race uses the coordinate frame of its [original chart](../geography/tour/charts/YOSE-line.csv). The bible checks every vertex against that chart before drawing the loop on the aerial. For the two meadow views, Studio measures 421 m and 1,007 m along the projected line and aims at the Half Dome and Yosemite Falls coordinates in the [sightline survey](../geography/fieldwork/high-sierra/profiles/sightlines.json). Both use the playable walk at eye height. The photographs show the same subjects from other positions.
 
-The [4K table](http://127.0.0.1:4178/graphics/quality/#high-sierra-at-4k) records offscreen Metal timings, including 16 moving split-screen samples and 12 guide starts. The images cover all 51 road arrivals and 60 camera sweeps. The [Moro Rock comparison](http://127.0.0.1:4178/graphics/light/#high-sierra) uses the same summit approach from SEQU camera 07 at golden hour and at night. Each three-second film segment has a fresh race clock. The sound comes from the same game state as the picture.
+The [4K table](http://127.0.0.1:4178/graphics/quality/#high-sierra-at-4k) records offscreen Metal timings for all four races, 16 moving split-screen windows and 12 guide starts. [Solo races in motion](http://127.0.0.1:4178/graphics/quality/#sierra-solo-motion) keeps the first run and six repeats in order. [Split screen in motion](http://127.0.0.1:4178/graphics/quality/#sierra-split-motion) uses seven further launches for four windows in each race. Each window covers both seats. The raw timings stay in [the measurement file](measurements/high-sierra-gpu.json). Each run covers 120 frames. Compare peak time and the number of runs with a frame over 33.3 ms. A single brief stall can disappear in a median. The images cover all 51 road arrivals and 60 camera sweeps. The [Moro Rock comparison](http://127.0.0.1:4178/graphics/light/#high-sierra) uses the same summit approach from SEQU camera 07 at golden hour and at night. Each three-second film segment has a fresh race clock. The sound comes from the same game state as the picture.
+
+The camera check follows the scenery across consecutive frames of the [film](http://127.0.0.1:4178/world/trips/high-sierra/#four-races-in-motion). Comparing two identical runs can miss a zoom that occurs on the same tick in both. The [motion table](http://127.0.0.1:4178/graphics/quality/#sierra-camera-motion) uses the H.264 copy seen in the browser. It records the file hash, verifies a four-pixel control offset in each shot and ignores the three cuts. The position and timer corners are masked. Use Python with NumPy and OpenCV and set `FFMPEG` if the decoder is outside your path. Choose a film time in the table to pause on a frame. Use the arrows to step through the recording and copy the link for a specific view. Shared frame numbers start at 1. The report and capture filenames start at 0. Save the full readings outside the site. They also include the strongest local movement by tile for frame-by-frame inspection.
+
+For comparison, build 28 recorded two solo frames over 33.3 ms at Cook’s Meadow, peaking at 48.0 ms. The second split start peaked at 40.1 ms. In the intermediate build 29 the first Kings Canyon run recorded consecutive frames at 38.86 and 41.29 ms in solo and 54.40 and 86.90 ms in the split start. Those four samples prompted the repeated launches below. These are offscreen GPU measurements on an M1 Pro. Display timing needs a separate test.
 
 Run from the repo root against the matching signed app. Keep the captures outside the published site and regenerate the two map layers together.
 
 ```sh
-set -e
+set -eo pipefail
 app="${PARKBOUND_APP:-$PWD/build/Parkbound.app}"
 capture="$(mktemp -d "$PWD/build/HighSierra-review.XXXXXX")"
 revision="$(git rev-parse HEAD)"
 pass="$capture/park"
 game="$app/Contents/MacOS/Parkbound"
 apple/Tests/HighSierra4K.sh "$app" "$pass"
+# Keep the original timings. Each repeat uses a fresh process and the same four replays.
+mkdir -p "$pass/Repeats"
+for n in 1 2 3 4 5 6 ; do
+  "$app/Contents/MacOS/Parkbound" --race-smoke "$pass/Repeats/$n" --profile --high-sierra --4k | tee "$pass/Repeats/$n.log"
+  "$app/Contents/MacOS/Parkbound" --split-smoke "$pass/Repeats/split-$n" --profile --high-sierra --4k | tee "$pass/Repeats/split-$n.log"
+done
 "$game" --race-smoke "$pass/Forecast" --high-sierra --local-forecast --4k
 "$game" --menu-smoke "$capture/menus" --4k
 "$game" --menu-smoke "$capture/bests" --4k --high-sierra --trip-bests
@@ -110,6 +120,8 @@ bash bible/tools/movies.sh --sierra-master "$capture/races"
 cp "$capture/races/Sierra.json" bible/measurements/sierra-sound.json
 bash bible/tools/movies.sh --sierra-only "$capture/races/High-Sierra.mp4"
 "$pass/review" "$capture/races" --sierra-film bible/movies/high-sierra.mp4
+python3 -B bible/tools/check_sierra_motion.py "$capture/races/High-Sierra.mp4" --json "$capture/master-motion.json"
+python3 -B bible/tools/check_sierra_motion.py bible/movies/high-sierra.mp4 --json "$capture/browser-motion.json" --summary bible/measurements/sierra-camera.json
 node bible/tools/measure-render.mjs "$pass" "$revision" --high-sierra
 PARKBOUND_SIERRA="$pass" PARKBOUND_MENUS="$capture/menus" REFRESH=sierra node bible/tools/export.mjs menus races sierra
 python3 -B bible/tools/local_layers.py high-sierra

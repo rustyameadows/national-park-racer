@@ -97,13 +97,21 @@ function checkSheet(html,t){
     assert.deepEqual(text,[s.mapLocation,s.compact,s.mapName].map(esc),s.id+' park, state and stop');
   }
 }
+// A valid file link can still be the wrong source for a particular park.
+function checkDecision(html,slug){
+  const brief='https://github.com/rustyameadows/national-park-racer/blob/main/docs/road-trips/research/'+slug+'/brief.md';
+  const targets=Array.from(html.matchAll(/<a href="([^"]+)"[^>]*>Route decisions\b/g),m=>m[1]);
+  assert.deepEqual(targets,[brief],slug+' route decisions');
+}
 for(const t of routes){
   const html=bodyOf(t.key),directory=bodyOf('world/map');
   checkSheet(html,t);
   checkSheet(directory,t);
   assert(html.includes('href="/atlas/'+t.id+'.webp"'),t.id+' original sheet');
   const lists=html.split('<ol class="pin-list">').slice(1).map(list=>list.split('</ol>')[0]);
-  assert.equal(lists.length,['high-sierra','pacific-passage','canyon-country','grand-staircase','california-dreamin','island-time','grand-canyon-country','far-west-texas'].includes(t.id)?3:1,t.id+' map keys');
+  const hasStudy=['high-sierra','pacific-passage','canyon-country','grand-staircase','california-dreamin','island-time','grand-canyon-country','far-west-texas'].includes(t.id);
+  assert.equal(lists.length,hasStudy?3:1,t.id+' map keys');
+  if(hasStudy)checkDecision(html,'trip/'+t.id);
   for(const s of t.stops){
     const link='href="/'+s.key+'/"',line=parkLine(s.location,s.name);
     const [x,y,w]=s.captionBox;
@@ -117,6 +125,7 @@ for(const t of routes){
     for(const list of lists)assert(list.includes(link)&&list.includes(line+'<strong>'+esc(s.name)+'</strong>'),s.id+' stop list');
     assert(directory.includes(link)&&directory.includes(line+esc(s.name)),s.id+' directory');
     checkHeading(s.key,s.location);
+    if(hasStudy)checkDecision(bodyOf(s.key),s.id);
     assert(bodyOf(s.key).includes('href="/'+t.key+'/"'),s.key+' back to trip');
     if(!s.race)checkSheet(bodyOf(s.key),t);
   }
@@ -398,11 +407,38 @@ for(const local of localStudies){
   assert.equal(frames.revision,gpu.revision);
   assert.equal(gpu.sweeps.length,pans);
   assert.equal(gpu.guides.length,12);
+  if(gpu.soloMotion){
+    assert.deepEqual(gpu.soloMotion.map(w=>w.code),list);
+    for(const [i,w] of gpu.soloMotion.entries()){
+      assert(w.driver&&w.runs.length===7);
+      for(const run of w.runs)assert(run.length===120&&run.every(us=>Number.isInteger(us)&&us>0));
+      // The recorded first window must agree with the existing single-pass table.
+      const first=w.runs[0].slice().sort((a,b)=>a-b);
+      for(const [key,k] of [['p50',59],['p90',107],['p95',113],['p99',118]]){
+        assert(Math.abs(first[k]/1000-gpu.races[i].solo[key])<0.006,w.code+' original '+key);
+      }
+    }
+    assert(bodyOf('graphics/quality').includes('id="'+folder+'-solo-motion"'));
+  }
+  if(folder==='sierra'){
+    assert(gpu.soloMotion,'High Sierra needs the repeat passes');
+    const report=JSON.parse(readFileSync(new URL('./measurements/sierra-camera.json',import.meta.url)));
+    assert.equal(report.sha256,createHash('sha256').update(readFileSync(new URL('./movies/high-sierra.mp4',import.meta.url))).digest('hex'),'Remeasure the current High Sierra film');
+    assert(bodyOf('graphics/quality').includes('id="sierra-camera-motion"'));
+    assert(trip.includes('class="film-frames"')&&trip.includes('data-step="-1"')&&trip.includes('data-step="1"'));
+    for(const {frame} of report.shots){
+      assert(bodyOf('graphics/quality').includes('/world/trips/high-sierra/?frame='+(frame+1)+'#four-races-in-motion'));
+    }
+  }
   assert.equal(gpu.splitMotion.length,16);
   for(const [i,w] of gpu.splitMotion.entries()){
     assert.equal(w.code,list[Math.floor(i/4)]);
     assert.equal(w.name,['Grid','Lead','Separated','FirstFinish'][i%4]);
     assert(w.gpuUs.length===120&&w.gpuUs.every(n=>Number.isInteger(n)&&n>0));
+    if(folder==='sierra'){
+      assert.equal(w.repeats.length,6);
+      for(const run of w.repeats)assert(run.length===120&&run.every(us=>Number.isInteger(us)&&us>0));
+    }
   }
   assert(bodyOf('graphics/quality').includes('id="'+folder+'-split-motion"'));
   assert.equal(mix.length,720);
@@ -508,6 +544,10 @@ for(const [slug,folder,trip] of [...localStudies.map(s=>[s.slug,s.folder,s.trip]
     const tiles=trip.split('<a class="coast-window" href="/'+s.key+'/"').slice(1).map(v=>v.split('</a>')[0]);
     assert.equal(tiles.length,2);
     const map=terrain(s.race,{itinerary:true});
+    if(s.race==='YOSE'){
+      assert(tiles[0].includes('/sierra/imagery/val-cooks.webp'));
+      assert.equal(terrain(s.race).step,0.6);
+    }
     if(s.race==='KICA'){
       assert(tiles[0].includes('/sierra/maps/kin-cedar.webp'));
       assert.equal(terrain(s.race).file,'kin-valley.webp');

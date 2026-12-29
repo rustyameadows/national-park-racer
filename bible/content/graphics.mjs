@@ -93,23 +93,63 @@ function frameStrip({displayUs},ceiling){
     <path stroke="#999" stroke-width="1" d="M0 ${y(1e6/30)}H128"/></svg>`;
 }
 
+function sierraCamera(data){
+  const report=JSON.parse(readFileSync(new URL('../measurements/sierra-camera.json',import.meta.url)));
+  assert.deepEqual([report.width,report.height,report.fps,report.frames],[3840,2160,60,720]);
+  assert.deepEqual(report.shots.map(r=>r.code),data.races.map(r=>r.code));
+  const rows=report.shots.map(({code,samples,median,p95,peak,frame,control},i)=>{
+    assert(samples===178&&median>=0&&median<=p95&&p95<=peak&&Math.abs(control-4)<=0.25);
+    assert(Number.isInteger(frame)&&frame>i*180&&frame<(i+1)*180-1);
+    return [parkLine(locationFor(code))+link(courseKey(code),courses.find(c=>c.code===code).trail),
+      median.toFixed(2),p95.toFixed(2),peak.toFixed(2),
+      `<a href="/world/trips/high-sierra/?frame=${frame+1}#four-races-in-motion" aria-label="Open frame ${frame+1} at ${(frame/60).toFixed(2)} seconds">${(frame/60).toFixed(2)}&nbsp;s</a>`];
+  });
+  return fold('Camera movement in the film',
+    `<p>Choose Cook’s Meadow in ${link('world/trips/high-sierra#four-races-in-motion','Four races in motion')}. Watch the trees as the kart boosts into the turn. Speed and boost change the angle of view gradually. Each driver has a separate lens in split screen.</p>`+
+    '<p>Follow a point in the scenery across three frames. If it moves evenly across the screen, its position in the middle frame falls halfway between the other two. The table measures the difference in pixels. A bend in the road, a passing branch or a camera jolt can raise the reading.</p>'+
+    table(['Course','Median','95th','Peak','Film time'],rows,'Scenery movement in the 4K film, in pixels','numbers')+
+    '<p>Each shot gives 178 readings. Each reading is the median across tracked points in the top 45% of the picture, with the two interface corners masked. Select a time to open that frame, then use the arrows to step through the turn. The link button copies the frame address. Cuts between parks are excluded.</p>',
+    false,'sierra-camera-motion');
+}
+
+function movingSolo(data,prefix){
+  const rows=data.soloMotion.map(({code,runs},i)=>{
+    assert.equal(code,data.races[i].code);
+    assert(runs.length===7&&runs.every(t=>t.length===120&&t.every(u=>Number.isInteger(u)&&u>0)));
+    const over=u=>u>1e6/30;
+    const frames=runs.flat().sort((a,b)=>a-b);
+    const ms=u=>(u/1000).toFixed(1);
+    return [parkLine(locationFor(code))+link(courseKey(code),courses.find(c=>c.code===code).trail),
+      ms(frames[frames.length/2-1]),ms(frames.at(-1)),frames.filter(over).length+' / '+frames.length,
+      runs.filter(t=>t.some(over)).length+' / '+runs.length];
+  });
+  return fold('Solo races in motion',
+    '<p>Each race starts seven times with the same driver and camera. The game records 120 consecutive frames on each run. The table includes the first run and all six repeats.</p>'+
+    '<p>At 30 fps a frame has 33.3 ms. The last two columns count individual frames over that budget and the runs in which they occurred. These times cover GPU work offscreen. They exclude display timing.</p>'+
+    table(['Course','Median','Peak','Frames over','Runs over'],rows,'Solo GPU time in milliseconds','numbers'),
+    false,prefix+'-solo-motion');
+}
+
 function movingSplit(data,prefix){
   const keys=['Grid','Lead','Separated','FirstFinish'];
   const names=['Start','Second start','Both driving','First finish'];
   const cells=data.splitMotion;
   assert.equal(cells.length,16);
-  const rows=cells.map(({code,name,gpuUs},i)=>{
+  const repeated=Array.isArray(cells[0].repeats);
+  const rows=cells.map(({code,name,gpuUs,repeats=[]},i)=>{
     assert.equal(data.races[Math.floor(i/4)].code,code);
     assert.equal(name,keys[i%4]);
-    assert(gpuUs.length===120&&gpuUs.every(us=>Number.isInteger(us)&&us>0));
-    const ordered=gpuUs.slice().sort((a,b)=>a-b);
-    const cost=n=>(ordered[n-1]/1000).toFixed(1);
+    const runs=[gpuUs,...repeats];
+    assert.equal(runs.length,repeated?7:1);
+    assert(runs.every(run=>run.length===120&&run.every(us=>Number.isInteger(us)&&us>0)));
+    const ordered=runs.flat().sort((a,b)=>a-b);
+    const cost=p=>(ordered[Math.ceil(ordered.length*p/100)-1]/1000).toFixed(1);
     return [parkLine(locationFor(code))+link(courseKey(code),names[i%4]),
-      cost(60),cost(114),cost(120),ordered.filter(us=>us>1e6/30).length+' / 120'];
+      cost(50),cost(95),cost(100),ordered.filter(us=>us>1e6/30).length+' / '+ordered.length];
   });
   return fold('Split screen in motion',
-    '<p>The first driver starts with the pack. The second waits a minute. The next two views follow both drivers on different sections of the road, then one driver on the road while the other waits at the finish.</p>'+
-    '<p>Each row covers 120 consecutive frames of both cameras together. The last column counts frames where drawing alone took longer than the 33.3 ms available at 30 fps. This pass runs offscreen with Metal validation off.</p>'+
+    '<p>The first driver starts with the pack. The second waits 15 seconds on a circuit or one minute on a stage. The next two views follow both drivers on different sections of the road, then one driver on the road while the other waits at the finish.</p>'+
+    '<p>Each row covers '+(repeated?'seven runs of ':'')+'120 consecutive frames of both cameras together. The last column counts frames where drawing alone took longer than the 33.3 ms available at 30 fps. This pass runs offscreen with Metal validation off.</p>'+
     table(['Scene','Median','95th','Peak','Over 33.3 ms'],rows,'Split-screen GPU time in milliseconds','numbers'),
     false,prefix+'-split-motion');
 }
@@ -199,7 +239,7 @@ function regionalTimings(prefix){
     `Each of the ${link('world/trips/'+trip,'four races')} was measured on ${esc(data.device)} at 3840 × 2160. Lower times leave more of the 33.3 ms frame budget at 30 fps for other work. These timings cover Metal drawing offscreen. They exclude the interface and display.`,
     'Solo covers 120 frames near the start. Split covers both cameras together, sampled from the grid to the finish with Metal validation enabled. The 90th percentile is the time that nine frames in ten stayed within.',
     table(['Course','Solo median','Solo 90th','Split median','Split 90th'],racing,'GPU time per frame in milliseconds','numbers'),
-    '<div class="folds">'+display+(county||extended?movingSplit(data,prefix):'')+(arizona?grandviewTiming(read):'')+fold('Guided drives · '+tours.length,
+    '<div class="folds">'+display+(data.soloMotion?movingSolo(data,prefix):'')+(county||extended?movingSplit(data,prefix):'')+(prefix==='sierra'?sierraCamera(data):'')+(arizona?grandviewTiming(read):'')+fold('Guided drives · '+tours.length,
       '<p>GPU time in milliseconds for the first 120 frames of each guide. Follow the name to the starting view.</p>'+
       table(['Guide','Median','95th','99th'],tours,'Guided starts at 4K','numbers'),false,prefix+'-guide-timing')+
     fold('Background stability · '+still.length+' starts',
@@ -369,7 +409,7 @@ export default [
       media('ridge/shen-04-view','Skyline Drive · Looking out from Pinnacles.'),
       'The near slope drops away into mist. The next ridge rises clear of it. The game uses the height of the surveyed terrain and the camera to work out how much mist lies between you and each hillside. Fly down into the valley and the same layer closes around you.'),
     h('Shadows in motion',
-      'A shadow map describes the ground and objects visible from the light. The race camera snaps the light’s sampling grid to the scene to reduce crawling edges as it moves. Near the wheels, contact shading keeps the kart visually attached to the road.',
+      'A shadow map describes the ground and objects visible from the light. The race camera snaps the light’s sampling grid to the scene to reduce crawling edges as it moves. At Cook’s Meadow the game draws the tree shadows on every frame and holds their grid in place for up to 14 metres. Near the wheels, contact shading keeps the kart visually attached to the road.',
       columns(media('split/split-golden','Bryce Canyon · Split screen at golden hour.'),media('split/split-rain','Yosemite · Twin views in rain.'))),
     ['apple/Parkbound/Conditions.swift',r+'Climate.h',r+'California.h',r+'Arizona.h',r+'CinderShade.swift',r+'BlueRidge.h',r+'Renderer.swift',r+'Film.metal',r+'Forecast.metal']),
 
@@ -404,6 +444,6 @@ export default [
       'Native keeps the window’s shape up to 3840 × 2160. It starts at 30 fps for five million pixels or more, and at 60 fps below that. The game measures groups of 30 frames and steps up after two groups with enough room. Compatible high-refresh screens also offer 40 fps.',
       'The video plays on a fixed 60 fps timeline. Live frame rate depends on the scene and display. Race simulation runs at 60 updates a second and Explore driving at 120.',
       media('menus/4k-settings','Trip settings · A 3840 × 2160 window with Native up to 4K selected.')),
-    ['apple/Tests/HighSierra4K.sh','bible/measurements/high-sierra-gpu.json','bible/measurements/sierra-explore-motion.json','apple/Tests/PacificPassage4K.sh','bible/measurements/pacific-passage-gpu.json','bible/measurements/passage-explore-motion.json','apple/Tests/CanyonCountry4K.sh','bible/measurements/canyon-country-gpu.json','bible/measurements/mesa-explore-motion.json',...(mesaDisplay?['bible/measurements/canyon-country-4k.json']:[]),
+    ['apple/Tests/HighSierra4K.sh','bible/measurements/high-sierra-gpu.json','bible/measurements/sierra-explore-motion.json','bible/measurements/sierra-camera.json','bible/tools/check_sierra_motion.py','apple/Parkbound/RaceSession.swift','apple/Tests/PacificPassage4K.sh','bible/measurements/pacific-passage-gpu.json','bible/measurements/passage-explore-motion.json','apple/Tests/CanyonCountry4K.sh','bible/measurements/canyon-country-gpu.json','bible/measurements/mesa-explore-motion.json',...(mesaDisplay?['bible/measurements/canyon-country-4k.json']:[]),
       'apple/Tests/GrandStaircase4K.sh','bible/measurements/grand-staircase-gpu.json','bible/measurements/staircase-explore-motion.json',...(staircaseDisplay?['bible/measurements/grand-staircase-4k.json']:[]),'apple/Tests/California4K.sh','bible/measurements/california-dreamin-gpu.json',...(californiaDisplay?['bible/measurements/california-dreamin-4k.json']:[]),'bible/measurements/california-explore-motion.json','apple/Tests/GrandCanyon4K.sh','bible/measurements/grand-canyon-country-gpu.json','bible/measurements/grand-canyon-country-4k.json','bible/tools/measure-ridge.mjs','bible/measurements/canyon-explore-motion.json','bible/tools/GrandviewReview.swift','bible/measurements/grandview-lift.json','apple/Tests/BigBend4K.sh','bible/measurements/far-west-texas-gpu.json','bible/measurements/bend-explore-motion.json','apple/Tests/BlueRidge4K.sh','apple/Tests/IslandTime4K.sh','bible/measurements/island-time-gpu.json','bible/measurements/island-views.json','bible/measurements/island-explore-motion.json','apple/Platform/DisplayCadence.swift','apple/Platform/Application.swift',r+'Film.metal','apple/Parkbound/RaceVerification.swift','apple/Tests/test-stability.py','apple/Parkbound/RaceMovie.swift','apple/README.md'])
 ];

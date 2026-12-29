@@ -73,7 +73,8 @@ export function terrain(code,{itinerary=false}={}){
   if(sierraSheets[code]){
     // The 9 km north–south span of the valley photo is too short
     // for a square around the 9.7 km east–west course.
-    const key=itinerary&&code==='KICA'?'kin-cedar':sierraSheets[code][0];
+    // The entire Cook's Meadow circuit fits on the 60 cm sheet.
+    const key=code==='YOSE'?'val-cooks':itinerary&&code==='KICA'?'kin-cedar':sierraSheets[code][0];
     const layer=sierraLayers[key]??sierraWindows[key];
     const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=layer;
     const [e,n]=sierraOrigin(code);

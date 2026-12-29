@@ -267,9 +267,51 @@
   all('.movie [data-film-stations]').forEach(line=>{
     const section=line.closest('section'),movie=one('video',section),metres=one('b',line);
     const stations=line.dataset.filmStations.split(','),cues=all('[data-cue]',section);
+    const review=one('.film-frames',section);
+    const end=stations.length-1;
+    const at=()=>Math.max(0,Math.min(end,Math.floor(movie.currentTime*60)));
+    let requested=null;
+    const frameURL=i=>location.pathname+'?frame='+(i+1)+'#'+section.getAttribute('aria-labelledby');
+    if(review){
+      const address=one('.frame-link',review);
+      // The number people share starts at 1. Aim inside its time interval
+      // so rounding at the boundary can't select the previous frame.
+      function seek(){
+        if(requested!==null)movie.currentTime=(requested+0.25)/60;
+      }
+      function step(i){
+        movie.pause();
+        requested=Math.max(0,Math.min(i,end));
+        if(movie.readyState)seek();
+        else if(movie.preload==='none'){
+          movie.preload='auto';
+          movie.load();
+        }
+      }
+      movie.addEventListener('loadedmetadata',seek);
+      movie.addEventListener('seeked',()=>{if(at()===requested)requested=null});
+      movie.addEventListener('play',()=>{requested=null});
+      for(const button of all('[data-step]',review)){
+        button.onclick=()=>step((requested??at())+Number(button.dataset.step));
+      }
+      address.onclick=event=>{
+        if(event.shiftKey||event.ctrlKey||event.metaKey||event.altKey)return;
+        event.preventDefault();
+        movie.pause();
+        copyLink(new URL(frameURL(requested??at()),location.href).href);
+      };
+      const number=Number(new URLSearchParams(location.search).get('frame'));
+      if(Number.isInteger(number)&&number>=1&&number<=stations.length)step(number-1);
+    }
     let active;
     function showPosition(){
-      const time=movie.currentTime,frame=Math.min(stations.length-1,Math.floor(time*60));
+      const time=movie.currentTime,frame=at();
+      if(review){
+        one('[data-frame]',review).textContent=String(frame+1);
+        one('[data-step="-1"]',review).disabled=frame===0;
+        one('[data-step="1"]',review).disabled=frame===end;
+        one('.frame-link',review).href=frameURL(frame);
+      }
       metres.textContent=Number(stations[frame]).toLocaleString('en-US');
       const current=cues.findLast(cue=>Number(cue.dataset.cue)<=time);
       if(current!==active){

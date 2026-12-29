@@ -37,8 +37,8 @@ const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   assert.equal(frames.length,120);
   assert(frames.every(t=>Number.isFinite(t)&&t>0));
   assert(driver && profile.includes(code+' • '+driver+' • load'));
-  frames.sort((a,b)=>a-b);
-  const percentile=p=>Number(frames[Math.ceil(p*frames.length/100)-1].toFixed(2));
+  const ordered=frames.slice().sort((a,b)=>a-b);
+  const percentile=p=>Number(ordered[Math.ceil(p*frames.length/100)-1].toFixed(2));
   const solo={frames:frames.length,p50:percentile(50),p90:percentile(90),p95:percentile(95),p99:percentile(99)};
   assert(profile.includes(code+' • 120 sequential offscreen frames • GPU p50 '+solo.p50.toFixed(2)+', p95 '+solo.p95.toFixed(2)+', p99 '+solo.p99.toFixed(2)+' ms'));
   const both=split.split('\n').filter(l=>l.startsWith(code+' • both cameras, GPU '));
@@ -50,26 +50,65 @@ const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   return {code,solo,split:{frames:n,p50,p90}};
 });
 const record={revision,device,width:3840,height:2160,races};
+if(high&&!raceOnly){
+  // Keep the first pass, including every outlier. The six repeats launch
+  // fresh processes and advance the same Watch race by the same ticks.
+  const runs=[raw];
+  for(let n=1;n<=6;n++){
+    const log=read('Repeats/'+n+'.log');
+    assert(log.startsWith('Metal • '+device+' • 3840 × 2160 • 4 Watch races'));
+    assert(log.includes('PASS • 4 Watch races • 8 verified captures'));
+    const run=JSON.parse(read('Repeats/'+n+'/race-smoke.json'));
+    assert.deepEqual(run.map(r=>r.code),order);
+    runs.push(run);
+  }
+  record.soloMotion=raw.map(({code,driver,station,speed},i)=>({
+    code,driver,
+    runs:runs.map(run=>{
+      const r=run[i],frames=r.gpuMilliseconds;
+      assert.equal(r.driver,driver);
+      assert(Math.abs(r.station-station)<0.001&&Math.abs(r.speed-speed)<0.001,code+' replay differs');
+      assert(frames.length===120&&frames.every(v=>Number.isFinite(v)&&v>0));
+      return frames.map(v=>Math.round(v*1000));
+    })
+  }));
+}
 if((high||passageTrip||country)&&!raceOnly){
-  const log=read('split-motion.log');
-  assert(log.includes('PASS • 4 moving split profiles'));
-  record.splitMotion=order.flatMap(code=>{
-    const groups=JSON.parse(read('SplitMotion/'+code+'.json'));
-    assert.deepEqual(groups.map(w=>w.name),['Grid','Lead','Separated','FirstFinish']);
-    return groups.map(({name,startTick,endTick,startMetres,endMetres,gpuMilliseconds},i)=>{
-      assert(endTick-startTick===119 && (!i||startTick>groups[i-1].endTick));
-      assert([startMetres,endMetres].every(a=>a.length===2&&a.every(Number.isFinite)));
-      const travel=endMetres.map((p,j)=>Math.abs(p-startMetres[j]));
-      assert(Math.max(...travel)>1 && (i!==2||Math.min(...travel)>1),code+' '+name);
-      assert(gpuMilliseconds.length===120&&gpuMilliseconds.every(v=>Number.isFinite(v)&&v>0));
-      const ordered=gpuMilliseconds.slice().sort((a,b)=>a-b);
-      const line=code+' • '+name+' • 120 split frames • GPU p50 '+ordered[59].toFixed(2)+
-        ', p95 '+ordered[113].toFixed(2)+', p99 '+ordered[118].toFixed(2)+' ms';
-      assert(log.includes(line),line);
-      return {code,name,startTick,endTick,startMetres:startMetres.map(Math.round),
-        endMetres:endMetres.map(Math.round),gpuUs:gpuMilliseconds.map(v=>Math.round(v*1000))};
+  function splitWindows(folder,logFile){
+    const log=read(logFile);
+    assert(log.includes('PASS • 4 moving split profiles'));
+    return order.flatMap(code=>{
+      const groups=JSON.parse(read(folder+'/'+code+'.json'));
+      assert.deepEqual(groups.map(w=>w.name),['Grid','Lead','Separated','FirstFinish']);
+      return groups.map(({name,startTick,endTick,startMetres,endMetres,gpuMilliseconds},i)=>{
+        assert(endTick-startTick===119 && (!i||startTick>groups[i-1].endTick));
+        assert([startMetres,endMetres].every(a=>a.length===2&&a.every(Number.isFinite)));
+        const travel=endMetres.map((p,j)=>Math.abs(p-startMetres[j]));
+        assert(Math.max(...travel)>1 && (i!==2||Math.min(...travel)>1),code+' '+name);
+        assert(gpuMilliseconds.length===120&&gpuMilliseconds.every(v=>Number.isFinite(v)&&v>0));
+        const ordered=gpuMilliseconds.slice().sort((a,b)=>a-b);
+        const line=code+' • '+name+' • 120 split frames • GPU p50 '+ordered[59].toFixed(2)+
+          ', p95 '+ordered[113].toFixed(2)+', p99 '+ordered[118].toFixed(2)+' ms';
+        assert(log.includes(line),line);
+        return {code,name,startTick,endTick,startMetres:startMetres.map(Math.round),
+          endMetres:endMetres.map(Math.round),gpuUs:gpuMilliseconds.map(v=>Math.round(v*1000))};
+      });
     });
-  });
+  }
+  record.splitMotion=splitWindows('SplitMotion','split-motion.log');
+  if(high){
+    for(let n=1;n<=6;n++){
+      const folder='Repeats/split-'+n;
+      const more=splitWindows(folder,folder+'.log');
+      for(const [i,w] of more.entries()){
+        const first=record.splitMotion[i];
+        for(const key of ['code','name','startTick','endTick','startMetres','endMetres']){
+          assert.deepEqual(w[key],first[key],w.code+' '+w.name+' changed in repeat '+n);
+        }
+        (first.repeats??=[]).push(w.gpuUs);
+      }
+    }
+  }
 }
 if(stairs){
   // RaceVerification replaces the still only when the visible count grows.

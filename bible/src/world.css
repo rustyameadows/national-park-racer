@@ -328,6 +328,12 @@ figure>.park-line{margin-bottom:.58rem}
 .movie figcaption:has(.coast-station){flex-wrap:wrap;gap:.28rem 1rem}
 .coast-station{font-variant-numeric:tabular-nums;white-space:nowrap}
 .coast-station b{font-weight:500}
+.film-frames{display:inline-flex;align-items:center;gap:.2rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.film-frames>span{min-width:7.6em;text-align:center}
+.film-frames :is(button,.frame-link){display:grid;place-items:center;padding:0;width:2.15rem;height:2.15rem;border-radius:50%;color:var(--ink)}
+.film-frames :is(button:enabled,.frame-link):hover{background:var(--tint)}
+.film-frames button:disabled{opacity:.3;cursor:default}
+.film-frames .icon{width:1.04rem;height:1.04rem}
 @media(max-width:850px){.coast-cues{grid-template-columns:1fr}}
 
 /* Compare all three bridge sections without changing the metre scale. */

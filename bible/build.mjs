@@ -12,7 +12,7 @@ import {stops} from './src/atlas.mjs';
 
 process.chdir(here);
 const out=resolve('_site');
-const revision='447b60ca';
+const revision='5ea57670';
 const version=read('apple/project.yml').match(/MARKETING_VERSION: (.*)/)[1].trim();
 const layout=[
   ['The Vision','vision',3],['The World','world',2],['Characters','characters',13],

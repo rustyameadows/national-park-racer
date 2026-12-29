@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {read,trips,route,regions} from './game.mjs';
-import {section as h,esc,gallery,video,media,parkLine} from './blocks.mjs';
+import {section as h,esc,icon,gallery,video,media,parkLine} from './blocks.mjs';
 import {related} from './atlas.mjs';
 import {locationFor} from './locations.mjs';
 import {pairs} from './comparisons.mjs';
@@ -49,9 +49,10 @@ export function localTrip({id,prefix,classic,zone,flag,origin,sheets,layers,wind
     assert(Math.abs(s.fitted_m-metres)<metres*14e-6+.006,code+' timer');
     assert(s.cross_track_m<=.05&&s.max_offset_m<=.07,code+' position');
   }
+  const brief=stop=>'docs/road-trips/research/'+(stop??'trip/'+id)+'/brief.md';
   const refs=stop=>[
     'geography/tour/charts/'+classic+'-line.csv',
-    'docs/road-trips/research/'+(stop??'trip/'+id)+'/brief.md',
+    brief(stop),
     root+'README.md',root+'study.json',root+'data/photos.json',root+'data/vectors.json',root+'imagery/register.json',
     root+'maps/layers.json',root+'profiles/options.json',root+'profiles/reveal.json',root+'profiles/sightlines.json',
     park+'README.md',park+'journeys.py',park+'cameras.json','bible/tools/guide_maps.py','bible/tools/local_layers.py',
@@ -95,11 +96,17 @@ export function localTrip({id,prefix,classic,zone,flag,origin,sheets,layers,wind
     assert(meters.length===720);
     for(let i=0;i<4;i++)assert(meters[180*i+179]-meters[180*i]>40,t.stops[i].name+' in motion');
     const station=`<span class="coast-station" data-film-stations="${meters.join(',')}"><b>${meters[0]}</b> m from the start</span>`;
+    const review=prefix==='sierra'?`<span role="group" class="film-frames" aria-label="Review the film frame by frame">
+      <button type="button" data-step="-1" aria-label="Previous frame" disabled>${icon('prev')}</button>
+      <span>Frame <span data-frame>1</span> / ${meters.length}</span>
+      <button type="button" data-step="1" aria-label="Next frame">${icon('next')}</button>
+      <a class="frame-link" href="/world/trips/high-sierra/?frame=1#four-races-in-motion" title="Copy frame link" aria-label="Copy link to this frame">${icon('copy')}</a>
+    </span>`:'';
     return h('Four races in motion',
-      video(id,prefix+'/'+poster,t.name+' · 12 seconds at 4K60','Stereo',station),
+      video(id,prefix+'/'+poster,t.name+' · 12 seconds at 4K60','Stereo',station+review),
       `<div class="cue-list coast-cues">${t.stops.map((s,i)=>`<button type="button" data-cue="${i*3}"><span>0:0${i*3}</span><span class="coast-subject"><small>${esc(s.compact)}</small>${esc(s.course.trail)}</span></button>`).join('')}</div>`,
       'Choose a race to jump to that part of the recording. The distance starts again at each park.')+
-      story(t)+`<div class="world-links">${related('graphics/quality#'+id+'-at-4k','4K measurements')}${related('sound/environment#'+id,'Local sound')}${file(refs()[0],'Route decisions')}${file(root+'README.md','Field archive')}</div>`;
+      story(t)+`<div class="world-links">${related('graphics/quality#'+id+'-at-4k','4K measurements')}${related('sound/environment#'+id,'Local sound')}${file(brief(),'Route decisions')}${file(root+'README.md','Field archive')}</div>`;
   }
   function study(code){
     const {id:stop,name}=stops.find(s=>s.race===code);
@@ -120,7 +127,7 @@ export function localTrip({id,prefix,classic,zone,flag,origin,sheets,layers,wind
       h('Race and alternatives',
         'The first tab follows the race. The solid line shows the track over the grey ground profile. The other tabs show two routes studied here. Select a point to move along the map and profile.',
         survey,media('/'+prefix+'/maps/'+stop+'.webp',name+' · Race line and local detail'),
-        `<div class="world-links">${file(refs(stop)[0],'Route decisions')}${file(root+'maps/'+stop+'.geojson','Map data')}${file(root+'profiles/sightlines.json','Camera stations')}</div>`);
+        `<div class="world-links">${file(brief(stop),'Route decisions')}${file(root+'maps/'+stop+'.geojson','Map data')}${file(root+'profiles/sightlines.json','Camera stations')}</div>`);
   }
   return {intro:regionalIntro,trip,map,study,refs};
 }

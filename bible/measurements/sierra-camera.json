@@ -1,0 +1,45 @@
+{
+  "sha256": "1a44c923c70c5c5c94f6ef136bfc238e4438aeb1d360b75683f0b4c41f808035",
+  "width": 3840,
+  "height": 2160,
+  "fps": 60,
+  "frames": 720,
+  "shots": [
+    {
+      "code": "SEQU",
+      "samples": 178,
+      "control": 4.002,
+      "median": 0.122,
+      "p95": 0.145,
+      "peak": 0.162,
+      "frame": 119
+    },
+    {
+      "code": "KICA",
+      "samples": 178,
+      "control": 4.0,
+      "median": 0.138,
+      "p95": 0.167,
+      "peak": 0.186,
+      "frame": 350
+    },
+    {
+      "code": "YOSE",
+      "samples": 178,
+      "control": 4.0,
+      "median": 0.751,
+      "p95": 3.483,
+      "peak": 3.884,
+      "frame": 450
+    },
+    {
+      "code": "TIOG",
+      "samples": 178,
+      "control": 4.0,
+      "median": 0.167,
+      "p95": 0.211,
+      "peak": 0.247,
+      "frame": 695
+    }
+  ]
+}
