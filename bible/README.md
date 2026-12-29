@@ -51,11 +51,36 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
 - The H.264 clips in `movies/` keep the native image size. Canyon Country, Rim sunrise, The Grand Staircase, Slickrock sunrise and California Dreamin’ carry stereo game sound. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music. [Grandview](http://127.0.0.1:4178/sound/music/#grandview) is a separate [in-game score](../apple/Tools/grandview/README.md). The 27-second listening example follows a 30 m/s approach to the South Rim finish. [Grandview in motion](http://127.0.0.1:4178/sound/music/#grandview-in-motion) uses the [actual remaining metres](measurements/grandview-approach.json) from Maple’s Watch run. Each sample controls 800 stereo frames at 48 kHz. The five jumps land on the first frame at 695, 515, 124, 32 and 0 metres or closer.
-- [The measurement table](measurements/races-4k.json) combines the four [Canyon Country stages](#refresh-canyon-country) from Parkbound 0.15.0, the four [Grand Staircase races](#refresh-the-grand-staircase) and four [California races](#refresh-california-dreamin) from Parkbound 0.14.0 with the other 28 from Parkbound 0.13.0 at [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) uses all 40 races in the signed [Parkbound 0.15.0 build 25](https://github.com/rustyameadows/national-park-racer/commit/0a9f97e0fe44a513d5b1293b69c2653660da05ef) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh the itineraries and full trip records
+
+[Personal bests](http://127.0.0.1:4178/progression/records/#full-trip-bests) shows a real four-race finish in each mode, then both times on the itinerary after loading the test save. The game, the [stop captions](../docs/road-trips/catalog.json) and the captures are from [0a9f97e0](https://github.com/rustyameadows/national-park-racer/commit/0a9f97e0fe44a513d5b1293b69c2653660da05ef). The test runs with its own in-memory profile. It never writes to the player's save.
+
+A stop's `caption` contains the park and state, the shorter line for narrow spaces, the local title and the box on the 754 × 486 sheet. The game and the book use the same coordinates. Check the park against [the location index](src/locations.mjs), keep the shield positions fixed and leave room for all three connecting lines.
+
+```sh
+set -e
+app="${PARKBOUND_APP:-$PWD/build/Parkbound.app}"
+game="$app/Contents/MacOS/Parkbound"
+capture="$(mktemp -d "$PWD/build/TripReview.XXXXXX")"
+apple/Tests/RoadTripTests.sh
+"$game" --menu-smoke "$capture/records" --trip-bests --4k
+"$game" --menu-smoke "$capture/menus" --4k
+PARKBOUND_CAPTURES="$capture" REFRESH=1 node bible/tools/export.mjs records
+PARKBOUND_CAPTURES="$capture" REFRESH=trips node bible/tools/export.mjs menus
+PARKBOUND_CAPTURES="$capture" REFRESH=arrivals node bible/tools/export.mjs menus
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --maps
+node bible/tools/atlas.mjs
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --map-base all
+node bible/tools/atlas.mjs --bases
+```
+
+For just the ten itinerary screens add `--itineraries` to the menu capture and skip the arrivals export.
 
 ## Refresh Canyon Country
 
-[Trip 03](http://127.0.0.1:4178/world/trips/canyon-country/) uses [the game at df84cda0](https://github.com/rustyameadows/national-park-racer/commit/df84cda0166cec3ca7d31c89976699b064edd73f). The [fieldwork](../geography/fieldwork/canyon-country/README.md) and [game export](../web/gpu/parks/canyon_country/README.md) supply the survey, race and camera records. The [race film](movies/canyon-country.mp4) follows the game clock across four three-second shots. [Sunrise](movies/rim-sunrise.mp4) follows the camp camera for sixteen seconds. Both are recorded offscreen with the game’s stereo effects at 3840 × 2160 on a 60 Hz timeline.
+[Trip 03](http://127.0.0.1:4178/world/trips/canyon-country/) uses scenery and films from [the game at df84cda0](https://github.com/rustyameadows/national-park-racer/commit/df84cda0166cec3ca7d31c89976699b064edd73f). The [fieldwork](../geography/fieldwork/canyon-country/README.md) and [game export](../web/gpu/parks/canyon_country/README.md) supply the survey, race and camera records. The [race film](movies/canyon-country.mp4) follows the game clock across four three-second shots. [Sunrise](movies/rim-sunrise.mp4) follows the camp camera for sixteen seconds. Both are recorded offscreen with the game’s stereo effects at 3840 × 2160 on a 60 Hz timeline. The 4K frame times for the [races, split screen and guided drives](http://127.0.0.1:4178/graphics/quality/#mesa-live) use the Metal changes in [ecca6f6d](https://github.com/rustyameadows/national-park-racer/commit/ecca6f6dbffe17f004018858fbf787dd4b8b2be5).
 
 Run with a matching signed app, the [film tools](tools/movies.sh), the WebP encoder and [game build dependencies](../web/gpu/parks/canyon_country/requirements.txt) from the repo root. Set `FFMPEG` if the encoder is outside your path. Allow space for the temporary 4K weather variations. The muted `--live` window requires uninterrupted focus. For an offscreen pass omit `--live` and the `measure-ridge.mjs` line. Keep a live trace only at a matching game revision.
 

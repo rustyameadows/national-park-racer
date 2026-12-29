@@ -29,7 +29,7 @@ Geometry/Tests/cast.sh "$bundle"
 .build/open-stages .build/routes
 "${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RacePresentationTests.swift \
     -import-objc-header Core/Explore.h -lz -o .build/presentation-tests
-.build/presentation-tests .build/routes
+.build/presentation-tests .build/routes ../bible/measurements/canyon-country-4k.json
 bash Tests/test-controls.sh .build/routes
 "${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Renderer/RaceLandscape.swift \
     Tests/RaceLandscapeTests.swift -lz -o .build/course-tests

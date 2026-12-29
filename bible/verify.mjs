@@ -76,6 +76,11 @@ const bodyOf=key=>pages.get('/'+key+'/').html.split('<div class="story">')[1].sp
 for(const [path,ids] of [['/world/map/',['itineraries','from-a-route-to-the-road']],['/world/real-places/',['from-a-trail-to-a-circuit','what-each-source-contributes','the-road-under-the-wheels','shaping-the-face','moki-dugway']]]){
   for(const id of ids)assert(pages.get(path).ids.has(id),path+'#'+id);
 }
+assert(pages.get('/progression/records/').ids.has('full-trip-bests'));
+for(const image of ['bests','solo-best','split-best']){
+  assert(bodyOf('progression/records').includes('/images/records/canyon-country-'+image+'.webp'),image);
+}
+assert(bodyOf('playing-together/split-screen').includes('/progression/records/#full-trip-bests'));
 function checkHeading(key,location){
   const path='/'+key+'/',doc=docs.find(d=>d.path===path);
   assert.equal(doc.location,location,path+' search');
@@ -102,6 +107,7 @@ for(const t of routes){
   for(const s of t.stops){
     const link='href="/'+s.key+'/"',line=parkLine(s.location,s.name);
     const [x,y,w]=s.captionBox;
+    assert.deepEqual(s.box,[x,y,w,48],s.id+' · refresh the Mac and book atlas together');
     assert(x>0&&x+w<754&&y>0&&y+48<486,s.id+' caption outside sheet');
     for(const other of t.stops){
       const [a,b]=other.center,[l,u,width]=other.captionBox;

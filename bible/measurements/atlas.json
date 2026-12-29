@@ -42,28 +42,28 @@
   "blue-ridge-run": {
     "note": "A fall drive above the morning fog, through the bends of Linn Cove and down into the Smokies.",
     "pins": [
-      {"box":[612.324,77.5,124.45,28],"center":[590.324,91.5],"detail":"Marys Rock Tunnel  ·  4.21 mi","explore":"SHEN","name":"Skyline Drive, Shenandoah","race":"SHEN"},
-      {"box":[517.233,194.753,132.1,28],"center":[495.233,208.753],"detail":"Abbott Lake  ·  0.91 mi per lap","explore":"ABBT","name":"Peaks of Otter","race":"ABBT"},
-      {"box":[193.408,337.968,93.85,28],"center":[309.258,351.968],"detail":"Linn Cove Viaduct  ·  2.33 mi","explore":"LINN","name":"Linn Cove Viaduct","race":"LINN"},
-      {"box":[10,439.5,185.65,28],"center":[163.676,394.5],"detail":"Fighting Creek Nature Trail","explore":"SMKY","name":"Great Smoky Mountains","race":"GRSM"}
+      {"box":[447,18,286,48],"center":[590.324,91.5],"detail":"Marys Rock Tunnel  ·  4.21 mi","explore":"SHEN","name":"Skyline Drive, Shenandoah","race":"SHEN"},
+      {"box":[521,202,221,48],"center":[495.233,208.753],"detail":"Abbott Lake  ·  0.91 mi per lap","explore":"ABBT","name":"Peaks of Otter","race":"ABBT"},
+      {"box":[12,299,267,48],"center":[309.258,351.968],"detail":"Linn Cove Viaduct  ·  2.33 mi","explore":"LINN","name":"Linn Cove Viaduct","race":"LINN"},
+      {"box":[192,402,366,48],"center":[163.676,394.5],"detail":"Fighting Creek Nature Trail","explore":"SMKY","name":"Great Smoky Mountains","race":"GRSM"}
     ]
   },
   "california-dreamin": {
     "note": "Follow the Pacific south from the redwoods, past Point Sur’s lighthouse and on to the beaches of Malibu.",
     "pins": [
-      {"box":[314.87,68.5,312.5,46],"center":[292.87,91.5],"detail":"Lady Bird Johnson Grove","explore":"BALD","name":"Redwood National and State Parks","race":"REDW"},
-      {"box":[321.812,151.611,299.5,46],"center":[299.812,174.611],"detail":"Heeser Drive  ·  1.75 mi","explore":"MEND","name":"Mendocino Headlands","race":"MEND"},
-      {"box":[400.951,276.904,293,46],"center":[362.951,299.904],"detail":"Highway 1  ·  6.46 mi","explore":"PSUR","name":"Point Sur, Big Sur","race":"PSUR"},
-      {"box":[169.13,371.5,254,46],"center":[461.13,394.5],"detail":"Mulholland to North Beach  ·  5.12 mi","explore":"LEOC","name":"Leo Carrillo State Park, Malibu","race":"LEOC"}
+      {"box":[316,57,333,48],"center":[292.87,91.5],"detail":"Lady Bird Johnson Grove","explore":"BALD","name":"Redwood National and State Parks","race":"REDW"},
+      {"box":[324,145,325,48],"center":[299.812,174.611],"detail":"Heeser Drive  ·  1.75 mi","explore":"MEND","name":"Mendocino Headlands","race":"MEND"},
+      {"box":[412,277,302,48],"center":[362.951,299.904],"detail":"Highway 1  ·  6.46 mi","explore":"PSUR","name":"Point Sur, Big Sur","race":"PSUR"},
+      {"box":[161,377,259,48],"center":[461.13,394.5],"detail":"Mulholland to North Beach  ·  5.12 mi","explore":"LEOC","name":"Leo Carrillo State Park, Malibu","race":"LEOC"}
     ]
   },
   "canyon-country": {
     "note": "Look up at Cedar Mesa from the valley floor, then climb the switchbacks for a view of the road below.",
     "pins": [
-      {"box":[148.185,371.5,202,46],"center":[380.185,394.5],"detail":"San Juan Rim  ·  2.64 mi","explore":"GOOS","name":"Goosenecks State Park","race":"GOOS"},
-      {"box":[454.741,267.36,247.5,46],"center":[424.741,290.36],"detail":"Castle Butte to Cedar Mesa  ·  9.19 mi","explore":"VALL","name":"Valley of the Gods","race":"VALL"},
-      {"box":[154.996,298.273,189,46],"center":[373.996,321.273],"detail":"Utah 261  ·  3.19 mi","explore":"MOKI","name":"Moki Dugway","race":"MOKI"},
-      {"box":[359.259,68.5,280,46],"center":[329.259,91.5],"detail":"Bridge View Drive  ·  5.65 mi","explore":"NABR","name":"Natural Bridges National Monument","race":"NABR"}
+      {"box":[106,370,244,48],"center":[380.185,394.5],"detail":"San Juan Rim  ·  2.64 mi","explore":"GOOS","name":"Goosenecks State Park","race":"GOOS"},
+      {"box":[455,266,283,48],"center":[424.741,290.36],"detail":"Castle Butte to Cedar Mesa  ·  9.19 mi","explore":"VALL","name":"Valley of the Gods","race":"VALL"},
+      {"box":[131,297,213,48],"center":[373.996,321.273],"detail":"Utah 261  ·  3.19 mi","explore":"MOKI","name":"Moki Dugway","race":"MOKI"},
+      {"box":[359,68,326,48],"center":[329.259,91.5],"detail":"Bridge View Drive  ·  5.65 mi","explore":"NABR","name":"Natural Bridges National Monument","race":"NABR"}
     ]
   },
   "courses": {
@@ -113,64 +113,64 @@
   "far-west-texas": {
     "note": "Climb from the Rio Grande to the Chisos Basin, then follow the desert road toward Santa Elena at dusk.",
     "pins": [
-      {"box":[596.6,215.738,147.4,28],"center":[593,261.738],"detail":"Big Bend  ·  Canyon road  ·  3.42 mi","explore":"BOQU","name":"Boquillas Canyon","race":"BOQU"},
-      {"box":[213.514,191.877,116.8,28],"center":[352.314,205.877],"detail":"Big Bend  ·  Panther Pass  ·  3.90 mi","explore":"CHIS","name":"Chisos Basin","race":"CHIS"},
-      {"box":[114.771,232.889,116.8,28],"center":[253.571,246.889],"detail":"Big Bend  ·  Sotol descent  ·  4.86 mi","explore":"ROSS","name":"Ross Maxwell Scenic Drive","race":"ROSS"},
-      {"box":[29.85,266.123,109.15,28],"center":[161,280.123],"detail":"Big Bend  ·  River bends  ·  4.94 mi","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"}
+      {"box":[495,178,243,48],"center":[593,261.738],"detail":"Big Bend  ·  Canyon road  ·  3.42 mi","explore":"BOQU","name":"Boquillas Canyon","race":"BOQU"},
+      {"box":[248,133,233,48],"center":[352.314,205.877],"detail":"Big Bend  ·  Panther Pass  ·  3.90 mi","explore":"CHIS","name":"Chisos Basin","race":"CHIS"},
+      {"box":[282,274,261,48],"center":[253.571,246.889],"detail":"Big Bend  ·  Sotol descent  ·  4.86 mi","explore":"ROSS","name":"Ross Maxwell Scenic Drive","race":"ROSS"},
+      {"box":[24,310,247,48],"center":[161,280.123],"detail":"Big Bend  ·  River bends  ·  4.94 mi","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"}
     ]
   },
   "grand-canyon-country": {
     "note": "Black lava, open grasslands and a final bend in the pines. Save the first glimpse of the canyon for the finish.",
     "pins": [
-      {"box":[449.397,380.5,124.45,28],"center":[427.397,394.5],"detail":"Pines to the rim  ·  2.77 mi","explore":"WACA","name":"Walnut Canyon","race":"WACA"},
-      {"box":[446.591,310.549,124.45,28],"center":[424.591,324.549],"detail":"Lava Flow Trail","explore":"BONI","name":"Sunset Crater Volcano","race":"SUCR"},
-      {"box":[491.152,252.709,78.55,28],"center":[469.152,266.709],"detail":"Doney climb  ·  5.41 mi","explore":"WUPA","name":"Wupatki","race":"WUPA"},
-      {"box":[168.998,77.5,93.85,28],"center":[284.848,91.5],"detail":"Grandview Point  ·  4.86 mi","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"}
+      {"box":[76,385,324,48],"center":[427.397,394.5],"detail":"Pines to the rim  ·  2.77 mi","explore":"WACA","name":"Walnut Canyon","race":"WACA"},
+      {"box":[23,301,375,48],"center":[424.591,324.549],"detail":"Lava Flow Trail","explore":"BONI","name":"Sunset Crater Volcano","race":"SUCR"},
+      {"box":[464,186,278,48],"center":[469.152,266.709],"detail":"Doney climb  ·  5.41 mi","explore":"WUPA","name":"Wupatki","race":"WUPA"},
+      {"box":[313,49,310,48],"center":[284.848,91.5],"detail":"Grandview Point  ·  4.86 mi","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"}
     ]
   },
   "grand-staircase": {
     "note": "Cross the narrow ridge of the Hogback, slip between sandstone walls and descend the Waterpocket Fold.",
     "pins": [
-      {"box":[43.75,332.794,234.5,46],"center":[161,304.794],"detail":"Navajo Loop","explore":"AMPH","name":"Bryce Canyon","race":"BRCA"},
-      {"box":[67.364,155.678,345,46],"center":[445.364,204.678],"detail":"Scenic Byway 12  ·  6.21 mi","explore":"HOGB","name":"The Hogback on Scenic Byway 12","race":"HOGB"},
-      {"box":[383.199,92.206,345,46],"center":[498.199,181.206],"detail":"Burr Trail  ·  6.70 mi","explore":"LCYN","name":"Long Canyon on Burr Trail","race":"LCYN"},
-      {"box":[475.75,223.673,234.5,46],"center":[593,195.673],"detail":"Burr Trail Switchbacks  ·  3.87 mi","explore":"BURR","name":"Burr Trail Switchbacks, Capitol Reef","race":"BURR"}
+      {"box":[24,334,275,48],"center":[161,304.794],"detail":"Navajo Loop","explore":"AMPH","name":"Bryce Canyon","race":"BRCA"},
+      {"box":[12,161,374,48],"center":[445.364,204.678],"detail":"Scenic Byway 12  ·  6.21 mi","explore":"HOGB","name":"The Hogback on Scenic Byway 12","race":"HOGB"},
+      {"box":[309,106,382,48],"center":[498.199,181.206],"detail":"Burr Trail  ·  6.70 mi","explore":"LCYN","name":"Long Canyon on Burr Trail","race":"LCYN"},
+      {"box":[466,232,274,48],"center":[593,195.673],"detail":"Burr Trail Switchbacks  ·  3.87 mi","explore":"BURR","name":"Burr Trail Switchbacks, Capitol Reef","race":"BURR"}
     ]
   },
   "high-sierra": {
     "note": "Trade the shade of the giant sequoias for the granite walls of Yosemite and the open sky at Tioga Pass.",
     "pins": [
-      {"box":[467.261,380.5,78.55,28],"center":[445.261,394.5],"detail":"Proposed stop","name":"Sequoia"},
-      {"box":[480.842,327.756,116.8,28],"center":[458.842,341.756],"detail":"Proposed stop","name":"Kings Canyon"},
-      {"box":[133.408,114.533,139.75,28],"center":[295.158,128.533],"detail":"Cook’s Meadow Loop","explore":"YOSE","name":"Yosemite Valley","race":"YOSE"},
-      {"box":[230.985,77.5,101.5,28],"center":[354.485,91.5],"detail":"Proposed stop","name":"Tioga Pass"}
+      {"box":[162,392,259,48],"center":[445.261,394.5],"detail":"Proposed stop","name":"Sequoia"},
+      {"box":[136,333,282,48],"center":[458.842,341.756],"detail":"Proposed stop","name":"Kings Canyon"},
+      {"box":[14,102,258,48],"center":[295.158,128.533],"detail":"Cook’s Meadow Loop","explore":"YOSE","name":"Yosemite Valley","race":"YOSE"},
+      {"box":[378,66,262,48],"center":[354.485,91.5],"detail":"Proposed stop","name":"Tioga Pass"}
     ]
   },
   "island-time": {
     "note": "Start in the spray of a rainforest waterfall. Climb from Hilo Bay to the volcano and follow the lava to the sea.",
     "pins": [
-      {"box":[407.761,77.5,116.8,28],"center":[385.761,91.5],"detail":"Rainforest loop  ·  0.44 mi per lap","explore":"AKAK","name":"ʻAkaka Falls","race":"AKAK"},
-      {"box":[445.379,140.397,86.2,28],"center":[423.379,154.397],"detail":"Liliʻuokalani Gardens  ·  0.65 mi per lap","explore":"HILO","name":"Hilo Bay","race":"HILO"},
-      {"box":[214.771,312.134,93.85,28],"center":[330.621,326.134],"detail":"Crater Rim Drive  ·  5.42 mi","explore":"HAVO","name":"Hawaiʻi Volcanoes","race":"HAVO"},
-      {"box":[440.226,380.5,147.4,28],"center":[418.226,394.5],"detail":"Hōlei Pali  ·  9.08 mi","explore":"COCR","name":"Chain of Craters Road","race":"COCR"}
+      {"box":[111,45,251,48],"center":[385.761,91.5],"detail":"Rainforest loop  ·  0.44 mi per lap","explore":"AKAK","name":"ʻAkaka Falls","race":"AKAK"},
+      {"box":[447,104,263,48],"center":[423.379,154.397],"detail":"Liliʻuokalani Gardens  ·  0.65 mi per lap","explore":"HILO","name":"Hilo Bay","race":"HILO"},
+      {"box":[12,309,293,48],"center":[330.621,326.134],"detail":"Crater Rim Drive  ·  5.42 mi","explore":"HAVO","name":"Hawaiʻi Volcanoes","race":"HAVO"},
+      {"box":[96,397,298,48],"center":[418.226,394.5],"detail":"Hōlei Pali  ·  9.08 mi","explore":"COCR","name":"Chain of Craters Road","race":"COCR"}
     ]
   },
   "mojave-madness": {
     "note": "From the granite of Hidden Valley to a volcanic cone, singing dunes and the painted hills of Death Valley.",
     "pins": [
-      {"box":[407.957,380.5,124.45,28],"center":[385.957,394.5],"detail":"Hidden Valley","explore":"JOTR","name":"Joshua Tree / Hidden Valley","race":"JOTR"},
-      {"box":[448.001,310.874,116.8,28],"center":[426.001,324.874],"detail":"Amboy Crater  ·  2.69 mi","explore":"AMBO","name":"Amboy Crater","race":"AMBO"},
-      {"box":[456.432,267.036,109.15,28],"center":[434.432,281.036],"detail":"Kelso Dunes  ·  2.02 mi","explore":"KELS","name":"Kelso Dunes","race":"KELS"},
-      {"box":[173.118,77.5,124.45,28],"center":[319.568,91.5],"detail":"Death Valley  ·  8.75 mi","explore":"ARTD","name":"Artists Drive, Death Valley","race":"ARTD"}
+      {"box":[84,365,278,48],"center":[385.957,394.5],"detail":"Hidden Valley","explore":"JOTR","name":"Joshua Tree / Hidden Valley","race":"JOTR"},
+      {"box":[69,302,326,48],"center":[426.001,324.874],"detail":"Amboy Crater  ·  2.69 mi","explore":"AMBO","name":"Amboy Crater","race":"AMBO"},
+      {"box":[457,239,279,48],"center":[434.432,281.036],"detail":"Kelso Dunes  ·  2.02 mi","explore":"KELS","name":"Kelso Dunes","race":"KELS"},
+      {"box":[16,67,280,48],"center":[319.568,91.5],"detail":"Death Valley  ·  8.75 mi","explore":"ARTD","name":"Artists Drive, Death Valley","race":"ARTD"}
     ]
   },
   "pacific-passage": {
     "note": "Trace the saltwater passages of Whidbey Island. The ferry to Port Townsend comes before the Olympic rainforest.",
     "pins": [
-      {"box":[615,130.95,109.15,28],"center":[593,144.95],"detail":"Proposed stop","name":"Diablo Lake, North Cascades"},
-      {"box":[204.017,201.315,132.1,28],"center":[358.117,215.315],"detail":"Proposed stop","name":"Deception Pass"},
-      {"box":[196.341,249.533,132.1,28],"center":[350.441,263.533],"detail":"Proposed stop","name":"Ebey’s Landing"},
-      {"box":[60.45,327.05,78.55,28],"center":[161,341.05],"detail":"Hall of Mosses","explore":"OLYM","name":"Olympic","race":"OLYM"}
+      {"box":[375,68,354,48],"center":[593,144.95],"detail":"Proposed stop","name":"Diablo Lake, North Cascades"},
+      {"box":[39,173,295,48],"center":[358.117,215.315],"detail":"Proposed stop","name":"Deception Pass"},
+      {"box":[374,258,362,48],"center":[350.441,263.533],"detail":"Proposed stop","name":"Ebey’s Landing"},
+      {"box":[186,347,269,48],"center":[161,341.05],"detail":"Hall of Mosses","explore":"OLYM","name":"Olympic","race":"OLYM"}
     ]
   },
   "trips": {

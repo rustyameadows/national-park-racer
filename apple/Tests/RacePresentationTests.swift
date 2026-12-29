@@ -10,9 +10,38 @@ import simd
         try trace(root,code:"BRCA",pattern:[0.0157,2/60-0.0157],split:false)
         try trace(root,code:"MORA",pattern:[1/144,1/85,1/30,0.069,1/120],split:true)
         try scenic(root)
+        if CommandLine.arguments.count==3 {
+            try capture(root,file:URL(fileURLWithPath:CommandLine.arguments[2]))
+        }
     }
 
-    static func trace(_ root:URL, code:String, pattern:[Double], split:Bool) throws {
+    /// Replay the measured simulation intervals in a fresh seeded race.
+    /// A delayed display refresh is a separate observation. Feeding those
+    /// timestamps into the physics would test a different sequence of ticks.
+    static func capture(_ root:URL,file:URL) throws {
+        struct Run:Decodable {
+            let frames:Int
+            let simulationUs:[Int], displayUs:[Int]
+        }
+        struct Race:Decodable { let code:String, solo:Run, split:Run }
+        struct Review:Decodable { let width:Int, height:Int, races:[Race] }
+        let review=try JSONDecoder().decode(Review.self,from:Data(contentsOf:file))
+        precondition(review.width==3840 && review.height==2160 && review.races.count==4)
+        for race in review.races {
+            for (split,run) in [(false,race.solo),(true,race.split)] {
+                let times=run.simulationUs
+                precondition(times.count==run.frames-1 && times.count==run.displayUs.count)
+                precondition(times.allSatisfy { $0>0 && $0<=100_000 } && times.reduce(0,+)>15_000_000)
+                // Warm the grid first, then exercise each interval exactly once.
+                let grid=[Double](repeating:1/60,count:240)
+                let intervals=grid+times.map { Double($0)/1e6 }
+                print(race.code,split ? "split":"solo",times.count,"recorded intervals")
+                try trace(root,code:race.code,pattern:intervals,split:split,measured:true)
+            }
+        }
+    }
+
+    static func trace(_ root:URL, code:String, pattern:[Double], split:Bool, measured:Bool=false) throws {
         func session() throws -> RaceSession {
             let race = try RaceSession(code:code,mode:split ? .race:.watch,routes:root,
                                        itemSeed:7,rules:.full,secondDriver:split ? 6:nil)
@@ -24,7 +53,7 @@ import simd
         var lastPosition: SIMD3<Float>?, lastShown: SIMD3<Float>?
         var held = 0, shownHeld = 0, checked = 0, twoTicks = 0, maxError:Float = 0
         var lastTick = 0
-        while seconds < 24 {
+        while measured ? (frameCount < pattern.count) : (seconds < 24) {
             let dt = pattern[frameCount % pattern.count]
             seconds += dt
             frameCount += 1
@@ -68,7 +97,9 @@ import simd
             race.endPresentation()
             precondition(race.karts.map(\.position) == state.map(\.position) && race.raceTime==time)
         }
-        precondition(checked>400 && held>0 && shownHeld==0 && maxError < 0.0002)
+        if measured { precondition(checked>pattern.count/2 && frameCount==pattern.count) }
+        else { precondition(checked>400 && held>0) }
+        precondition(shownHeld==0 && maxError < 0.0002)
         race.beginPresentation()
         race.reset()
         race.endPresentation()

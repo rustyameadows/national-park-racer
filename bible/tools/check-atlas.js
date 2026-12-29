@@ -133,11 +133,32 @@ async page=>{
   check(await page.locator('#finder .results a[href^="/world/courses/"]').evaluateAll(rows=>
     rows.filter(a=>a.pathname!=='/world/courses/').length)===2,'Parkway search included another park');
   await page.keyboard.press('Escape');
+  await go('/playing-together/split-screen/');
+  await page.locator('.story a[href="/progression/records/#full-trip-bests"]').click();
+  await page.waitForURL('**/progression/records/#full-trip-bests');
+  const bests=page.locator('[data-gallery]:has(a[href^="/images/records/"])');
+  const visibleBest=bests.locator('.frame:not([hidden])');
+  for(const name of ['bests','solo-best','split-best']){
+    const expected='/images/records/canyon-country-'+name+'.webp';
+    check(await visibleBest.getAttribute('href')===expected,'Record slide '+name);
+    await visibleBest.click();
+    const image=page.locator('#viewer .magnify img');
+    await image.waitFor({state:'visible'});
+    check(await image.evaluate(async (el,url)=>{
+      await el.decode();
+      return el.src.endsWith(url)&&el.naturalWidth===3840&&el.naturalHeight===2160;
+    },expected),'Open full 4K record '+name);
+    await page.keyboard.press('Escape');
+    await page.locator('#viewer').waitFor({state:'hidden'});
+    await bests.locator('[data-step="1"]').click();
+  }
+  check((await visibleBest.getAttribute('href')).endsWith('country-bests.webp'),'Return to both times');
+  report.tripBests=3;
   report.layouts=0;
   for(const width of [320,482,1120,1440,3840]){
     await page.setViewportSize({width,height:width===3840?2160:860});
     const tests=width===482||width===1440||width===3840?paths:paths.filter(p=>/\/world\/(|(?:map|areas|courses|real-places|trips\/(?:mojave-madness|canyon-country|grand-canyon-country|grand-staircase)|courses\/(?:waca|sucr|wupa|grca|brca|hogb|lcyn|burr|goos|vall|moki|nabr)|courses\/artd|courses\/jotr)\/)$/.test(p));
-    for(const path of tests){
+    for(const path of [...tests,'/progression/records/']){
       await go(path);
       const result=await page.evaluate(async()=>{
         await document.fonts.ready;

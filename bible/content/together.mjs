@@ -67,7 +67,7 @@ export default [
       'A disconnected controller pauses play. Reconnect it to the vacant seat or resume with the keyboard. Release held buttons before setting off again.',
       media('split/split-firstfinish','Mount Rainier · Player one has finished. Player two is still driving.')),
     h('At the finish',
-      `The first player’s time stops at the line. The second can finish the run before the results appear. Both seats qualify for the ${link('progression/records','course record')}.`,
+      `The first player’s time stops at the line. The second can finish the run before the results appear. Both seats qualify for the ${link('progression/records','course record')}. After four races, the faster complete run can also set the ${link('progression/records#full-trip-bests','split-screen trip best')}.`,
       media('split/split-finish','Both finish times and the full standings.')),
     ['apple/Platform/Dashboard.swift','apple/Platform/GamePad.swift','apple/Platform/Application.swift','apple/Parkbound/SplitVerification.swift','apple/README.md'])
 ];

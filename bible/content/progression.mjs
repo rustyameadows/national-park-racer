@@ -24,12 +24,21 @@ export default [
         ['Circuits',trackList(false)],
         ['Stages',trackList(true)]
       ])),
+    h('Full trip bests',
+      `Start at the first stop and choose Next after each race. On ${link('world/trips/canyon-country','Canyon Country')}, that means Goosenecks, Valley of the Gods, Moki Dugway and Natural Bridges. The clock counts the four races. Travel between stops is untimed.`,
+      'On the last results screen, a new best appears beside the trip name. Return to Road trips and open the itinerary to see your fastest complete run. Racing a stop again replaces that leg of your current attempt. Returning to the desk ends the attempt and leaves your saved time in place.',
+      'Solo and split screen have separate records. In split screen each driver carries one time through all four races. If one driver uses Watch, only the other driver can set a trip best. Auto gas still qualifies.',
+      gallery([
+        ['records/canyon-country-bests','Canyon Country · Both best times on the itinerary after loading the saved trip.'],
+        ['records/canyon-country-solo-best','Natural Bridges National Monument, Utah · The last race and the solo trip total.'],
+        ['records/canyon-country-split-best','Natural Bridges National Monument, Utah · Maple finishes this race ahead of June. June wins their four-race contest by 21.91 seconds.']
+      ])),
     h('A quick lap and a winning race',
       'An opening lap in traffic can cost the race without spoiling a record attempt. A clean second or third lap still counts. In a stage, a slow first corner stays on the clock through the finish.',
       'Use Time trial to repeat the same line without the pack. In a race, a draft or a clean item pickup can change where you reach top speed. Both modes feed the same course time.'),
     h('Whose time counts',
       `In ${link('playing-together/split-screen','split screen')}, the quicker of the two players’ eligible times competes with the saved best once both finish. Starting in Watch keeps the entire run out of the records, including a run where someone takes the wheel halfway through.`),
-    ['apple/Platform/Application.swift','apple/Parkbound/RaceSession.swift','apple/World/RaceRoute.swift','apple/README.md']),
+    ['apple/Platform/Dashboard.swift','apple/Platform/RoadTrips.swift','apple/Platform/RaceOverlay.swift','apple/Platform/Application.swift','apple/Parkbound/RaceSession.swift','apple/World/RaceRoute.swift','apple/README.md']),
 
   page('progression/freestyle','Earn all Freestyle stamps',
     'Each stamp names a move or a line through a particular place. The first success fills a space in the passport. Coming back with a bigger combo improves the score on that stamp.',

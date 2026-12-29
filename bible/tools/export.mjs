@@ -120,6 +120,7 @@ const groups = {
   places: ['JOTR-Journal','JOTR-Drive','JOTR-Find','JOTR-Return','JOTR-Map','JUMB-Drive','OLYM-Find','OLYM-Return','YOSE-Return','SKUL-Drive'],
   utah: ['00-View','00-HUD','00-Atlas','01-View','02-View','03-View','08-View','Cedar-Passport','Rooster-Roll'],
   flight: ['JUMB-Air','SKUL-Air','VOGS-Air','YOSE-Air','OLYM-Air','JOTR-Foot','JOTR-Cockpit','JOTR-Compact-drive','JOTR-Compact-flight','YOSE-Ground','OLYM-Ground','JUMB-Ground'],
+  records: ['canyon-country-bests','canyon-country-solo-best','canyon-country-split-best'],
   studio: ['maple','june','gus','pip','vega','dash','fern','riff','mica','kip','scout','rio'].flatMap(name=>['hero','face','front','side','rear','cab','win','pass'].map(angle=>name+'-'+angle)).concat('maple-wheel','maple-badge')
 };
 let jobs=list.flatMap(group=>{
@@ -185,6 +186,8 @@ async function worker(){
     const from=folder+'/'+source+'.png';
     const to='assets/'+group+'/'+name.replaceAll('/','-').toLowerCase().replaceAll(' ','-')+'.webp';
     if(existsSync(to) && !process.env.REFRESH) continue;
+    if(group==='menus' && process.env.REFRESH==='arrivals' && !/ (Arrival|Visit)$/.test(name))continue;
+    if(group==='menus' && process.env.REFRESH==='trips' && !/^Trip \d{2}$/.test(name))continue;
     if(group==='menus' && process.env.REFRESH==='mojave' &&
        !/^(JOTR Record|AMBO Arrival|ARTD Split record|Trip 01)$/.test(name))continue;
     if(group==='menus' && process.env.REFRESH==='mesa' &&
@@ -203,7 +206,7 @@ async function worker(){
     readSync(fd,header,0,24,0);closeSync(fd);
     if(header.readUInt32BE(16)!==3840||header.readUInt32BE(20)!==2160)throw new Error('Not 4K: '+from);
     mkdirSync('assets/'+group,{recursive:true});
-    const quality = group==='mesa'||mesaRace||group==='staircase'||staircaseRace||group==='california'||californiaRace||group==='canyon'||canyonRace ? 94 : group==='menus' || group==='cover' || name==='JOTR-grid' ? 91 : 87;
+    const quality = group==='mesa'||mesaRace||group==='staircase'||staircaseRace||group==='california'||californiaRace||group==='canyon'||canyonRace ? 94 : group==='records' || group==='menus' || group==='cover' || name==='JOTR-grid' ? 91 : 87;
     await exec('cwebp',['-quiet','-sharp_yuv','-metadata','icc','-m','5',...(name==='Fold/BURR-TwoTurns'?['-lossless']:['-q',String(quality)]),from,'-o',to+'.tmp']);
     renameSync(to+'.tmp',to);
     if (++done%10===0) console.log(done, to);
