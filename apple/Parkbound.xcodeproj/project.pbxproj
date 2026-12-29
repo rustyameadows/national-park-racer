@@ -57,6 +57,7 @@
 		4A7DE1581BDC3B57D699D46F /* RaceMovie.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5961F397FE2B9AA6FA966D22 /* RaceMovie.swift */; };
 		4BA4EAD4319EB07395FDF8FB /* boards_l.wav in Resources */ = {isa = PBXBuildFile; fileRef = 342B38A65E84875D1C7ED1DC /* boards_l.wav */; };
 		4F9100693669014C0996B98D /* wash_run.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0F848ADD9BDB7FE145FFACEA /* wash_run.wav */; };
+		4FDF0DCB75F9DD9CC6CE09CA /* RidgeDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF7FBF6FD1A67019FECB0FE2 /* RidgeDetail.swift */; };
 		5044E2610D2D0CCA21089D2B /* DisplayCadence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01E629A1FD0047BA592B684 /* DisplayCadence.swift */; };
 		5426B31C6A9E7ACDAA147EB1 /* StaircaseSurveys.bin in Resources */ = {isa = PBXBuildFile; fileRef = 7E22089674E31389C06A003F /* StaircaseSurveys.bin */; };
 		55F08927EB7BD5E73CE80238 /* cast-poses.json in Resources */ = {isa = PBXBuildFile; fileRef = 36E4DDB62C3E567F2F01755A /* cast-poses.json */; };
@@ -305,6 +306,7 @@
 		C5B203C8AA714661FE97226E /* RegionStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionStream.swift; sourceTree = "<group>"; };
 		CEA7194FB05692D5FA123C08 /* Coat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coat.swift; sourceTree = "<group>"; };
 		CF5922DFAD666AE488F333A4 /* ExploreMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreMap.swift; sourceTree = "<group>"; };
+		CF7FBF6FD1A67019FECB0FE2 /* RidgeDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidgeDetail.swift; sourceTree = "<group>"; };
 		CFB61EC98C53AAB32D066B69 /* CanyonCountry.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CanyonCountry.h; sourceTree = "<group>"; };
 		D05FECCABADE2FB03A5900B0 /* block.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = block.wav; sourceTree = "<group>"; };
 		D0DC503C1A736A341ABEE6E2 /* finish.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = finish.wav; sourceTree = "<group>"; };
@@ -515,6 +517,7 @@
 				C5B203C8AA714661FE97226E /* RegionStream.swift */,
 				B266FEF32C1D7940C42CAB73 /* RegionTowers.swift */,
 				38C9B337A210C7194D6750C2 /* Renderer.swift */,
+				CF7FBF6FD1A67019FECB0FE2 /* RidgeDetail.swift */,
 				3AC81724F43460626A687550 /* RidgeDraws.swift */,
 				37C7E9F7D9FD2DB91A719403 /* RoadRelief.metal */,
 				93200EB833ECF11956F55746 /* Staircase.h */,
@@ -863,6 +866,7 @@
 				BB23599AE0C5DE19DD444037 /* Renderer.swift in Sources */,
 				BC6090F08C128BF345001724 /* ReplayMovie.swift in Sources */,
 				BD9C0E580F091DFC20B22F75 /* RidgeBanks.swift in Sources */,
+				4FDF0DCB75F9DD9CC6CE09CA /* RidgeDetail.swift in Sources */,
 				97FBBEA98763BEC9AC57EC3D /* RidgeDraws.swift in Sources */,
 				25C9EB68AF02E744985485CE /* RidgeGround.swift in Sources */,
 				2E69DA00817AD2C345939953 /* RidgeSound.swift in Sources */,
@@ -955,7 +959,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1030,7 +1034,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

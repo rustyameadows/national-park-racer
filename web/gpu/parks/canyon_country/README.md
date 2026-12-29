@@ -20,6 +20,12 @@ Four point-to-point races share one Explore landscape. Travel between events has
 - The three [Watch moves](../../../../apple/Parkbound/RaceSession.swift) on each stage use metres from the surveyed start. [RaceRoute](../../../../apple/World/RaceRoute.swift) includes samples behind the grid. Use `surveyMetres(at:)` for the distance display and camera and `chain(_:)` to position a shot. The [terrain test](../../../../apple/Tests/BlueRidgeTests.swift) checks the camera change at both ends of every move and traces the sightlines across the whole shot.
 - Each [camera row](cameras.json) holds eye X and Z, target X and Z, eye height above the ground, pitch and vertical field of view in degrees. The first 17 are in stop order. Row 17 (counting from zero) is the destination card. The remaining views are additional study angles. On the natural bridges, inspect the beam and the valley through it with the camera on both sides.
 
+### Road and plant detail
+
+[Travel](travel.py) stores the fraction across an unpaved shoulder at half scale in the spare alpha channel of material 6. After packing, the ribbon, bend and outer skirt read 0, 60 and 128. The asphalt shoulder stays at 255. [BlueRidge.h](../../../../apple/Renderer/BlueRidge.h) uses the distance to carry gravel across the joint even at a wide pullout. Keep this coordinate separate from the half-width of a striped road.
+
+[Gardens](gardens.py) closes the top polygon of both loose-stone resolutions before packing. [The export check](verify.py) reads back the triangles to check the join and winding. Instance order, placements and the common bounds still match across all levels. In the Mac renderer those bounds let a whole patch draw together until a detail threshold crosses it. Then the decision uses the actual anchor for each plant or stone. Compare the [route sweep](../../../../apple/Tests/RidgeDetailTests.swift) with the moving camera before changing an atlas spacing or distance.
+
 ## Reproduce and verify
 
 Use the committed study for a game export. The separate [source replay](../../../../geography/fieldwork/canyon-country/README.md) is for checking the original data. Work from the repository root with a recent Python, Node and the WebP command-line tools.

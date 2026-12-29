@@ -334,8 +334,25 @@ class Forest:
                 n+=count
         print(n,'riverside plants',flush=True)
 
+def cap_stones(g):
+    """Close the small top ring on each rendered size of the loose stones."""
+    models=[]
+    for (v,faces),lo,hi in g.models['talus']:
+        # The column repeats the first point at the end of the ring.
+        # A centre fan preserves its silhouette and the existing bounds.
+        ring=np.flatnonzero(v[:,11]==1)
+        if len(ring)<4 or not np.allclose(v[ring[0],:3],v[ring[-1],:3]):
+            raise ValueError('Expected a wrapped talus crown')
+        centre=v[ring[0]].copy()
+        centre[:6]=[0.,v[ring,1].max(),0.,0.,1.,0.]
+        centre[10]=.5
+        fan=np.column_stack((np.full(len(ring)-1,len(v)),ring[1:],ring[:-1]))
+        models.append(((np.vstack([v,centre]),np.r_[faces,fan.ravel().astype(faces.dtype)]),lo,hi))
+    g.models['talus']=models
+
 def install(g,p):
     botany.install(g)
+    cap_stones(g)
     g.models['tree-cotton']=[(cotton(i),a,b) for i,(a,b) in enumerate([(0,60),(60,215),(215,1092)])]
     g.spacing.update({'grass':54,'sage':65,'tree-cedar':70,'tree-cotton':70,'talus':79})
     nursery=Forest(g,p)

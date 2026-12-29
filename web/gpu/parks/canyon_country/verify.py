@@ -33,11 +33,41 @@ def read(path):
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
+def verify_finishes(array, terrain):
+    # Material 6 uses three vertices across the skirt. The encoded distance
+    # must survive export, including where a pullout widens the gravel.
+    vertices=array(terrain['v'],'u1').reshape(-1,32)
+    edges=vertices[vertices[:,28]==6,19].reshape(-1,3)
+    paved=(edges==255).all(axis=1)
+    gravel=(edges==[0,60,128]).all(axis=1)
+    ensure(paved.any() and gravel.any() and (paved|gravel).all(),'Invalid shoulder distance')
+    # The loose stone uses two levels with a shared 95 m switch. Check the
+    # actual end faces of each mesh, independent of instance count or order.
+    rows=array(terrain['rows'],'<f4').reshape(-1,13)
+    faces=array(terrain['i'],'<u4')
+    seen=set()
+    for near,far in [(0,95),(95,311)]:
+        candidates=rows[(rows[:,11]==near)&(rows[:,12]==far)]
+        for start,count in np.unique(candidates[:,:2].astype(int),axis=0):
+            ids=faces[start:start+count].reshape(-1,3)
+            if vertices[ids[0,0],28]!=18: continue
+            crown=vertices[ids[-1,0]]
+            ensure(crown[13]==127 and crown[28]==18,'Missing stone cap')
+            top=ids[ids[:,0]==ids[-1,0]]
+            ensure(len(top)>=3 and (top[:-1,1]==top[1:,2]).all(),'Open cap')
+            points=vertices[top,:12].copy().view('<f4')
+            up=np.cross(points[:,1]-points[:,0],points[:,2]-points[:,0])[:,1]
+            ensure((up>0).all() and np.allclose(points[0,2],points[-1,1]),'Bad cap winding or seam')
+            seen.add(near)
+    ensure(seen=={0,95},'Need closed stones at both distances')
+
+
 def verify_surface(folder, district):
     def array(record, dtype):
         return np.frombuffer(read_block(record, folder), dtype)
     sheet, = district['areas']
     terrain = district['geometry']
+    verify_finishes(array, terrain)
     zone = AREA[district['code']]
     x,z,X,Z = LOCAL[zone]
     left,top,right,bottom = OUTER[zone]

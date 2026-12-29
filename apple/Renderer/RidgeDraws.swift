@@ -26,7 +26,7 @@ final class RidgeDraws {
         let first, count, instance, quantity: Int
         let center, half: V3
         let mode: Int
-        let soft: Bool
+        let soft, perObject: Bool
         let road: Road
         let near, far: Float
     }
@@ -70,7 +70,9 @@ final class RidgeDraws {
                 guard (row.far == 0) == infinite else { break }
                 if !infinite {
                     if simd_abs(row.center-src.center).max() > 3800 { break }
-                    let radius = row.far.squareRoot()+0.25
+                    // A plant can still be inside the draw distance after the
+                    // group centre has crossed it. Keep the full box in play.
+                    let radius = (row.perObject ? row.half : .zero) + (row.far.squareRoot()+0.25)
                     low = simd_min(low,row.center-radius)
                     high = simd_max(high,row.center+radius)
                 }
@@ -192,6 +194,7 @@ final class RidgeDraws {
         cells=try batches.withUnsafeBytes {
             let a=$0.bindMemory(to:Float.self)
             guard a.allSatisfy({abs($0)<16777216}) else {throw error}
+            let graded=district.isCanyonCountry ? RidgeDetail.multilevel(a) : []
             var rows=[Range](), materials=[Swift.Range<Int>:Materials]()
             for j in stride(from:0,to:a.count,by:13) {
                 let k=Int(a[j]),n=Int(a[j+1]),offset=Int(a[j+2]),amount=Int(a[j+3])
@@ -202,7 +205,8 @@ final class RidgeDraws {
                 materials[span]=kind
                 rows.append(Range(first:k,count:n,instance:offset,quantity:amount,
                     center:V3(a[j+4],a[j+5],a[j+6]),half:V3(a[j+7],a[j+8],a[j+9]),
-                    mode:Int(a[j+10]),soft:kind.soft,road:kind.road,near:a[j+11]*a[j+11],far:a[j+12]*a[j+12]))
+                    mode:Int(a[j+10]),soft:kind.soft,
+                    perObject:graded.contains(offset..<(offset+amount)),road:kind.road,near:a[j+11]*a[j+11],far:a[j+12]*a[j+12]))
             }
             return rows
         }
@@ -475,30 +479,51 @@ final class RidgeDraws {
                     indexBufferOffset:start*4,instanceCount:instances,baseVertex:0,baseInstance:base)
             }
         }
+        let poses=objects.contents().assumingMemoryBound(to:Float.self)
+        func append(_ item:Range,_ trim:Bool,_ offset:Int,_ amount:Int) {
+            let road:Road = shadow || mirror ? .none:item.road
+            if trim==cut && road==pavingMode && item.first==start && count==item.count && offset==base+instances {
+                instances+=amount
+            } else {
+                send()
+                if trim != cut || road != pavingMode {
+                    e.setRenderPipelineState(trim ? screened:(paving[road] ?? surface))
+                    cut=trim
+                    pavingMode=road
+                }
+                start=item.first; count=item.count; base=offset; instances=amount
+            }
+        }
         for window in windows {
             if (window.lower-eye).max()>0 || (eye-window.upper).max()>0 { continue }
             for index in window.rows {
                 let item=cells[index]
                 if (item.mode==1 && !race) || (item.mode==2 && race) { continue }
                 if mirror && item.center.y+item.half.y < plane { continue }
-                let d=simd_distance_squared(item.center,eye)*(mirror && item.far>0 ? 1.9:1)
-                if d<item.near || (item.far>0 && d>=item.far) || !visible(item.center,item.half) { continue }
-                // Only a cluster intersecting the 5 m chase sphere needs the
-                // leaf opening. The bounds include all variants of its silhouette.
+                let scale:Float = mirror && item.far>0 ? 1.9:1
+                let coverage:RidgeDetail.Coverage
+                if item.perObject {
+                    coverage=RidgeDetail.coverage(item.center-eye,half:item.half,
+                                                  near:item.near,far:item.far,scale:scale)
+                    if coverage == .none { continue }
+                } else {
+                    let d=simd_distance_squared(item.center,eye)*scale
+                    if !RidgeDetail.contains(d,near:item.near,far:item.far) { continue }
+                    coverage = .whole
+                }
+                if !visible(item.center,item.half) { continue }
                 let trim = !shadow && !mirror && item.soft &&
                     (simd_abs(item.center-eye)-item.half).max()<5.1
-                let road:Road = shadow || mirror ? .none:item.road
-                if trim==cut && road==pavingMode && item.first==start && count==item.count && item.instance==base+instances {
-                    instances+=item.quantity
-                } else {
-                    send()
-                    if trim != cut || road != pavingMode {
-                        e.setRenderPipelineState(trim ? screened:(paving[road] ?? surface))
-                        cut=trim
-                        pavingMode=road
+                if coverage == .individual {
+                    // Rejoin neighbouring instances of the same mesh. Keep
+                    // the original transform order and the per-eye selection.
+                    for index in item.instance..<(item.instance+item.quantity) {
+                        let d=simd_distance_squared(eye,RidgeDetail.anchor(poses,index))*scale
+                        if RidgeDetail.contains(d,near:item.near,far:item.far) {
+                            append(item,trim,index,1)
+                        }
                     }
-                    start=item.first; count=item.count; base=item.instance; instances=item.quantity
-                }
+                } else { append(item,trim,item.instance,item.quantity) }
             }
         }
         send()

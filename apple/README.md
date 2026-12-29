@@ -409,6 +409,10 @@ Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures comp
 
 ### Checking Canyon Country at 4K
 
+A single shrub patch can span 65 metres. [RidgeDetail](Renderer/RidgeDetail.swift) uses the translation of each plant or stone when a change in detail passes through a patch. Both split views use their own camera. A static cliff uses its surveyed bounds. Road and shoulder lighting follows the upward normal at a grazing angle.
+
+[The detail check](Tests/RidgeDetailTests.swift) runs in `apple/Tests/BlueRidge.sh`. It moves a point two metres above the centreline through every race sample and checks each near sage decision against the actual root distance. The peak counts include everything behind the camera. They measure mesh selection separately from the visible frame checks below.
+
 [Source, survey and packaging](../web/gpu/parks/canyon_country/README.md) cover the shared mesa, river, bridges, cameras and timing lines. From the repository root, run
 
 ```sh

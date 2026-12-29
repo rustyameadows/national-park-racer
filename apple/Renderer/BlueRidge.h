@@ -398,7 +398,10 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     if (paint) k=2;
     // The surface has a definite upward normal. A silhouette crossing
     // the camera ray must not invert lighting on the whole triangle.
-    if (ridgeStyle==-9.f && k==32) n=n.y<0 ? -n:n;
+    // The graded surface and both sides of its shoulder have a top.
+    // At grazing angles a view-facing normal puts a dark stripe exactly
+    // where the shoulder slopes into the landscape.
+    if ((country && (k==2 || k==3 || k==6)) || (ridgeStyle==-9.f && k==32)) n=n.y<0 ? -n:n;
     else if (!(country && (k==18 || k==46)) && (k!=13 || (!island && !texas && !arizona && !california && !staircase)) && dot(n,v)<0) n=-n;
     bool mirror=ridgeMirror;
     float mirrorFloor=texas ? f.bodyOffset.x+.012f:(ridgeStyle== -10.f ? .13f:-.49f);
@@ -486,6 +489,11 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         base*=1.-baked*(.53+.2*smoothstep(42.,108.,d));
         ao=1.-.38*baked;
     } else if (k==2 || k==3 || k==6 || k==16) {
+        // Dirt shoulders in travel.py carry the same warm pigment as
+        // their road. Carry the ruts and shale right through the join.
+        float shoulderDistance=2.f*float(a.edge);
+        bool looseEdge=country && k==6 && shoulderDistance<1.5f;
+        bool unpaved=k==3 || looseEdge;
         float a=abs(uv.x);
         float streak=stone.sample(repeatLinear,uv*float2(.184,.032)).g;
         float speck=stone.sample(repeatLinear,q*1.48).r;
@@ -493,7 +501,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         base*=max(.28f,(k==2?.86:1.03)+variation*(k==2?.545:.72)+.45*(speck-.44)+.13*(streak-.5));
         if (k==2 || k==3) base*=.91+.09*groove;
         if (k==16) base*=1.15;
-        float margin=smoothstep(k==3? .83:2.26,k==3? 2.21:3.72,a);
+        float margin=smoothstep(unpaved? .83:2.26,unpaved? 2.21:3.72,a);
         float4 fall=fabric.sample(repeatLinear,q*.113);
         float puffs=smoothstep(.26,.66,cloud.g)*margin;
         float litter=saturate((fall.a-.285)*2.35)*saturate(.065+1.31*puffs);
@@ -502,13 +510,13 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         if (staircase) {
             float gravel=smoothstep(.423f,.756f,speck+.47f*(grain.g-.472f));
             float3 sand=mix(float3(.419,.184,.072),float3(.752,.448,.228),fall.b);
-            if (country && k==3) {
+            if (country && unpaved) {
                 float gravelRoad=smoothstep(6780.f,8910.f,p.z);
                 float valley=smoothstep(1109.f,2183.f,p.x)*(1.f-gravelRoad);
                 sand=mix(float3(.56,.413,.301),float3(.594,.206,.086),valley);
                 base=mix(base,sand,.36f+.12f*gravelRoad);
             }
-            if (k==3) {
+            if (unpaved) {
                 float2 fan=stone.sample(repeatLinear,p.xz*.131f).gb;
                 float wander=.213f*(fan.x-.48f);
                 float ruts=abs(abs(uv.x+wander)-1.08f);
@@ -522,6 +530,15 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
                 emit=base*.046f;
             }
             base=mix(base,sand,margin*(.23f+.464f*gravel)*(k==2 ? .28f:.72f));
+            if (looseEdge) {
+                // travel.py encodes half the fractional distance across each shoulder.
+                float skirt=saturate(shoulderDistance);
+                n=normalize(mix(float3(0,1,0),n,.17f+.83f*skirt));
+                float spill=smoothstep(.023f,.484f,skirt+.70f*variation+.26f*(cloud.g-.5f));
+                float3 soil=mix(float3(.213,.092,.046),float3(.575,.28,.114),grain.r);
+                base=mix(base,soil,spill*.62f);
+                base*=1.f+spill*(.413f*(speck-.48f)+.42f*(streak-.5f));
+            }
         } else if (california) {
             float chaff=saturate(.344f*litter+.468f*fall.g+.465f*(cloud.g-.54f));
             float3 chip=ridgeStyle==-17.f ? float3(.289,.132,.044):float3(.517,.334,.147);

@@ -14,7 +14,7 @@ TONE={'neck':'746860','south261':'76685f','return':'756861','east':'756861','mex
 LIFT={'south':-.037,'nature':-.042,'neck':.008,'high':.014,'bear':.022,'gate':.031,'visitor':.039,
       'driveIn':.018,'driveOut':.018,'circle':.025,'lot':.063,'lotEast':.087,'camp':.068,
       'muley':-.016,'return':-.024,'mexican':.019,'east':-.014,'valley':.007,'south261':-.005}
-def edge(g,p,r,a,b,side,tint,step,lift):
+def edge(g,p,r,a,b,side,tint,step,lift,unpaved):
     """Close both edges against the real triangles, even at a stacked turn."""
     n=max(1,round((b-a)/step))
     s=np.linspace(a,b,n+1)
@@ -31,6 +31,10 @@ def edge(g,p,r,a,b,side,tint,step,lift):
     points[:,2,1]+=drop
     normal=unit(np.cross(np.gradient(points,axis=1),np.gradient(points,axis=0)))*side
     uv=np.stack([side*size,np.broadcast_to(s[:,None],size.shape)],axis=-1)
+    # Material 6. Paved edges keep alpha 255. Gravel stores distance
+    # from the ribbon on 0...0.5 so it works on variable-width bays too.
+    if unpaved:
+        tint=np.column_stack((np.broadcast_to(rgb(tint),(len(d),3)),.5*d))
     for k in range(0,n,80):
         part=slice(k,k+81)
         g.static(grid(points[part],tint,6,uv[part],normal[part]),end=1780)
@@ -54,7 +58,7 @@ def paving(g,p):
             # extra width at parking bays and around the tightest turns.
             band(g,r,a,b,[lambda s:-width(s),0,width],[lift]*3,color,kind,step,
                  uv=[-r.half,0,r.half],limit=6520 if k in ('ascent','valley','south261') else 3540 if r.through else 1830)
-            for side in (-1,1):edge(g,p,r,a,b,side,dirt if gravel or walk else 'bf8a64',step,lift)
+            for side in (-1,1):edge(g,p,r,a,b,side,dirt if gravel or walk else 'bf8a64',step,lift,gravel or walk)
 
 def flag_finish(g,r,end):
     # Keep the east gate and folded ridges visible past the painted finish.

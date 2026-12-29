@@ -1146,6 +1146,7 @@ private final class RidgeMemory: UserDefaults {
             }
             let route=try RaceRoute(code:d.code,routes:routes)
             if staircase || mesa { issues+=try watchClearance(route,terrain,content) }
+            if mesa { issues+=try checkDetail(route,terrain,content) }
             if d.code=="LEOC" {
                 func listener(_ metres:Double) -> RaceListener {
                     let q=route.point(metres*route.scale,lane:0)

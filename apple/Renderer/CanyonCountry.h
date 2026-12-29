@@ -120,20 +120,27 @@ static inline float3 countryStone(float3 p,thread float3& n,float d,float3 grain
     rock*=mix(float3(1.f),float3(.233,.238,.298),varnish);
     // Split the ledges at changes in resistance. The two widths are
     // measured in metres and roll off before a detail becomes subpixel.
-    float3 fine=stone.sample(repeatLinear,wall*float2(.325,.231)+warp*.12f).rgb;
-    float plates=sin(bed*.948f+flank.g*1.83f)+.46f*sin(bed*1.44f+.97f*cloud.g);
-    float lip=smoothstep(.18f,.76f,plates)-smoothstep(.97f,1.18f,plates);
+    // The wall projection collapses to a line on a level surface.
+    // Keep cliff bands vertical and project loose chips onto the floor.
+    float2 floorUV=float2(.237f*p.x+.161f*p.z,.237f*p.z-.161f*p.x);
+    float3 chips=stone.sample(repeatLinear,floorUV+warp*.12f).rgb;
+    float3 fine=mix(chips,stone.sample(repeatLinear,wall*float2(.325,.231)+warp*.12f).rgb,cliff);
     float bench=smoothstep(.26f,.812f,cliff+.322f*south);
-    float crack=smoothstep(.52f,.78f,seams.g+.56f*(fine.r-.49f)+.57f*(cloud.g-.48f));
-    float knife=visible*bench;
-    rock*=1.f+knife*(.173f*lip-.065f-.296f*crack+.418f*(fine.b-.5f));
-    rock*=1.f-.21f*stain*bench;
+    // Where the rock has no ledge, both the cut and its normal correction are zero.
+    if (bench>0.f) {
+        float plates=sin(bed*.948f+flank.g*1.83f)+.46f*sin(bed*1.44f+.97f*cloud.g);
+        float lip=smoothstep(.18f,.76f,plates)-smoothstep(.97f,1.18f,plates);
+        float crack=smoothstep(.52f,.78f,seams.g+.56f*(fine.r-.49f)+.57f*(cloud.g-.48f));
+        float knife=visible*bench;
+        rock*=1.f+knife*(.173f*lip-.065f-.296f*crack+.418f*(fine.b-.5f));
+        rock*=1.f-.21f*stain*bench;
+        n.y+=knife*(.188f*lip-.137f*crack-.066f);
+    }
     // Coarse and fine rubble on the apron. Filter the same patterns
     // on an elevated photo as on the shoulder at kart height.
     float flakeLight=smoothstep(.42f,.624f,fine.g+.431f*(grain.g-.48f));
     rock*=1.f+(1.f-.773f*cliff)*(.572f*(flakeLight-.514f)+.183f*(cloud.b-.5f));
     float3 flake=float3(seams.r-grain.g,flank.r-.49f,flank.g-cloud.g);
-    n.y+=knife*(.188f*lip-.137f*crack-.066f);
     n=normalize(n+flake*cliff*(.139f+.177f*(1.f-smoothstep(23.f,337.f,d))));
     return max(rock,.004f);
 }
@@ -173,44 +180,48 @@ static inline float3 countryGround(float3 p,thread float3& n,float d,float3 tint
     float3 rock=countryStone(p,n,d,grain,cloud,rust,stone);
     if (relief && joint==0.f) return rock*(.78f+.342f*tint);
     float up=smoothstep(.578f,.937f,n.y+.142f*patch);
-    float white=smoothstep(14200.f,28400.f,-p.z);
-    float sanJuan=smoothstep(6410.f,9230.f,p.z);
-    float bank=sanJuan*(1.f-smoothstep(-293.f,-222.f,p.y));
-    float3 desert=mix(float3(.563,.314,.153),float3(.366,.106,.035),rust);
-    desert=mix(desert,float3(.272,.18,.133),sanJuan);
-    desert=mix(desert,float3(.443,.269,.143),white);
-    float mantle=up*saturate(.921f-.704f*bright+.33f*patch+.14f*rust-.267f*white);
-    float3 soil=mix(rock,desert,mantle);
-    float needle=smoothstep(.311f,.783f,scrub.g+.67f*patch+.177f*cloud.b);
-    float3 pine=mix(float3(.03,.048,.023),float3(.154,.172,.067),needle);
-    float3 shrub=mix(float3(.193,.172,.061),pine,forest);
-    shrub=mix(shrub,float3(.231,.296,.042),bank);
-    float cover=smoothstep(.047f,.538f,life*.817f+.281f*(relief ? life:tint.x)+.416f*patch)*up;
-    float3 ground=mix(soil,shrub,cover*(.42f+.58f*needle));
-    float3 shade=0;
-    float shrubCoverage=0;
-    // Resolve individual stands above the bridge loop, thinning into
-    // sparse greasewood on the open floor of the valley.
-    if (d>73.f) {
-        float range=smoothstep(73.f,292.f,d);
-        float4 colony=canopy.sample(repeatLinear,q*.0169f+.022f*wash.rb);
-        float moss=saturate(.127f+1.102f*sqrt(life)+.398f*forest+white*.182f);
-        float stand=smoothstep(.241f,.649f,colony.r+.513f*colony.a+.177f*patch);
-        float speckle=smoothstep(.183f,.813f,scrub.r+.49f*scrub.a+.14f*colony.b);
-        float islands=saturate(.86f*stand+.71f*speckle);
-        float shadow=range*up*moss*islands;
-        ground=mix(ground,pine,shadow);
-        float4 leaf=canopy.sample(repeatLinear,q*.0274f+.067f*wash.rb);
-        float bush=smoothstep(.126f,.729f,leaf.r+.25f*leaf.a+.17f*patch);
-        float clusters=saturate(.371f+.41f*life+.743f*(wash.r-.5f)+.71f*(cloud.g-.47f));
-        float3 plants=mix(float3(.154,.124,.051),pine,moss);
-        shrubCoverage=bush*clusters*up*range;
-        shade=plants;
+    float3 ground=rock;
+    // A bare vertical face carries no soil, plants or scree.
+    if (up>0.f) {
+        float white=smoothstep(14200.f,28400.f,-p.z);
+        float sanJuan=smoothstep(6410.f,9230.f,p.z);
+        float bank=sanJuan*(1.f-smoothstep(-293.f,-222.f,p.y));
+        float3 desert=mix(float3(.563,.314,.153),float3(.366,.106,.035),rust);
+        desert=mix(desert,float3(.272,.18,.133),sanJuan);
+        desert=mix(desert,float3(.443,.269,.143),white);
+        float mantle=up*saturate(.921f-.704f*bright+.33f*patch+.14f*rust-.267f*white);
+        float3 soil=mix(rock,desert,mantle);
+        float needle=smoothstep(.311f,.783f,scrub.g+.67f*patch+.177f*cloud.b);
+        float3 pine=mix(float3(.03,.048,.023),float3(.154,.172,.067),needle);
+        float3 shrub=mix(float3(.193,.172,.061),pine,forest);
+        shrub=mix(shrub,float3(.231,.296,.042),bank);
+        float cover=smoothstep(.047f,.538f,life*.817f+.281f*(relief ? life:tint.x)+.416f*patch)*up;
+        ground=mix(soil,shrub,cover*(.42f+.58f*needle));
+        float3 shade=0;
+        float shrubCoverage=0;
+        // Resolve individual stands above the bridge loop, thinning into
+        // sparse greasewood on the open floor of the valley.
+        if (d>73.f) {
+            float range=smoothstep(73.f,292.f,d);
+            float4 colony=canopy.sample(repeatLinear,q*.0169f+.022f*wash.rb);
+            float moss=saturate(.127f+1.102f*sqrt(life)+.398f*forest+white*.182f);
+            float stand=smoothstep(.241f,.649f,colony.r+.513f*colony.a+.177f*patch);
+            float speckle=smoothstep(.183f,.813f,scrub.r+.49f*scrub.a+.14f*colony.b);
+            float islands=saturate(.86f*stand+.71f*speckle);
+            float shadow=range*up*moss*islands;
+            ground=mix(ground,pine,shadow);
+            float4 leaf=canopy.sample(repeatLinear,q*.0274f+.067f*wash.rb);
+            float bush=smoothstep(.126f,.729f,leaf.r+.25f*leaf.a+.17f*patch);
+            float clusters=saturate(.371f+.41f*life+.743f*(wash.r-.5f)+.71f*(cloud.g-.47f));
+            float3 plants=mix(float3(.154,.124,.051),pine,moss);
+            shrubCoverage=bush*clusters*up*range;
+            shade=plants;
+        }
+        float rubble=smoothstep(.228f,.762f,tufts.b+.31f*tufts.a+.15f*(cloud.g-.5f));
+        float scree=up*(1.f-.77f*forest);
+        ground*=1.f+scree*(.241f*rubble-.097f+.39f*(grain.r-.47f));
+        ground=mix(ground,shade,shrubCoverage);
     }
-    float rubble=smoothstep(.228f,.762f,tufts.b+.31f*tufts.a+.15f*(cloud.g-.5f));
-    float scree=up*(1.f-.77f*forest);
-    ground*=1.f+scree*(.241f*rubble-.097f+.39f*(grain.r-.47f));
-    ground=mix(ground,shade,shrubCoverage);
     float value=clamp(.722f+.551f*bright+.314f*patch+.288f*(cloud.b-.5f),.541f,1.255f);
     if (relief) ground=mix(rock*(.78f+.342f*tint),ground,joint);
     if (d<=244.f) return ground*value;
