@@ -22,6 +22,9 @@ export function screenDirectory(){
   return `<a class="type-entry" id="type-study" data-search="Parkbound 0.218 · Font comparisons" href="${studyURL(samples[0])}">
     <span>Parkbound 0.218</span><strong>Compare type on five screens</strong>${icon('next')}
   </a>
+  <a class="type-entry" id="game-icons" data-search="Game icons · Symbols and controller prompts" href="/interface/icons/">
+    <span>Mac interface</span><strong>Game icons</strong>${icon('next')}
+  </a>
   <div class="screen-index" id="mac-all">
     <div class="screen-filters">
       <nav aria-label="Screen groups">${filters}</nav>

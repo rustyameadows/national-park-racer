@@ -1,0 +1,121 @@
+/* Shared Guide typography, with extra width for comparing silhouettes. */
+.sheet{position:absolute;pointer-events:none}
+.inventory{padding:0;width:min(84rem,100% - 2 * clamp(1.1rem,4.3vw,5rem));margin-inline:auto;container:inventory / inline-size}
+.inventory nav,.inventory nav a,.inventory header,#csv,.filters,.filters label,.detail-tools,.reference,.ref-links,#copy,.real-use>span,#inspect summary{display:flex;align-items:center}
+.inventory nav,.inventory header,.reference,.real-use>span{justify-content:space-between;gap:1rem}
+.inventory nav{border-block-end:1px solid var(--rule);font-size:.94rem;font-weight:535;min-height:3.6rem}
+.inventory nav a,#csv,#copy{gap:.5rem;min-height:2.6rem}
+.inventory nav a:last-child{color:var(--secondary)}
+.inventory nav a:hover,.ref-links a:hover,.real-use:hover>span,#copy:hover,#reset:hover{text-decoration:underline}
+.inventory header{padding-block:clamp(1.45rem,3.2vw,2.65rem) 1.35rem;flex-wrap:wrap}
+.inventory h1{font-size:clamp(2.4rem,5.5vw,4.45rem)}
+#csv{border:1px solid #c7c7c7;border-radius:.45rem;padding:.4rem .85rem;font-size:.94rem;font-weight:550}
+#csv:not(:disabled):hover{background:var(--tint);border-color:var(--ink)}
+.icon-page button:disabled{opacity:.38;cursor:default}
+.filters{position:sticky;inset-block-start:0;z-index:1;background:white;border-block-end:1px solid var(--rule);column-gap:1.45rem;padding-block:.72rem;flex-wrap:wrap;row-gap:.45rem}
+.filters label{background:var(--tint);border-radius:.42rem;min-inline-size:0;flex:1;max-width:27rem;padding-inline:.82rem;color:var(--secondary);gap:.65rem}
+.filters label:focus-within{outline:2px solid var(--ink)}
+.filters label svg{width:1.08rem;height:1.08rem}
+.filters input{width:100%;min-width:0;min-height:2.72rem;outline:none;color:var(--ink)}
+.filters select{min-height:2.6rem;border:none;font:510 .96rem var(--sans);color:var(--ink);background-color:white;cursor:pointer;min-width:0;max-width:100%;appearance:none;padding-inline:0 1.35rem;background:linear-gradient(45deg,transparent 43%,currentColor 45% 61%,transparent 63%) right .62rem center / .36rem .36rem no-repeat,linear-gradient(-45deg,transparent 43%,currentColor 45% 61%,transparent 63%) right .4rem center / .36rem .36rem no-repeat}
+[dir=rtl] .filters select{background-position:left .4rem center,left .62rem center}
+#reset{font-size:.9rem;min-height:2.5rem;text-decoration:underline;text-underline-offset:3px}
+#count{font-variant-numeric:tabular-nums;color:var(--secondary);font-size:.9rem;margin-inline-start:auto}
+.inventory section{margin-block-start:clamp(1.75rem,3vw,2.9rem)}
+.inventory h2{display:flex;align-items:baseline;gap:.65rem;font-size:clamp(1.45rem,2.1vw,2rem)}
+.inventory h2 span{font-size:.93rem;letter-spacing:0;color:var(--secondary);font-weight:440}
+.icon-grid{margin-block-start:1.15rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(8.2rem,100%),1fr));gap:.62rem}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;text-align:center;height:100%;min-height:8.3rem;padding:.9rem .44rem .95rem;background:#f6f6f6;border-radius:.42rem}
+.pick:hover,.pick:focus-visible{background:#eaeaea}
+.sample-name{font-size:.92rem;line-height:1.22;font-weight:500;max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.glyph{display:grid;place-items:center;width:3.8rem;aspect-ratio:1;flex:none}
+.specimen,.glyph img{display:block;width:100%;height:100%;overflow:hidden}
+.glyph img,.sample[data-kind=art] .glyph svg{width:87%;height:87%}
+.absent{font-size:.79rem;font-weight:505;color:var(--secondary)}
+.inventory footer{margin-block-start:2.6rem;border-block-start:1px solid var(--rule);font-size:.88rem}
+#empty,.missing-note{font:1.28rem/1.38 var(--book);margin-block:1.2rem}
+#empty{margin-block:3.5rem}
+@container inventory (max-width:53rem){
+  .filters{column-gap:.8rem}
+  .filters label{max-width:none;flex-basis:100%}
+  .filters select{font-size:.94rem}
+  .icon-grid{grid-template-columns:repeat(auto-fill,minmax(min(7rem,100%),1fr));gap:.5rem}
+}
+@container inventory (max-width:34rem){
+  .inventory nav{font-size:.88rem;min-height:3rem}
+  .inventory header{padding-block-end:.5rem;gap:.65rem}
+  .inventory h1{font-size:clamp(1.9rem,9.6cqw,2.45rem)}
+  #csv{padding-inline:.65rem;font-size:.86rem;gap:.28rem}
+  .inventory nav a{gap:.27rem}
+  .filters{gap:.25rem .55rem;padding-block-end:.14rem}
+  .filters select{font-size:.88rem}
+  #groups,#kinds{max-width:40%;field-sizing:content}
+  #count,#reset{font-size:.82rem}
+  .icon-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.42rem;margin-block-start:.85rem}
+  .pick{min-height:7rem;padding:.8rem .32rem;gap:.4rem}
+  .sample-name{font-size:.85rem}
+  .glyph{width:3.35rem}
+}
+@container inventory (max-width:24rem){
+  .filters:has(#reset:not([hidden])) #count{display:none}
+  #csv .icon{display:none}
+  #groups,#kinds{max-width:calc(50% - .35rem)}
+  #count{display:none}
+  #csv{padding-inline:.44rem;font-size:.8rem}
+  .inventory nav{font-size:.82rem}
+  .pick{min-height:6.45rem;padding-inline:.22rem}
+  .sample-name{font-size:.8rem}
+  .absent{font-size:.7rem}
+}
+@container inventory (max-width:17.5rem){
+  .inventory nav{flex-wrap:wrap;gap:.1rem .45rem}
+  .icon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #count{display:none}
+  .filters select{max-width:45%}
+}
+/* Details reuse the same sheet as the grid and the actual 4K captures. */
+#inspect{width:min(33rem,94%);max-width:none;max-height:92dvh;padding:0;border-radius:.8rem;box-shadow:0 14px 70px #0003;overscroll-behavior:contain}
+.detail-tools{padding:.6rem .85rem;position:sticky;inset-block-start:0;background:white;border-block-end:1px solid var(--rule);gap:.5rem}
+#copy{margin-inline-start:auto;font-size:.91rem;font-weight:505;margin-inline-end:.55rem}
+#copy svg,.ref-links svg,.real-use span svg{width:1.04rem;height:1.04rem}
+.detail-body{padding:0 clamp(1rem,4vw,1.55rem);overflow-wrap:anywhere}
+.identity{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:1rem;align-items:center;padding-block:1.6rem}
+.identity .glyph{width:100%;background:#f6f6f6;border-radius:.5rem;padding:8%}
+.identity div>span,.reference span,#inspect li span{font-size:.88rem;color:var(--secondary)}
+.identity h2{font-size:clamp(1.6rem,4.2vw,2.15rem);margin-block:.25rem .42rem}
+.identity p,.fallback-note{font:1.24rem/1.25 var(--book)}
+.real-use{display:block;padding-block-end:1.3rem}
+.sample-window{overflow:hidden;border-radius:.34rem}
+.sample-window svg{display:block;width:100%;height:auto;overflow:hidden}
+.real-use>span,.ref-links{font-weight:510;font-size:.92rem}
+.real-use>span{margin-block-start:.62rem}
+.stamp-use .sample-window{background:#fff9e0}
+.portrait-use .sample-window{background:#062525}
+.stamp-use .sample-window svg,.portrait-use .sample-window svg{height:10.8rem;width:auto;max-width:100%;margin-inline:auto}
+.reference,.ref-links,#inspect details{border-block-start:1px solid var(--rule);padding-block:.9rem;line-height:1.4}
+.ref-links{justify-content:space-between;padding-block:1.05rem;color:var(--secondary)}
+.reference{flex-wrap:wrap;gap:.23rem .9rem}
+.reference code{font: .86rem ui-monospace,monospace;overflow-wrap:anywhere;unicode-bidi:isolate}
+#inspect summary{gap:.5rem;font-weight:550}
+#inspect summary span{color:var(--secondary);font-weight:450;font-size:.92rem}
+#inspect summary svg{margin-inline-start:auto}
+#inspect details[open] summary svg{transform:rotate(90deg)}
+#inspect ul{margin-block-start:.85rem;list-style:none}
+#inspect li{padding-block:.45rem;font-size:.93rem}
+#inspect li span{display:block}
+#inspect li a:hover{text-decoration:underline}
+.fallback-note{padding-block:.25rem 1.08rem}
+[dir=rtl] :is(.inventory nav,.real-use span,.detail-tools) .icon:not(.i-copy,.i-cross){transform:scaleX(-1)}
+@media(max-width:26rem){
+  .identity{gap:.8rem;grid-template-columns:5rem minmax(0,1fr)}
+  .identity p,.fallback-note{font-size:1.1rem}
+  .identity div>span{font-size:.8rem}
+  .detail-tools{padding:.36rem .55rem;gap:.25rem}
+  .detail-tools .tool{min-width:2.5rem}
+}
+@media print{
+  .inventory nav,.filters,#csv,dialog{display:none}
+  .pick{background:white}
+  .sample{break-inside:avoid}
+  .inventory h2{break-after:avoid}
+}

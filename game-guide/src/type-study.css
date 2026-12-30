@@ -49,3 +49,7 @@
   .detail-header select{font-size:.92rem}
   .detail-header h2{font-size:1.2rem}
 }
+.study-icons{padding-block:.6rem;font-weight:535;text-decoration:underline;text-decoration-color:#aaa}
+.study-icons:hover{text-decoration-color:currentColor}
+@media(max-width:31rem){.type-page .review-nav{column-gap:.6rem}.type-page .review-group{padding-inline-start:.6rem}}
+@media(max-width:23rem){.type-page .review-group{display:none}}

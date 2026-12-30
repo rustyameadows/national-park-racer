@@ -5,6 +5,7 @@ import {join,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import './build.mjs';
+import {icons,iconURL,faces,badges} from './src/icon-index.mjs';
 import {editions,samples as typeSamples,studyURL,studyImage} from './content/type-study.mjs';
 import {groups as screenGroups,screens as macScreens,views as macViews,screenURL} from './content/screens.mjs';
 import {routes,areas,stops,courseKey,otherRaces} from './src/atlas.mjs';
@@ -1084,6 +1085,28 @@ for(const sample of typeSamples){
   pages.set(path,{html,ids:new Set(ids)});
 }
 console.log(`Checked ${studyPlates.size} type comparisons across ${typeSamples.length} screens.`);
+// Icon references share the release captures, stamp sheets and game art.
+{
+  const html=from(iconURL+'index.html');
+  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+  assert(!pages.has(iconURL)&&directory.includes('href="'+iconURL+'"'));
+  for(const sample of typeSamples)assert(pages.get(studyURL(sample)).html.includes('href="'+iconURL+'"'));
+  assert.equal(ids.length,new Set(ids).size);
+  assert(!/<[^>]+\sstyle\s*=/i.test(html)&&!/\b(?:undefined|NaN|FIXME|TBD)\b/.test(html));
+  assert.deepEqual([...html.matchAll(/data-key="([^"]+)"/g)].map(m=>m[1]),icons.map(i=>i.id));
+  for(const item of icons){
+    assert(ids.includes('icon-'+item.id)&&html.includes(esc(item.name)),item.id);
+    const example=item.example;
+    if(example?.view.key)assert(html.includes(screenURL(example.view.key)+'#pin='+example.coords.join(',')),item.name);
+  }
+  assert.equal(faces.length,12);
+  assert.equal(badges.length,8);
+  assert(html.includes('href="/game/icons.png"'));
+  assert(html.includes('href="/icons/parkbound.png"'));
+  assert(html.includes('src="/icons.js"')&&html.includes('href="/icons.css"'));
+  pages.set(iconURL,{html,ids:new Set(ids)});
+  console.log(`Checked ${icons.length} icon references and ${icons.filter(i=>i.example).length} in-game details.`);
+}
 for(const [path,{html,ids}] of pages){
   for(const [,attribute,uri] of html.matchAll(/\b(href|poster|src|data-carving)="([^"]+)"/g)){
     const u=new URL(uri,host+path);
@@ -1102,7 +1125,10 @@ for(const [path,{html,ids}] of pages){
     if(key.endsWith('/')){
       ++links;
       assert(pages.has(key),path+' → '+uri);
-      if(u.hash)assert(pages.get(key).ids.has(decodeURIComponent(u.hash.slice(1))),path+' → '+uri);
+      if(u.hash&&key.startsWith('/interface/screens/')&&/^#pin=\d+,\d+$/.test(u.hash)){
+        const [x,y]=u.hash.slice(5).split(',').map(Number);
+        assert(x<3840&&y<2160,path+' → '+uri);
+      }else if(u.hash)assert(pages.get(key).ids.has(decodeURIComponent(u.hash.slice(1))),path+' → '+uri);
     }else assets.add(key);
   }
   for(const [,id] of html.matchAll(/aria-(?:labelledby|controls)="([^"]+)"/g))assert(ids.has(id),path+' '+id);
@@ -1137,6 +1163,8 @@ for(const key of assets){
   assert(file.startsWith(base)&&existsSync(file)&&statSync(file).isFile()&&statSync(file).size>0,key);
   if(key.startsWith('/images/')){
     assert.deepEqual(webp(bytes(file,64)),[3840,2160],key); photos++;
+  }else if(key.startsWith('/icons/')&&key.endsWith('.webp')){
+    assert.deepEqual(webp(bytes(file,64)),[416,416],key);
   }else if(key.startsWith('/previews/')){
     assert.deepEqual(webp(bytes(file,64)),[800,450],key);
   }else if(key.startsWith('/paths/')){

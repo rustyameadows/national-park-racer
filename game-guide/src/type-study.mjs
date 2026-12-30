@@ -60,6 +60,7 @@ export function studyHTML(sample,version,build){
   <nav class="review-nav" aria-label="Screen navigation">
     <a class="all-screens" href="/interface/#type-study" aria-label="Back to Interface">${icon('prev')}<span>Interface</span></a>
     <span class="review-group">Parkbound 0.218</span>
+    <a class="study-icons" href="/interface/icons/">Icons</a>
     <div>${nav(-1,'prev','Previous')}<span>${num(i+1)} / ${num(samples.length)}</span>${nav(1,'next','Next')}</div>
   </nav>
   <header class="review-header">

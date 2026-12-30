@@ -1,6 +1,7 @@
 /* Interface directory */
 .type-entry{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .9rem;margin-block-end:1.25rem;padding-block:.9rem;border-block:1px solid var(--rule);scroll-margin-top:5rem}
-.type-entry span{color:var(--secondary);font-size:.92rem}
+.type-entry+.type-entry{margin-block-start:-1.25rem;border-block-start:none}
+.type-entry span{min-inline-size:7rem;color:var(--secondary);font-size:.92rem}
 .type-entry strong{font-size:1rem;font-weight:575}
 .type-entry .icon{margin-inline-start:auto;width:1.15rem;height:1.15rem}
 .type-entry:hover strong,.type-entry:focus-visible strong{text-decoration:underline}

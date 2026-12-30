@@ -10,10 +10,15 @@ import {registers} from './content/field-guide.mjs';
 import {atlasPages} from './content/places.mjs';
 import {stops} from './src/atlas.mjs';
 import {editions,samples,studyURL,studyImage} from './content/type-study.mjs';
+import {icons,faces,iconURL} from './src/icon-index.mjs';
+import {iconSheets} from './tools/icons.mjs';
+import {iconHTML} from './src/icons.mjs';
 import {studyHTML} from './src/type-study.mjs';
 import {screenDirectory,screenHTML} from './src/screens.mjs';
 import {screens,views,screenURL} from './content/screens.mjs';
 
+const exportAt=process.argv.indexOf('--public-out');
+const folder=exportAt>0?resolve(process.argv[exportAt+1]):null;
 process.chdir(here);
 const out=resolve('_site');
 const revision='5ea57670';
@@ -69,14 +74,16 @@ function target(file){
   mkdirSync(dirname(path),{recursive:true});
   return path;
 }
+const documents=new Set();
 function write(file,data){
+  documents.add(file.replace(/^\//,''));
   const to=target(file);
   writeFileSync(to+'.next',data);
   renameSync(to+'.next',to);
 }
 // A real, self-contained static build. Hard links keep the 4K plates cheap on disk.
 // No symlinks to the game tree and no access to the rest of the checkout.
-const linked = new Set();
+const linked = new Map();
 function asset(from,file){
   if(linked.has(file))return;
   const to=target(file);
@@ -85,7 +92,7 @@ function asset(from,file){
     try{linkSync(from,to+'.next')}catch{copyFileSync(from,to+'.next',constants.COPYFILE_FICLONE)}
     renameSync(to+'.next',to);
   }
-  linked.add(file);
+  linked.set(file,from);
 }
 const allo=process.env.ALLO_FONT||join(homedir(),'Library/Fonts/AlloVariable.ttf');
 const hasAllo=existsSync(allo);
@@ -94,7 +101,7 @@ else console.warn('Using local Allo or the system fallback. Set ALLO_FONT to sup
 for(const name of ['Junicode2-Variable-Roman.woff2','Junicode2-Variable-Italic.woff2','OFL.txt']) asset('junicode-2/'+name,'fonts/'+name);
 write('book.css',(readFileSync('src/book.css','utf8')+'\n'+readFileSync('src/world.css','utf8')+'\n'+readFileSync('src/field.css','utf8')).replace('/* Local face */',hasAllo?'url("/fonts/AlloVariable.ttf") format("truetype"),':''));
 asset('measurements/stone.bin','stone.bin');
-for(const name of ['book.js','world.js','archive.js','field.js','stone.js','book.svg','screens.css','screens.js','type-study.css','type-study.js'])write(name,readFileSync('src/'+name));
+for(const name of ['book.js','world.js','archive.js','field.js','stone.js','book.svg','screens.css','screens.js','type-study.css','type-study.js','icons.css','icons.js'])write(name,readFileSync('src/'+name));
 write('registers.js','window.parkRegisters=JSON.parse('+JSON.stringify(JSON.stringify(registers))+');');
 // These are individual plates from the Interface chapter, outside the
 // numbered reading order. Direct links work even with scripts disabled.
@@ -117,6 +124,10 @@ for(const sample of samples){
   }
   write(join(path,'index.html'),studyHTML(sample,version,build));
 }
+assert(!routes.has(iconURL));
+routes.add(iconURL);
+for(const item of faces)asset('../web/ui/art/'+item.id,'icons/'+item.id);
+write(join(iconURL,'index.html'),iconHTML(iconSheets(icons,asset),version,build,revision));
 const search=[];
 for(const page of pages){
   const html=documentHTML(chapters,page,revision,version,hasAllo,count);
@@ -160,4 +171,8 @@ for(const stop of stops.filter(s=>s.course)){
     '<a href="'+path+'">Open this course in The World</a><script src="/course-link.js"></script></html>');
 }
 write('index.js','window.bookIndex='+JSON.stringify(search)+';');
+if(folder){
+  const {publicGuide}=await import('./tools/public.mjs');
+  publicGuide({repo,out,folder,documents,linked});
+}
 console.log(`${count} numbered pages, ${atlasPages.length} atlas pages, ${chapters.length} chapter overviews, ${linked.size} assets · ${cast.length} racers · ${courses.length} courses · ${stampCount} Freestyle stamps`);

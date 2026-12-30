@@ -1,0 +1,225 @@
+Group,Name,Source,Reference,Game use
+Desk & setup,Race,SF Symbols,flag.checkered.2.crossed,Crossed flags on the desk and race setup screen
+Desk & setup,Split screen,SF Symbols,rectangle.split.2x1.fill,Two local players and seat selection
+Desk & setup,Explore,SF Symbols,mountain.2.fill,Explore card and park destinations
+Desk & setup,Settings,SF Symbols,gearshape.fill,Settings card and pause menu
+Desk & setup,Controls,SF Symbols,gamecontroller.fill,Controls card and connected controllers
+Desk & setup,Road trips,SF Symbols,map.fill,The national map and course maps
+Desk & setup,Choose a driver,SF Symbols,steeringwheel,Driver selection heading
+Desk & setup,Keyboard,SF Symbols,keyboard,Keyboard seat in local multiplayer
+Desk & setup,Gestures,SF Symbols,theatermasks.fill,Character reactions in Model Studio
+Desk & setup,Return to desk,SF Symbols,house.fill,Leave a session or return after a race
+Desk & setup,Item guide,SF Symbols,sparkles,Open the guide from Controls
+Racing & replay,Start race,SF Symbols,flag.checkered,Single flag for race entries and the finish line
+Racing & replay,Race clock,SF Symbols,stopwatch.fill,Elapsed time and trip records
+Racing & replay,Boost,SF Symbols,bolt.fill,Boost charge and acceleration
+Racing & replay,Draft,SF Symbols,wind,Slipstream or a Freestyle line in the air
+Racing & replay,Watch,SF Symbols,eye.fill,Spectator view
+Racing & replay,Warning,SF Symbols,exclamationmark.triangle.fill,Hit indicator and loading errors
+Racing & replay,Jump charge,SF Symbols,arrow.up,Charged jump in Explore
+Racing & replay,Unlimited,SF Symbols,infinity,Unlimited boost in Explore
+Racing & replay,Personal best,SF Symbols,star.fill,Record lap and special ranger request
+Racing & replay,Best line,SF Symbols,trophy.fill,New Freestyle record
+Racing & replay,Play,SF Symbols,play.fill,Resume and play replay
+Racing & replay,Pause,SF Symbols,pause.fill,Freeze frame in replay
+Racing & replay,Restart,SF Symbols,arrow.clockwise,Restart or race again
+Racing & replay,Replay,SF Symbols,gobackward,Replay the recorded drive
+Navigation,Previous,SF Symbols,chevron.left,Previous option or driver
+Navigation,Next,SF Symbols,chevron.right,Next option or active row
+Navigation,Scroll up,SF Symbols,chevron.up,Earlier entries in the atlas
+Navigation,Scroll down,SF Symbols,chevron.down,Later entries in the atlas
+Navigation,Previous landmark,SF Symbols,arrow.left,Move back on the terrain map
+Navigation,Next landmark,SF Symbols,arrow.right,Advance on the terrain map or to the next stop
+Navigation,Turn back,SF Symbols,arrow.uturn.left,Left turn at the edge of the area and return controls
+Navigation,Back,SF Symbols,arrow.uturn.backward,Undo travel or go back a map level
+Navigation,Close,SF Symbols,xmark,Dismiss a map
+Navigation,Dismiss,SF Symbols,xmark.circle.fill,Leave the Fieldbook or show a broken line
+Navigation,Selected,SF Symbols,checkmark.circle.fill,Active choice or ready player
+Navigation,Open circle,SF Symbols,circle,Waiting player or unfinished assignment
+Navigation,Map sources,SF Symbols,info.circle,Source information on the national map
+Navigation,Zoom in,SF Symbols,plus,Local visit map
+Navigation,Zoom out,SF Symbols,minus,Local visit map
+Navigation,Photo zoom in,SF Symbols,plus.circle.fill,Photo map zoom control
+Navigation,Photo zoom out,SF Symbols,minus.circle.fill,Photo map zoom control
+Navigation,Rotate,SF Symbols,rotate.right,Turn the terrain model
+Navigation,Find me,SF Symbols,location.fill,Center the visit map on the player
+Navigation,Heading,SF Symbols,location.north.fill,Bearing on maps and in the free camera
+Navigation,Map pin,SF Symbols,mappin.circle.fill,Pinned place on the atlas and the drive HUD
+Navigation,Section,SF Symbols,mappin.and.ellipse,Current section of a point-to-point race
+Travel & Explore,Stage,SF Symbols,point.topleft.down.to.point.bottomright.curvepath.fill,Point-to-point race and scenic drive
+Travel & Explore,Road,SF Symbols,point.topleft.down.to.point.bottomright.curvepath,Road landmark in the regional atlas
+Travel & Explore,Bridge,SF Symbols,road.lanes,Road crossing in the atlas and photo assignments
+Travel & Explore,Drive,SF Symbols,car.fill,Driving start in Explore
+Travel & Explore,Backpack,SF Symbols,backpack.fill,Explore start or lost rain pack
+Travel & Explore,Hike,SF Symbols,figure.hiking,Walking stop on the map
+Travel & Explore,Activities,SF Symbols,figure.outdoor.cycle,Explore activities from the pause screen
+Travel & Explore,Start visit,SF Symbols,arrow.right.circle.fill,Begin exploring at the chosen stop
+Travel & Explore,Ferry,SF Symbols,ferry.fill,Water crossing between stops
+Travel & Explore,Campsite,SF Symbols,tent.fill,Campsites on the visit map
+Travel & Explore,Radio on,SF Symbols,antenna.radiowaves.left.and.right,Ranger radio enabled
+Travel & Explore,Radio off,SF Symbols,speaker.slash.fill,Ranger radio muted
+Travel & Explore,Forest,SF Symbols,tree.fill,Forest landmark or exploration patch
+Travel & Explore,Leaf,SF Symbols,leaf.fill,Itinerary arrival and field landmarks
+Travel & Explore,Water,SF Symbols,water.waves,Coast and water landmarks
+Travel & Explore,Beach,SF Symbols,beach.umbrella.fill,Coast landmark on the atlas
+Travel & Explore,Harbor,SF Symbols,sailboat.fill,Harbor landmark and sailing assignments
+Travel & Explore,Dam,SF Symbols,water.waves.and.arrow.trianglehead.down,Dam landmark in the regional atlas
+Travel & Explore,Beacon,SF Symbols,light.beacon.max.fill,Lighthouse on the atlas and in photo assignments
+Travel & Explore,Fort,SF Symbols,building.columns.fill,Historic building on the regional map
+Travel & Explore,Town,SF Symbols,building.2.fill,Town landmark and Freestyle stamp
+Camera & Fieldbook,Camera,SF Symbols,camera.fill,Photographs and the lost red camera
+Camera & Fieldbook,Binoculars,SF Symbols,binoculars.fill,Free camera and lost binoculars
+Camera & Fieldbook,Take a photo,SF Symbols,camera.viewfinder,Empty postcard album
+Camera & Fieldbook,Height,SF Symbols,arrow.up.to.line,Altitude above ground in free camera
+Camera & Fieldbook,Favorite,SF Symbols,heart.fill,Favorite postcard and a lost companion
+Camera & Fieldbook,Previous photo,SF Symbols,chevron.left.circle.fill,Previous saved postcard
+Camera & Fieldbook,Next photo,SF Symbols,chevron.right.circle.fill,Next saved postcard
+Camera & Fieldbook,Repeat view,SF Symbols,rectangle.on.rectangle.angled,Same frame in different light
+Camera & Fieldbook,Framing,SF Symbols,viewfinder,Photo assignment with an opening in the rock
+Camera & Fieldbook,Aperture,SF Symbols,camera.aperture,A hole in the bluff photo assignment
+Camera & Fieldbook,Close-up,SF Symbols,camera.macro,Macro assignment and Yosemite patch
+Camera & Fieldbook,Double window,SF Symbols,circle.grid.2x1.fill,Paired openings in a photo assignment
+Camera & Fieldbook,Image fallback,SF Symbols,photo,Fallback when desk art cannot load
+Camera & Fieldbook,Missing photo,SF Symbols,photo.badge.exclamationmark,Unavailable postcard file
+Camera & Fieldbook,Lost & Found,SF Symbols,bag.fill,Case list and items carried in the bag
+Camera & Fieldbook,Visitor letter,SF Symbols,envelope.open.fill,Lost & Found correspondence
+Camera & Fieldbook,Completed,SF Symbols,checkmark.seal.fill,Returned item or completed photo assignment
+Camera & Fieldbook,Teddy bear,SF Symbols,teddybear.fill,Missing toy in a visitor letter
+Camera & Fieldbook,Compass,SF Symbols,safari.fill,Missing brass compass
+Camera & Fieldbook,Sketchbook,SF Symbols,book.closed.fill,Missing sketchbook shown as a book
+Camera & Fieldbook,Pencil,SF Symbols,pencil.and.outline,Alternate sketchbook mark
+Camera & Fieldbook,Canteen,SF Symbols,waterbottle.fill,Lost water bottle
+Camera & Fieldbook,Water drop,SF Symbols,drop.fill,Blue canteen and water assignments
+Camera & Fieldbook,Cup and saucer,SF Symbols,cup.and.saucer.fill,Missing camp mug
+Camera & Fieldbook,Camp mug,SF Symbols,mug.fill,Alternate mug mark
+Camera & Fieldbook,Lunch tin,SF Symbols,takeoutbag.and.cup.and.straw.fill,Missing lunch shown as a takeaway bag
+Camera & Fieldbook,Cutlery,SF Symbols,fork.knife,Alternate lunch tin mark
+Camera & Fieldbook,Lantern,SF Symbols,lantern.fill,Lost camp lantern and the “A light left on” assignment
+Camera & Fieldbook,Flashlight,SF Symbols,flashlight.on.fill,Night assignment and lost lantern
+Camera & Fieldbook,Light bulb,SF Symbols,lightbulb.fill,Alternate camp lantern mark
+Light & weather,Daylight,SF Symbols,sun.max.fill,Time of day and lost sun hat
+Light & weather,Night,SF Symbols,moon.stars.fill,Night postcard and after-dark assignments
+Light & weather,Sunrise,SF Symbols,sunrise.fill,Wake for sunrise and early light
+Light & weather,Horizon,SF Symbols,sun.horizon.fill,Desert trip finish and horizon shots
+Light & weather,Sunset,SF Symbols,sunset.fill,Golden-hour assignments
+Light & weather,Weather,SF Symbols,cloud.sun.fill,Weather selection and local conditions
+Light & weather,Cloud,SF Symbols,cloud.fill,White Caps stamp
+Light & weather,Rain,SF Symbols,cloud.rain.fill,Rain assignment and lost rain pack
+Light & weather,Sun shower,SF Symbols,cloud.sun.rain.fill,Under the sycamores photo assignment
+Light & weather,Fog,SF Symbols,cloud.fog.fill,Mist and fog assignments
+Light & weather,Snow,SF Symbols,snowflake,Winter assignments and lost knit cap
+Freestyle,Passport,SF Symbols,seal.fill,Freestyle activity and collected stamps
+Freestyle,Crown,SF Symbols,crown.fill,Named challenges and the default stamp
+Freestyle,Airborne,SF Symbols,bird.fill,Flight and aerial assignments
+Freestyle,Salute,SF Symbols,hand.raised.fill,Salute during a trick
+Freestyle,Barrel roll,SF Symbols,arrow.triangle.2.circlepath,Barrel roll and rotation stamps
+Freestyle,Drift,SF Symbols,arrow.triangle.swap,Drift and slalom
+Freestyle,Close call,SF Symbols,scope,Close pass and precision shots
+Freestyle,Landed,SF Symbols,checkmark,Completed trick
+Freestyle,Hang time,SF Symbols,timer,Time in the air
+Freestyle,Double lift,SF Symbols,chevron.up.2,Double jumps
+Freestyle,Combo,SF Symbols,link,Link moves in a line
+Freestyle,Speed gauge,SF Symbols,gauge.with.dots.needle.67percent,Double Shift stamp
+Freestyle,Lift forward,SF Symbols,arrow.up.forward,Directional launch stamp
+Freestyle,Lift right,SF Symbols,arrow.up.right,Up-right launch and camera assignments
+Freestyle,Descent,SF Symbols,arrow.down.right,Downhill tricks and steep camera angles
+Freestyle,Touchdown,SF Symbols,arrow.down.to.line,Return to the ground
+Freestyle,Two turns,SF Symbols,arrow.2.squarepath,Round trip and double stamps
+Freestyle,Span,SF Symbols,arrow.left.and.right,End to end
+Freestyle,Change sides,SF Symbols,arrow.left.arrow.right,Swing Shift stamp
+Freestyle,Bend left,SF Symbols,arrow.turn.down.left,South Fork and Elbow Room stamps
+Freestyle,Bend right,SF Symbols,arrow.turn.up.right,Fan Drift and Cove Approach stamps
+Freestyle,Right U-turn,SF Symbols,arrow.uturn.right,Switchback and return stamps
+Freestyle,Echo,SF Symbols,waveform,Canyon echoes and photo assignments
+Freestyle,Rolling line,SF Symbols,waveform.path,Rolling hills and winding lines
+Freestyle,Flag,SF Symbols,flag.fill,First landing and finish stamps
+Freestyle,Flame,SF Symbols,flame.fill,Ignition and cinder runs
+Freestyle,Hare,SF Symbols,hare.fill,Sprint stamps
+Freestyle,Applause,SF Symbols,hands.clap.fill,Curtain Call stamp
+Freestyle,Shield,SF Symbols,shield.fill,Ranger Slide stamp
+Freestyle,Windows,SF Symbols,rectangle.split.2x2,Open Window and Pair of Windows stamps
+Freestyle,Hexagon cluster,SF Symbols,circle.hexagongrid.fill,Fairy Ring and Wood Grain stamps
+Freestyle,Layers,SF Symbols,square.stack.3d.up.fill,Rock strata and elevation stamps
+Freestyle,Paintbrush,SF Symbols,paintbrush.fill,Spur Combo stamp
+Freestyle,Palette,SF Symbols,paintpalette.fill,Painted Circle and Painted Salute stamps
+Freestyle,Tracks,SF Symbols,pawprint.fill,Wildlife and hoofprint stamps
+Freestyle,Umbrella,SF Symbols,umbrella.fill,Under Cover stamp
+Freestyle,Envelope,SF Symbols,envelope.fill,Postage Paid stamp
+Freestyle,Key,SF Symbols,key.fill,Lodge Keys and Ferry Fare stamps
+Freestyle,Railway,SF Symbols,tram.fill,Railway Combo stamp
+Park signs,Giant sequoia,Parkbound,park.sherman,Treetops in Sequoia
+Park signs,Tunnel Log,Parkbound,park.log,Thread the Needle in Sequoia
+Park signs,Stone steps,Parkbound,park.steps,Stone Salute in Sequoia
+Park signs,Meadow,Parkbound,park.meadow,Grass and sunlight
+Park signs,Granite dome,Parkbound,park.dome,Dome challenges at Kings Canyon and Tioga Pass
+Park signs,Ridge,Parkbound,park.ridge,Ridge and bluff challenges
+Park signs,Mountain,Parkbound,park.mount,Pyramid Roll and High Saddle stamps
+Park signs,Waterfall,Parkbound,park.falls,Cascade and creek challenges
+Park signs,First light,Parkbound,park.firstLight,Water and light challenges
+Park signs,Tent,Parkbound,park.tent,Campground challenges
+Park signs,Switchbacks,Parkbound,park.turns,Winding road challenges
+Park signs,Lodge,Parkbound,park.lodge,Old Road Roll at Tioga Pass
+Park signs,Rock wall,Parkbound,park.wall,Below the Wall at Kings Canyon
+Park signs,Spillway,Parkbound,park.spillway,Dam at Diablo Lake
+Park signs,Viaduct,Parkbound,park.viaduct,Crossing and span challenges
+Park signs,Lighthouse,Parkbound,park.beacon,Beacon and keeper challenges
+Park signs,Last boat,Parkbound,park.boat,Ferry at Ebey’s Landing
+Park signs,Barn,Parkbound,park.barn,Farm Lane at Ebey’s Landing
+Park signs,Hay bale,Parkbound,park.bale,Hay Bale at Ebey’s Landing
+Park signs,Islands,Parkbound,park.islets,Island Wave at Deception Pass
+Park signs,River bends,Parkbound,park.meander,Winding river challenges
+Park signs,Balanced rock,Parkbound,park.hat,Hat Trick and Cap Flip stamps
+Park signs,Castle rock,Parkbound,park.castle,Castle Guard and Red Air stamps
+Park signs,Rock gate,Parkbound,park.gate,The Gate and The Divide stamps
+Park signs,Thor’s Hammer,Parkbound,park.hammer,Tap the Hammer at Bryce Amphitheater
+Park signs,Needle,Parkbound,park.needle,Lone Spire in Valley of the Gods
+Park signs,Natural arch,Parkbound,park.bridge,Canyon Air and Through the Arch stamps
+Park signs,Thin bridge,Parkbound,park.thin,Stone Ribbon and Below the Span stamps
+Park signs,Second span,Parkbound,park.span,Natural Bridges challenge
+Map art,Route shield,Parkbound,roadArt.shield,Numbered trip and stop markers
+Map art,Compass rose,Parkbound,roadArt.compass,North on the road map
+Map art,Your position,Parkbound,roadArt.position,Heading on the local map
+Map art,Joshua tree,Parkbound,roadArt.joshua,Mojave route illustration
+Map art,Pine,Parkbound,roadArt.pine,Wooded regions and stops
+Map art,Butte,Parkbound,roadArt.butte,Desert routes
+Map art,Peaks,Parkbound,roadArt.range,Mountains on a route map
+Map art,Snowcaps,Parkbound,roadArt.snow,Snow-covered mountains on a route map
+Map art,Cactus,Parkbound,roadArt.cactus,Desert route illustration
+Map art,Sailboat,Parkbound,roadArt.boat,Coasts and islands
+Race items,Canopy,Parkbound,item.canopy,Block the next hit
+Race items,Firefly Trail,Parkbound,item.firefly,Leave a fast trail behind the kart
+Race items,Gust,Parkbound,item.gust,Push nearby rivals away
+Race items,Stone Skipper,Parkbound,item.stone,Throw a skipping stone ahead
+Race items,Tumbleweed,Parkbound,item.weed,Drop a trap behind
+Race items,Aurora Run,Parkbound,item.aurora,Catch up under protection
+Race items,Sunburst,Parkbound,item.sun,Refill boost
+Race items,Mystery pin,Parkbound,item.mystery,Question mark before collecting a race item
+Controller & keyboard,D-pad up,SF Symbols,arrowtriangle.up.fill,Up on the compact controller diagram
+Controller & keyboard,D-pad right,SF Symbols,arrowtriangle.right.fill,Right on the compact controller diagram
+Controller & keyboard,D-pad down,SF Symbols,arrowtriangle.down.fill,Down on the compact controller diagram
+Controller & keyboard,D-pad left,SF Symbols,arrowtriangle.left.fill,Left on the compact controller diagram
+Controller & keyboard,D-pad,Text,U+271A,Four-way controller input
+Controller & keyboard,Left key,Text,U+2190,Keyboard and directional prompts
+Controller & keyboard,Up key,Text,U+2191,Keyboard and directional prompts
+Controller & keyboard,Right key,Text,U+2192,Keyboard and directional prompts
+Controller & keyboard,Down key,Text,U+2193,Keyboard and directional prompts
+Controller & keyboard,Triangle,Text,U+25B3,Top face button on PlayStation controllers
+Controller & keyboard,Square,Text,U+25A1,Left face button on PlayStation controllers
+Controller & keyboard,Circle,Text,U+25CB,PlayStation confirm or cancel
+Controller & keyboard,Cross,Text,U+00D7,PlayStation confirm or cancel
+Controller & keyboard,Plus key,Text,U+002B,Nintendo plus button and step controls
+Controller & keyboard,Minus key,Text,U+2212,Nintendo minus button and step controls
+Controller & keyboard,Zoom keys,Text,U+00B1,Increase or decrease camera zoom
+Controller & keyboard,Next page,Text,U+203A,Change pages in Controls
+Driver portraits,Maple,Parkbound,face_0.webp,Driver card and selection grid
+Driver portraits,June,Parkbound,face_1.webp,Driver card and selection grid
+Driver portraits,Gus,Parkbound,face_2.webp,Driver card and selection grid
+Driver portraits,Pip,Parkbound,face_3.webp,Driver card and selection grid
+Driver portraits,Vega,Parkbound,face_4.webp,Driver card and selection grid
+Driver portraits,Dash,Parkbound,face_5.webp,Driver card and selection grid
+Driver portraits,Fern,Parkbound,face_6.webp,Driver card and selection grid
+Driver portraits,Riff,Parkbound,face_7.webp,Driver card and selection grid
+Driver portraits,Mica,Parkbound,face_8.webp,Driver card and selection grid
+Driver portraits,Kip,Parkbound,face_9.webp,Driver card and selection grid
+Driver portraits,Scout,Parkbound,face_10.webp,Driver card and selection grid
+Driver portraits,Rio,Parkbound,face_11.webp,Driver card and selection grid
