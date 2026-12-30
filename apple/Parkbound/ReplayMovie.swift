@@ -14,6 +14,12 @@ struct ReplayCapture {
         let uhd = flags.contains("--4k") || (recording && !flags.contains("--preview"))
         // As in the game, UHD uses Balanced race coverage. Only the existing
         // Retina validation path requests the higher sample count.
+        if !uhd, !recording, flags.contains("--720p") || flags.contains("--1080p") {
+            highDetail=false
+            width=flags.contains("--1080p") ? 1920:1280
+            height=width*9/16
+            return
+        }
         highDetail = !uhd && allowRetina && flags.contains("--retina")
         width = uhd ? 3840 : highDetail ? 2048 : defaultWidth
         height = uhd ? 2160 : highDetail ? 1280 : 900

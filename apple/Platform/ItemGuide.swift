@@ -1,11 +1,11 @@
 import SwiftUI
 
-private let evergreen = Color(red:0.024,green:0.147,blue:0.14)
-private let fern = Color(red:0.052,green:0.234,blue:0.206)
-private let parchment = Color(red:1,green:0.975,blue:0.873)
-private let honey = Color(red:1,green:0.77,blue:0.191)
-private func badgeType(_ size: CGFloat) -> Font { .custom("Lato-Black",fixedSize:size) }
-private func badgeTitle(_ size: CGFloat) -> Font { .custom("Lato-HeavyItalic",fixedSize:size) }
+private let evergreen=Sunset.plum
+private let fern=Sunset.mulberry
+private let parchment=Sunset.birch
+private let honey=Sunset.marigold
+private func badgeType(_ size: CGFloat) -> Font { Sunset.sans(size) }
+private func badgeTitle(_ size: CGFloat) -> Font { Sunset.action(size) }
 
 extension Dashboard {
     var useItemKey: String {
@@ -75,24 +75,14 @@ private struct TrailBadge: View {
 
 struct ItemGuide: View {
     let state: Dashboard
-    @State private var hovered = false
 
     var body: some View {
         VStack(spacing:21) {
             HStack(spacing:16) {
-                Image(systemName:"flag.checkered.2.crossed").font(.system(size:32,weight:.heavy)).foregroundStyle(honey)
+                SunsetIcon("Race",42)
                 Text("Trail items").font(badgeTitle(49))
                 Spacer()
-                Button { state.input(.back) } label: {
-                    HStack(spacing:10) {
-                        Text(state.back).font(badgeType(16)).foregroundStyle(evergreen)
-                            .padding(.horizontal,10).frame(minWidth:31,minHeight:28)
-                            .background(hovered ? honey : parchment,in:RoundedRectangle(cornerRadius:7))
-                        Text("Back").font(badgeType(19))
-                    }.padding(.horizontal,15).frame(height:48)
-                        .background(fern,in:RoundedRectangle(cornerRadius:13))
-                        .contentShape(Rectangle())
-                }.buttonStyle(.plain).focusable(false).onHover { hovered = $0 }
+                SunsetBack(action:state.goBack)
             }.frame(height:70)
             HStack(spacing:0) {
                 instructions.frame(width:341)
@@ -138,12 +128,8 @@ struct ItemGuide: View {
                 .font(badgeType(18)).multilineTextAlignment(.center).lineSpacing(3)
                 .frame(width:265).padding(.top,10)
             Spacer()
-            HStack(spacing:12) {
-                Text(state.useItemKey).font(badgeType(20)).padding(.horizontal,11).frame(minWidth:37,minHeight:35)
-                    .background(evergreen,in:RoundedRectangle(cornerRadius:9)).foregroundStyle(parchment)
-                Text("Use item").font(badgeTitle(23))
-            }.padding(.horizontal,20).frame(height:56)
-                .foregroundStyle(evergreen).background(honey,in:RoundedRectangle(cornerRadius:16))
+            SunsetPrompt(key:state.useItemKey,title:"Use item",size:22)
+                .padding(.horizontal,20).frame(height:56).sunsetRow(false)
         }.padding(.vertical,32).frame(maxWidth:.infinity,maxHeight:.infinity)
             .background(LinearGradient(colors:[fern,evergreen],startPoint:.topLeading,endPoint:.bottomTrailing))
     }
@@ -163,12 +149,16 @@ struct RaceItemReadout: View {
             if let effect = race.effect, race.effectLeft > 0 {
                 strip(effect,held:false)
             }
-            if race.item == nil && race.effect == nil && state.trip.hints && !race.watching && race.elapsed < 4 {
-                HStack(spacing:7) {
-                    TrailBadge(item:nil,side:38)
-                    Text("Collect a mystery pin").font(badgeType(15))
-                }.padding(.leading,4).padding(.trailing,14).frame(height:46)
-                    .background(evergreen.opacity(0.90),in:Capsule())
+            if race.item == nil && race.effect == nil && state.trip.hints && !race.watching && race.pickups == 0 && race.elapsed < 4 {
+                HStack(spacing:6) {
+                    TrailBadge(item:nil,side:57)
+                    VStack(alignment:.leading,spacing:1) {
+                        Text("Collect a").font(badgeType(15))
+                        Text("MYSTERY PIN").font(Sunset.tile(19)).foregroundStyle(honey)
+                    }
+                }.padding(.leading,2).padding(.trailing,17).frame(height:56)
+                    .background(Sunset.mulberry,in:RoundedRectangle(cornerRadius:18))
+                    .overlay(RoundedRectangle(cornerRadius:18).strokeBorder(honey,lineWidth:1.35))
             }
         }
     }
@@ -190,7 +180,7 @@ struct RaceItemReadout: View {
             VStack(alignment:.leading,spacing:4) {
                 Text(item.name).font(badgeTitle(21)).lineLimit(1)
                 HStack(spacing:7) {
-                    if held && !disabled && !race.watching {
+                    if held && !disabled && !race.watching && state.trip.hints && race.uses == 0 {
                         Text(state.useItemKey).font(badgeType(14)).foregroundStyle(evergreen)
                             .padding(.horizontal,6).frame(minWidth:23,minHeight:21)
                             .background(accent,in:RoundedRectangle(cornerRadius:5))

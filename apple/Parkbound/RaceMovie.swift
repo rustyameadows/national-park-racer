@@ -96,6 +96,7 @@ import SwiftUI
                 if shot.ticks.contains(tick) {
                     state.race = hud
                     state.speed = mph(hud.kph)
+                    state.heading = pose.heading
                     state.racers = race.karts.map { SIMD2($0.position.x, $0.position.z) }
                     state.order = race.standings
                     state.boosted = pose.boosting != 0

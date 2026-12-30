@@ -7,18 +7,10 @@ private typealias Ink = GraphicsContext
 private let lake = Color(red:0.49,green:0.75,blue:0.76)
 private let deep = Color(red:0.075,green:0.29,blue:0.28)
 private let cream = Color(red:1,green:0.966,blue:0.829)
-private let terra = Color(red:0.82,green:0.27,blue:0.13)
+private let terra = Sunset.ember
 private let bark = Color(red:0.37,green:0.31,blue:0.21)
-private let sage = Color(red:0.33,green:0.53,blue:0.39)
-private let plum = Color(red:0.36,green:0.32,blue:0.39)
-private let gold = Color(red:1,green:0.79,blue:0.22)
-private let sandstone = Color(red:0.92,green:0.64,blue:0.35)
 private let sea = Color(red:0.64,green:0.82,blue:0.81)
 
-private func polygon(_ c:inout Ink,_ color:Color,_ points:[P]) {
-    var p = Path(); p.addLines(points); p.closeSubpath()
-    c.fill(p,with:.color(color))
-}
 private func line(_ c:inout Ink,_ color:Color,_ width:Double,_ points:[P]) {
     var p = Path(); p.addLines(points)
     c.stroke(p,with:.color(color),style:StrokeStyle(lineWidth:width,lineCap:.round,lineJoin:.round))
@@ -27,7 +19,7 @@ private func dot(_ c:inout Ink,_ color:Color,_ center:P,_ r:Double) {
     c.fill(Path(ellipseIn:CGRect(x:center.x-r,y:center.y-r,width:r*2,height:r*2)),with:.color(color))
 }
 private func text(_ c:inout Ink,_ value:String,_ at:P,_ color:Color,_ size:Double,italic:Bool=false) {
-    let label=Text(value).font(.custom(italic ? "Lato-HeavyItalic":"Lato-Black",fixedSize:size)).foregroundColor(color)
+    let label=Text(italic ? value.uppercased():value).font(italic ? Sunset.trail(size):Sunset.action(size)).tracking(italic ? Sunset.Face.trail.tracking(size):0).foregroundColor(color)
     c.draw(label,at:at)
 }
 
@@ -96,17 +88,18 @@ struct RoadMarker {
 }
 @MainActor struct RoadMap:View {
     let trips:RoadTrips
+    var bleed:CGFloat = 0
     private var projection:RoadProjection { RoadProjection(trips.route) }
     private static let sheet = CGRect(origin:.zero,size:RoadProjection.size)
     private static let terrain = Bundle.main.url(forResource:"RoadRelief",withExtension:"bin")
         .flatMap { RoadElevation(url:$0) }
     private static func relief(_ code:Int)->Color {
         switch code {
-        case 2,41,53,50,23,33,54: return Color(red:0.62,green:0.76,blue:0.57)
-        case 4,49,32,35: return Color(red:0.95,green:0.77,blue:0.51)
-        case 6,8,48,31,40,46: return Color(red:0.93,green:0.83,blue:0.60)
-        case 15,13,51,26,39,42,47,27,16,37: return Color(red:0.76,green:0.82,blue:0.61)
-        default: return Color(red:0.89,green:0.86,blue:0.65)
+        case 2,41,53,50,23,33,54: return Sunset.color(0xffcc91)
+        case 4,49,32,35: return Sunset.color(0xef895a)
+        case 6,8,48,31,40,46: return Sunset.color(0xffb768)
+        case 15,13,51,26,39,42,47,27,16,37: return Sunset.color(0xffde8d)
+        default: return Sunset.color(0xffe7a6)
         }
     }
     static func markers(_ pins:[RoadTrips.Pin],route:Int?)->[RoadMarker] {
@@ -142,7 +135,8 @@ struct RoadMarker {
         let project=projection, page=trips.section
         ZStack(alignment:.topLeading) {
             Canvas { c,_ in
-                Self.base(&c,project)
+                c.translateBy(x:0,y:bleed)
+                Self.base(&c,project,bleed:bleed)
                 if let route {
                     Self.itinerary(&c,route,project,marks)
                 } else {
@@ -153,7 +147,9 @@ struct RoadMarker {
                 }
                 for m in marks {
                     if !m.box.isEmpty {
-                        c.fill(Path(roundedRect:m.box,cornerRadius:7),with:.color(m.index==active ? deep:cream))
+                        let box=Path(roundedRect:m.box,cornerRadius:8)
+                        c.fill(box,with:.color(m.index==active ? Sunset.plum:cream))
+                        c.stroke(box,with:.color(m.index==active ? Sunset.marigold:deep.opacity(0.2)),lineWidth:m.index==active ? 2:0.8)
                         let ink=m.index==active ? cream:deep
                         if let caption=pins[m.index].caption {
                             text(&c,caption.place,P(x:m.box.midX,y:m.box.midY-9),ink,12)
@@ -163,7 +159,9 @@ struct RoadMarker {
                 }
                 if route == nil {
                     let title=page == .trips ? "REGIONAL TRIPS":page == .explore ? "EXPLORE AREAS":"RACE COURSES"
-                    text(&c,title,P(x:378,y:468),deep,12)
+                    let banner=Path(roundedRect:CGRect(x:289,y:454,width:176,height:27),cornerRadius:6)
+                    c.fill(banner,with:.color(Sunset.plum))
+                    text(&c,title,P(x:377,y:467.5),Sunset.birch,13)
                 }
             }
             ForEach(marks,id:\.index) { marker in
@@ -172,22 +170,21 @@ struct RoadMarker {
                     RoadShield(number:i+1,selected:i==active,available:page == .explore && route == nil ? pins[i].explore != nil:pins[i].playable,
                                route:route != nil || page == .explore)
                         .frame(width:42,height:44).contentShape(Rectangle())
-                }.position(marker.center).help(pins[i].caption?.place ?? pins[i].name)
+                }.position(x:marker.center.x,y:marker.center.y+bleed).help(pins[i].caption?.place ?? pins[i].name)
                     .accessibilityLabel(pins[i].caption.map { $0.place+", "+$0.title } ?? pins[i].name)
                 if !marker.box.isEmpty {
                     Color.clear.contentShape(Rectangle()).frame(width:marker.box.width,height:marker.box.height)
-                        .onTapGesture { trips.select(i) }.position(x:marker.box.midX,y:marker.box.midY)
+                        .onTapGesture { trips.select(i) }.position(x:marker.box.midX,y:marker.box.midY+bleed)
                 }
             }
-        }.frame(width:754,height:486).clipShape(RoundedRectangle(cornerRadius:18))
-            .overlay(RoundedRectangle(cornerRadius:18).strokeBorder(cream.opacity(0.72),lineWidth:2))
+        }.frame(width:754,height:486+2*bleed).clipped()
     }
-    private static func base(_ c:inout Ink,_ f:RoadProjection) {
-        let rect=Self.sheet
+    private static func base(_ c:inout Ink,_ f:RoadProjection,bleed:CGFloat) {
+        let rect=Self.sheet.insetBy(dx:0,dy:-bleed)
         c.fill(Path(rect),with:.linearGradient(Gradient(colors:[sea,lake]),startPoint:.zero,endPoint:P(x:400,y:486)))
-        for j in 0...15 {
+        for j in -2...17 {
             for k in 0...11 where (j+k)%3 == 0 {
-                let x=Double(k*72+j%2*29), y=Double(j*32)
+                let x=Double(k*72+abs(j%2)*29), y=Double(j*32)
                 line(&c,cream.opacity(0.28),1.4,[P(x:x,y:y),P(x:x+3,y:y+1.4),P(x:x+7,y:y),P(x:x+11,y:y+1.5),P(x:x+15,y:y)])
             }
         }
@@ -218,53 +215,59 @@ struct RoadMarker {
         }
         for state in states {
             guard let path=borders[state] else { continue }
-            c.fill(path,with:.color(relief(state)),style:FillStyle(eoFill:true))
+            let region=f.route.map { landscapeTint($0,state:state) }
+            c.fill(path,with:.color(region ?? relief(state)),style:FillStyle(eoFill:true))
             c.stroke(path,with:.color(bark.opacity(0.58)),style:StrokeStyle(lineWidth:0.9,lineJoin:.round))
         }
         if let route=f.route, let grid=terrain?.image(route) {
             var shaded=c
-            shaded.opacity = 0.62
-            shaded.draw(Image(decorative:grid,scale:1),in:rect)
+            shaded.opacity = 0.46
+            shaded.draw(Image(decorative:grid,scale:1).interpolation(.high),in:Self.sheet)
         }
-        for k in 0...11 {
+        for k in -1...11 {
             let x=Double(k)*68
-            line(&c,deep.opacity(0.08),0.7,[P(x:x,y:0),P(x:x,y:486)])
-            line(&c,deep.opacity(0.08),0.7,[P(x:0,y:x),P(x:754,y:x)])
+            line(&c,deep.opacity(0.065),0.75,[P(x:x,y:rect.minY),P(x:x,y:rect.maxY)])
+            line(&c,deep.opacity(0.065),0.75,[P(x:0,y:x),P(x:754,y:x)])
         }
         if f.route == nil {
             for x in [251.0,502] {
-                line(&c,deep.opacity(0.055),4,[P(x:x-1,y:0),P(x:x-1,y:486)])
-                line(&c,cream.opacity(0.22),1.5,[P(x:x+1,y:0),P(x:x+1,y:486)])
+                c.fill(Path(CGRect(x:x-12,y:rect.minY,width:24,height:rect.height)),with:.linearGradient(
+                    Gradient(stops:[.init(color:.clear,location:0),.init(color:deep.opacity(0.12),location:0.495),
+                                    .init(color:cream.opacity(0.30),location:0.5),.init(color:.clear,location:1)]),
+                    startPoint:P(x:x-12,y:0),endPoint:P(x:x+12,y:0)))
             }
         }
-        compass(&c,P(x:706,y:409))
+        stamp(&c,"Compass rose",P(x:697,y:411),112)
     }
-    private static func compass(_ c:inout Ink,_ p:P) {
-        var dial=c
-        dial.translateBy(x:p.x,y:p.y)
-        dot(&dial,cream.opacity(0.48),.zero,27)
-        dial.stroke(Path(ellipseIn:CGRect(x:-22,y:-22,width:44,height:44)),with:.color(deep),lineWidth:1)
-        for _ in 0..<4 {
-            polygon(&dial,deep,[P(x:0,y:-28),P(x:0,y:0),P(x:-5,y:0)])
-            polygon(&dial,cream,[P(x:0,y:-28),P(x:0,y:0),P(x:5,y:0)])
-            dial.rotate(by:.degrees(90))
+    // The state fills and printed relief share the stop projection. Give the
+    // ridges a warmer, flatter tint than the navigable terrain survey.
+    private static func landscapeTint(_ route:Int,state:Int) -> Color {
+        switch route {
+        case 5:
+            return Sunset.color([51:0xc8e2bd,54:0xb0d2b6,37:0xeee1ae,47:0xf6e7b9,24:0x91c2ae][state] ?? 0xdce3bb)
+        case 1,4,6,7:
+            return Sunset.color([0xf4daa0,0xece7b0,0xafd6bc,0xcce4b2][state%4])
+        default:
+            return Sunset.color([0xfdc881,0xf2cd94,0xffdf9f,0xfca56c][state%4])
         }
-        dot(&dial,terra,.zero,3)
-        text(&dial,"N",P(x:0,y:-35),deep,12)
+    }
+    private static func stamp(_ c:inout Ink,_ key:String,_ p:P,_ width:CGFloat) {
+        guard let file=DeskArt.icons[key] else { return }
+        c.draw(artwork(file),in:CGRect(x:p.x-width/2,y:p.y-width/2,width:width,height:width))
     }
     private static func countryside(_ c:inout Ink,_ f:RoadProjection) {
         let cordillera = [(-120.0,47.2),(-121.4,45.4),(-121.8,43.6),(-120,39.9),(-119.0,37.5),
                           (-114,47.0),(-112,45.8),(-110,44.4),(-109,42.6),(-106.2,40.4),(-106,38.6),(-105.7,36.87),
                           (-78.5,39.3),(-80,37.86),(-82.3,36.5),(-83.45,35.58),(-69.5,45.6)]
         for (i,loc) in cordillera.enumerated() {
-            mountain(&c,f(L(loc.0,loc.1)),Double([15,12,17,13][i%4]),i<12)
+            stamp(&c,i<12 ? "Snowcaps":"Peaks",f(L(loc.0,loc.1)),CGFloat([44,38,50,43][i%4]))
         }
         for loc in [(-117.9,46),(-115.6,47.25),(-92.8,47.1),(-91,46.9),(-89.6,45.5),(-84.5,44),(-76,42.7),(-72,43.8),
                     (-71.2,44.6),(-74.6,41.7),(-86.65,34),(-83.5,32.9),(-81.3,33.9),(-88,32),(-94,34.3),(-93,35.7)] {
-            let p=f(L(loc.0,loc.1)); pine(&c,p,12); pine(&c,P(x:p.x+7,y:p.y+2),8)
+            let p=f(L(loc.0,loc.1)); stamp(&c,"Pine",p,24); stamp(&c,"Pine",P(x:p.x+8,y:p.y+3),16)
         }
         for loc in [(-109.1,36.9),(-111,34.2),(-106.8,34.1),(-103.9,32.6),(-115.9,39.9)] {
-            butte(&c,f(L(loc.0,loc.1)),16)
+            stamp(&c,"Butte",f(L(loc.0,loc.1)),31)
         }
         for i in 0..<34 {
             let x=Double((i*31)%156)+278, y=Double((i*27)%156)+96
@@ -276,15 +279,47 @@ struct RoadMarker {
         }
         text(&c,"A L A S K A",P(x:78,y:449),deep,10)
         text(&c,"H A W A I ʻ I",P(x:192,y:457),deep,10)
-        text(&c,"Atlantic",P(x:689,y:266),deep.opacity(0.7),17,italic:true)
-        text(&c,"Ocean",P(x:688,y:284),deep.opacity(0.7),17,italic:true)
+        text(&c,"Atlantic",P(x:705,y:266),deep.opacity(0.7),14,italic:true)
+        text(&c,"Ocean",P(x:705,y:281),deep.opacity(0.7),14,italic:true)
         text(&c,"Gulf of Mexico",P(x:467,y:406),deep.opacity(0.72),15,italic:true)
-        for p in [P(x:650,y:322),P(x:432,y:437)] { boat(&c,p,16) }
-        for p in [P(x:72,y:380),P(x:87,y:371),P(x:102,y:385)] { mountain(&c,p,13,true) }
+        for p in [P(x:650,y:322),P(x:432,y:437)] { stamp(&c,"Sailboat",p,49) }
+        for p in [P(x:72,y:380),P(x:87,y:371),P(x:102,y:385)] { stamp(&c,"Snowcaps",p,34) }
     }
     private static func itinerary(_ c:inout Ink,_ route:Int,_ f:RoadProjection,_ marks:[RoadMarker]) {
         let region=RoadRegion.all[route], points=region.stops.map { f($0) }
-        // Printed schematic. A dashed line records stop order only.
+        // A continuous printed ribbon with a slight S curve between anchors.
+        // Each shield's foot remains at the geographic position of its stop.
+        var path=Path(); path.move(to:points[0])
+        for (i,p) in points.dropFirst().enumerated() {
+            let a=points[i], x=p.x-a.x, y=p.y-a.y
+            let q=min(0.13,20/max(hypot(x,y),1))*(i%2==0 ? 1.0:-1.0)
+            path.addCurve(to:p,control1:P(x:a.x+x*0.33-y*q,y:a.y+y*0.33+x*q),
+                          control2:P(x:a.x+x*0.67+y*q,y:a.y+y*0.67-x*q))
+        }
+        for (color,weight) in [(cream,14.0),(Sunset.plum,10.5),(Sunset.marigold,6.3),(Sunset.ember,4.0)] {
+            c.stroke(path,with:.color(color),style:StrokeStyle(lineWidth:weight,lineCap:.round,lineJoin:.round))
+        }
+        for p in points { dot(&c,terra,p,4) }
+        // Protect geography, stop labels and the route first. Secondary
+        // lettering can move slightly or drop away. Artwork gets last choice.
+        let road=path.cgPath.copy(strokingWithWidth:19,lineCap:.round,lineJoin:.round,miterLimit:4)
+        var occupied=marks.map { $0.box.insetBy(dx:-5,dy:-5) }
+        occupied += marks.map { CGRect(x:$0.center.x-24,y:$0.center.y-26,width:48,height:52) }
+        occupied += [CGRect(x:654,y:355,width:83,height:100),CGRect(x:281,y:452,width:192,height:28)]
+        if route==9 { occupied += [CGRect(x:330,y:420,width:104,height:28),CGRect(x:337,y:51,width:88,height:28)] }
+        func site(for size:CGSize,near p:P,offsets:[P]) -> P? {
+            let valid=sheet.insetBy(dx:9,dy:9)
+            for delta in offsets {
+                let x=min(valid.maxX-size.width/2,max(valid.minX+size.width/2,p.x+delta.x))
+                let y=min(valid.maxY-size.height/2,max(valid.minY+size.height/2,p.y+delta.y))
+                let bounds=CGRect(x:x-size.width/2,y:y-size.height/2,width:size.width,height:size.height)
+                if occupied.contains(where:bounds.intersects) { continue }
+                if road.intersects(CGPath(rect:bounds,transform:nil)) { continue }
+                occupied.append(bounds.insetBy(dx:-3,dy:-3))
+                return P(x:x,y:y)
+            }
+            return nil
+        }
         let features:[[(Double,Double,String)]] = [
             [(-118.55,35.73,"Sierra Nevada"),(-114.98,36.13,"Las Vegas"),(-114.93,34.93,"Mojave Desert"),(-116.92,33.76,"Palm Springs")],
             [(-122.42,37.77,"San Francisco"),(-117.19,34.06,"Los Angeles"),(-119.45,37.92,"Sierra Nevada"),(-127.3,36.9,"Pacific Ocean")],
@@ -312,13 +347,13 @@ struct RoadMarker {
             case "Strait of Juan de Fuca": at.y+=9
             default: break
             }
-            let label=Text(name).font(.custom("Lato-HeavyItalic",fixedSize:14)).foregroundColor(deep.opacity(0.82))
+            let label=Text(name.uppercased()).font(Sunset.trail(16)).tracking(Sunset.Face.trail.tracking(16)).foregroundColor(deep.opacity(0.82))
             let ink=c.resolve(label)
             let size=ink.measure(in:sheet.size)
-            let bounds=CGRect(x:at.x-size.width/2,y:at.y-size.height/2,width:size.width,height:size.height)
-            guard !marks.contains(where:{ bounds.insetBy(dx:-3,dy:-3).intersects($0.box) }) else { continue }
+            let offsets=[P.zero,P(x:-22,y:0),P(x:22,y:0),P(x:0,y:-20),P(x:0,y:20)]
+            guard let labelAt=site(for:CGSize(width:size.width+4,height:size.height+3),near:at,offsets:offsets) else { continue }
             if name=="Escalante" || name=="San Francisco" { dot(&c,deep,p,3) }
-            c.draw(ink,at:at)
+            c.draw(ink,at:labelAt)
         }
         let stamps:[[(Double,Double)]] = [
             [(0.12,0.3),(0.86,0.65),(0.28,0.79)],[(0.2,0.45),(0.875,0.295),(0.86,0.51)],
@@ -328,25 +363,27 @@ struct RoadMarker {
             [(0.15,0.4),(0.77,0.33),(0.74,0.77)],[(0.18,0.30),(0.73,0.2),(0.40,0.40)]
         ]
         for (i,stamp) in stamps[route].enumerated() {
-            let at=P(x:stamp.0*754,y:stamp.1*486)
-            if points.contains(where:{ hypot($0.x-at.x,$0.y-at.y)<72 }) ||
-                marks.contains(where:{ $0.box.insetBy(dx:-15,dy:-10).contains(at) }) { continue }
-            if [0,2,3,8,9].contains(route) {
-                if i==0 { butte(&c,at,31); butte(&c,P(x:at.x+24,y:at.y),18) }
-                else { mountain(&c,at,16,false) }
-            } else if (route==1 && i==0) || (route==6 && i != 1) { boat(&c,at,19) }
-            else if route==7 || route==4 { mountain(&c,at,24,true) }
-            else { pine(&c,at,24); pine(&c,P(x:at.x+11,y:at.y+4),17) }
+            let proposed=P(x:stamp.0*754,y:stamp.1*486)
+            let offsets=[P.zero,P(x:-43,y:0),P(x:43,y:0),P(x:0,y:-43),P(x:0,y:43)]
+            guard let at=site(for:CGSize(width:56,height:46),near:proposed,offsets:offsets) else { continue }
+            let motif:[String]
+            switch route {
+            case 0: motif=["Joshua tree","Butte","Cactus"]
+            case 1: motif=["Sailboat","Pine","Peaks"]
+            case 2,3,8,9: motif=["Butte","Peaks","Cactus"]
+            case 4: motif=["Sailboat","Snowcaps","Pine"]
+            case 6: motif=["Sailboat","Peaks","Sailboat"]
+            case 7: motif=["Snowcaps","Pine","Pine"]
+            default: motif=["Pine","Peaks","Pine"]
+            }
+            let name=motif[i]
+            Self.stamp(&c,name,at,name=="Pine" ? 45:66)
+            if name=="Pine" { Self.stamp(&c,name,P(x:at.x+17,y:at.y+6),31) }
         }
         if route==9 {
             text(&c,"M É X I C O",P(x:384,y:435),bark.opacity(0.68),15)
             text(&c,"T E X A S",P(x:379,y:65),bark.opacity(0.68),15)
         }
-        var path=Path(); path.move(to:points[0])
-        for p in points.dropFirst() { path.addLine(to:p) }
-        c.stroke(path,with:.color(cream),style:StrokeStyle(lineWidth:8,lineCap:.round,lineJoin:.round))
-        c.stroke(path,with:.color(terra),style:StrokeStyle(lineWidth:4.1,lineCap:.round,lineJoin:.round,dash:[9,7]))
-        for p in points { dot(&c,terra,p,4) }
         text(&c,"ITINERARY   ·   NOT TO SCALE",P(x:377,y:466),deep.opacity(0.76),11)
     }
 }
@@ -355,6 +392,9 @@ private struct RoadShield: View {
     let number:Int,selected:Bool,available:Bool,route:Bool
     var body:some View {
         Canvas { c,_ in
+            if selected {
+                c.translateBy(x:21,y:21); c.scaleBy(x:1.18,y:1.18); c.translateBy(x:-21,y:-21)
+            }
             var path=Path()
             path.move(to:P(x:7,y:9))
             path.addQuadCurve(to:P(x:35,y:9),control:P(x:21,y:2))
@@ -364,133 +404,117 @@ private struct RoadShield: View {
             path.closeSubpath()
             var shadow=c; shadow.translateBy(x:0,y:2)
             shadow.stroke(path,with:.color(deep.opacity(0.4)),lineWidth:5)
-            c.fill(path,with:.color(selected ? gold:route && !available ? plum:deep))
-            c.stroke(path,with:.color(selected ? terra:cream),lineWidth:selected ? 3.3:2.1)
-            text(&c,String(number),P(x:21,y:20),selected ? deep:cream,15)
+            c.fill(path,with:.color(selected ? Sunset.marigold:route && !available ? Sunset.redwood:Sunset.plum))
+            if selected { c.stroke(path,with:.color(cream),lineWidth:6) }
+            c.stroke(path,with:.color(selected ? terra:cream),lineWidth:selected ? 2.6:1.7)
+            text(&c,String(number),P(x:21,y:20),selected ? Sunset.plum:cream,16)
         }
     }
 }
 
-private func pine(_ c:inout Ink,_ p:P,_ height:Double) {
-    var d=c
-    d.translateBy(x:p.x,y:p.y)
-    d.scaleBy(x:height/20,y:height/20)
-    line(&d,bark,2,[P(x:0,y:0),P(x:0,y:-7)])
-    polygon(&d,deep,[P(x:0,y:-20),P(x:5,y:-11),P(x:3,y:-11),P(x:7,y:-4),
-                     P(x:-7,y:-4),P(x:-3,y:-11),P(x:-5,y:-11)])
-    polygon(&d,sage,[P(x:0,y:-20),P(x:0,y:-4),P(x:-7,y:-4),P(x:-3,y:-11),P(x:-5,y:-11)])
-}
-private func mountain(_ c:inout Ink,_ p:P,_ r:Double,_ snow:Bool) {
-    var d=c; d.translateBy(x:p.x,y:p.y); d.scaleBy(x:r/20,y:r/20)
-    polygon(&d,sage,[P(x:-18,y:0),P(x:-4,y:-16),P(x:11,y:0)])
-    polygon(&d,deep,[P(x:-9,y:0),P(x:4,y:-23),P(x:21,y:0)])
-    polygon(&d,snow ? Color(red:0.39,green:0.57,blue:0.63):sage,
-            [P(x:-9,y:0),P(x:4,y:-23),P(x:2,y:-7),P(x:6,y:0)])
-    if snow {
-        polygon(&d,cream,[P(x:-2,y:-12),P(x:4,y:-23),P(x:12,y:-12),P(x:6,y:-15),P(x:3,y:-11),P(x:1,y:-14)])
-    }
-}
-private func butte(_ c:inout Ink,_ p:P,_ r:Double) {
-    var d=c; d.translateBy(x:p.x,y:p.y); d.scaleBy(x:r/25,y:r/25)
-    polygon(&d,sandstone,[P(x:-18,y:0),P(x:-12,y:-5),P(x:-10,y:-15),P(x:-7,y:-15),P(x:-6,y:-20),
-                          P(x:5,y:-20),P(x:7,y:-14),P(x:12,y:-12),P(x:13,y:-5),P(x:18,y:0)])
-    polygon(&d,terra,[P(x:-2,y:-20),P(x:5,y:-20),P(x:7,y:-14),P(x:12,y:-12),P(x:13,y:-5),P(x:18,y:0),
-                      P(x:1,y:0),P(x:-4,y:-5),P(x:-1,y:-8)])
-    line(&d,bark.opacity(0.5),1.4,[P(x:-19,y:0),P(x:20,y:0)])
-}
-private func cactus(_ c:inout Ink,_ p:P,_ r:Double) {
-    var d=c; d.translateBy(x:p.x,y:p.y); d.scaleBy(x:r/20,y:r/20)
-    line(&d,deep,3,[P(x:0,y:0),P(x:0,y:-20)])
-    line(&d,deep,2.8,[P(x:0,y:-9),P(x:5,y:-12),P(x:6,y:-17)])
-    line(&d,deep,2.6,[P(x:0,y:-7),P(x:-6,y:-10),P(x:-6,y:-14)])
-}
-private func boat(_ c:inout Ink,_ p:P,_ r:Double) {
-    var d=c; d.translateBy(x:p.x,y:p.y); d.scaleBy(x:r/20,y:r/20)
-    polygon(&d,deep,[P(x:-12,y:-3),P(x:12,y:-3),P(x:7,y:2),P(x:-8,y:2)])
-    polygon(&d,cream,[P(x:-10,y:-5),P(x:0,y:-21),P(x:0,y:-5)])
-    polygon(&d,terra,[P(x:2,y:-17),P(x:9,y:-5),P(x:2,y:-5)])
-    line(&d,cream,1.5,[P(x:-15,y:3.2),P(x:9,y:3.2)])
-}
-
-/// Small screen-printed landscapes. The same motifs appear on the folded map.
+/// A large chapter header and a postage-sized preview use the same scene.
 struct RoadPrint:View {
     let region:Int
+    private var scene:SunsetLandscape.Scene {
+        switch region {
+        case 1,4,6: .coast
+        case 5,7: .forest
+        case 2,3,8: .canyon
+        default: .desert
+        }
+    }
     var body: some View {
-        Canvas { c,size in
-            c.scaleBy(x:size.width/228,y:size.height/120)
-            let desert=[0,2,3,8,9].contains(region)
-            let coast=[1,4,6].contains(region)
-            let sky = desert ? Color(red:0.97,green:0.54,blue:0.32):Color(red:0.29,green:0.61,blue:0.73)
-            c.fill(Path(CGRect(x:0,y:0,width:228,height:120)),with:.linearGradient(
-                Gradient(colors:[sky,desert ? gold:cream]),startPoint:.zero,endPoint:P(x:90,y:90)))
-            dot(&c,cream,P(x:154,y:40),22)
-            for j in 0...4 {
-                let start = 23+Double(j%3*12), y=Double(19+j*4)
-                line(&c,cream.opacity(0.54),1.7,[P(x:start,y:y),P(x:start+Double(j*9+29),y:y)])
-            }
-            for j in 0..<3 {
-                let x=175+Double(j*11), y=15+Double(j%2*6)
-                line(&c,deep.opacity(0.72),1.15,[P(x:x-4,y:y),P(x:x,y:y+2.5),P(x:x+4,y:y-1)])
-            }
-            for j in 0...2 {
-                var path=[P(x:0,y:121)]
-                for i in 0...18 {
-                    let a=Double(i), y=Double(66+j*15)+cos(a*0.4+Double(j)*3)*9+sin(a*0.89+Double(j))*3.5
-                    path.append(P(x:a*13,y:y))
+        ZStack {
+            SunsetLandscape(scene:scene,sun:CGPoint(x:region==5 ? 0.60:0.65,y:0.43),horizon:0.52,trees:region==0)
+            Canvas { c,size in
+                // The same silhouettes appear on the selected trip and its
+                // header. The lower third remains quiet for the title.
+                c.scaleBy(x:size.width/490,y:size.height/213)
+                let far=Sunset.redwood, near=Sunset.plum
+                func ridge(_ points:[P],_ ink:Color) {
+                    var path=Path()
+                    path.addLines(points)
+                    path.closeSubpath()
+                    c.fill(path,with:.color(ink))
                 }
-                path.append(P(x:234,y:121))
-                let paints = desert ? [plum.opacity(0.67),terra,sandstone]:[deep.opacity(0.43),sage,deep]
-                polygon(&c,paints[j],path)
-            }
-            if desert {
-                butte(&c,P(x:83,y:84),65); butte(&c,P(x:142,y:82),33)
-                if region==0 {
-                    line(&c,deep,6,[P(x:34,y:111),P(x:36,y:80),P(x:32,y:65),P(x:35,y:48)])
-                    line(&c,deep,5,[P(x:35,y:81),P(x:20,y:71),P(x:17,y:60)])
-                    line(&c,deep,4,[P(x:31,y:67),P(x:48,y:63),P(x:53,y:52)])
-                    for p in [P(x:17,y:58),P(x:35,y:46),P(x:54,y:52)] {
-                        for k in 0..<9 {
-                            let a=Double(k)*0.7
-                            line(&c,deep,2.3,[p,P(x:p.x+cos(a)*9,y:p.y+sin(a)*9)])
+                func p(_ x:Double,_ y:Double) -> P { P(x:x,y:y) }
+                func pine(_ x:Double,_ y:Double,_ h:Double) {
+                    let w=h*0.24
+                    ridge([p(x,y-h),p(x+w*0.52,y-h*0.48),p(x+w*0.28,y-h*0.54),
+                           p(x+w*0.85,y-h*0.23),p(x+w*0.47,y-h*0.32),p(x+w,y),
+                           p(x-w,y),p(x-w*0.47,y-h*0.32),p(x-w*0.85,y-h*0.23),
+                           p(x-w*0.28,y-h*0.54),p(x-w*0.52,y-h*0.48)],near)
+                }
+                switch region {
+                case 1,4:
+                    // Headlands, sea and the crossing to Port Townsend.
+                    ridge([p(91,95),p(375,95),p(399,143),p(44,143)],Sunset.color(0x944151))
+                    for j in 0..<8 {
+                        let a=Double(j)
+                        let x=284+17*cos(a*32)-a*6, y=96+4*a
+                        line(&c,Sunset.tangerine.opacity(0.61-a*0.05),2,[p(x,y),p(x+34+a*7,y)])
+                    }
+                    ridge([p(0,65),p(88,72),p(126,89),p(197,94),p(141,101),p(146,111),p(202,122),p(0,158)],near)
+                    ridge([p(359,121),p(371,95),p(430,79),p(490,53),p(490,143)],near)
+                    if region==4 {
+                        for i in 0..<8 {
+                            pine(396+Double(i)*14,108-Double(i)*3,Double([60,45,73,62,50,42,74,69][i]))
+                        }
+                    } else {
+                        ridge([p(118,94),p(121,57),p(127,57),p(130,94)],Sunset.birch)
+                        ridge([p(116,57),p(124,49),p(132,57)],near)
+                        line(&c,near,3,[p(120,66),p(128,66)])
+                    }
+                case 2:
+                    var arch=Path()
+                    arch.move(to:p(70,125))
+                    arch.addCurve(to:p(264,129),control1:p(103,46),control2:p(207,36))
+                    arch.addLine(to:p(222,129))
+                    arch.addCurve(to:p(102,129),control1:p(194,61),control2:p(125,79))
+                    arch.closeSubpath()
+                    c.fill(arch,with:.color(near))
+                case 3,8,9:
+                    // Hoodoos, the South Rim and Big Bend's canyon walls.
+                    for side in [0.0,1.0] {
+                        var local=c
+                        if side>0 { local.translateBy(x:490,y:0); local.scaleBy(x:-1,y:1) }
+                        let n=region==3 ? 9:4
+                        for i in 0..<n {
+                            let a=Double(i), x=a*(region==3 ? 14:39)
+                            let y=54+side*6+a*(region==3 ? 5:11)+sin(a*7+0.4)*10
+                            let w=region==3 ? 13.0:44.0
+                            var rock=Path()
+                            rock.addLines([p(x-13,146),p(x,y+18),p(x+3,y),p(x+w*0.68,y-3),p(x+w,y+9),
+                                           p(x+w*0.8,y+19),p(x+w*1.4,146)])
+                            rock.closeSubpath(); local.fill(rock,with:.color(near))
+                            line(&local,far,3,[p(x+3,y+6),p(x+w*0.62,y+3)])
                         }
                     }
-                } else { cactus(&c,P(x:29,y:108),53); cactus(&c,P(x:47,y:107),30) }
-            } else if coast {
-                polygon(&c,lake,[P(x:48,y:77),P(x:228,y:68),P(x:228,y:120),P(x:17,y:120)])
-                for j in 0...6 {
-                    let x=Double(75+(j*59)%120), y=Double(79+(j*11)%32)
-                    line(&c,cream.opacity(0.64),1.8,[P(x:x,y:y),P(x:x+15,y:y)])
+                case 5:
+                    for i in 0...100 {
+                        let x=Double(i)*5, y=118-abs(x-270)*0.174+4*sin(x*0.042)+6*cos(x*0.017)
+                        pine(x,y,9+sin(x)*4)
+                    }
+                case 6:
+                    ridge([p(-12,131),p(53,98),p(114,78),p(181,45),p(212,44),p(234,58),
+                           p(307,98),p(409,125),p(499,162)],far)
+                    ridge([p(66,134),p(144,83),p(180,48),p(194,46),p(169,69),p(171,77),p(148,83),p(154,93)],near)
+                case 7:
+                    ridge([p(79,131),p(168,66),p(201,78),p(242,38),p(270,69),p(312,93),p(440,136)],far)
+                    ridge([p(209,70),p(242,38),p(270,69),p(243,53),p(237,65),p(231,56)],Sunset.apricot)
+                    for j in 0..<9 {
+                        pine(373+Double(j)*15,122,Double([51,38,61,65,91,70,76,94,55][j]))
+                    }
+                default: break
                 }
-                boat(&c,P(x:165,y:94),27)
-                if region==6 {
-                    polygon(&c,plum,[P(x:0,y:87),P(x:58,y:42),P(x:78,y:42),P(x:135,y:79)])
-                    line(&c,terra,4,[P(x:64,y:44),P(x:73,y:51),P(x:70,y:54),P(x:97,y:72)])
-                } else { pine(&c,P(x:37,y:112),89); pine(&c,P(x:65,y:104),65) }
-            } else {
-                mountain(&c,P(x:91,y:85),58,true); mountain(&c,P(x:137,y:83),39,true)
-                pine(&c,P(x:30,y:106),82); pine(&c,P(x:59,y:115),58); pine(&c,P(x:202,y:107),72)
-            }
-            if !coast {
-                var road=Path()
-                road.move(to:P(x:92,y:121))
-                road.addCurve(to:P(x:154,y:86),control1:P(x:112,y:92),control2:P(x:188,y:106))
-                road.addCurve(to:P(x:128,y:121),control1:P(x:218,y:106),control2:P(x:144,y:95))
-                road.closeSubpath()
-                c.fill(road,with:.color(cream))
-            }
-            for i in 0..<1450 {
-                let a=Double(i)
-                let x=(sin(a*3.61)*19111).truncatingRemainder(dividingBy:228)
-                let y=(cos(a*1.389)*11173).truncatingRemainder(dividingBy:120)
-                dot(&c,i%2==0 ? cream.opacity(0.22):bark.opacity(0.16),P(x:abs(x),y:abs(y)),0.48)
-            }
+            }.clipped().allowsHitTesting(false).accessibilityHidden(true)
         }
     }
 }
 
 /// The outline, terrain measurements and destination points stay separate.
 /// In particular, shaded ridges or valleys never change a waypoint or imply
-/// that the dotted itinerary is a surveyed road. See Tools/roadmap/README.md.
+/// that the printed itinerary is a surveyed road. See Tools/roadmap/README.md.
 @MainActor final class RoadElevation {
     private let bytes:Data
     private var cache=[Int:CGImage]()
@@ -531,7 +555,7 @@ struct RoadPrint:View {
                     let grade=valley+(peak-valley)*(pow(level,0.75)*0.75)
                     let shade=(dx+dy*0.73)/sqrt(1+dx*dx+dy*dy)
                     let contour=abs(value.truncatingRemainder(dividingBy:200))<6 ? 8.0:0.0
-                    ink=grade+SIMD3(repeating:shade*51-contour)
+                    ink=grade+SIMD3(repeating:shade*28-contour*0.55)
                 }
                 rgb[i*4]=UInt8(clamping:Int(ink.x))
                 rgb[i*4+1]=UInt8(clamping:Int(ink.y))

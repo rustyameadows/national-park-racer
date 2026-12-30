@@ -1,6 +1,8 @@
-# PARKBOUND for Mac · 0.19.1
+# PARKBOUND for Mac · 0.20.0
 
-**Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
+**Choose Race, Explore or Settings** with the arrows, D-pad or left stick. Return, Space or the confirm button opens the highlighted card. **Race** opens setup with **Start race** focused. Confirm again to drive. Hold W through the countdown, steer with A / D and brake with S. **E** opens Explore directly. **Tab** at the desk starts a spectator race.
+
+The [Sunset interface](../art/sunset/README.md) uses the Parkbound type family, sign and symbol set. For the full bindings, choose **Settings → Controls**.
 
 **For High Sierra**, open the desk map with **M** or **Select** on the Zero 2. In **08 · High Sierra**, press **X** at Sequoia to race all four stops in order. Take the cut under Tunnel Log, follow the river west in Kings Canyon, race the original Cook’s Meadow circuit in Yosemite Valley, then climb from Tuolumne Meadows to Tioga Pass.
 
@@ -58,27 +60,28 @@ The national Explore map has 42 entries, including a Yellowstone map pin. The Ex
 
 ## Road trips
 
-Press **M at the desk** or click **Road trips**. From the Explore picker, use **Y** or the controller’s View button. M in the picker still opens the selected park map. With a controller at the desk, use RT to open the picker, then View.
+Press **M at the desk** or choose **Road trips** in Race setup or Explore. From the Explore picker, use **Y** or the controller’s View button. M in the picker still opens the selected park map. With a controller at the desk, use RT to open the picker, then View.
 
 - Use ↑ / ↓ for a place and Return to open its itinerary. Use ← / → to browse nearby pages or change trips inside a route. Q / E or LB / RB switches between Road trips, Quick Race and Explore. Click a map pin to select a place. Use Escape or B to back out.
 - The US overview and ten regional maps show **40 itinerary stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race includes all 46 races. All ten trips have a complete sequence of four local races.
 - Start **Mojave Madness** at **Joshua Tree / Hidden Valley**. Select the next race at each finish to carry the clock through all four stops in solo or split screen. For a single stage choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Death Valley. From the itinerary, X starts a solo race and Y opens Explore. Press Return or A to view surveyed terrain. Move between landmarks with ← / → or LB / RB. Use ↑ / ↓, scroll, drag along the route or drag across the elevation profile to inspect a position. X switches between the route and its wider region. Y rotates the map. Escape or B returns to the same stop.
-- The Explore map shows 42 entries. Joshua Tree, Southern Utah, the three Mojave districts and all four stops in each of High Sierra, Pacific Passage, California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas are playable. Big Bend National Park opens at Chisos Basin. The **Explore** picker groups 43 destinations into four pages. Joshua Tree has separate choices for Skull Rock, Jumbo Rocks and its park atlas. The third page includes Arizona at **22–25**, California Dreamin’ at **26–29** and The Grand Staircase at **30–33**. The last page covers Canyon Country at **34–37**, Washington at **38–40** and Sequoia, Kings Canyon and Tioga Pass at **41–43**. Olympic and Yosemite Valley keep their existing positions. Keep moving left or right to cross between pages. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
+- The Explore map shows 42 entries. Joshua Tree, Southern Utah, the three Mojave districts and all four stops in each of High Sierra, Pacific Passage, California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas are playable. Big Bend National Park opens at Chisos Basin. The **Explore** picker shows ten of its 43 destinations at a time. Joshua Tree has separate choices for Skull Rock, Jumbo Rocks and its park atlas. The list includes Arizona at **22–25**, California Dreamin’ at **26–29** and The Grand Staircase at **30–33**. The last page covers Canyon Country at **34–37**, Washington at **38–40** and Sequoia, Kings Canyon and Tioga Pass at **41–43**. Olympic and Yosemite Valley keep their existing positions. Keep moving left or right to cross between pages. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
 
 ## The desk and controllers
 
-Click **Race** for setup, including Time trial. Return starts an ordinary race immediately using the current selections. Space opens the highlighted desk card. With a controller, move the left stick to highlight a card and press A to select it. The D-pad at the desk changes the course and driver directly.
+**Race** opens the setup for Race, Watch or Time trial. Choose **Course** for a fifteen-tile grid or **Driver** for all twelve drivers. The highlighted course grows in place. Move through the grid with the arrows or use its page controls. **Split screen** takes you to the two-player setup. Choose **Play solo** to switch back.
 
-With a mouse, scroll on the left side of the desk to change courses or on the right to change drivers. Right-click to cycle rivals. In the Explore picker the same wheel zones change the trailhead and travel mode. Right-click to go back from Explore, Controls, the item guide or the course atlas.
+With a mouse, scroll at the desk to move between cards. Right-click to cycle rivals. In the Explore picker, scroll on the left to change destinations or on the right to change travel mode. Right-click to go back from Explore, Controls, the item guide or the course atlas.
 
 These tables use standard Xbox labels. Follow the device prompts for PlayStation or Nintendo. L3 and R3 mean press the left or right stick. **View** is the map button, shown as Create or − on other layouts. **Menu** is Options or +.
 
 | From the desk | Keyboard | Controller |
 | --- | --- | --- |
-| Course / driver | ← → or A D / ↑ ↓ or W S | D-pad left right / up down |
-| Start race / Watch | Return / Tab | A with Race selected / Y |
+| Highlight / open a card | Arrows / Return or Space | D-pad or left stick / A |
+| Adjust course / driver | A D / W S | In setup, change Course / Driver |
+| Start race / Watch | Return twice from Race / Tab | A twice from Race / Y |
 | Explore | E | RT |
-| Split screen setup | 2 | Highlight Split screen, then A |
+| Split screen setup | 2 | Race → Split screen |
 | Model Studio / course atlas | Z / C | R3 / View |
 | Race rules / rivals / starting grid | I / Q / F3 | X / B / LT |
 | Day or night / weather | N / F | LB / RB |
@@ -86,7 +89,7 @@ These tables use standard Xbox labels. Follow the device prompts for PlayStation
 
 In setup, use ↑ / ↓ to choose a row and ← / → to change it. Return or A opens a picker or activates the highlighted action. Menu starts the prepared race or opens the split lobby. Escape or B goes back from a picker. **Escape at the desk quits the game.** If your Mac uses F1–F3 for system controls, hold Fn with the function key.
 
-Connect an extended controller over Bluetooth or USB. **Controls** has two pages. Switch with Tab or either shoulder. In **Test controller**, move the sticks, squeeze the triggers and press buttons to see the input. A tests vibration on supported hardware. Menu or Escape leaves the tester. **Settings** controls auto gas, sound, hints, rendering quality and vibration. Losing focus or disconnecting an active controller pauses play.
+Connect an extended controller over Bluetooth or USB. **Controls** has five pages covering Driving, Explore, Travel, Replay and Split screen. Switch with Tab or either shoulder. In **Test controller**, move the sticks, squeeze the triggers and press buttons to see the input. A tests vibration on supported hardware. Menu or Escape leaves the tester. **Settings** controls auto gas, sound, hints, rendering quality and vibration. Losing focus or disconnecting an active controller pauses play.
 
 ### Choose a controller
 
@@ -123,6 +126,8 @@ Connect the Zero 2 in Mac mode (**A + Start**). At the desk press **Start** to o
 ## Pause
 
 Press **Menu** (Start, Options or +) in a race or Explore. The highlight starts on **Resume**. Move up or down with the D-pad or left stick, including while holding the accelerator. **A** selects the highlighted row. **B** backs out of a submenu or resumes from pause. Menu also resumes. To leave, choose **Return to desk**. Either player can use the shared menu in split screen.
+
+To change parks during Explore, choose **Change park** from pause, click **Parks** on the map or press **H** on the map. Use up and down to select a destination, left and right to turn pages and confirm to start the new visit. Back closes the picker and leaves the current visit in place.
 
 On the keyboard, press **P** or **Escape**, navigate with the arrows and press **Return** to select. Use left and right on **Light** and **Weather**. In Explore, move up once from Resume to open **Explore activities** with A, or press Y directly. While paused, the left and right shoulders zoom out and in.
 
@@ -392,6 +397,10 @@ For individual checks and recordings, use the built executable.
 ```sh
 game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound
 "$game" --menu-smoke /tmp/ParkboundControllers --4k --controllers
+"$game" --menu-smoke /tmp/ParkboundSunset --4k --sunset --all-tiles
+"$game" --race-smoke /tmp/ParkboundGrid --4k --sunset --course JOTR --back-row --motion
+"$game" --race-smoke /tmp/Parkbound1080 --1080p --sunset --course YOSE
+"$game" --race-smoke /tmp/Parkbound720 --720p --sunset --course YOSE
 "$game" --menu-smoke /tmp/ParkboundMenus --4k
 "$game" --menu-smoke /tmp/ParkboundStamps --4k --stamp-sheets
 "$game" --roam-smoke /tmp/ParkboundRoam --4k --district MEND --depart --motion

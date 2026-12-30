@@ -41,20 +41,197 @@ import simd
         }
         let uhd=CommandLine.arguments.contains("--4k")
         func render<Content:View>(_ content:Content,_ name:String,small:Bool=false) throws {
-            let w:CGFloat = uhd ? 1920:small ? 720:1180, h:CGFloat = uhd ? 1080:small ? 460:736
-            let scale:CGFloat = uhd ? 2:1.5
-            let view = content.frame(width:w,height:h)
-                .environment(\.colorScheme,.dark).environment(\.displayScale,scale)
-            let renderer = ImageRenderer(content:view)
-            renderer.scale = scale
-            guard let image = renderer.cgImage, image.width == Int(w*scale), image.height == Int(h*scale),
-                  let data = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:]) else {
-                throw ParkContentError.invalid("Unable to render "+name)
+            let fullHD=CommandLine.arguments.contains("--1080p")
+            let compact=CommandLine.arguments.contains("--720p")
+            let minimum=small || CommandLine.arguments.contains("--minimum")
+            let w:CGFloat = uhd || fullHD ? 1920:compact ? 1280:minimum ? 720:1180
+            let h:CGFloat = uhd || fullHD ? 1080:compact ? 720:minimum ? 460:736
+            let scale:CGFloat = uhd ? 2:compact || fullHD ? 1:1.5
+            // Flush AppKit's temporary bitmaps per scene. The complete tour
+            // captures hundreds of 4K screens without a normal event loop.
+            try autoreleasepool {
+                let view = content.frame(width:w,height:h)
+                    .environment(\.colorScheme,.dark).environment(\.displayScale,scale)
+                let renderer = ImageRenderer(content:view)
+                renderer.scale = scale
+                guard let image = renderer.cgImage, image.width == Int(w*scale), image.height == Int(h*scale),
+                      let data = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:]) else {
+                    throw ParkContentError.invalid("Unable to render "+name)
+                }
+                try data.write(to:output.appendingPathComponent(name+".png"))
             }
-            try data.write(to:output.appendingPathComponent(name+".png"))
         }
         func capture(_ name:String,small:Bool=false) throws {
             try render(Overlay(state:state),name,small:small)
+        }
+        if CommandLine.arguments.contains("--sunset") {
+            for face in Sunset.Face.allCases {
+                let f=face.core(50)
+                let variations=CTFontCopyVariation(f) as? [Int:NSNumber]
+                let widthKey=face == .note ? 0x6F70737A:0x77647468
+                try check((CTFontCopyPostScriptName(f) as String).hasPrefix(face.name)
+                          && variations?[0x77676874]?.intValue == face.axes.0
+                          && (variations?[widthKey]?.intValue ?? 100) == face.axes.1,"Variable font axes "+face.name)
+            }
+            let files=Set(DeskArt.icons.values)
+            try check(files.count == 224 && DeskArt.illustrations.count == 3,"Sunset art")
+            for name in files {
+                try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(name))?.isValid == true,"Icon "+name)
+            }
+            state.screen(.desk)
+            state.input(.left)
+            try check(state.focus == state.menu.count-1,"Wrap to settings")
+            for i in state.menu.indices {
+                state.input(.right)
+                try check(state.focus == i,"Move to "+state.menu[i])
+                try capture("Home "+state.menu[i])
+            }
+            state.input(.accept)
+            try check(state.mode == .settings,"Settings card")
+            state.input(.up); state.input(.accept)
+            try check(state.mode == .controls,"Settings to controls")
+            for chapter in Dashboard.ControlPage.allCases {
+                try check(state.controlsPage == chapter,"Control page "+chapter.title)
+                try capture("Controls "+chapter.title)
+                state.input(.rb)
+            }
+            try check(state.controlsPage == .driving,"Cycle control pages")
+            state.input(.lb); try check(state.controlsPage == .players,"Previous control page")
+            state.input(.rb)
+            state.input(.back); state.input(.back)
+            state.focus=0; state.input(.accept)
+            try check(state.mode == .setup,"Race card")
+            try capture("Race setup")
+            state.input(.up); state.input(.accept)
+            try check(state.splitSetup && state.focus == state.playersRow,"Player switch")
+            try capture("Split setup")
+            state.input(.left)
+            try check(state.splitSetup && state.focus == state.tripsRow,"Focus Road trips")
+            state.input(.right)
+            try check(state.focus == state.playersRow,"Focus Play solo")
+            state.input(.accept)
+            try check(!state.splitSetup && state.focus == state.playersRow,"Return to one player")
+            state.input(.accept)
+            try check(state.splitSetup && state.focus == state.playersRow,"Return to two players")
+            state.input(.down); state.input(.accept)
+            try check(state.mode == .lobby,"Players")
+            try capture("Players")
+            state.goBack()
+            state.splitSetup=false
+            state.screen(.courses)
+            for index in Course.all.indices {
+                state.focus=index
+                let grid=CourseWindow(index,page:state.courses)
+                try check(grid.range.count<=15 && grid.range.contains(index),"Focus visible")
+                for i in grid.range {
+                    let r=grid.rect(i)
+                    try check(r.minX>=0 && r.maxX<=grid.width+0.01 && r.minY>=0 && r.maxY<=grid.height+0.01,"Tile in bounds")
+                    for j in grid.range where i != j {
+                        try check(!r.intersects(grid.rect(j)),"Adjacent courses overlap")
+                    }
+                }
+                if [2,6,12,21,25,44,45].contains(index) || CommandLine.arguments.contains("--all-tiles") {
+                    try capture("Grid "+Course.all[index].code)
+                }
+                state.input(.right)
+                try check(state.focus == (index+1)%Course.all.count,"Reach the next race")
+            }
+            state.input(.left)
+            let lastGrid=state.courses.range
+            state.input(.up)
+            try check(state.courses.range==lastGrid && lastGrid.contains(state.focus),"Stationary final grid")
+            state.turnCourses(1)
+            try check(state.courses.number==0 && state.courses.range.contains(state.focus),"Wrap course page")
+            for code in ["SUCR","MEND","ROSS"] {
+                guard let i=Course.all.firstIndex(where: { $0.code==code }) else {
+                    throw ParkContentError.invalid("Missing arrival "+code)
+                }
+                state.trip.course=i; state.beginOpening(.launchRace); state.screen(.loading)
+                try check(state.tripLeg(.launchRace) != nil && state.loading==Course.all[i].title,"Trip arrival "+code)
+                try capture("Arrival "+code)
+            }
+            state.trip.course=0
+            state.screen(.drivers,6); try capture("Drivers")
+            state.screen(.settings,3); try capture("Settings")
+            state.screen(.paused); try capture("Paused")
+            state.screen(.destinations); try capture("Explore")
+            for (i,stop) in ExploreStop.all.enumerated() {
+                state.exploreCode=stop.code
+                state.focus=i
+                try check(state.destinationRange.contains(i) && state.destinationRange.count==10,"Visible destination "+stop.code)
+                if ["TIOG","MEND","ABBT"].contains(stop.code) || CommandLine.arguments.contains("--all-tiles") {
+                    try capture("Explore "+stop.code)
+                }
+            }
+            let lastStops=state.destinationRange
+            state.input(.left)
+            try check(state.destinationRange==lastStops && state.destinationRange.contains(state.focus),"Stationary Explore list")
+            state.turnDestinations(1)
+            try check(state.destinations.number==0 && state.destinationRange.contains(state.focus),"Wrap Explore page")
+            let trips=state.outings.trips
+            state.outings.panel = .roads
+            trips.reset()
+            try capture("Road trips")
+            for i in trips.pins.indices {
+                trips.openTrip(i)
+                trips.step(1)
+                try check(trips.route==i && trips.index==1,"Open itinerary")
+                if i==5 || i==9 || CommandLine.arguments.contains("--all-tiles") { try capture("Route "+String(i+1)) }
+                trips.back()
+            }
+            trips.open(.races); trips.step(-1); try capture("Quick Race")
+            trips.open(.explore); trips.step(-1); try capture("Explore map")
+            state.outings.panel=nil
+            guard let resources=Bundle.main.resourceURL else { throw ParkContentError.invalid("Missing resources") }
+            let content=ParkContent(root:resources.appendingPathComponent("bundles"))
+            let ground=try SkullRockGround(content:content,code:"MEND")
+            let drive=try Drive(ground:ground,defaults:nil)
+            state.explore=drive.explore
+            state.exploreCode=ground.code
+            guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Mendocino atlas") }
+            state.explore?.installAtlas(atlas)
+            state.screen(.paused)
+            try capture("Visit pause")
+            state.explore?.openAtlas()
+            state.screen(.map)
+            try check(state.explore?.atlasOpen == true && atlas.stops.count > 0,"Mendocino regional map")
+            try capture("Visit atlas")
+            state.showParks()
+            try check(state.mapParkIndex == ExploreStop.all.firstIndex(where:{ $0.code==ground.code }),"Starts on current park")
+            for i in ExploreStop.all.indices {
+                let index=state.mapParkIndex ?? -1
+                try check(state.mapParks.range.contains(index),"Visible map park")
+                if i==0 || index==ExploreStop.all.count-1 { try capture("Change park \(index+1)") }
+                state.input(.down)
+            }
+            state.input(.right); state.input(.back)
+            try check(state.exploreCode==ground.code && state.mapParkIndex==nil && state.mode == .map,"Keep current drive")
+            state.showParks(); state.input(.down); state.input(.accept)
+            try check(request == .explore && state.exploreCode != ground.code,"Switch park from the map")
+            state.exploreCode=ground.code
+            state.outings.panel = .activities
+            try capture("Visit activities")
+            let visit = VisitCamera(drive,state:state)
+            let album = output.appendingPathComponent("Empty album")
+            let book = Fieldbook(visit:visit,folder:album)
+            state.fieldbook=book; state.outings.panel = .book
+            // Run the same asynchronous album load as the window, rooted only
+            // in the test output. Wait for the real requests to populate.
+            let task=Task { await book.load() }
+            let until=Date().addingTimeInterval(10)
+            while book.loading && Date() < until {
+                RunLoop.main.run(until:Date().addingTimeInterval(0.01))
+            }
+            task.cancel()
+            try check(!book.loading && !book.jobs.isEmpty && !book.cases.isEmpty,"Mendocino fieldbook")
+            for page in Fieldbook.Page.allCases {
+                book.show(page)
+                try capture("Fieldbook "+page.title)
+            }
+            state.fieldbook=nil
+            state.outings.panel=nil
+            print("PASS • Sunset fonts, 224 symbols, cards, Fieldbook, menu paths and every course layout")
+            return
         }
         func controllerViews() throws {
             for kind in PadKind.allCases where !kind.isCompact {
@@ -115,10 +292,10 @@ import simd
             try capture("Zero 2")
             state.screen(.controls)
             try capture("Zero 2 controls")
-            state.controlsPage = 1
+            state.controlsPage = .explore
             try capture("Zero 2 camera")
-            state.controlsPage = 0
-            state.screen(.desk,2)
+            state.controlsPage = .driving
+            state.screen(.desk,1)
             try capture("Zero 2 desk")
             state.screen(.tester)
             state.padName = nil
@@ -337,7 +514,7 @@ import simd
                     ForEach(series,id:\.code) { d in
                         let goals=Freestyle.goals(for:d.code)
                         VStack(alignment:.leading,spacing:25) {
-                            Text(d.name+"    /    "+d.park).font(.custom("Lato-HeavyItalic",size:34))
+                            Text(d.name+"    /    "+d.park).font(Sunset.action(34))
                                 .foregroundStyle(Color(red:0.04,green:0.21,blue:0.18))
                             HStack(spacing:10) {
                                 ForEach(goals.indices,id:\.self) { i in
@@ -631,7 +808,12 @@ import simd
         let oldTrip = try JSONEncoder().encode(Trip())
         let migrated = try JSONDecoder().decode(Trip.self,from:oldTrip)
         try check(migrated.valid && migrated.time == 0 && migrated.weather == 0, "old trip defaults")
-        state.click(1)
+        state.click(0)
+        state.input(.up)
+        try check(state.focus == state.playersRow,"players reachable from the start action")
+        state.input(.accept)
+        try check(state.splitSetup && state.focus == state.playersRow,"switch to split screen")
+        state.input(.down)
         try capture("Split setup")
         state.input(.accept)
         try check(state.mode == .lobby,"two-player lobby")
@@ -650,7 +832,7 @@ import simd
         state.layouts = []
         state.stack.removeAll()
         state.screen(.desk)
-        state.click(2)
+        state.click(1)
         state.input(.right)
         state.input(.left)
         state.input(.rb)

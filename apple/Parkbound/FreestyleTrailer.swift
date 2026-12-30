@@ -271,9 +271,9 @@ private struct TrailerOverlay: View {
     let state: Dashboard
     let frame: Int
     let display: FreestyleTrailer.Display
-    private let ink = Color(red:0.023,green:0.126,blue:0.109)
-    private let gold = Color(red:1,green:0.787,blue:0.188)
-    private let cream = Color(red:1,green:0.974,blue:0.854)
+    private let ink = Sunset.plum
+    private let gold = Sunset.marigold
+    private let cream = Sunset.birch
 
     private struct Tip {
         let start:Int, end:Int
@@ -298,8 +298,8 @@ private struct TrailerOverlay: View {
         let x = min(1,max(0,Double(f)/Double(duration)))
         return 1-(1-x)*(1-x)*(1-x)
     }
-    private func black(_ size:CGFloat) -> Font { .custom("Lato-Black",fixedSize:size) }
-    private func italic(_ size:CGFloat) -> Font { .custom("Lato-HeavyItalic",fixedSize:size) }
+    private func black(_ size:CGFloat) -> Font { Sunset.sans(size) }
+    private func italic(_ size:CGFloat) -> Font { Sunset.action(size) }
     var body: some View {
         ZStack {
             if display == .book {

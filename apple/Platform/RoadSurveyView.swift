@@ -80,22 +80,13 @@ struct RoadSurveyView: View {
         }
     }
     private func command(_ key:String,_ title:String,_ symbol:String,bright:Bool=false,action:@escaping () -> Void) -> some View {
-        Button(action:action) {
-            HStack(spacing:8) {
-                Image(systemName:symbol).font(.system(size:15,weight:.bold))
-                Text(title).font(rtFace(17))
-                Text(key).font(rtFace(13)).padding(.horizontal,6).padding(.vertical,3)
-                    .background((bright ? rtNight:rtCream).opacity(0.14),in:RoundedRectangle(cornerRadius:5))
-            }.padding(.horizontal,17).frame(height:45)
-                .foregroundStyle(bright ? rtNight:rtCream)
-                .background(bright ? rtGold:rtNight.opacity(0.92),in:Capsule())
-        }
+        SunsetCommand(title:title,icon:symbol,shortcut:key,primary:bright,size:18,action:action)
+            .background(rtNight.opacity(0.86),in:RoundedRectangle(cornerRadius:11))
     }
-
     private func compass(_ bearing:Double) -> some View {
         VStack(spacing:1) {
             Text("N").font(rtFace(12)).foregroundStyle(rtCream).rotationEffect(.radians(-bearing))
-            Image(systemName:"location.north.fill").font(.system(size:20,weight:.bold)).foregroundStyle(rtGold)
+            SunsetIcon("location.north.fill",24,plain:true).foregroundStyle(rtGold)
         }.frame(width:57,height:57).rotationEffect(.radians(bearing))
             .background(rtNight.opacity(0.81),in:Circle())
             .overlay(Circle().strokeBorder(rtCream.opacity(0.34),lineWidth:1))
@@ -148,8 +139,8 @@ struct RoadSurveyView: View {
             HStack(spacing:11) {
                 ForEach([ -1,1 ],id:\.self) { d in
                     Button { survey.step(d) } label: {
-                        Image(systemName:d<0 ? "arrow.left":"arrow.right")
-                            .font(.system(size:17,weight:.bold)).frame(width:36,height:32)
+                        SunsetIcon(d<0 ? "arrow.left":"arrow.right",20,plain:true)
+                            .frame(width:36,height:32)
                             .background(rtPine,in:Capsule())
                     }.accessibilityLabel(d<0 ? "Previous landmark":"Next landmark")
                 }

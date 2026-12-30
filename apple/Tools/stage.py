@@ -59,9 +59,29 @@ def stage(source, destination):
 
 def stage_desk(root, dest):
     art = root / "web" / "ui" / "art"
-    items = [root / "web" / "gpu" / "bundles" / "icons.png", root / "art" / "identity" / "parkbound.png"]
-    items.extend(root / name for name in ("Lato-Black.ttf", "Lato-HeavyItalic.ttf", "Lato-licence.txt"))
-    items.extend((root / "postcards").glob("*.jpg"))
+    # Blue Ridge signs still use outlines from Lato. Keep the original
+    # attribution with the scenery even though the UI now uses Parkbound.
+    items = [root / "web" / "gpu" / "bundles" / "icons.png", root / "Lato-licence.txt"]
+    # Incremental builds reuse the staged Desk. Retire the old menu assets
+    # from this product only. All the original masters stay in the repository.
+    for stale in ("Lato-Black.ttf", "Lato-HeavyItalic.ttf", "parkbound.png"):
+        (dest / stale).unlink(missing_ok=True)
+    # Keep namespaced sources intact, including the case of the new sign.
+    sunset = root / "art" / "sunset"
+    catalog = json.loads((sunset / "Icons.json").read_bytes())
+    portable = (["Menu.webp", "Brand/Parkbound.png", "Icons.json"]
+        + ["Race/" + icon + ".png" for icon in ("Rival", "Finish", "Player-arrow")]
+        + ["Fonts/Parkbound" + face + ".ttf" for face in ("Sans", "Postcard", "Trail", "Serif", "Serif-Italic")]
+        + [icon["file"] for icon in catalog])
+    for name in portable:
+        src, dst = sunset / name, dest / "Sunset" / name
+        dst.parent.mkdir(exist_ok=True, parents=True)
+        if not dst.exists() or dst.read_bytes() != src.read_bytes():
+            shutil.copyfile(src, dst)
+    for postcard in (root / "postcards").glob("*.jpg"):
+        # A native frame can supersede a course still for this edition.
+        local = sunset / "Courses" / postcard.name
+        items.append(local if local.is_file() else postcard)
     items.extend(art / f"{key}_{i}.webp" for key in ("face","kart") for i in range(12))
     for code, count in DISTRICTS.items():
         items.extend(art / "places" / f"{code}-{i}.webp" for i in range(count))

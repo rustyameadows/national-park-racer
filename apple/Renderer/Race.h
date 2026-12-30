@@ -542,6 +542,22 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
         float4 board = stone.sample(repeatLinear,float2(i.p.x+i.p.z*.81,i.p.y*.316)*.95);
         float a = i.road, h = 0.;
         mat = i.tint;
+        // roadside.gd's carved gate has its own paint and trim pigments.
+        // Its UVs are cross-section distance and signed metres along the
+        // bowed arch. Follow that surface at every view angle, including
+        // passing under it, retaining the existing grain and contact shade.
+        if (k == 5 && a>.93f) {
+            if (all(abs(i.tint*255.f-float3(38,71,51))<.55f)) {
+                mat=float3(56,28,42)/255.f;
+                float2 signUV=float2(abs(i.uv.y-2.55764f),i.uv.x-.85042f);
+                if (signUV.x>3.086f && signUV.x<3.642f && abs(signUV.y)<.218f) {
+                    mat=(signUV.y>.072f ? float3(255,209,73):
+                         signUV.y<-.072f ? float3(237,76,39):float3(255,136,53))/255.f;
+                }
+            } else if (all(abs(i.tint*255.f-float3(191,132,81))<.55f)) {
+                mat=float3(243,114,48)/255.f;
+            }
+        }
         if (k == 6) {
             float fibre = cedar.sample(repeatLinear,i.uv*float2(1.34,1.51)).g-.5;
             mat *= 1.+.71*fibre;

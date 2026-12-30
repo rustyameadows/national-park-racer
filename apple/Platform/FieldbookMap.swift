@@ -7,9 +7,9 @@ struct FieldbookMap: View {
     let book: Fieldbook
     let chart: CGImage?
     let compact: Bool
-    private let ink = Color(red:0.02,green:0.15,blue:0.14)
-    private let mint = Color(red:0.42,green:0.99,blue:0.84)
-    private let gold = Color(red:1,green:0.77,blue:0.19)
+    private let ink = Sunset.plum
+    private let mint = Sunset.apricot
+    private let gold = Sunset.marigold
 
     var body: some View {
         GeometryReader { geo in
@@ -64,7 +64,7 @@ struct FieldbookMap: View {
                     dot(active,compact ? 8:14,ink)
                     dot(active,compact ? 6:11,gold)
                     if !compact {
-                        context.draw(Text(Image(systemName:"camera.fill")).font(.system(size:13)).foregroundColor(ink),at:active)
+                        DeskArt.drawIcon("camera.fill",at:active,size:15,ink:ink,in:&context)
                     }
                 }
                 let r = compact ? 6.0:10.0
@@ -92,17 +92,17 @@ struct FieldbookMap: View {
             .overlay(alignment:.topTrailing) {
                 if !compact {
                     HStack(spacing:8) {
-                        Button { book.input(.lt) } label: { Image(systemName:"minus.circle.fill") }.accessibilityLabel("Zoom out")
-                        Button { book.input(.r3) } label: { Text("Fit").font(.custom("Lato-Black",fixedSize:16)) }
-                        Button { book.input(.rt) } label: { Image(systemName:"plus.circle.fill") }.accessibilityLabel("Zoom in")
-                    }.font(.system(size:25)).padding(8).background(ink,in:Capsule()).padding(10)
+                        Button { book.input(.lt) } label: { SunsetIcon("minus.circle.fill",27,plain:true) }.accessibilityLabel("Zoom out")
+                        Button { book.input(.r3) } label: { Text("Fit").font(Sunset.sans(16)) }
+                        Button { book.input(.rt) } label: { SunsetIcon("plus.circle.fill",27,plain:true) }.accessibilityLabel("Zoom in")
+                    }.padding(8).background(ink,in:Capsule()).padding(10)
                 }
             }
             .overlay(alignment:.bottomLeading) {
                 HStack(spacing:12) {
-                    Label("You",systemImage:"location.north.fill").foregroundStyle(mint)
-                    if book.selected != nil { Label("Shot",systemImage:"camera.fill").foregroundStyle(gold) }
-                }.font(.custom("Lato-Black",fixedSize:compact ? 12:15))
+                    SunsetCaption("You",icon:"location.north.fill",size:compact ? 13:17).foregroundStyle(mint)
+                    if book.selected != nil { SunsetCaption("Shot",icon:"camera.fill",size:compact ? 13:17).foregroundStyle(gold) }
+                }.font(Sunset.sans(compact ? 12:15))
                     .padding(.horizontal,10).padding(.vertical,6).background(ink,in:Capsule()).padding(8).allowsHitTesting(false)
             }
         }

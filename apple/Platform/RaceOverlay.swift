@@ -1,16 +1,16 @@
 import SwiftUI
 import simd
 
-private let fir = Color(red:0.024,green:0.147,blue:0.14)
-private let brush = Color(red:0.052,green:0.234,blue:0.206)
-private let cream = Color(red:1,green:0.975,blue:0.873)
-private let amber = Color(red:1,green:0.77,blue:0.191)
-private let mint = Color(red:0.53,green:0.91,blue:0.75)
-private let coral = Color(red:1,green:0.43,blue:0.25)
-private func block(_ size: CGFloat) -> Font { .custom("Lato-Black",fixedSize:size) }
-private func racing(_ size: CGFloat) -> Font { .custom("Lato-HeavyItalic",fixedSize:size) }
+private let fir=Sunset.plum
+private let brush=Sunset.mulberry
+private let cream=Sunset.birch
+private let amber=Sunset.marigold
+private let mint=Sunset.apricot
+private let coral=Sunset.color(0xff5926)
+private func block(_ size:CGFloat) -> Font { Sunset.sans(size) }
+private func racing(_ size:CGFloat) -> Font { Sunset.action(size) }
 
-private extension RaceHUD {
+extension RaceHUD {
     var stageDistance:String {
         guard let metres=remainingMetres else { return "" }
         if finished || metres<=0 { return "FINISH" }
@@ -40,17 +40,16 @@ struct RaceOverlay: View {
                         FlightHUD(state:state,info:info)
                             .frame(width:g.size.width/unit,height:g.size.height/unit)
                             .scaleEffect(unit).position(center).allowsHitTesting(false)
-                    } else if let second = state.secondary {
-                        let factor = max(0.01,min(g.size.width/1560,g.size.height/860))
-                        HStack(spacing:0) {
-                            panel(factor,g.size)
-                            RaceOverlay(state:second).panel(factor,g.size)
-                        }.overlay(Rectangle().fill(fir).frame(width:5)).allowsHitTesting(false)
+                    } else if let race=state.race {
+                        if let second=state.secondary,let other=second.race {
+                            HStack(spacing:0) {
+                                SunsetRace(state:state,race:race,split:true)
+                                SunsetRace(state:second,race:other,split:true)
+                            }.overlay(Rectangle().fill(fir).frame(width:4))
+                        } else { SunsetRace(state:state,race:race) }
                     } else {
-                    live
-                        .frame(width:g.size.width/unit,height:g.size.height/unit)
-                        .scaleEffect(unit).position(center)
-                        .allowsHitTesting(false)
+                        visit.frame(width:g.size.width/unit,height:g.size.height/unit)
+                            .scaleEffect(unit).position(center).allowsHitTesting(false)
                     }
                 }
                 if !state.message.isEmpty {
@@ -75,165 +74,28 @@ struct RaceOverlay: View {
         }.font(block(18)).foregroundStyle(cream)
     }
 
-    private var live: some View {
-        ZStack {
-            VStack(spacing:0) {
-                HStack(alignment:.top) {
-                    if let race = state.race {
-                        VStack(alignment:.leading,spacing:11) {
-                            rank(race)
-                            if race.rules == .full {
-                                RaceItemReadout(state:state,race:race)
-                            }
-                        }
-                        Spacer()
-                        timer(race)
-                    }
-                }
-                Spacer()
-                HStack(alignment:.bottom) {
-                    if state.race != nil {
-                        CourseTrace(state:state,compact:true)
-                            .frame(width:211,height:164)
-                            .shadow(color:.black.opacity(0.42),radius:3,y:3)
-                    }
-                    Spacer()
-                    if state.explore?.walking != true && state.explore?.touring != true { DashboardGauge(state:state) }
-                }
+    private var visit:some View {
+        ZStack(alignment:.bottomTrailing) {
+            ExploreHUD(state:state)
+            if state.explore?.walking != true && state.explore?.touring != true {
+                SunsetGauge(state:state).scaleEffect(0.67,anchor:.bottomTrailing)
             }
-            if state.race == nil { ExploreHUD(state:state) }
-            if let race = state.race, race.countdown > 0 || race.go {
-                signal(race).offset(y:-142)
+            if state.nearEdge {
+                HStack(spacing:12) {
+                    SunsetIcon("Turn back",24,light:false)
+                    Text("Edge of the drive area  ·  Turn back")
+                }.font(Sunset.action(18)).foregroundStyle(fir)
+                    .padding(.horizontal,20).frame(height:45).background(amber,in:Capsule())
+                    .frame(maxWidth:.infinity)
             }
-            VStack {
-                Spacer()
-                hints
-            }
-        }.padding(.horizontal,27).padding(.vertical,24)
-    }
-
-    private func rank(_ race: RaceHUD) -> some View {
-        HStack(spacing:13) {
-            if race.total > 1 {
-                HStack(alignment:.top,spacing:2) {
-                    Text(String(race.place)).font(racing(63)).tracking(-2)
-                    Text(String(ordinal(race.place).suffix(2))).font(racing(22)).padding(.top,9)
-                }.foregroundStyle(amber).frame(minWidth:70).frame(height:62)
-                    .accessibilityLabel("Position " + String(race.place) + " of " + String(race.total))
-            } else {
-                Image(systemName:"stopwatch.fill").font(.system(size:38,weight:.bold)).foregroundStyle(amber)
-            }
-            VStack(alignment:.leading,spacing:6) {
-                HStack(alignment:.firstTextBaseline,spacing:4) {
-                    if race.isStage {
-                        Text(race.stageDistance).font(racing(23)).monospacedDigit()
-                        if !race.finished { Text("LEFT").font(block(13)).opacity(0.79) }
-                    } else {
-                        Text("LAP").font(block(15)).tracking(1)
-                        Text(String(race.lap)).font(racing(27))
-                        Text("/ 3").font(racing(18)).opacity(0.72)
-                    }
-                }
-                Meter(value:race.progress,accent:amber).frame(width:race.isStage ? 128:93,height:5)
-            }
-        }
-        .padding(.horizontal,17).frame(height:76)
-        .background(fir.opacity(0.93),in:RoundedRectangle(cornerRadius:18))
-        .shadow(color:.black.opacity(0.28),radius:4,y:3)
-    }
-
-    private func timer(_ race: RaceHUD) -> some View {
-        VStack(alignment:.trailing,spacing:7) {
-            HStack(spacing:10) {
-                Image(systemName:"stopwatch.fill").font(.system(size:19,weight:.bold)).foregroundStyle(amber)
-                Text(raceTime(race.elapsed)).font(racing(30)).monospacedDigit()
-            }.padding(.horizontal,16).frame(height:51)
-                .background(fir.opacity(0.92),in:RoundedRectangle(cornerRadius:15))
-            if let section=race.section {
-                Label(section,systemImage:"mappin.and.ellipse").font(block(16)).foregroundStyle(mint)
-                    .padding(.horizontal,12).frame(height:32).background(fir.opacity(0.88),in:Capsule())
-            } else if let lap = race.bestLap {
-                HStack(spacing:8) {
-                    Text("BEST LAP").font(block(12)).tracking(1).foregroundStyle(mint)
-                    Text(raceTime(lap)).font(racing(18)).monospacedDigit()
-                }.padding(.horizontal,12).frame(height:32).background(fir.opacity(0.88),in:Capsule())
-            }
-        }.shadow(color:.black.opacity(0.25),radius:4,y:3)
-    }
-
-    private func signal(_ race: RaceHUD) -> some View {
-        VStack(spacing:7) {
-            HStack(spacing:10) {
-                ForEach(0..<3,id:\.self) { light in
-                    Circle().fill(race.go ? mint : light < 4-race.countdown ? coral : cream.opacity(0.17))
-                        .frame(width:15,height:15)
-                }
-            }.padding(.horizontal,16).padding(.vertical,8).background(fir,in:Capsule())
-            Text(race.go ? "GO!" : String(race.countdown))
-                .font(racing(108)).foregroundStyle(race.go ? mint : amber)
-                .shadow(color:fir,radius:0,y:6)
-                .shadow(color:.black.opacity(0.7),radius:6,y:3)
-                .frame(height:104)
-        }
-    }
-
-    private func key(_ key: String, _ action: String) -> some View {
-        HStack(spacing:7) {
-            Text(key).font(block(15)).foregroundStyle(fir).padding(.horizontal,8)
-                .frame(minWidth:24,minHeight:25).background(cream,in:RoundedRectangle(cornerRadius:6))
-            Text(action).font(block(16))
-        }
-    }
-
-    @ViewBuilder private var hints: some View {
-        if state.nearEdge && state.race == nil {
-            Label("Edge of the drive area  ·  Turn back",systemImage:"arrow.uturn.left")
-                .foregroundStyle(fir).padding(.horizontal,20).frame(height:45).background(amber,in:Capsule())
-        } else if let visit = state.explore, state.trip.hints {
-            HStack(spacing:17) {
-                if visit.touring {
-                    key(state.ok,"Take over")
-                    key(state.pad ? "↓":"G","Guide")
-                    if !visit.lookouts.isEmpty { key(state.pad ? state.padKind.leftShoulder+" / "+state.padKind.shoulder:"Q / E","Views") }
-                    key(state.pad ? state.padKind.west:"O","Postcard")
-                } else {
-                    key(state.compactPad ? "D-pad" : state.pad ? (visit.walking ? "Left stick":state.ok):"WASD",visit.walking ? "Walk":"Drive")
-                    key(state.pad ? state.buttonLabel(.l3):"V",visit.walking ? "Drive":"Step out")
-                    key(state.compactPad ? "Select + hold X" : state.pad ? "Hold ↑":"Tab","Free camera")
-                    if state.compactPad && visit.walking { key("X + D-pad","Look") }
-                    else if visit.inDesert { key(state.compactPad ? "Select + Y" : state.pad ? "↓":"G","Guide") }
-                    else { key(state.compactPad ? "Select + hold Y" : state.pad ? "Hold ↓":"L",visit.isWalk ? "Journal":"Sites") }
-                }
-                key(state.pad ? state.padKind.view:"M","Map")
-                if !state.compactPad { key(state.pad ? state.padKind.start+" + "+state.padKind.north:"Y","Activities") }
-                else { key("Start","Pause") }
-            }.padding(.horizontal,16).frame(height:44).background(fir.opacity(0.9),in:RoundedRectangle(cornerRadius:14))
-        } else if state.race?.watching == true {
-            HStack(spacing:17) {
-                Label("Watching " + state.name,systemImage:"eye.fill").foregroundStyle(amber)
-                key(state.compactPad ? "Select + Y" : state.pad ? "↓":"G","Take over")
-            }.padding(.horizontal,17).frame(height:46).background(fir.opacity(0.94),in:Capsule())
-        } else if state.trip.hints && (state.race?.elapsed ?? 0) < 4 {
-            HStack(spacing:19) {
-                key(state.compactPad ? "D-pad" : state.pad ? state.padKind.confirm(swapped:state.trip.swap) : "WASD","Drive")
-                key(state.pad ? state.padKind.shoulder : "Space",state.race == nil ? "Jump" : "Drift")
-                if state.race?.rules != .driving {
-                    key(state.pad ? state.padKind.north : "Shift","Boost")
-                }
-                if state.race?.rules == .full {
-                    key(state.useItemKey,"Item")
-                }
-                key(state.pad ? state.padKind.view : "M","Map")
-                key(state.pad ? state.padKind.start : "Esc","Pause")
-            }.padding(.horizontal,15).frame(height:45).background(fir.opacity(0.89),in:RoundedRectangle(cornerRadius:14))
-        }
+        }.padding(.horizontal,30).padding(.vertical,28)
     }
 
     private func map(_ race: RaceHUD) -> some View {
         VStack(spacing:18) {
             HStack(spacing:16) {
-                Image(systemName:"map.fill").font(.system(size:31,weight:.heavy)).foregroundStyle(amber)
-                Text(state.course.title).font(racing(44))
+                SunsetIcon("map.fill",41)
+                Text(state.course.title).font(racing(44)).lineLimit(1).minimumScaleFactor(0.51)
                 Spacer()
                 Text(race.isStage ? race.stageDistance+(race.finished ? "":" LEFT") : "LAP  " + String(race.lap) + " / 3").font(racing(24)).foregroundStyle(amber)
                 Text(raceTime(race.elapsed)).font(racing(25)).monospacedDigit()
@@ -252,13 +114,13 @@ struct RaceOverlay: View {
                     mapKey(amber,state.secondary == nil ? "Your kart":"P1 · "+state.name)
                     if let guest = state.secondary { mapKey(mint,"P2 · "+guest.name) }
                     if race.total > 1 { mapKey(coral,"Other drivers") }
-                    Label("Start / finish",systemImage:"flag.checkered").font(block(18))
+                    SunsetCaption(race.isStage ? "Finish":"Start / finish",icon:"flag.checkered",size:19).font(block(18))
                 }.padding(.vertical,23).frame(width:223,alignment:.leading)
             }
             HStack {
                 Text(state.course.trail).font(racing(23)).foregroundStyle(mint)
                 Spacer()
-                key(state.pad ? state.padKind.view : "M","Return to race")
+                SunsetCTA(title:"Return to race",height:45)
             }
         }.padding(34).frame(maxWidth:.infinity,maxHeight:.infinity)
             .background(fir,in:RoundedRectangle(cornerRadius:29))
@@ -277,10 +139,10 @@ struct RaceOverlay: View {
         let solo = race.total == 1
         return VStack(spacing:19) {
             HStack(spacing:14) {
-                Image(systemName:"flag.checkered.2.crossed").font(.system(size:30,weight:.black)).foregroundStyle(amber)
+                SunsetIcon("Race",42)
                 Text(solo ? "Time trial" : "Race results").font(racing(44))
                 Spacer()
-                Text(state.course.title).font(racing(30)).foregroundStyle(amber)
+                Text(state.course.title).font(racing(30)).lineLimit(1).minimumScaleFactor(0.63).foregroundStyle(amber)
             }
             HStack(spacing:24) {
                 ZStack(alignment:.topLeading) {
@@ -296,7 +158,7 @@ struct RaceOverlay: View {
                             .foregroundStyle(amber)
                         Spacer()
                         if state.best {
-                            Label("PERSONAL BEST",systemImage:"star.fill")
+                            SunsetCaption("PERSONAL BEST",icon:"star.fill",size:21)
                                 .font(block(14)).tracking(1.1).foregroundStyle(fir)
                                 .padding(.horizontal,13).frame(height:34).background(amber,in:Capsule())
                         }
@@ -313,7 +175,7 @@ struct RaceOverlay: View {
                         ForEach(Array(race.laps.enumerated()),id:\.offset) { index, lap in
                             HStack {
                                 Text(race.isStage ? state.course.trail:"Lap " + String(index+1)).font(racing(27))
-                                if lap == race.bestLap { Image(systemName:"star.fill").foregroundStyle(brush) }
+                                if lap == race.bestLap { SunsetIcon("star.fill",18,plain:true).foregroundStyle(brush) }
                                 Spacer()
                                 Text(raceTime(lap)).font(racing(27)).monospacedDigit()
                             }.padding(.horizontal,17).frame(height:68)
@@ -371,7 +233,7 @@ struct RaceOverlay: View {
                 HStack(spacing:12) {
                     let clock=state.tripTimes
                     let full=clock?.races==leg.trip.stops.count
-                    Image(systemName:full ? "flag.checkered":(["far-west-texas","mojave-madness","canyon-country"].contains(leg.trip.id) ? "sun.horizon.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill")).foregroundStyle(amber)
+                    SunsetIcon(full ? "flag.checkered":(["far-west-texas","mojave-madness","canyon-country"].contains(leg.trip.id) ? "sun.horizon.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill"),28,plain:true).foregroundStyle(amber)
                     Text(leg.trip.name.uppercased()).tracking(1.3)
                     if let seat=state.tripBestSeat,full {
                         Text(state.splitSetup ? "P\(seat+1) trip best":"New trip best").foregroundStyle(mint)
@@ -388,8 +250,7 @@ struct RaceOverlay: View {
                         }
                         Spacer()
                     }
-                    Text(state.pad ? state.buttonLabel(.lb)+" / "+state.buttonLabel(.rb)+"   Choose" : "←  →   Choose")
-                    Text(state.ok+"   Select").padding(.leading,8)
+
                 }.font(block(15)).foregroundStyle(cream.opacity(0.91)).lineLimit(1).minimumScaleFactor(0.82)
                     .frame(height:26)
             }
@@ -421,170 +282,13 @@ struct RaceOverlay: View {
     }
     private func action(_ index: Int, _ title: String, _ icon: String) -> some View {
         let selected = state.focus == index
-        return Button { state.click(index) } label: {
-            HStack(spacing:11) {
-                Image(systemName:icon).font(.system(size:20,weight:.bold))
-                Text(title).font(racing(state.count>3 ? 21:24)).lineLimit(1).minimumScaleFactor(0.72)
+        return Choice(state,index) {
+            HStack(spacing:9) {
+                SunsetIcon(icon,21,light:!selected)
+                Text(title).font(racing(state.count>3 ? 20:24)).lineLimit(1).minimumScaleFactor(0.65)
             }.padding(.horizontal,9).frame(maxWidth:.infinity,maxHeight:.infinity)
-                .foregroundStyle(selected ? fir : cream)
-                .background(selected ? amber : brush,in:RoundedRectangle(cornerRadius:15))
-                .overlay(RoundedRectangle(cornerRadius:15).strokeBorder(cream.opacity(selected ? 0.96 : 0.16),lineWidth:2))
-                .contentShape(Rectangle())
-        }.buttonStyle(.plain).focusable(false)
-            .onHover { if $0 { state.hover(index) } }
-    }
-}
-
-private struct Meter: View {
-    let value: Double
-    let accent: Color
-    var body: some View {
-        GeometryReader { g in
-            Capsule().fill(cream.opacity(0.19))
-                .overlay(alignment:.leading) {
-                    Capsule().fill(accent).frame(width:g.size.width * min(1,max(0,value)))
-                }
+                .sunsetRow(selected,radius:15,solid:true)
         }
-    }
-}
-
-private struct DashboardGauge: View {
-    let state: Dashboard
-
-    private var hasBoost: Bool { state.race?.rules != .driving }
-    private var lit: Bool { hasBoost && (state.boosted || (state.race?.boost ?? 0) > 0) }
-
-    var body: some View {
-        VStack(alignment:.trailing,spacing:7) {
-            if state.race?.stunned == true {
-                Label("HIT",systemImage:"exclamationmark.triangle.fill").font(racing(17)).foregroundStyle(fir)
-                    .padding(.horizontal,12).frame(height:31).background(coral,in:Capsule())
-            } else if let race = state.race, race.drift > 0.1 || race.drafting || lit {
-                let drift = race.drift > 0.1
-                HStack(spacing:8) {
-                    if drift {
-                        Text("DRIFT")
-                        if hasBoost {
-                            ForEach(0..<3,id:\.self) { index in
-                                Image(systemName:"chevron.right").font(.system(size:13,weight:.black))
-                                    .opacity(index < race.driftLevel ? 1 : 0.25)
-                            }
-                        }
-                    } else {
-                        Label(lit ? "BOOST" : "DRAFT",systemImage:lit ? "bolt.fill" : "wind")
-                    }
-                }.font(racing(17)).foregroundStyle(lit ? amber : mint)
-                    .padding(.horizontal,12).frame(height:31).background(fir,in:Capsule())
-            }
-            ZStack(alignment:.bottom) {
-                ZStack {
-                    Circle().fill(fir.opacity(0.92))
-                    ticks
-                    VStack(spacing:-2) {
-                        if let race = state.race {
-                            Text("G" + String(race.gear)).font(block(14)).foregroundStyle(mint)
-                        }
-                        Text(String(state.speed)).font(racing(54)).tracking(-2).monospacedDigit()
-                        Text("mph").font(block(15)).opacity(0.82)
-                    }.offset(y:-4)
-                }.frame(width:149,height:149)
-                if hasBoost {
-                    HStack(spacing:6) {
-                        if let race = state.race {
-                            Image(systemName:"bolt.fill").font(.system(size:17,weight:.black)).foregroundStyle(amber)
-                            ForEach(0..<3,id:\.self) { slot in
-                                Meter(value:race.bank-Double(slot),accent:race.boosts > slot ? amber : mint)
-                                    .frame(width:31,height:11)
-                            }
-                        } else if state.charge > 0 {
-                            Image(systemName:"arrow.up").font(.system(size:16,weight:.black))
-                            Meter(value:state.charge,accent:amber).frame(width:93,height:9)
-                        } else {
-                            Image(systemName:"bolt.fill").font(.system(size:16,weight:.black))
-                            Text("BOOST").font(block(15)).tracking(0.7)
-                            Image(systemName:"infinity").font(.system(size:18,weight:.bold))
-                        }
-                    }.frame(width:151,height:36)
-                        .foregroundStyle(lit && state.race == nil ? fir : cream)
-                        .background(lit && state.race == nil ? amber : brush,in:Capsule())
-                        .overlay(Capsule().strokeBorder(cream.opacity(0.24),lineWidth:1.4))
-                        .offset(y:7)
-                }
-            }.padding(.bottom,hasBoost ? 7 : 0)
-        }.shadow(color:.black.opacity(0.28),radius:4,y:3)
-    }
-
-    private var ticks: some View {
-        let speed = Double(state.speed) / (state.race == nil ? 41 : 84)
-        return Canvas { context, size in
-            let half = size.width/2
-            for i in 0..<30 {
-                let angle = (144 + 252*Double(i)/29) * Double.pi/180
-                let active = Double(i)/30 < speed
-                let tint: Color = active ? (i >= 25 ? coral : lit ? mint : amber) : cream.opacity(0.22)
-                let length: CGFloat = i.isMultiple(of:5) ? 12 : 8
-                var path = Path()
-                for r in [half-7-length,half-7] {
-                    let point = CGPoint(x:half + r*cos(angle),y:half + r*sin(angle))
-                    if path.isEmpty { path.move(to:point) } else { path.addLine(to:point) }
-                }
-                context.stroke(path,with:.color(tint),style:StrokeStyle(lineWidth:4.5,lineCap:.round))
-            }
-        }
-    }
-}
-
-private struct CourseTrace: View {
-    let state: Dashboard
-    let compact: Bool
-
-    var body: some View {
-        let line = state.circuit, racers = state.racers, stage = state.course.isStage
-        let split = state.secondary != nil || state.seat == 1
-        let seat = state.seat
-        return Canvas { context, size in
-            guard let first = line.first, line.count >= 3 else { return }
-            var lo = first, hi = first
-            for p in line { lo = simd_min(lo,p); hi = simd_max(hi,p) }
-            let center = (lo+hi)*0.5, extent = simd_max(hi-lo,SIMD2<Float>(repeating:0.01))
-            let border: CGFloat = compact ? 15 : 28
-            let scale = min((size.width-2*border)/CGFloat(extent.x),(size.height-2*border)/CGFloat(extent.y))
-            func point(_ p: SIMD2<Float>) -> CGPoint {
-                CGPoint(x:size.width*0.5+CGFloat(p.x-center.x)*scale,y:size.height*0.5+CGFloat(p.y-center.y)*scale)
-            }
-            let start = point(first)
-            var trace = Path()
-            trace.move(to:start)
-            for i in stride(from:1,to:line.count,by:max(1,line.count/(compact ? 260 : 1200))) {
-                trace.addLine(to:point(line[i]))
-            }
-            let finish=point(stage ? (line.last ?? first):first)
-            if stage { trace.addLine(to:finish) } else { trace.closeSubpath() }
-            let road: CGFloat = compact ? 5 : 10
-            context.stroke(trace,with:.color(fir.opacity(0.93)),style:StrokeStyle(lineWidth:road+6,lineJoin:.round))
-            context.stroke(trace,with:.color(cream),style:StrokeStyle(lineWidth:road,lineJoin:.round))
-            if !compact {
-                context.stroke(trace,with:.color(fir.opacity(0.42)),style:StrokeStyle(lineWidth:2,dash:[5,7]))
-            }
-            let flag = Image(systemName:"flag.checkered")
-            let size: CGFloat = compact ? 16 : 27
-            let badge = CGRect(x:finish.x-size*0.7,y:finish.y-size*1.5,width:size*1.4,height:size*1.4)
-            context.fill(Path(ellipseIn:badge),with:.color(fir))
-            var icon = context.resolve(flag)
-            icon.shading = .color(cream)
-            context.draw(icon,in:badge.insetBy(dx:size*0.24,dy:size*0.24))
-            for id in racers.indices.reversed() {
-                let p = point(racers[id])
-                let human = id == 0 || (id == 1 && split)
-                let r: CGFloat = human ? (compact ? 8 : 13) : (compact ? 3.8 : 7)
-                let disk = Path(ellipseIn:CGRect(x:p.x-r,y:p.y-r,width:r*2,height:r*2))
-                context.stroke(disk,with:.color(fir),lineWidth:human ? 5 : 3)
-                context.fill(disk,with:.color(id == 0 ? amber : (human ? mint:coral)))
-                if id == seat {
-                    context.stroke(disk,with:.color(cream),lineWidth:compact ? 1.7 : 2.5)
-                }
-            }
-        }.accessibilityLabel("Course map for " + state.course.title)
     }
 }
 
@@ -593,57 +297,18 @@ private extension RaceOverlay {
         VStack {
             Spacer()
             HStack(spacing:15) {
-                Image(systemName:"flag.checkered.2.crossed")
+                SunsetIcon("flag.checkered.2.crossed",30,plain:true)
                 Text(state.name+"   ·   "+ordinal(state.race?.place ?? 1)+" place").font(racing(28))
                 Text(raceTime(state.race?.elapsed ?? 0)).font(racing(23)).monospacedDigit()
             }.padding(.horizontal,23).frame(height:63).foregroundStyle(fir)
-                .background(state.seat == 0 ? amber:mint,in:Capsule()).shadow(color:.black.opacity(0.3),radius:6,y:5)
+                .background(state.seat == 0 ? amber:mint,in:Capsule()).compositingGroup().shadow(color:.black.opacity(0.3),radius:6,y:5)
                 .padding(.bottom,44)
         }.frame(maxWidth:.infinity,maxHeight:.infinity)
-    }
-    func panel(_ unit: CGFloat,_ size: CGSize) -> some View {
-        let accent = state.seat == 0 ? amber : mint
-        return ZStack {
-            if let race = state.race {
-                VStack(spacing:12) {
-                    HStack(alignment:.top) {
-                        VStack(alignment:.leading,spacing:10) {
-                            rank(race)
-                            if race.rules == .full { RaceItemReadout(state:state,race:race) }
-                        }
-                        Spacer()
-                        VStack(alignment:.trailing,spacing:9) {
-                            Text("P\(state.seat+1)    "+state.name).font(racing(24))
-                                .padding(.horizontal,17).frame(height:40).foregroundStyle(fir)
-                                .background(accent,in:Capsule())
-                            timer(race)
-                        }
-                    }
-                    Spacer()
-                    HStack(alignment:.bottom) {
-                        CourseTrace(state:state,compact:true).frame(width:194,height:153)
-                            .shadow(color:.black.opacity(0.4),radius:3,y:3)
-                        Spacer()
-                        DashboardGauge(state:state)
-                    }
-                }.padding(23)
-                if race.countdown > 0 || race.go { signal(race).offset(y:-143) }
-                if race.finished {
-                    VStack {
-                        Spacer()
-                        Text(ordinal(race.place)+" place   ·   Waiting for Player \(2-state.seat)").font(racing(22))
-                            .padding(.horizontal,18).frame(height:49).foregroundStyle(fir)
-                            .background(accent,in:Capsule()).padding(.bottom,187)
-                    }
-                }
-            }
-        }.frame(width:size.width/2/unit,height:size.height/unit)
-            .scaleEffect(unit).frame(width:size.width/2,height:size.height).clipped()
     }
     func splitResults(_ guest:Dashboard) -> some View {
         VStack(spacing:20) {
             HStack {
-                Label("Race results",systemImage:"flag.checkered.2.crossed").font(racing(43))
+                SunsetCaption("Race results",icon:"flag.checkered.2.crossed",size:46).font(racing(43))
                 Spacer()
                 Text(state.course.title).font(racing(31)).foregroundStyle(amber)
             }

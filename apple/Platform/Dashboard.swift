@@ -8,7 +8,7 @@ struct Course: Sendable {
     }
     var isStage:Bool { DesertDistrict.find(code)?.hasStage == true }
     var photo:String { code+(DesertDistrict.find(code) != nil ? ".webp":".jpg") }
-    static let columns=5
+    static let columns=5, rows=3
     // Append new entries to preserve the saved index of every circuit.
     static let all = [
         Course("JOTR","Joshua Tree","California","Hidden Valley"),
@@ -144,7 +144,9 @@ enum Screen: Equatable {
     var fieldbook: Fieldbook?
     var mode: Screen = .desk
     var exploringStop: ExploreStop { ExploreStop.all.first { $0.code == exploreCode } ?? ExploreStop.all[0] }
-    var exploreCode = "JOTR"
+    var exploreCode = "JOTR" {
+        didSet { if let i=ExploreStop.all.firstIndex(where:{ $0.code==exploreCode }) { destinations.reveal(i) } }
+    }
     static let joshuaTree: ParkAtlas? = {
         guard let folder = Bundle.main.resourceURL?.appendingPathComponent("bundles") else { return nil }
         return try? ParkAtlas(content:ParkContent(root:folder))
@@ -202,7 +204,23 @@ enum Screen: Equatable {
     var cameraInfo: FlightReadout?
     var message = ""
     var mouseLook = false
-    var controlsPage = 0
+    enum ControlPage:Int,CaseIterable {
+        case driving, explore, travel, replay, players
+        var title:String {
+            switch self {
+            case .driving: "Driving"
+            case .explore: "Explore"
+            case .travel: "Travel"
+            case .replay: "Replay"
+            case .players: "Split screen"
+            }
+        }
+    }
+    var controlsPage = ControlPage.driving
+    func stepControls(_ delta:Int) {
+        let pages=ControlPage.allCases
+        controlsPage=pages[(controlsPage.rawValue+pages.count+delta)%pages.count]
+    }
     var arrivalIndex: Int { arrivalByPark[arrivalKey] ?? 0 }
     var visitModes: [String] { ["Free drive","On foot","Guided visit"] }
     var arrivals: [String] { localArrivals+regionalEntries.map(\.name) }
@@ -210,13 +228,39 @@ enum Screen: Equatable {
         guard !arrivals.isEmpty else { return }
         arrivalByPark[arrivalKey] = (arrivalIndex+arrivals.count+delta)%arrivals.count
     }
-    var destinationRange: Range<Int> {
-        let stops = ExploreStop.all
-        let selected = stops.firstIndex { $0.code == exploreCode } ?? 0
-        let firstTrip = stops.firstIndex { DesertDistrict.find($0.code)?.isRidge == true } ?? stops.count
-        let block = selected<firstTrip ? 0..<firstTrip : firstTrip..<stops.count
-        let start = block.lowerBound+(selected-block.lowerBound)/12*12
-        return start..<min(start+12,block.upperBound)
+    private(set) var destinations=SelectionPage(count:ExploreStop.all.count,capacity:10)
+    private(set) var mapParks=SelectionPage(count:ExploreStop.all.count,capacity:Dashboard.mapRows)
+    var destinationRange:Range<Int> { destinations.range }
+    func turnDestinations(_ delta:Int) {
+        let index=ExploreStop.all.firstIndex { $0.code == exploreCode } ?? 0
+        focus=destinations.turn(delta,from:index)
+        exploreCode=ExploreStop.all[focus].code
+    }
+    // Moving through this list must not overwrite the current drive's code,
+    // starting point, weather or guide. Only commit on a different park.
+    var mapParkIndex:Int? { didSet { if let i=mapParkIndex { mapParks.reveal(i) } } }
+    static let mapRows=8
+    func showParks() {
+        guard mode == .map, let session=explore else { return }
+        mapParkIndex=ExploreStop.all.firstIndex { $0.code == session.stop.code }
+    }
+    func browseParks(_ key:PadKey) {
+        let all=ExploreStop.all
+        guard let i=mapParkIndex, all.indices.contains(i) else { return }
+        switch key {
+        case .left,.lb,.right,.rb:
+            let previous=key == .left || key == .lb
+            mapParkIndex=mapParks.turn(previous ? -1:1,from:i)
+        case .up,.down:
+            mapParkIndex=(i+(key == .up ? -1:1)+all.count)%all.count
+        case .accept:
+            mapParkIndex=nil
+            guard all[i].code != explore?.stop.code else { return }
+            exploreCode=all[i].code
+            depart()
+        case .back,.menu,.map: mapParkIndex=nil
+        default: break
+        }
     }
     func selectPark(_ delta:Int) {
         let all = ExploreStop.all
@@ -299,7 +343,11 @@ enum Screen: Equatable {
     }
     var conditionsRows: [(String,String)] { [("Time of day",Conditions.times[trip.time]),("Weather",conditions.title)] }
     var trip: Trip
-    var focus = 0
+    var focus = 0 { didSet { if mode == .courses { courses.reveal(focus) } } }
+    private(set) var courses = SelectionPage(count:Course.all.count,capacity:Course.columns*Course.rows)
+    func turnCourses(_ delta:Int) {
+        focus=courses.turn(delta,from:focus)
+    }
     var stack: [(Screen,Int)] = []
     var loading = ""
     private(set) var opening:GameAction = .studio
@@ -516,10 +564,23 @@ enum Screen: Equatable {
                           "Red fox","Raccoon","Desert tortoise","Mountain goat","Bobcat","Roadrunner"]
     let formats = ["Race","Watch","Time trial"]
     let levels = ["Friendly","Rally","Expert"]
-    let menu = ["Race","Split screen","Explore","Driver","Settings","Controls"]
-    let icons = ["flag.checkered.2.crossed","rectangle.split.2x1.fill","mountain.2.fill","person.crop.circle.fill","gearshape.fill","gamecontroller.fill"]
+    let menu = ["Race","Explore","Settings"]
+    let icons = ["flag.checkered.2.crossed","mountain.2.fill","gearshape.fill"]
+    var tripsRow:Int { setup.count+1 }
+    var playersRow:Int { setup.count+2 }
+
+    func chooseRace(split:Bool) {
+        splitSetup = split
+        open(.setup)
+    }
+
+    func togglePlayers() {
+        splitSetup.toggle()
+        focus = playersRow
+        ready = [false,false]
+    }
     enum PauseRow: CaseIterable {
-        case activities, resume, restart, map, settings, controls, light, weather, desk
+        case activities, resume, restart, map, settings, controls, light, weather, parks, desk
 
         var icon: String {
             switch self {
@@ -531,12 +592,21 @@ enum Screen: Equatable {
             case .controls: "gamecontroller.fill"
             case .light: "sun.max.fill"
             case .weather: "cloud.sun.fill"
+            case .parks: "mountain.2.fill"
             case .desk: "house.fill"
             }
         }
     }
     var pauseSeat = 0
-    var pauseRows: [PauseRow] { PauseRow.allCases.filter { $0 != .activities || race == nil } }
+    var pauseRows: [PauseRow] {
+        PauseRow.allCases.filter { row in
+            switch row {
+            case .activities: race == nil
+            case .parks: race == nil && explore != nil
+            default: true
+            }
+        }
+    }
     var pauseRow: PauseRow? {
         guard mode == .paused else { return nil }
         let rows = pauseRows
@@ -552,6 +622,7 @@ enum Screen: Equatable {
         case .controls: "Controls"
         case .light: "Light · "+Conditions.times[trip.time]
         case .weather: "Weather · "+conditions.title
+        case .parks: "Change park"
         case .desk: "Return to desk"
         }
     }
@@ -632,12 +703,12 @@ enum Screen: Equatable {
         switch mode {
         case .destinations: ExploreStop.all.count
         case .desk: menu.count
-        case .setup: setup.count + 1
+        case .setup: playersRow + 1
         case .drivers: 12
         case .courses: Course.all.count
         case .paused: pauseRows.count
         case .finish: finishActions.count
-        case .settings: settings.count
+        case .settings: settings.count + 1
         case .controls: 3
         default: 1
         }
@@ -651,6 +722,7 @@ enum Screen: Equatable {
     func screen(_ new: Screen, _ index: Int? = nil) {
         if new == .tester || mode == .tester { padSetup = .test }
         if new == .desk { previousTrip=nil }
+        mapParkIndex=nil
         if new != .finish { tripBestSeat=nil }
         pointer = NSEvent.mouseLocation; mode = new
         // Pause opens on Resume. Coming back from another page restores its row.
@@ -682,6 +754,10 @@ enum Screen: Equatable {
         }
         switch mode {
         case .setup:
+            if focus == playersRow || focus == tripsRow {
+                focus = sign < 0 ? tripsRow:playersRow
+                return
+            }
             if splitSetup {
                 switch focus {
                 case 2: trip.level = next(trip.level)
@@ -701,6 +777,7 @@ enum Screen: Equatable {
             default: trip.course = next(trip.course,Course.all.count)
             }
         case .settings:
+            guard focus < settings.count else { return }
             switch focus {
             case 0: trip.autoGas.toggle()
             case 1: trip.muted.toggle()
@@ -714,7 +791,7 @@ enum Screen: Equatable {
     }
     var conditionIndex: Int? {
         switch mode {
-        case .setup where focus >= count-2: focus-(count-2)
+        case .setup where focus == setup.count-1 || focus == setup.count: focus-(setup.count-1)
         case .paused:
             switch pauseRow {
             case .light: 0
@@ -742,7 +819,7 @@ enum Screen: Equatable {
             return
         }
         if mode == .lobby { join(0,key); return }
-        if mode == .controls && [.lb,.rb].contains(key) { controlsPage = 1-controlsPage; return }
+        if mode == .controls && [.lb,.rb].contains(key) { stepControls(key == .lb ? -1:1); return }
         if mode == .destinations {
             switch key {
             case .left,.right: selectPark(key == .left ? -1:1)
@@ -757,6 +834,7 @@ enum Screen: Equatable {
             return
         }
         if mode == .map {
+            if mapParkIndex != nil { browseParks(key); return }
             if key == .back && explore?.closeJournal() == true { return }
             if [.back,.map,.menu].contains(key) || (race != nil && key == .accept) { command(.resume) }
             else { explore?.mapKey(key) }
@@ -802,11 +880,9 @@ enum Screen: Equatable {
         switch mode {
         case .desk:
             switch focus {
-            case 0,1: splitSetup = focus == 1; open(.setup)
-            case 2: open(.destinations,ExploreStop.all.firstIndex(where:{ $0.code == exploreCode }) ?? 0)
-            case 3: open(.drivers,trip.driver)
-            case 4: open(.settings)
-            default: open(.controls)
+            case 0: chooseRace(split:false)
+            case 1: open(.destinations,ExploreStop.all.firstIndex(where:{ $0.code == exploreCode }) ?? 0)
+            default: open(.settings)
             }
         case .destinations: depart()
         case .setup:
@@ -814,11 +890,14 @@ enum Screen: Equatable {
             case 0: startRace()
             case 1: open(.courses,trip.course)
             case 2 where !splitSetup: open(.drivers,trip.driver)
+            case tripsRow: outings.act(.roads)
+            case playersRow: togglePlayers()
             default: adjust(1)
             }
         case .courses: trip.course = focus; goBack()
         case .drivers: trip.driver = focus; goBack()
-        case .settings: adjust(1)
+        case .settings:
+            if focus == settings.count { open(.controls) } else { adjust(1) }
         case .controls:
             if focus == 0 { open(.tester) }
             else if focus == 1 { open(.guide) }
@@ -831,6 +910,7 @@ enum Screen: Equatable {
             case .resume: command(.resume)
             case .restart: command(.replay)
             case .map: command(.toggleMap)
+            case .parks: command(.toggleMap); showParks()
             case .settings: open(.settings)
             case .controls: open(.controls)
             case .light,.weather: break // Handled by conditionIndex above.

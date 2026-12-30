@@ -271,6 +271,12 @@ vertex RidgeOut ridgeModel(uint id [[vertex_id]],uint index [[instance_id]],cons
     // The Utah conifer tiers are neutral. Every needle needs the tree tint.
     if (f.race.x<=-17.f && f.race.x>-21.f && ((m.kind.x==12 && m.color.g>m.color.r) || (m.kind.x==44 && m.color.b<91)))
         tint=half3(m.color.rgb)/255.h;
+    // The thin painted board between the two brass rails is instanced by
+    // blue_ridge/signs.py. Leave the venue, gable and lettering in relief.
+    if (m.kind.x==8 && abs(sizes.y-1.138f*1.138f)<.002f &&
+        abs(sizes.z-.12f*.12f)<.0002f && all(abs(o.tint.xyz*255.f-float3(23,61,56))<.55f)) {
+        tint=half3(m.color.rgb)*(half3(56,28,42)/(255.h*255.h));
+    }
     half shade=half(o.tint.w), edge=half(m.color.a)/255.h;
     if (f.race.x<=-21.f && m.kind.x==46) {
         // One sample per vertex. Interpolate signed relief, not a factor

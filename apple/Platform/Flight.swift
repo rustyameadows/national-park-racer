@@ -24,53 +24,35 @@ struct FlightReadout: Equatable {
 struct FlightHUD: View {
     let state: Dashboard
     let info: FlightReadout
-    private let fir = Color(red:0.024,green:0.147,blue:0.14)
-    private let gold = Color(red:1,green:0.77,blue:0.191)
-    private let ivory = Color(red:1,green:0.975,blue:0.873)
-    private func font(_ size:CGFloat) -> Font { .custom("Lato-Black",fixedSize:size) }
-    private func key(_ label:String, _ title:String) -> some View {
-        HStack(spacing:7) {
-            Text(label).foregroundStyle(fir).padding(.horizontal,8).frame(minHeight:25)
-                .background(ivory,in:RoundedRectangle(cornerRadius:6))
-            Text(title)
-        }.font(font(16))
-    }
+    private let fir = Sunset.plum
+    private let gold = Sunset.marigold
+    private let ivory = Sunset.birch
+    private func font(_ size:CGFloat) -> Font { Sunset.sans(size) }
     var body: some View {
         ZStack {
             VStack(spacing:9) {
                 HStack(alignment:.top) {
                     HStack(spacing:13) {
-                        Image(systemName:"binoculars.fill").font(.system(size:24)).foregroundStyle(gold)
+                        SunsetIcon("binoculars.fill",31)
                         VStack(alignment:.leading,spacing:1) {
-                            Text("FREE CAMERA").tracking(1.5).font(font(12)).foregroundStyle(gold)
-                            Text(state.exploringStop.title).font(.custom("Lato-HeavyItalic",fixedSize:25))
+                            SunsetLabel(text:"Free camera",size:12)
+                            Text(state.exploringStop.title).font(Sunset.action(25))
                         }
                     }.padding(.horizontal,18).frame(height:69).background(fir.opacity(0.92),in:RoundedRectangle(cornerRadius:16))
                     Spacer()
                     HStack(spacing:17) {
-                        Label("\(info.height) m",systemImage:"arrow.up.to.line")
+                        SunsetCaption("\(info.height) m",icon:"arrow.up.to.line")
                         Text(String(format:"%.1f×",Double(info.zoom)/10))
-                        Image(systemName:"location.north.fill").rotationEffect(.degrees(-Double(info.bearing))).foregroundStyle(gold)
+                        SunsetIcon("location.north.fill",19,plain:true).rotationEffect(.degrees(-Double(info.bearing))).foregroundStyle(gold)
                         Text(String(format:"%03d°",info.bearing))
                     }.font(font(18)).monospacedDigit().padding(.horizontal,18).frame(height:47)
                         .background(fir.opacity(0.9),in:Capsule())
                 }
                 Spacer()
-                if state.trip.hints {
-                    HStack(spacing:20) {
-                        key(state.compactPad ? "D-pad" : state.pad ? "Left stick":"WASD","Fly")
-                        if state.compactPad { key("X + D-pad","Look") }
-                        key(state.pad ? state.buttonLabel(.rb)+" / "+state.buttonLabel(.lb):"E / Q","Rise / descend")
-                        key(state.compactPad ? "L + R" : state.pad ? state.padKind.triggers:"Shift","Faster")
-                        key(state.compactPad ? "Select + X / Y" : state.pad ? "↑ ↓":"±","Zoom")
-                        key(state.pad ? state.buttonLabel(.west):"O","Postcard")
-                    }.padding(.horizontal,18).frame(height:44).background(fir.opacity(0.85),in:Capsule())
+                if state.trip.hints && info.ready {
+                    SunsetPrompt(key:state.ok,title:info.walking ? "Walk here":"Drive here")
+                        .padding(.horizontal,16).frame(height:46).background(fir.opacity(0.94),in:Capsule())
                 }
-                HStack(spacing:24) {
-                    key(state.pad ? state.buttonLabel(.north):"Space","Pin").opacity(info.range == nil ? 0.5:1)
-                    key(state.ok,info.walking ? "Walk here":"Drive here").foregroundStyle(gold).opacity(info.ready ? 1:0.52)
-                    key(state.pad ? state.back:"Tab","Return")
-                }.padding(.horizontal,20).frame(height:48).background(fir.opacity(0.96),in:Capsule())
             }.padding(26)
             ZStack {
                 Circle().stroke(.black.opacity(0.48),lineWidth:5)

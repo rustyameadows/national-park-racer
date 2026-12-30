@@ -1,0 +1,2018 @@
+[
+  {
+    "idx": 0,
+    "name": "Race",
+    "group": "Desk & setup",
+    "use": "Crossed flags on the desk and race setup screen",
+    "reference": "flag.checkered.2.crossed",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/000-Race.png"
+  },
+  {
+    "idx": 1,
+    "name": "Split screen",
+    "group": "Desk & setup",
+    "use": "Two local players and seat selection",
+    "reference": "rectangle.split.2x1.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/001-Split screen.png"
+  },
+  {
+    "idx": 2,
+    "name": "Explore",
+    "group": "Desk & setup",
+    "use": "Explore card and park destinations",
+    "reference": "mountain.2.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/002-Explore.png"
+  },
+  {
+    "idx": 3,
+    "name": "Settings",
+    "group": "Desk & setup",
+    "use": "Settings card and pause menu",
+    "reference": "gearshape.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/003-Settings.png"
+  },
+  {
+    "idx": 4,
+    "name": "Controls",
+    "group": "Desk & setup",
+    "use": "Controls card and connected controllers",
+    "reference": "gamecontroller.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/004-Controls.png"
+  },
+  {
+    "idx": 5,
+    "name": "Road trips",
+    "group": "Desk & setup",
+    "use": "The national map and course maps",
+    "reference": "map.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/005-Road trips.png"
+  },
+  {
+    "idx": 6,
+    "name": "Choose a driver",
+    "group": "Desk & setup",
+    "use": "Driver selection heading",
+    "reference": "steeringwheel",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/006-Choose a driver.png"
+  },
+  {
+    "idx": 7,
+    "name": "Keyboard",
+    "group": "Desk & setup",
+    "use": "Keyboard seat in local multiplayer",
+    "reference": "keyboard",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/007-Keyboard.png"
+  },
+  {
+    "idx": 8,
+    "name": "Gestures",
+    "group": "Desk & setup",
+    "use": "Character reactions in Model Studio",
+    "reference": "theatermasks.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/008-Gestures.png"
+  },
+  {
+    "idx": 9,
+    "name": "Return to desk",
+    "group": "Desk & setup",
+    "use": "Leave a session or return after a race",
+    "reference": "house.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/009-Return to desk.png"
+  },
+  {
+    "idx": 10,
+    "name": "Item guide",
+    "group": "Desk & setup",
+    "use": "Open the guide from Controls",
+    "reference": "sparkles",
+    "source": "SF Symbols",
+    "file": "Icons/Desk & setup/010-Item guide.png"
+  },
+  {
+    "idx": 11,
+    "name": "Start race",
+    "group": "Racing & replay",
+    "use": "Single flag for race entries and the finish line",
+    "reference": "flag.checkered",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/011-Start race.png"
+  },
+  {
+    "idx": 12,
+    "name": "Race clock",
+    "group": "Racing & replay",
+    "use": "Elapsed time and trip records",
+    "reference": "stopwatch.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/012-Race clock.png"
+  },
+  {
+    "idx": 13,
+    "name": "Boost",
+    "group": "Racing & replay",
+    "use": "Boost charge and acceleration",
+    "reference": "bolt.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/013-Boost.png"
+  },
+  {
+    "idx": 14,
+    "name": "Draft",
+    "group": "Racing & replay",
+    "use": "Slipstream or a Freestyle line in the air",
+    "reference": "wind",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/014-Draft.png"
+  },
+  {
+    "idx": 15,
+    "name": "Watch",
+    "group": "Racing & replay",
+    "use": "Spectator view",
+    "reference": "eye.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/015-Watch.png"
+  },
+  {
+    "idx": 16,
+    "name": "Warning",
+    "group": "Racing & replay",
+    "use": "Hit indicator and loading errors",
+    "reference": "exclamationmark.triangle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/016-Warning.png"
+  },
+  {
+    "idx": 17,
+    "name": "Jump charge",
+    "group": "Racing & replay",
+    "use": "Charged jump in Explore",
+    "reference": "arrow.up",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/017-Jump charge.png"
+  },
+  {
+    "idx": 18,
+    "name": "Unlimited",
+    "group": "Racing & replay",
+    "use": "Unlimited boost in Explore",
+    "reference": "infinity",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/018-Unlimited.png"
+  },
+  {
+    "idx": 19,
+    "name": "Personal best",
+    "group": "Racing & replay",
+    "use": "Record lap and special ranger request",
+    "reference": "star.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/019-Personal best.png"
+  },
+  {
+    "idx": 20,
+    "name": "Best line",
+    "group": "Racing & replay",
+    "use": "New Freestyle record",
+    "reference": "trophy.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/020-Best line.png"
+  },
+  {
+    "idx": 21,
+    "name": "Play",
+    "group": "Racing & replay",
+    "use": "Resume and play replay",
+    "reference": "play.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/021-Play.png"
+  },
+  {
+    "idx": 22,
+    "name": "Pause",
+    "group": "Racing & replay",
+    "use": "Freeze frame in replay",
+    "reference": "pause.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/022-Pause.png"
+  },
+  {
+    "idx": 23,
+    "name": "Restart",
+    "group": "Racing & replay",
+    "use": "Restart or race again",
+    "reference": "arrow.clockwise",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/023-Restart.png"
+  },
+  {
+    "idx": 24,
+    "name": "Replay",
+    "group": "Racing & replay",
+    "use": "Replay the recorded drive",
+    "reference": "gobackward",
+    "source": "SF Symbols",
+    "file": "Icons/Racing & replay/024-Replay.png"
+  },
+  {
+    "idx": 25,
+    "name": "Previous",
+    "group": "Navigation",
+    "use": "Previous option or driver",
+    "reference": "chevron.left",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/025-Previous.png"
+  },
+  {
+    "idx": 26,
+    "name": "Next",
+    "group": "Navigation",
+    "use": "Next option or active row",
+    "reference": "chevron.right",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/026-Next.png"
+  },
+  {
+    "idx": 27,
+    "name": "Scroll up",
+    "group": "Navigation",
+    "use": "Earlier entries in the atlas",
+    "reference": "chevron.up",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/027-Scroll up.png"
+  },
+  {
+    "idx": 28,
+    "name": "Scroll down",
+    "group": "Navigation",
+    "use": "Later entries in the atlas",
+    "reference": "chevron.down",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/028-Scroll down.png"
+  },
+  {
+    "idx": 29,
+    "name": "Previous landmark",
+    "group": "Navigation",
+    "use": "Move back on the terrain map",
+    "reference": "arrow.left",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/029-Previous landmark.png"
+  },
+  {
+    "idx": 30,
+    "name": "Next landmark",
+    "group": "Navigation",
+    "use": "Advance on the terrain map or to the next stop",
+    "reference": "arrow.right",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/030-Next landmark.png"
+  },
+  {
+    "idx": 31,
+    "name": "Turn back",
+    "group": "Navigation",
+    "use": "Left turn at the edge of the area and return controls",
+    "reference": "arrow.uturn.left",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/031-Turn back.png"
+  },
+  {
+    "idx": 32,
+    "name": "Back",
+    "group": "Navigation",
+    "use": "Undo travel or go back a map level",
+    "reference": "arrow.uturn.backward",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/032-Back.png"
+  },
+  {
+    "idx": 33,
+    "name": "Close",
+    "group": "Navigation",
+    "use": "Dismiss a map",
+    "reference": "xmark",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/033-Close.png"
+  },
+  {
+    "idx": 34,
+    "name": "Dismiss",
+    "group": "Navigation",
+    "use": "Leave the Fieldbook or show a broken line",
+    "reference": "xmark.circle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/034-Dismiss.png"
+  },
+  {
+    "idx": 35,
+    "name": "Selected",
+    "group": "Navigation",
+    "use": "Active choice or ready player",
+    "reference": "checkmark.circle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/035-Selected.png"
+  },
+  {
+    "idx": 36,
+    "name": "Open circle",
+    "group": "Navigation",
+    "use": "Waiting player or unfinished assignment",
+    "reference": "circle",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/036-Open circle.png"
+  },
+  {
+    "idx": 37,
+    "name": "Map sources",
+    "group": "Navigation",
+    "use": "Source information on the national map",
+    "reference": "info.circle",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/037-Map sources.png"
+  },
+  {
+    "idx": 38,
+    "name": "Zoom in",
+    "group": "Navigation",
+    "use": "Local visit map",
+    "reference": "plus",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/038-Zoom in.png"
+  },
+  {
+    "idx": 39,
+    "name": "Zoom out",
+    "group": "Navigation",
+    "use": "Local visit map",
+    "reference": "minus",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/039-Zoom out.png"
+  },
+  {
+    "idx": 40,
+    "name": "Photo zoom in",
+    "group": "Navigation",
+    "use": "Photo map zoom control",
+    "reference": "plus.circle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/040-Photo zoom in.png"
+  },
+  {
+    "idx": 41,
+    "name": "Photo zoom out",
+    "group": "Navigation",
+    "use": "Photo map zoom control",
+    "reference": "minus.circle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/041-Photo zoom out.png"
+  },
+  {
+    "idx": 42,
+    "name": "Rotate",
+    "group": "Navigation",
+    "use": "Turn the terrain model",
+    "reference": "rotate.right",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/042-Rotate.png"
+  },
+  {
+    "idx": 43,
+    "name": "Find me",
+    "group": "Navigation",
+    "use": "Center the visit map on the player",
+    "reference": "location.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/043-Find me.png"
+  },
+  {
+    "idx": 44,
+    "name": "Heading",
+    "group": "Navigation",
+    "use": "Bearing on maps and in the free camera",
+    "reference": "location.north.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/044-Heading.png"
+  },
+  {
+    "idx": 45,
+    "name": "Map pin",
+    "group": "Navigation",
+    "use": "Pinned place on the atlas and the drive HUD",
+    "reference": "mappin.circle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/045-Map pin.png"
+  },
+  {
+    "idx": 46,
+    "name": "Section",
+    "group": "Navigation",
+    "use": "Current section of a point-to-point race",
+    "reference": "mappin.and.ellipse",
+    "source": "SF Symbols",
+    "file": "Icons/Navigation/046-Section.png"
+  },
+  {
+    "idx": 47,
+    "name": "Stage",
+    "group": "Travel & Explore",
+    "use": "Point-to-point race and scenic drive",
+    "reference": "point.topleft.down.to.point.bottomright.curvepath.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/047-Stage.png"
+  },
+  {
+    "idx": 48,
+    "name": "Road",
+    "group": "Travel & Explore",
+    "use": "Road landmark in the regional atlas",
+    "reference": "point.topleft.down.to.point.bottomright.curvepath",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/048-Road.png"
+  },
+  {
+    "idx": 49,
+    "name": "Bridge",
+    "group": "Travel & Explore",
+    "use": "Road crossing in the atlas and photo assignments",
+    "reference": "road.lanes",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/049-Bridge.png"
+  },
+  {
+    "idx": 50,
+    "name": "Drive",
+    "group": "Travel & Explore",
+    "use": "Driving start in Explore",
+    "reference": "car.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/050-Drive.png"
+  },
+  {
+    "idx": 51,
+    "name": "Backpack",
+    "group": "Travel & Explore",
+    "use": "Explore start or lost rain pack",
+    "reference": "backpack.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/051-Backpack.png"
+  },
+  {
+    "idx": 52,
+    "name": "Hike",
+    "group": "Travel & Explore",
+    "use": "Walking stop on the map",
+    "reference": "figure.hiking",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/052-Hike.png"
+  },
+  {
+    "idx": 53,
+    "name": "Activities",
+    "group": "Travel & Explore",
+    "use": "Explore activities from the pause screen",
+    "reference": "figure.outdoor.cycle",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/053-Activities.png"
+  },
+  {
+    "idx": 54,
+    "name": "Start visit",
+    "group": "Travel & Explore",
+    "use": "Begin exploring at the chosen stop",
+    "reference": "arrow.right.circle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/054-Start visit.png"
+  },
+  {
+    "idx": 55,
+    "name": "Ferry",
+    "group": "Travel & Explore",
+    "use": "Water crossing between stops",
+    "reference": "ferry.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/055-Ferry.png"
+  },
+  {
+    "idx": 56,
+    "name": "Campsite",
+    "group": "Travel & Explore",
+    "use": "Campsites on the visit map",
+    "reference": "tent.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/056-Campsite.png"
+  },
+  {
+    "idx": 57,
+    "name": "Radio on",
+    "group": "Travel & Explore",
+    "use": "Ranger radio enabled",
+    "reference": "antenna.radiowaves.left.and.right",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/057-Radio on.png"
+  },
+  {
+    "idx": 58,
+    "name": "Radio off",
+    "group": "Travel & Explore",
+    "use": "Ranger radio muted",
+    "reference": "speaker.slash.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/058-Radio off.png"
+  },
+  {
+    "idx": 59,
+    "name": "Forest",
+    "group": "Travel & Explore",
+    "use": "Forest landmark or exploration patch",
+    "reference": "tree.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/059-Forest.png"
+  },
+  {
+    "idx": 60,
+    "name": "Leaf",
+    "group": "Travel & Explore",
+    "use": "Itinerary arrival and field landmarks",
+    "reference": "leaf.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/060-Leaf.png"
+  },
+  {
+    "idx": 61,
+    "name": "Water",
+    "group": "Travel & Explore",
+    "use": "Coast and water landmarks",
+    "reference": "water.waves",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/061-Water.png"
+  },
+  {
+    "idx": 62,
+    "name": "Beach",
+    "group": "Travel & Explore",
+    "use": "Coast landmark on the atlas",
+    "reference": "beach.umbrella.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/062-Beach.png"
+  },
+  {
+    "idx": 63,
+    "name": "Harbor",
+    "group": "Travel & Explore",
+    "use": "Harbor landmark and sailing assignments",
+    "reference": "sailboat.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/063-Harbor.png"
+  },
+  {
+    "idx": 64,
+    "name": "Dam",
+    "group": "Travel & Explore",
+    "use": "Dam landmark in the regional atlas",
+    "reference": "water.waves.and.arrow.trianglehead.down",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/064-Dam.png"
+  },
+  {
+    "idx": 65,
+    "name": "Beacon",
+    "group": "Travel & Explore",
+    "use": "Lighthouse on the atlas and in photo assignments",
+    "reference": "light.beacon.max.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/065-Beacon.png"
+  },
+  {
+    "idx": 66,
+    "name": "Fort",
+    "group": "Travel & Explore",
+    "use": "Historic building on the regional map",
+    "reference": "building.columns.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/066-Fort.png"
+  },
+  {
+    "idx": 67,
+    "name": "Town",
+    "group": "Travel & Explore",
+    "use": "Town landmark and Freestyle stamp",
+    "reference": "building.2.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Travel & Explore/067-Town.png"
+  },
+  {
+    "idx": 68,
+    "name": "Camera",
+    "group": "Camera & Fieldbook",
+    "use": "Photographs and the lost red camera",
+    "reference": "camera.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/068-Camera.png"
+  },
+  {
+    "idx": 69,
+    "name": "Binoculars",
+    "group": "Camera & Fieldbook",
+    "use": "Free camera and lost binoculars",
+    "reference": "binoculars.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/069-Binoculars.png"
+  },
+  {
+    "idx": 70,
+    "name": "Take a photo",
+    "group": "Camera & Fieldbook",
+    "use": "Empty postcard album",
+    "reference": "camera.viewfinder",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/070-Take a photo.png"
+  },
+  {
+    "idx": 71,
+    "name": "Height",
+    "group": "Camera & Fieldbook",
+    "use": "Altitude above ground in free camera",
+    "reference": "arrow.up.to.line",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/071-Height.png"
+  },
+  {
+    "idx": 72,
+    "name": "Favorite",
+    "group": "Camera & Fieldbook",
+    "use": "Favorite postcard and a lost companion",
+    "reference": "heart.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/072-Favorite.png"
+  },
+  {
+    "idx": 73,
+    "name": "Previous photo",
+    "group": "Camera & Fieldbook",
+    "use": "Previous saved postcard",
+    "reference": "chevron.left.circle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/073-Previous photo.png"
+  },
+  {
+    "idx": 74,
+    "name": "Next photo",
+    "group": "Camera & Fieldbook",
+    "use": "Next saved postcard",
+    "reference": "chevron.right.circle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/074-Next photo.png"
+  },
+  {
+    "idx": 75,
+    "name": "Repeat view",
+    "group": "Camera & Fieldbook",
+    "use": "Same frame in different light",
+    "reference": "rectangle.on.rectangle.angled",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/075-Repeat view.png"
+  },
+  {
+    "idx": 76,
+    "name": "Framing",
+    "group": "Camera & Fieldbook",
+    "use": "Photo assignment with an opening in the rock",
+    "reference": "viewfinder",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/076-Framing.png"
+  },
+  {
+    "idx": 77,
+    "name": "Aperture",
+    "group": "Camera & Fieldbook",
+    "use": "A hole in the bluff photo assignment",
+    "reference": "camera.aperture",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/077-Aperture.png"
+  },
+  {
+    "idx": 78,
+    "name": "Close-up",
+    "group": "Camera & Fieldbook",
+    "use": "Macro assignment and Yosemite patch",
+    "reference": "camera.macro",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/078-Close-up.png"
+  },
+  {
+    "idx": 79,
+    "name": "Double window",
+    "group": "Camera & Fieldbook",
+    "use": "Paired openings in a photo assignment",
+    "reference": "circle.grid.2x1.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/079-Double window.png"
+  },
+  {
+    "idx": 80,
+    "name": "Image fallback",
+    "group": "Camera & Fieldbook",
+    "use": "Fallback when desk art cannot load",
+    "reference": "photo",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/080-Image fallback.png"
+  },
+  {
+    "idx": 81,
+    "name": "Missing photo",
+    "group": "Camera & Fieldbook",
+    "use": "Unavailable postcard file",
+    "reference": "photo.badge.exclamationmark",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/081-Missing photo.png"
+  },
+  {
+    "idx": 82,
+    "name": "Lost & Found",
+    "group": "Camera & Fieldbook",
+    "use": "Case list and items carried in the bag",
+    "reference": "bag.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/082-Lost & Found.png"
+  },
+  {
+    "idx": 83,
+    "name": "Visitor letter",
+    "group": "Camera & Fieldbook",
+    "use": "Lost & Found correspondence",
+    "reference": "envelope.open.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/083-Visitor letter.png"
+  },
+  {
+    "idx": 84,
+    "name": "Completed",
+    "group": "Camera & Fieldbook",
+    "use": "Returned item or completed photo assignment",
+    "reference": "checkmark.seal.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/084-Completed.png"
+  },
+  {
+    "idx": 85,
+    "name": "Teddy bear",
+    "group": "Camera & Fieldbook",
+    "use": "Missing toy in a visitor letter",
+    "reference": "teddybear.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/085-Teddy bear.png"
+  },
+  {
+    "idx": 86,
+    "name": "Compass",
+    "group": "Camera & Fieldbook",
+    "use": "Missing brass compass",
+    "reference": "safari.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/086-Compass.png"
+  },
+  {
+    "idx": 87,
+    "name": "Sketchbook",
+    "group": "Camera & Fieldbook",
+    "use": "Missing sketchbook shown as a book",
+    "reference": "book.closed.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/087-Sketchbook.png"
+  },
+  {
+    "idx": 88,
+    "name": "Pencil",
+    "group": "Camera & Fieldbook",
+    "use": "Alternate sketchbook mark",
+    "reference": "pencil.and.outline",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/088-Pencil.png"
+  },
+  {
+    "idx": 89,
+    "name": "Canteen",
+    "group": "Camera & Fieldbook",
+    "use": "Lost water bottle",
+    "reference": "waterbottle.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/089-Canteen.png"
+  },
+  {
+    "idx": 90,
+    "name": "Water drop",
+    "group": "Camera & Fieldbook",
+    "use": "Blue canteen and water assignments",
+    "reference": "drop.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/090-Water drop.png"
+  },
+  {
+    "idx": 91,
+    "name": "Cup and saucer",
+    "group": "Camera & Fieldbook",
+    "use": "Missing camp mug",
+    "reference": "cup.and.saucer.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/091-Cup and saucer.png"
+  },
+  {
+    "idx": 92,
+    "name": "Camp mug",
+    "group": "Camera & Fieldbook",
+    "use": "Alternate mug mark",
+    "reference": "mug.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/092-Camp mug.png"
+  },
+  {
+    "idx": 93,
+    "name": "Lunch tin",
+    "group": "Camera & Fieldbook",
+    "use": "Missing lunch shown as a takeaway bag",
+    "reference": "takeoutbag.and.cup.and.straw.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/093-Lunch tin.png"
+  },
+  {
+    "idx": 94,
+    "name": "Cutlery",
+    "group": "Camera & Fieldbook",
+    "use": "Alternate lunch tin mark",
+    "reference": "fork.knife",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/094-Cutlery.png"
+  },
+  {
+    "idx": 95,
+    "name": "Lantern",
+    "group": "Camera & Fieldbook",
+    "use": "Lost camp lantern and the “A light left on” assignment",
+    "reference": "lantern.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/095-Lantern.png"
+  },
+  {
+    "idx": 96,
+    "name": "Flashlight",
+    "group": "Camera & Fieldbook",
+    "use": "Night assignment and lost lantern",
+    "reference": "flashlight.on.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/096-Flashlight.png"
+  },
+  {
+    "idx": 97,
+    "name": "Light bulb",
+    "group": "Camera & Fieldbook",
+    "use": "Alternate camp lantern mark",
+    "reference": "lightbulb.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Camera & Fieldbook/097-Light bulb.png"
+  },
+  {
+    "idx": 98,
+    "name": "Daylight",
+    "group": "Light & weather",
+    "use": "Time of day and lost sun hat",
+    "reference": "sun.max.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/098-Daylight.png"
+  },
+  {
+    "idx": 99,
+    "name": "Night",
+    "group": "Light & weather",
+    "use": "Night postcard and after-dark assignments",
+    "reference": "moon.stars.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/099-Night.png"
+  },
+  {
+    "idx": 100,
+    "name": "Sunrise",
+    "group": "Light & weather",
+    "use": "Wake for sunrise and early light",
+    "reference": "sunrise.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/100-Sunrise.png"
+  },
+  {
+    "idx": 101,
+    "name": "Horizon",
+    "group": "Light & weather",
+    "use": "Desert trip finish and horizon shots",
+    "reference": "sun.horizon.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/101-Horizon.png"
+  },
+  {
+    "idx": 102,
+    "name": "Sunset",
+    "group": "Light & weather",
+    "use": "Golden-hour assignments",
+    "reference": "sunset.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/102-Sunset.png"
+  },
+  {
+    "idx": 103,
+    "name": "Weather",
+    "group": "Light & weather",
+    "use": "Weather selection and local conditions",
+    "reference": "cloud.sun.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/103-Weather.png"
+  },
+  {
+    "idx": 104,
+    "name": "Cloud",
+    "group": "Light & weather",
+    "use": "White Caps stamp",
+    "reference": "cloud.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/104-Cloud.png"
+  },
+  {
+    "idx": 105,
+    "name": "Rain",
+    "group": "Light & weather",
+    "use": "Rain assignment and lost rain pack",
+    "reference": "cloud.rain.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/105-Rain.png"
+  },
+  {
+    "idx": 106,
+    "name": "Sun shower",
+    "group": "Light & weather",
+    "use": "Under the sycamores photo assignment",
+    "reference": "cloud.sun.rain.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/106-Sun shower.png"
+  },
+  {
+    "idx": 107,
+    "name": "Fog",
+    "group": "Light & weather",
+    "use": "Mist and fog assignments",
+    "reference": "cloud.fog.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/107-Fog.png"
+  },
+  {
+    "idx": 108,
+    "name": "Snow",
+    "group": "Light & weather",
+    "use": "Winter assignments and lost knit cap",
+    "reference": "snowflake",
+    "source": "SF Symbols",
+    "file": "Icons/Light & weather/108-Snow.png"
+  },
+  {
+    "idx": 109,
+    "name": "Passport",
+    "group": "Freestyle",
+    "use": "Freestyle activity and collected stamps",
+    "reference": "seal.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/109-Passport.png"
+  },
+  {
+    "idx": 110,
+    "name": "Crown",
+    "group": "Freestyle",
+    "use": "Named challenges and the default stamp",
+    "reference": "crown.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/110-Crown.png"
+  },
+  {
+    "idx": 111,
+    "name": "Airborne",
+    "group": "Freestyle",
+    "use": "Flight and aerial assignments",
+    "reference": "bird.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/111-Airborne.png"
+  },
+  {
+    "idx": 112,
+    "name": "Salute",
+    "group": "Freestyle",
+    "use": "Salute during a trick",
+    "reference": "hand.raised.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/112-Salute.png"
+  },
+  {
+    "idx": 113,
+    "name": "Barrel roll",
+    "group": "Freestyle",
+    "use": "Barrel roll and rotation stamps",
+    "reference": "arrow.triangle.2.circlepath",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/113-Barrel roll.png"
+  },
+  {
+    "idx": 114,
+    "name": "Drift",
+    "group": "Freestyle",
+    "use": "Drift and slalom",
+    "reference": "arrow.triangle.swap",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/114-Drift.png"
+  },
+  {
+    "idx": 115,
+    "name": "Close call",
+    "group": "Freestyle",
+    "use": "Close pass and precision shots",
+    "reference": "scope",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/115-Close call.png"
+  },
+  {
+    "idx": 116,
+    "name": "Landed",
+    "group": "Freestyle",
+    "use": "Completed trick",
+    "reference": "checkmark",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/116-Landed.png"
+  },
+  {
+    "idx": 117,
+    "name": "Hang time",
+    "group": "Freestyle",
+    "use": "Time in the air",
+    "reference": "timer",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/117-Hang time.png"
+  },
+  {
+    "idx": 118,
+    "name": "Double lift",
+    "group": "Freestyle",
+    "use": "Double jumps",
+    "reference": "chevron.up.2",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/118-Double lift.png"
+  },
+  {
+    "idx": 119,
+    "name": "Combo",
+    "group": "Freestyle",
+    "use": "Link moves in a line",
+    "reference": "link",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/119-Combo.png"
+  },
+  {
+    "idx": 120,
+    "name": "Speed gauge",
+    "group": "Freestyle",
+    "use": "Double Shift stamp",
+    "reference": "gauge.with.dots.needle.67percent",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/120-Speed gauge.png"
+  },
+  {
+    "idx": 121,
+    "name": "Lift forward",
+    "group": "Freestyle",
+    "use": "Directional launch stamp",
+    "reference": "arrow.up.forward",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/121-Lift forward.png"
+  },
+  {
+    "idx": 122,
+    "name": "Lift right",
+    "group": "Freestyle",
+    "use": "Up-right launch and camera assignments",
+    "reference": "arrow.up.right",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/122-Lift right.png"
+  },
+  {
+    "idx": 123,
+    "name": "Descent",
+    "group": "Freestyle",
+    "use": "Downhill tricks and steep camera angles",
+    "reference": "arrow.down.right",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/123-Descent.png"
+  },
+  {
+    "idx": 124,
+    "name": "Touchdown",
+    "group": "Freestyle",
+    "use": "Return to the ground",
+    "reference": "arrow.down.to.line",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/124-Touchdown.png"
+  },
+  {
+    "idx": 125,
+    "name": "Two turns",
+    "group": "Freestyle",
+    "use": "Round trip and double stamps",
+    "reference": "arrow.2.squarepath",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/125-Two turns.png"
+  },
+  {
+    "idx": 126,
+    "name": "Span",
+    "group": "Freestyle",
+    "use": "End to end",
+    "reference": "arrow.left.and.right",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/126-Span.png"
+  },
+  {
+    "idx": 127,
+    "name": "Change sides",
+    "group": "Freestyle",
+    "use": "Swing Shift stamp",
+    "reference": "arrow.left.arrow.right",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/127-Change sides.png"
+  },
+  {
+    "idx": 128,
+    "name": "Bend left",
+    "group": "Freestyle",
+    "use": "South Fork and Elbow Room stamps",
+    "reference": "arrow.turn.down.left",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/128-Bend left.png"
+  },
+  {
+    "idx": 129,
+    "name": "Bend right",
+    "group": "Freestyle",
+    "use": "Fan Drift and Cove Approach stamps",
+    "reference": "arrow.turn.up.right",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/129-Bend right.png"
+  },
+  {
+    "idx": 130,
+    "name": "Right U-turn",
+    "group": "Freestyle",
+    "use": "Switchback and return stamps",
+    "reference": "arrow.uturn.right",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/130-Right U-turn.png"
+  },
+  {
+    "idx": 131,
+    "name": "Echo",
+    "group": "Freestyle",
+    "use": "Canyon echoes and photo assignments",
+    "reference": "waveform",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/131-Echo.png"
+  },
+  {
+    "idx": 132,
+    "name": "Rolling line",
+    "group": "Freestyle",
+    "use": "Rolling hills and winding lines",
+    "reference": "waveform.path",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/132-Rolling line.png"
+  },
+  {
+    "idx": 133,
+    "name": "Flag",
+    "group": "Freestyle",
+    "use": "First landing and finish stamps",
+    "reference": "flag.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/133-Flag.png"
+  },
+  {
+    "idx": 134,
+    "name": "Flame",
+    "group": "Freestyle",
+    "use": "Ignition and cinder runs",
+    "reference": "flame.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/134-Flame.png"
+  },
+  {
+    "idx": 135,
+    "name": "Hare",
+    "group": "Freestyle",
+    "use": "Sprint stamps",
+    "reference": "hare.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/135-Hare.png"
+  },
+  {
+    "idx": 136,
+    "name": "Applause",
+    "group": "Freestyle",
+    "use": "Curtain Call stamp",
+    "reference": "hands.clap.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/136-Applause.png"
+  },
+  {
+    "idx": 137,
+    "name": "Shield",
+    "group": "Freestyle",
+    "use": "Ranger Slide stamp",
+    "reference": "shield.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/137-Shield.png"
+  },
+  {
+    "idx": 138,
+    "name": "Windows",
+    "group": "Freestyle",
+    "use": "Open Window and Pair of Windows stamps",
+    "reference": "rectangle.split.2x2",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/138-Windows.png"
+  },
+  {
+    "idx": 139,
+    "name": "Hexagon cluster",
+    "group": "Freestyle",
+    "use": "Fairy Ring and Wood Grain stamps",
+    "reference": "circle.hexagongrid.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/139-Hexagon cluster.png"
+  },
+  {
+    "idx": 140,
+    "name": "Layers",
+    "group": "Freestyle",
+    "use": "Rock strata and elevation stamps",
+    "reference": "square.stack.3d.up.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/140-Layers.png"
+  },
+  {
+    "idx": 141,
+    "name": "Paintbrush",
+    "group": "Freestyle",
+    "use": "Spur Combo stamp",
+    "reference": "paintbrush.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/141-Paintbrush.png"
+  },
+  {
+    "idx": 142,
+    "name": "Palette",
+    "group": "Freestyle",
+    "use": "Painted Circle and Painted Salute stamps",
+    "reference": "paintpalette.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/142-Palette.png"
+  },
+  {
+    "idx": 143,
+    "name": "Tracks",
+    "group": "Freestyle",
+    "use": "Wildlife and hoofprint stamps",
+    "reference": "pawprint.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/143-Tracks.png"
+  },
+  {
+    "idx": 144,
+    "name": "Umbrella",
+    "group": "Freestyle",
+    "use": "Under Cover stamp",
+    "reference": "umbrella.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/144-Umbrella.png"
+  },
+  {
+    "idx": 145,
+    "name": "Envelope",
+    "group": "Freestyle",
+    "use": "Postage Paid stamp",
+    "reference": "envelope.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/145-Envelope.png"
+  },
+  {
+    "idx": 146,
+    "name": "Key",
+    "group": "Freestyle",
+    "use": "Lodge Keys and Ferry Fare stamps",
+    "reference": "key.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/146-Key.png"
+  },
+  {
+    "idx": 147,
+    "name": "Railway",
+    "group": "Freestyle",
+    "use": "Railway Combo stamp",
+    "reference": "tram.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Freestyle/147-Railway.png"
+  },
+  {
+    "idx": 148,
+    "name": "Giant sequoia",
+    "group": "Park signs",
+    "use": "Treetops in Sequoia",
+    "reference": "park.sherman",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/148-Giant sequoia.png"
+  },
+  {
+    "idx": 149,
+    "name": "Tunnel Log",
+    "group": "Park signs",
+    "use": "Thread the Needle in Sequoia",
+    "reference": "park.log",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/149-Tunnel Log.png"
+  },
+  {
+    "idx": 150,
+    "name": "Stone steps",
+    "group": "Park signs",
+    "use": "Stone Salute in Sequoia",
+    "reference": "park.steps",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/150-Stone steps.png"
+  },
+  {
+    "idx": 151,
+    "name": "Meadow",
+    "group": "Park signs",
+    "use": "Grass and sunlight",
+    "reference": "park.meadow",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/151-Meadow.png"
+  },
+  {
+    "idx": 152,
+    "name": "Granite dome",
+    "group": "Park signs",
+    "use": "Dome challenges at Kings Canyon and Tioga Pass",
+    "reference": "park.dome",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/152-Granite dome.png"
+  },
+  {
+    "idx": 153,
+    "name": "Ridge",
+    "group": "Park signs",
+    "use": "Ridge and bluff challenges",
+    "reference": "park.ridge",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/153-Ridge.png"
+  },
+  {
+    "idx": 154,
+    "name": "Mountain",
+    "group": "Park signs",
+    "use": "Pyramid Roll and High Saddle stamps",
+    "reference": "park.mount",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/154-Mountain.png"
+  },
+  {
+    "idx": 155,
+    "name": "Waterfall",
+    "group": "Park signs",
+    "use": "Cascade and creek challenges",
+    "reference": "park.falls",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/155-Waterfall.png"
+  },
+  {
+    "idx": 156,
+    "name": "First light",
+    "group": "Park signs",
+    "use": "Water and light challenges",
+    "reference": "park.firstLight",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/156-First light.png"
+  },
+  {
+    "idx": 157,
+    "name": "Tent",
+    "group": "Park signs",
+    "use": "Campground challenges",
+    "reference": "park.tent",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/157-Tent.png"
+  },
+  {
+    "idx": 158,
+    "name": "Switchbacks",
+    "group": "Park signs",
+    "use": "Winding road challenges",
+    "reference": "park.turns",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/158-Switchbacks.png"
+  },
+  {
+    "idx": 159,
+    "name": "Lodge",
+    "group": "Park signs",
+    "use": "Old Road Roll at Tioga Pass",
+    "reference": "park.lodge",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/159-Lodge.png"
+  },
+  {
+    "idx": 160,
+    "name": "Rock wall",
+    "group": "Park signs",
+    "use": "Below the Wall at Kings Canyon",
+    "reference": "park.wall",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/160-Rock wall.png"
+  },
+  {
+    "idx": 161,
+    "name": "Spillway",
+    "group": "Park signs",
+    "use": "Dam at Diablo Lake",
+    "reference": "park.spillway",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/161-Spillway.png"
+  },
+  {
+    "idx": 162,
+    "name": "Viaduct",
+    "group": "Park signs",
+    "use": "Crossing and span challenges",
+    "reference": "park.viaduct",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/162-Viaduct.png"
+  },
+  {
+    "idx": 163,
+    "name": "Lighthouse",
+    "group": "Park signs",
+    "use": "Beacon and keeper challenges",
+    "reference": "park.beacon",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/163-Lighthouse.png"
+  },
+  {
+    "idx": 164,
+    "name": "Last boat",
+    "group": "Park signs",
+    "use": "Ferry at Ebey’s Landing",
+    "reference": "park.boat",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/164-Last boat.png"
+  },
+  {
+    "idx": 165,
+    "name": "Barn",
+    "group": "Park signs",
+    "use": "Farm Lane at Ebey’s Landing",
+    "reference": "park.barn",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/165-Barn.png"
+  },
+  {
+    "idx": 166,
+    "name": "Hay bale",
+    "group": "Park signs",
+    "use": "Hay Bale at Ebey’s Landing",
+    "reference": "park.bale",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/166-Hay bale.png"
+  },
+  {
+    "idx": 167,
+    "name": "Islands",
+    "group": "Park signs",
+    "use": "Island Wave at Deception Pass",
+    "reference": "park.islets",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/167-Islands.png"
+  },
+  {
+    "idx": 168,
+    "name": "River bends",
+    "group": "Park signs",
+    "use": "Winding river challenges",
+    "reference": "park.meander",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/168-River bends.png"
+  },
+  {
+    "idx": 169,
+    "name": "Balanced rock",
+    "group": "Park signs",
+    "use": "Hat Trick and Cap Flip stamps",
+    "reference": "park.hat",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/169-Balanced rock.png"
+  },
+  {
+    "idx": 170,
+    "name": "Castle rock",
+    "group": "Park signs",
+    "use": "Castle Guard and Red Air stamps",
+    "reference": "park.castle",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/170-Castle rock.png"
+  },
+  {
+    "idx": 171,
+    "name": "Rock gate",
+    "group": "Park signs",
+    "use": "The Gate and The Divide stamps",
+    "reference": "park.gate",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/171-Rock gate.png"
+  },
+  {
+    "idx": 172,
+    "name": "Thor’s Hammer",
+    "group": "Park signs",
+    "use": "Tap the Hammer at Bryce Amphitheater",
+    "reference": "park.hammer",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/172-Thor’s Hammer.png"
+  },
+  {
+    "idx": 173,
+    "name": "Needle",
+    "group": "Park signs",
+    "use": "Lone Spire in Valley of the Gods",
+    "reference": "park.needle",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/173-Needle.png"
+  },
+  {
+    "idx": 174,
+    "name": "Natural arch",
+    "group": "Park signs",
+    "use": "Canyon Air and Through the Arch stamps",
+    "reference": "park.bridge",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/174-Natural arch.png"
+  },
+  {
+    "idx": 175,
+    "name": "Thin bridge",
+    "group": "Park signs",
+    "use": "Stone Ribbon and Below the Span stamps",
+    "reference": "park.thin",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/175-Thin bridge.png"
+  },
+  {
+    "idx": 176,
+    "name": "Second span",
+    "group": "Park signs",
+    "use": "Natural Bridges challenge",
+    "reference": "park.span",
+    "source": "Parkbound",
+    "file": "Icons/Park signs/176-Second span.png"
+  },
+  {
+    "idx": 177,
+    "name": "Route shield",
+    "group": "Map art",
+    "use": "Numbered trip and stop markers",
+    "reference": "roadArt.shield",
+    "source": "Parkbound",
+    "file": "Icons/Map art/177-Route shield.png"
+  },
+  {
+    "idx": 178,
+    "name": "Compass rose",
+    "group": "Map art",
+    "use": "North on the road map",
+    "reference": "roadArt.compass",
+    "source": "Parkbound",
+    "file": "Icons/Map art/178-Compass rose.png"
+  },
+  {
+    "idx": 179,
+    "name": "Your position",
+    "group": "Map art",
+    "use": "Heading on the local map",
+    "reference": "roadArt.position",
+    "source": "Parkbound",
+    "file": "Icons/Map art/179-Your position.png"
+  },
+  {
+    "idx": 180,
+    "name": "Joshua tree",
+    "group": "Map art",
+    "use": "Mojave route illustration",
+    "reference": "roadArt.joshua",
+    "source": "Parkbound",
+    "file": "Icons/Map art/180-Joshua tree.png"
+  },
+  {
+    "idx": 181,
+    "name": "Pine",
+    "group": "Map art",
+    "use": "Wooded regions and stops",
+    "reference": "roadArt.pine",
+    "source": "Parkbound",
+    "file": "Icons/Map art/181-Pine.png"
+  },
+  {
+    "idx": 182,
+    "name": "Butte",
+    "group": "Map art",
+    "use": "Desert routes",
+    "reference": "roadArt.butte",
+    "source": "Parkbound",
+    "file": "Icons/Map art/182-Butte.png"
+  },
+  {
+    "idx": 183,
+    "name": "Peaks",
+    "group": "Map art",
+    "use": "Mountains on a route map",
+    "reference": "roadArt.range",
+    "source": "Parkbound",
+    "file": "Icons/Map art/183-Peaks.png"
+  },
+  {
+    "idx": 184,
+    "name": "Snowcaps",
+    "group": "Map art",
+    "use": "Snow-covered mountains on a route map",
+    "reference": "roadArt.snow",
+    "source": "Parkbound",
+    "file": "Icons/Map art/184-Snowcaps.png"
+  },
+  {
+    "idx": 185,
+    "name": "Cactus",
+    "group": "Map art",
+    "use": "Desert route illustration",
+    "reference": "roadArt.cactus",
+    "source": "Parkbound",
+    "file": "Icons/Map art/185-Cactus.png"
+  },
+  {
+    "idx": 186,
+    "name": "Sailboat",
+    "group": "Map art",
+    "use": "Coasts and islands",
+    "reference": "roadArt.boat",
+    "source": "Parkbound",
+    "file": "Icons/Map art/186-Sailboat.png"
+  },
+  {
+    "idx": 187,
+    "name": "Canopy",
+    "group": "Race items",
+    "use": "Block the next hit",
+    "reference": "item.canopy",
+    "source": "Parkbound",
+    "file": "Icons/Race items/187-Canopy.png"
+  },
+  {
+    "idx": 188,
+    "name": "Firefly Trail",
+    "group": "Race items",
+    "use": "Leave a fast trail behind the kart",
+    "reference": "item.firefly",
+    "source": "Parkbound",
+    "file": "Icons/Race items/188-Firefly Trail.png"
+  },
+  {
+    "idx": 189,
+    "name": "Gust",
+    "group": "Race items",
+    "use": "Push nearby rivals away",
+    "reference": "item.gust",
+    "source": "Parkbound",
+    "file": "Icons/Race items/189-Gust.png"
+  },
+  {
+    "idx": 190,
+    "name": "Stone Skipper",
+    "group": "Race items",
+    "use": "Throw a skipping stone ahead",
+    "reference": "item.stone",
+    "source": "Parkbound",
+    "file": "Icons/Race items/190-Stone Skipper.png"
+  },
+  {
+    "idx": 191,
+    "name": "Tumbleweed",
+    "group": "Race items",
+    "use": "Drop a trap behind",
+    "reference": "item.weed",
+    "source": "Parkbound",
+    "file": "Icons/Race items/191-Tumbleweed.png"
+  },
+  {
+    "idx": 192,
+    "name": "Aurora Run",
+    "group": "Race items",
+    "use": "Catch up under protection",
+    "reference": "item.aurora",
+    "source": "Parkbound",
+    "file": "Icons/Race items/192-Aurora Run.png"
+  },
+  {
+    "idx": 193,
+    "name": "Sunburst",
+    "group": "Race items",
+    "use": "Refill boost",
+    "reference": "item.sun",
+    "source": "Parkbound",
+    "file": "Icons/Race items/193-Sunburst.png"
+  },
+  {
+    "idx": 194,
+    "name": "Mystery pin",
+    "group": "Race items",
+    "use": "Question mark before collecting a race item",
+    "reference": "item.mystery",
+    "source": "Parkbound",
+    "file": "Icons/Race items/194-Mystery pin.png"
+  },
+  {
+    "idx": 195,
+    "name": "D-pad up",
+    "group": "Controller & keyboard",
+    "use": "Up on the compact controller diagram",
+    "reference": "arrowtriangle.up.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Controller & keyboard/195-D-pad up.png"
+  },
+  {
+    "idx": 196,
+    "name": "D-pad right",
+    "group": "Controller & keyboard",
+    "use": "Right on the compact controller diagram",
+    "reference": "arrowtriangle.right.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Controller & keyboard/196-D-pad right.png"
+  },
+  {
+    "idx": 197,
+    "name": "D-pad down",
+    "group": "Controller & keyboard",
+    "use": "Down on the compact controller diagram",
+    "reference": "arrowtriangle.down.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Controller & keyboard/197-D-pad down.png"
+  },
+  {
+    "idx": 198,
+    "name": "D-pad left",
+    "group": "Controller & keyboard",
+    "use": "Left on the compact controller diagram",
+    "reference": "arrowtriangle.left.fill",
+    "source": "SF Symbols",
+    "file": "Icons/Controller & keyboard/198-D-pad left.png"
+  },
+  {
+    "idx": 199,
+    "name": "D-pad",
+    "group": "Controller & keyboard",
+    "use": "Four-way controller input",
+    "reference": "U+271A",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/199-D-pad.png"
+  },
+  {
+    "idx": 200,
+    "name": "Left key",
+    "group": "Controller & keyboard",
+    "use": "Keyboard and directional prompts",
+    "reference": "U+2190",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/200-Left key.png"
+  },
+  {
+    "idx": 201,
+    "name": "Up key",
+    "group": "Controller & keyboard",
+    "use": "Keyboard and directional prompts",
+    "reference": "U+2191",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/201-Up key.png"
+  },
+  {
+    "idx": 202,
+    "name": "Right key",
+    "group": "Controller & keyboard",
+    "use": "Keyboard and directional prompts",
+    "reference": "U+2192",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/202-Right key.png"
+  },
+  {
+    "idx": 203,
+    "name": "Down key",
+    "group": "Controller & keyboard",
+    "use": "Keyboard and directional prompts",
+    "reference": "U+2193",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/203-Down key.png"
+  },
+  {
+    "idx": 204,
+    "name": "Triangle",
+    "group": "Controller & keyboard",
+    "use": "Top face button on PlayStation controllers",
+    "reference": "U+25B3",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/204-Triangle.png"
+  },
+  {
+    "idx": 205,
+    "name": "Square",
+    "group": "Controller & keyboard",
+    "use": "Left face button on PlayStation controllers",
+    "reference": "U+25A1",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/205-Square.png"
+  },
+  {
+    "idx": 206,
+    "name": "Circle",
+    "group": "Controller & keyboard",
+    "use": "PlayStation confirm or cancel",
+    "reference": "U+25CB",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/206-Circle.png"
+  },
+  {
+    "idx": 207,
+    "name": "Cross",
+    "group": "Controller & keyboard",
+    "use": "PlayStation confirm or cancel",
+    "reference": "U+00D7",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/207-Cross.png"
+  },
+  {
+    "idx": 208,
+    "name": "Plus key",
+    "group": "Controller & keyboard",
+    "use": "Nintendo plus button and step controls",
+    "reference": "U+002B",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/208-Plus key.png"
+  },
+  {
+    "idx": 209,
+    "name": "Minus key",
+    "group": "Controller & keyboard",
+    "use": "Nintendo minus button and step controls",
+    "reference": "U+2212",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/209-Minus key.png"
+  },
+  {
+    "idx": 210,
+    "name": "Zoom keys",
+    "group": "Controller & keyboard",
+    "use": "Increase or decrease camera zoom",
+    "reference": "U+00B1",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/210-Zoom keys.png"
+  },
+  {
+    "idx": 211,
+    "name": "Next page",
+    "group": "Controller & keyboard",
+    "use": "Change pages in Controls",
+    "reference": "U+203A",
+    "source": "Text",
+    "file": "Icons/Controller & keyboard/211-Next page.png"
+  },
+  {
+    "idx": 212,
+    "name": "Maple",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_0.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/212-Maple.png"
+  },
+  {
+    "idx": 213,
+    "name": "June",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_1.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/213-June.png"
+  },
+  {
+    "idx": 214,
+    "name": "Gus",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_2.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/214-Gus.png"
+  },
+  {
+    "idx": 215,
+    "name": "Pip",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_3.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/215-Pip.png"
+  },
+  {
+    "idx": 216,
+    "name": "Vega",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_4.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/216-Vega.png"
+  },
+  {
+    "idx": 217,
+    "name": "Dash",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_5.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/217-Dash.png"
+  },
+  {
+    "idx": 218,
+    "name": "Fern",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_6.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/218-Fern.png"
+  },
+  {
+    "idx": 219,
+    "name": "Riff",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_7.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/219-Riff.png"
+  },
+  {
+    "idx": 220,
+    "name": "Mica",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_8.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/220-Mica.png"
+  },
+  {
+    "idx": 221,
+    "name": "Kip",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_9.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/221-Kip.png"
+  },
+  {
+    "idx": 222,
+    "name": "Scout",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_10.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/222-Scout.png"
+  },
+  {
+    "idx": 223,
+    "name": "Rio",
+    "group": "Driver portraits",
+    "use": "Driver card and selection grid",
+    "reference": "face_11.webp",
+    "source": "Parkbound",
+    "file": "Icons/Driver portraits/223-Rio.png"
+  }
+]

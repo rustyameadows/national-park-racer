@@ -2,14 +2,14 @@ import AppKit
 import SwiftUI
 import simd
 
-private let spruce = Color(red:0.024,green:0.147,blue:0.14)
-private let fir = Color(red:0.052,green:0.234,blue:0.206)
-private let paper = Color(red:1,green:0.975,blue:0.873)
-private let amber = Color(red:1,green:0.77,blue:0.191)
-private let mint = Color(red:0.53,green:0.91,blue:0.75)
-private let vermilion = Color(red:0.76,green:0.21,blue:0.12)
-private func face(_ n: CGFloat) -> Font { .custom("Lato-Black",fixedSize:n) }
-private func trailItalic(_ n: CGFloat) -> Font { .custom("Lato-HeavyItalic",fixedSize:n) }
+private let spruce = Sunset.plum
+private let fir = Sunset.mulberry
+private let paper = Sunset.birch
+private let amber = Sunset.marigold
+private let mint = Sunset.apricot
+private let vermilion = Sunset.ember
+private func face(_ n: CGFloat) -> Font { Sunset.sans(n) }
+private func trailItalic(_ n: CGFloat) -> Font { Sunset.action(n) }
 private func distance(_ d: Double) -> String {
     d < 1000 ? "\(Int(d.rounded())) m" : String(format:"%.2f km",d/1000)
 }
@@ -56,14 +56,13 @@ struct ExploreHUD: View {
         } label: {
             VStack(alignment:.trailing,spacing:5) {
                 HStack {
-                    Image(systemName:s.book.quiet ? "speaker.slash.fill":"antenna.radiowaves.left.and.right")
+                    SunsetIcon(s.book.quiet ? "speaker.slash.fill":"antenna.radiowaves.left.and.right",20,plain:true)
                     Text("LOST & FOUND").tracking(1.3)
                     Spacer()
-                    Text(state.pad ? "Hold ↓":"L")
                 }.font(face(13)).foregroundStyle(amber)
                 HStack(spacing:14) {
-                    Label("\(s.book.bag) in bag",systemImage:"bag.fill")
-                    Label("\(s.book.stamps) stamps",systemImage:"seal.fill")
+                    SunsetCaption("\(s.book.bag) in bag",icon:"bag.fill",size:16)
+                    SunsetCaption("\(s.book.stamps) stamps",icon:"seal.fill",size:16)
                 }.font(face(17))
                 Text((s.requested ? "In bag  ·  ":"Requested  ·  ")+ExploreSession.names[s.request])
                     .font(face(15)).foregroundStyle(mint)
@@ -76,12 +75,9 @@ struct ExploreHUD: View {
         return VStack(alignment:.trailing,spacing:6) {
             Text(status).font(trailItalic(21)).foregroundStyle(amber)
             Text(distance(s.tourMetres)+"   /   "+distance(s.routeLength)).monospacedDigit().font(face(16))
-            if s.isRegionalDrive {
-                Text((state.pad ? "↓":"G")+"   Free drive   ·   Steer to take over")
-                    .font(face(14)).foregroundStyle(mint)
-            } else {
-                Text((state.pad ? "↓":"G")+(s.running && !s.atLookout ? "   Pause":"   Continue")+"     "+state.ok+"   Take over")
-                    .font(face(14)).foregroundStyle(mint)
+            if state.trip.hints {
+                if s.isRegionalDrive { Text("Steer to take over").font(face(14)).foregroundStyle(mint) }
+                else if !s.running || s.completed { SunsetPrompt(key:state.ok,title:"Take over",size:15) }
             }
         }.padding(.horizontal,17).padding(.vertical,12).background(spruce.opacity(0.91),in:RoundedRectangle(cornerRadius:15))
     }
@@ -96,11 +92,7 @@ struct ExploreHUD: View {
                         Text(item.title).font(trailItalic(23))
                     }
                     Text(item.note).font(face(16)).lineSpacing(2).fixedSize(horizontal:false,vertical:true)
-                    HStack {
-                        Text(item.source).foregroundStyle(mint)
-                        Spacer()
-                        Text((state.pad ? state.padKind.leftShoulder+" / "+state.padKind.shoulder:"Q / E")+"   Views").foregroundStyle(amber)
-                    }.font(face(13))
+                    Text(item.source).font(face(13)).foregroundStyle(mint)
                 }.frame(width:420,alignment:.leading).padding(16).background(spruce.opacity(0.91),in:RoundedRectangle(cornerRadius:15))
                 Spacer()
             }.padding(.bottom,64)
@@ -114,12 +106,15 @@ struct ExploreHUD: View {
             let delta = goal-s.position
             let theta = atan2(delta.x,-delta.y)-(s.driver?.pose.heading ?? 0)
             HStack(spacing:10) {
-                Image(systemName:"location.north.fill").rotationEffect(.radians(theta)).foregroundStyle(amber)
+                SunsetIcon("location.north.fill",22,plain:true).rotationEffect(.radians(theta)).foregroundStyle(amber)
                 Text(s.destination == nil ? s.title(s.nearby.first ?? -1) : s.destinationTitle)
                 Text(distance(simd_length(delta))).foregroundStyle(mint).monospacedDigit()
             }.font(face(18)).padding(.horizontal,18).padding(.vertical,10).background(spruce.opacity(0.88),in:Capsule())
         } else if let i = s.lookouts.indices.first(where:{ simd_distance(s.viewpoint($0),s.position)<13 }) {
-            Text(state.ok+"   View   ·   "+s.lookouts[i].title).font(face(18))
+            Group {
+                if state.trip.hints { SunsetPrompt(key:state.ok,title:"View "+s.lookouts[i].title,size:17) }
+                else { Text(s.lookouts[i].title).font(face(18)) }
+            }
                 .padding(.horizontal,18).padding(.vertical,10).background(spruce.opacity(0.88),in:Capsule())
         }
     }
@@ -141,10 +136,9 @@ struct ExploreMap: View {
 private struct FieldBookPage: View {
     let state: Dashboard
     let s: ExploreSession
-    @State private var parksVisible = false
-    private var shoulders: String { state.pad ? state.padKind.leftShoulder+" / "+state.padKind.shoulder:"Q / E" }
+    private var parksVisible:Bool { state.mapParkIndex != nil }
     var body: some View {
-        VStack(alignment:.leading,spacing:16) {
+        VStack(alignment:.leading,spacing:10) {
             header
             HStack(alignment:.top,spacing:24) {
                 VisitChart(s:s,state:state)
@@ -160,8 +154,8 @@ private struct FieldBookPage: View {
             footer
         }
         .padding(25).foregroundStyle(paper).buttonStyle(.plain).background(spruce,in:RoundedRectangle(cornerRadius:26))
-        .onChange(of:s.menuTab) { _,_ in parksVisible = false }
-        .onChange(of:s.menuIndex) { _,_ in parksVisible = false }
+        .onChange(of:s.menuTab) { _,_ in state.mapParkIndex = nil }
+        .onChange(of:s.menuIndex) { _,_ in state.mapParkIndex = nil }
     }
     private var header: some View {
         HStack {
@@ -172,25 +166,24 @@ private struct FieldBookPage: View {
             Spacer()
             HStack(spacing:3) {
                 if s.atlas == nil {
-                    tab("Map",!parksVisible && s.menuTab==0) { parksVisible = false; s.openMap() }
+                    tab("Map",!parksVisible && s.menuTab==0) { state.mapParkIndex = nil; s.openMap() }
                 } else if !s.inDesert {
-                    tab("Trail guide",!parksVisible && s.menuTab==0) { parksVisible = false; s.showTrailGuide() }
+                    tab("Trail guide",!parksVisible && s.menuTab==0) { state.mapParkIndex = nil; s.showTrailGuide() }
                 }
                 if s.atlas != nil {
-                    tab("Park atlas",!parksVisible && s.atlasOpen) { parksVisible = false; s.openAtlas() }
+                    tab("Park atlas",!parksVisible && s.atlasOpen) { state.mapParkIndex = nil; s.openAtlas() }
                 }
                 if s.isWalk {
-                    tab("Lost & Found",!parksVisible && s.journalOpen) { parksVisible = false; s.openMap(journal:true) }
+                    tab("Lost & Found",!parksVisible && s.journalOpen) { state.mapParkIndex = nil; s.openMap(journal:true) }
                 }
                 if !s.camps.isEmpty {
-                    tab("Campsites",!parksVisible && s.campsOpen) { parksVisible = false; s.openCamps() }
+                    tab("Campsites",!parksVisible && s.campsOpen) { state.mapParkIndex = nil; s.openCamps() }
                 }
-                tab("Photos  J",false) { state.outings.act(.album) }
-                tab("Parks",parksVisible) { parksVisible.toggle() }
+                tab("Photos",false) { state.mapParkIndex=nil; state.outings.act(.album) }
+                tab("Parks",parksVisible) {
+                    if parksVisible { state.mapParkIndex=nil } else { state.showParks() }
+                }.help("Parks  ·  H")
             }.padding(4).background(fir,in:Capsule())
-            Button { state.command(.resume) } label: {
-                Image(systemName:"xmark").font(.system(size:17,weight:.black)).frame(width:48,height:48).background(fir,in:Circle())
-            }.accessibilityLabel("Close map").padding(.leading,12)
         }.frame(height:60)
     }
     private func tab(_ name:String, _ selected:Bool, action:@escaping () -> Void) -> some View {
@@ -200,62 +193,28 @@ private struct FieldBookPage: View {
         }
     }
     private var footer: some View {
-        HStack(spacing:21) {
-            if !s.mapError.isEmpty { Text(s.mapError).foregroundStyle(amber) }
-            else if parksVisible { Text("Choose a trailhead to visit another park.") }
-            else if s.atlasOpen {
-                Text(state.compactPad ? "X + D-pad   Pan" : state.pad ? "Left stick   Pan":"WASD / Drag   Pan")
-                Text(state.compactPad ? "L / R   Zoom" : state.pad ? "Right stick   Zoom":"Wheel   Zoom")
-                Text("↑ ↓   Select")
-                Text("← →   Guides")
-                Text((state.pad ? state.buttonLabel(.l3):"R")+"   Find me")
-                if !s.inDesert { Text((state.pad ? state.padKind.start:"T")+"   Trail guide") }
-            }
-            else if s.journalOpen {
-                Text(shoulders+"   Select")
-                Text(state.ok+"   Track")
-                Text((state.pad ? state.padKind.west:"I")+"   Start nearby")
-                Text((state.pad ? state.padKind.north:"K")+"   Radio")
-            } else if s.campsOpen {
-                Text(shoulders+"   Select site")
-                Text(state.ok+"   Travel")
-                Text(state.compactPad ? "X + D-pad   Cursor" : state.pad ? "Left stick   Cursor":"Click number   Pin")
-                Text(state.pad ? "↑ ↓   Zoom":"Right-click   Travel")
-            } else if state.pad {
-                Text(state.compactPad ? "X + D-pad   Cursor":"Left stick   Cursor")
-                Text(state.ok+"   Pin / view")
-                Text(state.buttonLabel(.rt)+"   Travel")
-                Text("↑ ↓   Zoom")
-                Text(shoulders+"   Select")
-            } else {
-                Text("Wheel   Zoom")
-                Text("Drag   Pan")
-                Text("Click   Pin / view")
-                Text("Right-click   Travel")
-                Text("Q / E   Select")
-            }
-            if s.atlas != nil && !s.atlasOpen && !parksVisible {
-                Text((state.pad ? state.buttonLabel(.lt):"C")+"   Park atlas").foregroundStyle(amber)
-            }
+        HStack(spacing:15) {
+            if parksVisible { Text("Choose another park to start a new visit.").foregroundStyle(mint) }
+            else if !s.mapError.isEmpty { Text(s.mapError).foregroundStyle(amber) }
+            else if s.atlasOpen { SunsetCaption(s.atlasName,icon:"mappin.and.ellipse").foregroundStyle(mint) }
+            else if !s.journalOpen { Text(s.stop.location(state.outings.trips.catalog)).foregroundStyle(mint) }
             Spacer(minLength:6)
-            Button {
-                if parksVisible { parksVisible = false }
+            SunsetBack(title:parksVisible || s.journalOpen || s.campsOpen ? "Back":"Close map",size:16) {
+                if parksVisible { state.mapParkIndex = nil }
                 else if s.atlasOpen || !s.closeJournal() { state.command(.resume) }
-            } label: {
-                Text(state.back+"   "+(parksVisible || s.journalOpen || s.campsOpen ? "Back":"Close map")).foregroundStyle(mint)
             }
-        }.font(face(16)).lineLimit(1).minimumScaleFactor(0.75).frame(height:20)
+        }.font(face(16)).lineLimit(1).minimumScaleFactor(0.75).frame(height:33)
     }
     @ViewBuilder private var destinations: some View {
         HStack {
-            Text(s.isWalk ? "Scenic lookouts":"Explore Joshua Tree").font(trailItalic(27))
+            Text(s.isWalk ? "Scenic lookouts":s.stop.park).font(trailItalic(27))
             Spacer()
             Text(distance(s.routeLength)+" loop").font(face(16)).foregroundStyle(mint)
         }
         if s.localRunUp {
-            action(state.ok+"   "+s.pinTitle,primary:true) { s.mapKey(.accept) }
+            action(s.pinTitle,primary:true) { s.mapKey(.accept) }
         } else {
-            Text("Click a name to pin it. Click the red line to join the loop, or right-click a spot to travel there.")
+            Text("Choose a lookout or join the loop along the red line.")
                 .font(face(16)).foregroundStyle(paper.opacity(0.87)).fixedSize(horizontal:false,vertical:true)
         }
         ForEach(s.lookouts.indices,id:\.self) { i in
@@ -264,34 +223,34 @@ private struct FieldBookPage: View {
                 if s.lookout(i) { s.dismissMap() }
             }
         }
-        if !s.isWalk {
+        if !s.isWalk && !s.places.isEmpty {
             ForEach(s.places.indices,id:\.self) { i in
                 let site = s.places[i]
                 row(s.menuIndex==i,"\(i+1)",site.name,"Travel here",distance(simd_distance(s.position,site.point))) {
                     if s.travel(to:site.point,heading:site.heading) { s.dismissMap() }
                 }
             }
-            Button { s.openCamps() } label: {
+            if !s.camps.isEmpty { Button { s.openCamps() } label: {
                 VStack(alignment:.leading,spacing:8) {
-                    Label("Jumbo Rocks campsites",systemImage:"tent.fill").font(trailItalic(23)).foregroundStyle(amber)
+                    SunsetCaption("Jumbo Rocks campsites",icon:"tent.fill",size:24).font(trailItalic(23)).foregroundStyle(amber)
                     Text("Find all 124 numbered sites. Choose a table to pin it, or arrive by road facing your site.")
                         .font(face(16)).fixedSize(horizontal:false,vertical:true)
-                    Text((state.pad ? "D-pad right":"L")+"   Browse campsites").font(face(15)).foregroundStyle(mint)
+                    Text("Browse campsites  ›").font(face(15)).foregroundStyle(mint)
                 }.padding(16).frame(maxWidth:.infinity,alignment:.leading).background(fir,in:RoundedRectangle(cornerRadius:13))
-            }
+            } }
         }
         HStack(spacing:8) {
-            action((state.pad ? state.padKind.north:"G")+"   "+(s.touring ? s.running && !s.atLookout ? "Pause guide":"Continue":"Guided visit"),primary:true) { s.mapKey(.north) }
-            action((state.pad ? "←":"T")+"   Return to trail") { s.mapKey(.left) }
+            action((s.touring ? s.running && !s.atLookout ? "Pause guide":"Continue":"Guided visit"),primary:true) { s.mapKey(.north) }
+            action("Return to trail") { s.mapKey(.left) }
         }.padding(.top,4)
         HStack(spacing:8) {
-            action((state.pad ? state.buttonLabel(.l3):"U")+"   Previous spot") { s.mapKey(.l3) }.disabled(s.previous==nil).opacity(s.previous==nil ? 0.48:1)
-            action((state.pad ? state.padKind.west:"X")+"   Clear pin") { s.mapKey(.west) }.disabled(s.pin==nil && s.target==nil)
+            action("Previous spot") { s.mapKey(.l3) }.disabled(s.previous==nil).opacity(s.previous==nil ? 0.48:1)
+            action("Clear pin") { s.mapKey(.west) }.disabled(s.pin==nil && s.target==nil)
                 .opacity(s.pin==nil && s.target==nil ? 0.48:1)
         }
         if let pin = s.pin {
             HStack {
-                Label("Map pin  ·  "+distance(simd_distance(s.position,pin)),systemImage:"mappin.circle.fill")
+                SunsetCaption("Map pin  ·  "+distance(simd_distance(s.position,pin)),icon:"mappin.circle.fill")
                 Spacer()
                 Button {
                     if let camp = s.camp(at:pin) { if s.visitCamp(camp.number-1) { s.dismissMap() } }
@@ -299,7 +258,7 @@ private struct FieldBookPage: View {
                 } label: { Text(s.walking ? "Walk here":"Drive here").foregroundStyle(amber) }
             }.font(face(16)).padding(.horizontal,6).foregroundStyle(mint)
         } else if s.isWalk {
-            Text((state.pad ? "D-pad right":"L")+"   Lost & Found      ·      \(s.visited.count) of \(s.lookouts.count) views visited")
+            Text("\(s.visited.count) of \(s.lookouts.count) views visited")
                 .font(face(15)).foregroundStyle(mint)
         }
     }
@@ -320,23 +279,26 @@ private struct FieldBookPage: View {
         }
     }
     private func action(_ label:String, primary:Bool=false, perform:@escaping ()->Void) -> some View {
-        Button(action:perform) {
-            Text(label).font(face(16)).lineLimit(1).minimumScaleFactor(0.78).padding(.horizontal,6)
-                .frame(maxWidth:.infinity,minHeight:38).foregroundStyle(primary ? spruce:paper)
-                .background(primary ? mint:fir,in:RoundedRectangle(cornerRadius:11))
-        }
+        SunsetCommand(title:label,primary:primary,size:16,expand:true,action:perform)
     }
     @ViewBuilder private var parks: some View {
-        Text("Choose a trailhead").font(trailItalic(27))
-        ForEach(ExploreStop.all.indices,id:\.self) { i in
-            let site = ExploreStop.all[i]
-            row(site.code == s.stop.code,"\(i+1)",site.title,site.park+"  ·  "+site.note,"") {
-                if site.code == s.stop.code { parksVisible = false }
-                else { state.exploreCode = site.code; state.depart() }
+        let selected=state.mapParkIndex ?? 0
+        let range=state.mapParks.range
+        HStack {
+            Text("Change park").font(trailItalic(26))
+            Spacer()
+            SunsetPager(page:state.mapParks,size:17) {
+                state.browseParks($0<0 ? .lb:.rb)
             }
         }
-        Text("Each ranger station keeps its own bag, requests and patch collection.").font(face(16))
-            .foregroundStyle(mint).fixedSize(horizontal:false,vertical:true)
+        ForEach(range,id:\.self) { i in
+            let site=ExploreStop.all[i]
+            row(i == selected,"\(i+1)",site.title,site.location(state.outings.trips.catalog),
+                site.code == s.stop.code ? "Here":"") {
+                state.mapParkIndex=i
+                state.browseParks(.accept)
+            }
+        }
     }
     @ViewBuilder private var campsites: some View {
         if let site = s.campsite {
@@ -379,7 +341,7 @@ private struct FieldBookPage: View {
                 }
             }
             HStack(spacing:8) {
-                action((state.pad ? state.buttonLabel(.l3):"U")+"   Previous spot") { s.mapKey(.l3) }.disabled(s.previous==nil)
+                action("Previous spot") { s.mapKey(.l3) }.disabled(s.previous==nil)
                 action("Whole map") { s.openMap() }
             }.padding(.top,4)
         }
@@ -394,7 +356,7 @@ private struct FieldBookPage: View {
             Text("Lost & Found").font(trailItalic(26))
             Spacer()
             Button { s.toggleRadio() } label: {
-                Label(s.book.quiet ? "Radio off":"Radio on",systemImage:s.book.quiet ? "speaker.slash.fill":"antenna.radiowaves.left.and.right")
+                SunsetCaption(s.book.quiet ? "Radio off":"Radio on",icon:s.book.quiet ? "speaker.slash.fill":"antenna.radiowaves.left.and.right")
                     .font(face(15)).foregroundStyle(mint)
             }
         }
@@ -402,7 +364,7 @@ private struct FieldBookPage: View {
             score("Bag",s.book.bag); score("Returned",s.book.returned)
             score("Stamps",s.book.stamps); score("Best haul",s.book.best)
         }
-        Label((s.requested ? "Packed  ·  ":"Request  ·  ")+ExploreSession.names[s.request]+"     +1 stamp",systemImage:"star.fill")
+        SunsetCaption((s.requested ? "Packed  ·  ":"Request  ·  ")+ExploreSession.names[s.request]+"     +1 stamp",icon:"star.fill")
             .font(face(16)).foregroundStyle(amber)
         ForEach(s.mapRows.indices,id:\.self) { i in
             let id = s.mapRows[i], desk = id == ExploreSession.desk
@@ -420,7 +382,7 @@ private struct FieldBookPage: View {
             ForEach(0..<3,id:\.self) { i in
                 let n = s.book.awards[i]
                 HStack(spacing:6) {
-                    Image(systemName:patchArt[i]).font(.system(size:15,weight:.bold)).frame(width:32,height:32)
+                    SunsetIcon(patchArt[i],19,plain:true).frame(width:32,height:32)
                         .background(n>0 ? amber:fir,in:Circle()).foregroundStyle(n>0 ? spruce:paper.opacity(0.45))
                         .overlay(Circle().strokeBorder(n>0 ? spruce:mint.opacity(0.45),style:StrokeStyle(lineWidth:1,dash:[3,2])).padding(3))
                     VStack(alignment:.leading,spacing:2) {
@@ -528,7 +490,7 @@ private struct VisitChart: View {
         }.frame(width:551,height:495).background(fir).clipShape(RoundedRectangle(cornerRadius:15))
     }
     private func tool(_ symbol:String,_ name:String,action:@escaping ()->Void) -> some View {
-        Button(action:action) { Image(systemName:symbol).font(.system(size:15,weight:.black)).frame(width:36,height:36) }
+        Button(action:action) { SunsetIcon(symbol,18,plain:true).frame(width:36,height:36) }
             .accessibilityLabel(name)
     }
     private func place(_ p:Point)->CGPoint { cg(s.project(p)) }

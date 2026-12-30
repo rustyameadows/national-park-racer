@@ -527,7 +527,14 @@ fragment float4 mojaveFragment(Out i [[stage_in]],constant Frame& frame [[buffer
         const auto gnarl=.717+.443*grain+.15*m.r;
         const auto rust=.823+.217*m.b+.12*m.r;
         const auto dust=.946+.084*m.g-.082*smoothstep(.621,.71,m.r);
-        const auto coating=(ink ? label*dust : i.tint*(wood ? gnarl : rust));
+        // desert_race.py prints the wordmark in a shared sheet. Match the
+        // arched fascia in local space, independent of its district's UVs.
+        float3 printInk=label;
+        if (ink && abs(i.local.z-.619f)<.002f && i.local.y>5.4f && i.local.y<6.85f && abs(i.local.x)<3.15f) {
+            float field=smoothstep(.018f,.095f,label.g-max(label.r,label.b));
+            printInk=mix(label,float3(.225,.107,.165)*(.73f+label.g),field);
+        }
+        const auto coating=(ink ? printInk*dust : i.tint*(wood ? gnarl : rust));
         const auto aggregateRock=a>.708&&a<.756;
         const auto clast=mojaveTri(fibers,p*1.821,landAxes(normal));
         const auto sawdust=mineral.sample(repeatLinear,i.uv*float2(12.13,.682)).r;

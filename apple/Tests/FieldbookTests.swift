@@ -6,7 +6,7 @@ import simd
 // constructed when the isolated test dashboard is initialized.
 @MainActor final class Outings {
     let trips = RoadTrips()
-    enum Action { case roads }
+    enum Action { case roads, activities }
     func act(_ action:Action) {}
 }
 enum DriverActing { static let cueNames = ["Idle"] }

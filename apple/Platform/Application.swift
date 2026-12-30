@@ -27,7 +27,7 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.contentMinSize = NSSize(width:720,height:460)
         window.isReleasedWhenClosed = false
         window.delegate = self
-        window.backgroundColor = NSColor(red:0.067,green:0.16,blue:0.137,alpha:1)
+        window.backgroundColor = NSColor(Sunset.plum)
         window.appearance = NSAppearance(named:.darkAqua)
         DeskArt.register()
         let pacing = CommandLine.arguments.contains("--pacing-smoke")
@@ -85,9 +85,9 @@ private final class TransparentOverlay: NSHostingView<Overlay> {
         // button shortcuts belong to the same responder as the key bindings.
         if let type = NSApp.currentEvent?.type {
             switch rootView.state.mode {
-            case .desk, .destinations:
+            case .desk, .destinations, .courses:
                 if type == .rightMouseDown || type == .scrollWheel { return nil }
-            case .guide, .controls, .courses:
+            case .guide, .controls:
                 if type == .rightMouseDown { return nil }
             default: break
             }
@@ -494,7 +494,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             state.explore = nil
             state.missing = []
             controllers.assign(reversed:false)
-            state.screen(.desk,fromStudio ? 3 : (wasExplore ? 2:(state.splitSetup ? 1:0)))
+            state.screen(.desk,wasExplore ? 1:0)
             updatePadNames()
             if fromStudio { state.studioCue = nil; studio = StudioRig() }
         case .replay:
@@ -614,6 +614,19 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         [UInt16(18),19,20,21,23,22,26,28,25].firstIndex(of:k)
     }
     private func mapAction(_ k:UInt16) {
+        if state.mapParkIndex != nil {
+            switch k {
+            case 13,126: state.browseParks(.up)
+            case 1,125: state.browseParks(.down)
+            case 0,12,123: state.browseParks(.left)
+            case 2,14,124: state.browseParks(.right)
+            case 36,49,76: state.browseParks(.accept)
+            case 4,11,46,51,53: state.browseParks(.back)
+            default: break
+            }
+            return
+        }
+        if k == 4, state.explore != nil { state.showParks(); return }
         if let s = state.explore, s.atlasOpen {
             switch k {
             case 46,53,11: resume()
@@ -809,37 +822,40 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         let previous = state.trip
         defer { if previous != state.trip { state.saveTrip(state.trip) } }
         switch k {
-        case 123,0,124,2:
+        case 123: state.input(.left)
+        case 124: state.input(.right)
+        case 125: state.input(.down)
+        case 126: state.input(.up)
+        case 0,2:
             state.focus = 0
-            state.trip.course = (state.trip.course+Course.all.count+([123,0].contains(k) ? -1:1))%Course.all.count
-        case 126,13,125,1:
+            state.trip.course = (state.trip.course+Course.all.count+(k==0 ? -1:1))%Course.all.count
+        case 13,1:
             state.focus = 0
-            state.trip.driver = (state.trip.driver+([126,13].contains(k) ? 11:1))%12
+            state.trip.driver = (state.trip.driver+(k == 13 ? 11:1))%12
         case 45: night()
         case 3: weather()
         case 34: state.trip.rules = (state.trip.rules+1)%3
         case 12: state.trip.level = (state.trip.level+1)%3
         case 99: state.trip.lastRow.toggle()
-        case 48,36,76:
+        case 48:
             state.splitSetup = false
-            state.trip.format = k == 48 ? 1:0
+            state.trip.format = 1
             load(.launchRace)
-        case 14: state.click(2)
+        case 14: state.focus=1; state.input(.accept)
         case 6: load(.studio)
         case 8: state.open(.courses,state.trip.course)
         case 35: state.open(.guide)
         case 122,44: state.open(.controls)
         case 53: handle(.quit)
-        case 49: state.input(.accept)
-        case 19: state.click(1)
+        case 36,76,49: state.input(.accept)
+        case 19: state.focus=0; state.chooseRace(split:true)
         default: break
         }
     }
     private func deskPad(_ key:PadKey) {
         let shortcuts:[PadKey:UInt16] = [.left:123,.right:124,.up:126,.down:125,.lb:45,.rb:3,.west:34,
             .north:48,.menu:122,.l3:35,.r3:6,.map:8,.back:12,.lt:99,.rt:14]
-        if key == .accept && state.focus != 0 { state.input(.accept) }
-        else if key == .accept { deskKey(36) }
+        if key == .accept { state.input(key) }
         else if let k = shortcuts[key] { deskKey(k) }
         state.wantsPad = true
     }
@@ -980,7 +996,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             case 122,44: if state.mode == .controls { state.goBack() }
             case 48,33,30:
                 if state.mode == .tester { state.chooseController() }
-                else if state.mode == .controls { state.controlsPage = 1-state.controlsPage }
+                else if state.mode == .controls { state.stepControls(k == 33 ? -1:1) }
             default: break
             }
         }
@@ -1035,10 +1051,10 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         if outings.panel == .roads { outings.trips.scroll(dy); return }
         if outings.panel != nil { return }
         if outings.replay.active { orbitReplay(0,0,dy*0.028); return }
-        if state.mode == .desk || state.mode == .destinations {
-            // select.gd divides its 1280-wide page at x = 793.
+        if [.desk,.destinations,.courses].contains(state.mode) {
+            // Match the 766 point directory in the 1920 point Explore canvas.
             let x = convert(event.locationInWindow,from:nil).x
-            let course = x < bounds.midX + 153*min(bounds.width/1280,bounds.height/720)
+            let course = x < bounds.midX - 194*min(bounds.width/1920,bounds.height/1080)
             if event.hasPreciseScrollingDeltas {
                 guard event.momentumPhase.isEmpty else { return }
                 if event.phase == .began || wheelCourse != course || (wheelTravel < 0) != (dy < 0) {
@@ -1051,6 +1067,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             }
             state.wantsPad = false
             if state.mode == .desk { deskKey(course ? (dy>0 ? 123:124) : (dy>0 ? 126:125)) }
+            else if state.mode == .courses { state.input(dy>0 ? .up:.down) }
             else if course { state.selectPark(dy>0 ? -1:1) }
             else { state.selectVisit(dy>0 ? -1:1) }
             return
@@ -1182,7 +1199,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         }
         if mode == .crossing { reading.combineDirections() }
         let onPause = mode == .paused && outings.panel == nil && !outings.replay.active
-        let repeatMenu = outings.panel != nil || (!mode.live && mode != .map)
+        let repeatMenu = outings.panel != nil || state.mapParkIndex != nil || (!mode.live && mode != .map)
         let events = pad.edges.sample(reading,at:now,menu:repeatMenu,verticalRepeatOnly:onPause)
         if outings.panel != nil {
             if !guest, let key = [PadKey.back,.menu,.accept,.north,.west,.map,.l3,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt].first(where:events.contains) {
@@ -1220,6 +1237,12 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             return PBInput()
         }
         if mode != .driving {
+            if mode == .map && state.mapParkIndex != nil {
+                if !guest, let key = [PadKey.back,.menu,.map,.accept,.up,.down,.left,.right,.lb,.rb].first(where:events.contains) {
+                    state.browseParks(key)
+                }
+                return PBInput()
+            }
             if mode == .map, let s = state.explore, s.atlasOpen {
                 if !guest && !pad.edges.waiting { s.atlasPad(raw,events:events,now:now,dt:dt) }
                 return PBInput()
@@ -1246,8 +1269,8 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                 else if mode == .desk && compact {
                     switch key {
                     case .map: showActivity(.roads)
-                    case .west: state.focus = 2; state.input(.accept)
-                    case .menu: state.focus = 5; state.input(.accept)
+                    case .west: state.focus = 1; state.input(.accept)
+                    case .menu: state.open(.controls)
                     case .north: deskPad(key)
                     default: state.input(key)
                     }
@@ -1309,6 +1332,8 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     }
     private func publishPositions(_ session:RaceSession) {
         state.racers = session.karts.map { SIMD2($0.position.x,$0.position.z) }
+        if let first=session.karts.first { state.heading=Double(first.heading) }
+        if session.karts.count>1 { state.secondary?.heading=Double(session.karts[1].heading) }
         state.order = session.standings
         state.secondary?.racers = state.racers
         state.secondary?.order = state.order
@@ -1718,6 +1743,8 @@ extension GameView {
         let camera = VisitCamera(drive,state:model)
         view.ground = ground; view.driver = drive; view.visit = camera
         model.explore = drive.explore; model.exploreCode = ground.code
+        guard let atlas=model.parkAtlas else { throw ParkContentError.invalid("Missing Mendocino atlas") }
+        model.explore?.installAtlas(atlas)
         view.gamepad(0).choose(.pro3,match:.swapped)
         view.updatePadNames()
         model.screen(.driving)
@@ -1737,6 +1764,16 @@ extension GameView {
         try check(model.outings.panel == .activities,"matched A opens Explore activities")
         tap(pad.buttonA)
         try check(model.mode == .driving && model.outings.panel == nil,"close activities")
+        tap(pad.buttonMenu)
+        for _ in 0..<3 { move(pad.dpad,0,1) }
+        try check(model.pauseRow == .parks,"Change park from Explore pause")
+        tap(pad.buttonB)
+        let mend=model.mapParkIndex
+        try check(mend != nil && model.mode == .map,"open park picker")
+        move(pad.dpad,0,-1)
+        try check(model.mapParkIndex != mend && model.exploreCode == ground.code,"D-pad browses without departing")
+        tap(pad.buttonA)
+        try check(model.mode == .map && model.mapParkIndex == nil && model.exploreCode == ground.code,"cancel change park")
         print("PASS • Pro 3 race and Mendocino pause, repeat, shortcuts, settings, map return, mapped faces, activities and zoom")
     }
 
@@ -1812,11 +1849,9 @@ extension GameView {
         print("PASS • Choose controller, Pro 3 full inputs, face rematch, reset, second-pad isolation and disconnect")
         tap(zero.buttonMenu)
         try check(model.mode == .desk,"Start exits tester")
-        for _ in 0..<2 {
-            zero.leftThumbstick.setValueForXAxis(1,yAxis:0.004); read()
-            zero.leftThumbstick.setValueForXAxis(0,yAxis:0); read()
-        }
-        try check(model.focus == 2 && model.trip.course == 0,"desk navigation")
+        zero.leftThumbstick.setValueForXAxis(1,yAxis:0.004); read()
+        zero.leftThumbstick.setValueForXAxis(0,yAxis:0); read()
+        try check(model.focus == 1 && model.trip.course == 0,"desk navigation")
         tap(zero.buttonB)
         try check(model.mode == .destinations,"printed A opens Explore")
         tap(zero.buttonA)

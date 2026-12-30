@@ -94,13 +94,13 @@ enum OutingAction: Equatable {
     }
 }
 
-private let pine = Color(red:0.024,green:0.147,blue:0.14)
-private let fern = Color(red:0.062,green:0.257,blue:0.219)
-private let bone = Color(red:1,green:0.975,blue:0.873)
-private let wheat = Color(red:0.997,green:0.776,blue:0.202)
-private let mint = Color(red:0.613,green:0.869,blue:0.729)
-private func type(_ n:CGFloat) -> Font { .custom("Lato-Black",fixedSize:n) }
-private func outingItalic(_ n:CGFloat) -> Font { .custom("Lato-HeavyItalic",fixedSize:n) }
+private let pine = Sunset.plum
+private let fern = Sunset.mulberry
+private let bone = Sunset.birch
+private let wheat = Sunset.marigold
+private let mint = Sunset.apricot
+private func type(_ n:CGFloat) -> Font { Sunset.sans(n) }
+private func outingItalic(_ n:CGFloat) -> Font { Sunset.action(n) }
 
 struct OutingMenu: View {
     let state: Dashboard
@@ -108,7 +108,8 @@ struct OutingMenu: View {
     private var passport: Bool { outing.panel == .passport }
     var body: some View {
         ZStack {
-            pine
+            Sunset.panel
+            TrailLines()
             GeometryReader { g in
                 VStack(spacing:19) {
                     HStack {
@@ -125,7 +126,7 @@ struct OutingMenu: View {
                                 link(.undo,state.pad ? state.buttonLabel(.r3):"U","Undo travel")
                             }
                         }
-                        link(.close,state.back,"Back")
+                        SunsetBack(size:18) { outing.act(.close) }
                     }.frame(height:89)
                     if passport { stamps } else { activities }
                     footer
@@ -135,13 +136,7 @@ struct OutingMenu: View {
         }.foregroundStyle(bone)
     }
     private func link(_ action:OutingAction,_ key:String,_ title:String,primary:Bool = false) -> some View {
-        Button { outing.act(action) } label: {
-            HStack(spacing:10) {
-                Text(key).font(type(15)).opacity(0.8)
-                Text(title).font(type(18))
-            }.lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal,17).frame(height:44)
-                .foregroundStyle(primary ? pine:bone).background(primary ? wheat:fern,in:Capsule())
-        }
+        SunsetCommand(title:title,shortcut:key,primary:primary,action:{ outing.act(action) })
     }
     private var activities: some View {
         VStack(spacing:15) {
@@ -162,7 +157,7 @@ struct OutingMenu: View {
                     Spacer()
                     if outing.atCamp {
                         Button { outing.act(.sunrise) } label: {
-                            Label("Wake for sunrise",systemImage:"sunrise.fill").font(outingItalic(24))
+                            SunsetCaption("Wake for sunrise",icon:"sunrise.fill",size:24).font(outingItalic(24))
                                 .padding(.horizontal,22).frame(height:56)
                                 .foregroundStyle(outing.campSelected ? pine:bone)
                                 .background(outing.campSelected ? wheat:fern,in:RoundedRectangle(cornerRadius:15))
@@ -177,16 +172,15 @@ struct OutingMenu: View {
                     let item = outing.list[i], active = i==outing.index
                     Button { outing.index = i; outing.act(item.action) } label: {
                         HStack(spacing:19) {
-                            Image(systemName:item.icon).font(.system(size:32,weight:.bold)).frame(width:46)
+                            SunsetIcon(item.icon,42,light:!active).frame(width:46)
                             VStack(alignment:.leading,spacing:6) {
                                 Text(item.name).font(outingItalic(28))
                                 Text(item.note).font(type(16)).opacity(0.8)
                             }
                             Spacer(minLength:0)
                         }.lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal,22)
-                            .frame(height:116).foregroundStyle(active ? pine:bone)
-                            .background(active ? wheat:fern,in:RoundedRectangle(cornerRadius:16))
-                    }.onHover { if $0 { outing.index = i } }
+                            .frame(height:116).sunsetRow(active,radius:16,solid:true)
+                    }.buttonStyle(SunsetPress()).focusable(false).onHover { if $0 { outing.index = i } }
                 }
             }
         }.frame(height:468)
@@ -196,12 +190,12 @@ struct OutingMenu: View {
             if !outing.tip.isEmpty {
                 Text(outing.tip).font(type(18)).foregroundStyle(wheat)
             } else if passport {
-                Text(state.pad ? "Hold a bumper, release to jump. Tap again in the air.":"Hold Space, release to jump. Tap again in the air.")
+                Text("Charge a jump, release to launch, then jump again in the air.")
                     .font(type(18)).foregroundStyle(mint)
                 Spacer()
                 if outing.score.canBank { link(.bank,state.pad ? state.buttonLabel(.rb):"K","Bank \(outing.score.score.formatted())",primary:true) }
             } else {
-                Text("↑ ↓ ← →   Choose    ·    "+state.ok+"   Open").font(type(18)).foregroundStyle(mint)
+                if outing.replay.hasMark { SunsetCaption("Start marked",icon:"flag.fill").font(type(18)).foregroundStyle(mint) }
                 Spacer()
                 link(.mark,state.pad ? state.buttonLabel(.west):"X",outing.replay.hasMark ? "Replace mark":"Mark start")
                 if outing.replay.hasMark { link(.clear,"","Clear") }
@@ -260,7 +254,7 @@ struct OutingMenu: View {
             }
             VStack(alignment:.leading,spacing:14) {
                 HStack {
-                    Label("Best line",systemImage:"trophy.fill").foregroundStyle(mint)
+                    SunsetCaption("Best line",icon:"trophy.fill").foregroundStyle(mint)
                     Spacer()
                     Text(outing.score.best.formatted()).font(outingItalic(29)).foregroundStyle(wheat)
                 }
@@ -284,7 +278,7 @@ struct OutingMenu: View {
                     if visible && card.point != nil {
                         link(.locate,state.ok,card.heading == nil ? "Pin on park map":"Pin the run-up",primary:true)
                     } else if !visible {
-                        Button { outing.input(.accept) } label: { Text(state.ok+"   Reveal challenge").font(type(17)).foregroundStyle(wheat) }
+                        SunsetCommand(title:"Reveal challenge",shortcut:state.ok,primary:true) { outing.input(.accept) }
                     }
                 } else {
                     Text("Free sessions").font(outingItalic(33))
@@ -884,7 +878,7 @@ private enum ParkSign:String,Shape {
 struct RangerStamp: View {
     static func hasArtwork(_ id:String) -> Bool {
         let art=StampDesign(id)
-        return art.sign != nil || NSImage(systemSymbolName:art.symbol,accessibilityDescription:nil) != nil
+        return DeskArt.icons[art.symbol] != nil || art.sign != nil || NSImage(systemSymbolName:art.symbol,accessibilityDescription:nil) != nil
     }
     let id:String
     let number:Int
@@ -898,12 +892,11 @@ struct RangerStamp: View {
                 badge.stroke(bone,lineWidth:side*0.025)
                 badge.stroke(bone.opacity(0.95),style:StrokeStyle(lineWidth:side*0.016,lineJoin:.round))
                     .scaleEffect(0.862)
-                if let sign=art.sign {
+                if let sign=art.sign, DeskArt.icons[art.symbol] == nil {
                     sign.fill(bone,style:FillStyle(eoFill:true))
                         .frame(width:side*0.4,height:side*0.4).offset(y:-side*0.074)
                 } else {
-                    Image(systemName:art.symbol).font(.system(size:side*0.335,weight:.bold))
-                        .symbolRenderingMode(.monochrome).foregroundStyle(bone)
+                    SunsetIcon(art.symbol,side*0.415,plain:true).foregroundStyle(bone)
                         .rotationEffect(.degrees(id=="west" ? -65:0)).offset(y:-side*0.062)
                 }
                 HStack(spacing:side*0.04) {
@@ -957,7 +950,7 @@ struct FreestyleToast: View {
                     if banking { banked }
                 }.frame(width:358)
                     .fixedSize(horizontal:false,vertical:true)
-                    .shadow(color:Color.black.opacity(0.25),radius:4,y:2)
+                    .compositingGroup().shadow(color:Color.black.opacity(0.25),radius:4,y:2)
                     .scaleEffect(scale,anchor:.top)
                     .frame(width:w,height:max(0,h-top),alignment:.top)
                     .padding(.top,top)
@@ -973,7 +966,7 @@ struct FreestyleToast: View {
         let label = score.label.isEmpty ? "Airtime":score.label.replacingOccurrences(of:" · clean",with:"")
         return VStack(spacing:8) {
             HStack(spacing:11) {
-                Image(systemName:trickIcon).font(.system(size:19,weight:.black))
+                SunsetIcon(trickIcon,23,plain:true)
                     .foregroundStyle(pine).frame(width:37,height:37)
                     .background(land ? wheat:mint,in:Circle())
                     .scaleEffect(1+kick*0.19)
@@ -990,7 +983,7 @@ struct FreestyleToast: View {
                             }
                         }.monospacedDigit().font(type(14)).foregroundStyle(mint)
                     } else {
-                        Text(score.jumps>1 ? "\(score.jumps) jumps linked" : (state.pad ? "Combo":"K   Bank combo"))
+                        Text(score.jumps>1 ? "\(score.jumps) jumps linked" : "Combo")
                             .font(type(14)).foregroundStyle(mint)
                     }
                 }.frame(maxWidth:.infinity,alignment:.leading).lineLimit(1).minimumScaleFactor(0.76)
@@ -1001,7 +994,7 @@ struct FreestyleToast: View {
                         Text("×\(score.multiplier)  COMBO").font(type(13)).tracking(0.5).foregroundStyle(bone)
                     }.frame(minWidth:76,maxWidth:108,alignment:.trailing).scaleEffect(1+kick*0.08,anchor:.trailing)
                 } else {
-                    Image(systemName:"wind").font(.system(size:24,weight:.bold)).foregroundStyle(mint.opacity(0.67))
+                    SunsetIcon("wind",28,plain:true).foregroundStyle(mint.opacity(0.67))
                 }
             }.frame(height:46)
             if !flying || score.score>0 {
@@ -1030,7 +1023,7 @@ struct FreestyleToast: View {
                 RangerStamp(id:id,number:index+1).frame(width:50,height:50)
                     .rotationEffect(.degrees(-7-8*Double(kick))).scaleEffect(1+kick*0.15)
             } else {
-                Image(systemName:broken ? "xmark.circle.fill":"seal.fill").font(.system(size:24,weight:.bold))
+                SunsetIcon(broken ? "xmark.circle.fill":"seal.fill",28,plain:true)
             }
             VStack(alignment:.leading,spacing:2) {
                 if !broken {
@@ -1050,7 +1043,7 @@ struct FreestyleToast: View {
 
     private var banked: some View {
         HStack(spacing:9) {
-            Image(systemName:score.newBest ? "trophy.fill":"checkmark.circle.fill")
+            SunsetIcon(score.newBest ? "trophy.fill":"checkmark.circle.fill",22,plain:true)
             Text(score.bankNotice).font(outingItalic(22)).lineLimit(1).minimumScaleFactor(0.8)
         }.padding(.horizontal,19).frame(height:44).foregroundStyle(score.newBest ? pine:bone)
             .background(score.newBest ? wheat:fern,in:Capsule())
@@ -1062,49 +1055,35 @@ struct FreestyleToast: View {
 struct ReplayHUD: View {
     let state: Dashboard
     let outing: Outings
-    private func hint(_ key:PadKey,_ text:String) -> String { state.pad ? state.buttonLabel(key):text }
-    private var cameraHelp: String {
+    private var cameraName:String {
         if !outing.tip.isEmpty { return outing.tip }
-        if state.compactPad {
-            return outing.fixed ? "D-pad   Fly    ·    X + D-pad   Look    ·    Select + L / R   Height    ·    Select + B   Follow"
-                                : "X + D-pad   Orbit    ·    ↑ ↓   Zoom    ·    Select + B   Free camera"
-        }
-        if outing.fixed {
-            return state.pad ? "Left stick   Fly    ·    Triggers   Height    ·    R3   Follow":"WASD   Fly    ·    Q / E   Height    ·    C   Follow"
-        }
-        return (state.pad ? "Right stick   Orbit    ·    ↑ ↓   Zoom":"Drag   Orbit    ·    Scroll   Zoom")+"    ·    "+hint(.r3,"C")+"   Free camera"
+        return outing.fixed ? "Free camera":"Follow camera"
     }
     var body: some View {
         let tape = outing.replay
         GeometryReader { g in
             VStack(spacing:0) {
                 HStack {
-                    Label(tape.playing ? "Replay":"Freeze frame",systemImage:tape.playing ? "play.fill":"pause.fill").font(outingItalic(26))
+                    SunsetCaption(tape.playing ? "Replay":"Freeze frame",icon:tape.playing ? "play.fill":"pause.fill",size:25).font(outingItalic(26))
                     Text(String(format:"−%.2f s",tape.duration-tape.cursor)).monospacedDigit().foregroundStyle(wheat)
                     Spacer()
-                    Text(cameraHelp)
+                    Text(cameraName)
                         .font(type(17)).foregroundStyle(mint)
                 }.padding(19).background(pine.opacity(0.92),in:RoundedRectangle(cornerRadius:17))
                 Spacer()
                 VStack(spacing:12) {
                     if !state.message.isEmpty { Text(state.message).font(type(17)).foregroundStyle(wheat) }
                     HStack(spacing:14) {
-                        Text("← →   Scrub").font(type(16))
+                        Text(String(format:"%.1f s",tape.cursor)).monospacedDigit().font(type(16))
                         Capsule().fill(bone.opacity(0.25)).frame(width:735,height:6)
                             .overlay(alignment:.leading) {
                                 let delta = 735*max(0,min(1,tape.cursor/max(0.001,tape.duration)))
                                 Capsule().fill(wheat).frame(width:delta,height:6)
                                 Circle().fill(bone).frame(width:17,height:17).position(x:delta,y:3)
                             }
-                        Text(hint(.north,"Space")+(tape.playing ? "   Pause":"   Play")).font(type(16))
+                        Text(String(format:"%.1f s",tape.duration)).monospacedDigit().font(type(16))
                     }
-                    HStack(spacing:24) {
-                        Text(state.ok+"   Drive from here").foregroundStyle(wheat)
-                        Text(hint(.rb,"M")+(tape.hasMark ? "   Replace mark":"   Mark start"))
-                        Text(hint(.lb,"]")+"   Retry")
-                        Text(hint(.west,"O")+"   Photo")
-                        Text(state.back+"   Return live")
-                    }.font(type(18))
+                    if state.trip.hints { SunsetPrompt(key:state.ok,title:"Drive from here") }
                 }.padding(20).frame(maxWidth:.infinity).background(pine.opacity(0.94),in:RoundedRectangle(cornerRadius:17))
             }.frame(width:1080,height:660).scaleEffect(min(g.size.width/1160,g.size.height/710))
                 .position(x:g.size.width/2,y:g.size.height/2)

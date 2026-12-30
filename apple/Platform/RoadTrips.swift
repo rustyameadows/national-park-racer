@@ -55,6 +55,17 @@ struct RoadCatalog: Decodable, Sendable {
 // WGS84 anchors for the small-scale illustrations. These locate the named
 // places, not the kart spawns. Only the game catalog can authorize a launch.
 // Routes between numbered stops are itinerary lines, not navigable roads.
+extension RoadCatalog {
+    func place(for code:String) -> String? {
+        for trip in trips {
+            if let stop=trip.stops.first(where:{ $0.explore==code || $0.race==code }) {
+                return stop.caption.place
+            }
+        }
+        return nil
+    }
+}
+
 struct RoadLocation: Sendable {
     let lon, lat: Double
     init(_ lon: Double, _ lat: Double) { self.lon = lon; self.lat = lat }
@@ -268,7 +279,7 @@ struct RoadRegion: Sendable {
     // Budget the column below the header in logical points. Preserve row
     // size as new parks arrive, keeping the selected map pin on screen.
     var directoryRange:Range<Int> {
-        let limit = route != nil ? 4:section == .explore ? 14:section == .races ? 19:10
+        let limit = route != nil ? 4:10
         let length=min(limit,pins.count)
         let start=max(0,min(index-length/2,pins.count-length))
         return start..<(start+length)
@@ -374,14 +385,14 @@ struct RoadRegion: Sendable {
     }
 }
 
-let rtInk = Color(red:0.024,green:0.147,blue:0.14)
-let rtPine = Color(red:0.047,green:0.229,blue:0.201)
-let rtNight = Color(red:0.018,green:0.111,blue:0.108)
-let rtCream = Color(red:1,green:0.975,blue:0.873)
-let rtGold = Color(red:1,green:0.77,blue:0.191)
-let rtMint = Color(red:0.57,green:0.88,blue:0.73)
-func rtFace(_ n:Double)->Font { .custom("Lato-Black",fixedSize:n) }
-func rtTitle(_ n:Double)->Font { .custom("Lato-HeavyItalic",fixedSize:n) }
+let rtInk=Sunset.plum
+let rtPine=Sunset.mulberry
+let rtNight=Sunset.night
+let rtCream=Sunset.birch
+let rtGold=Sunset.marigold
+let rtMint=Sunset.apricot
+func rtFace(_ n:Double)->Font { Sunset.sans(n) }
+func rtTitle(_ n:Double)->Font { Sunset.action(n) }
 
 struct RoadTripsView: View {
     let state:Dashboard
@@ -390,20 +401,9 @@ struct RoadTripsView: View {
     private var route:Int? { trips.route }
     private var pins:[RoadTrips.Pin] { trips.pins }
     private var current:RoadTrips.Pin { trips.selected }
-    private var art:Int {
-        if let i=route ?? current.route { return i }
-        let code=current.race ?? current.explore ?? ""
-        return ["SEQU":7,"KICA":7,"TIOG":7,"DIAB":4,"DECP":4,"EBEY":4,"GOOS":2,"VALL":2,"MOKI":2,"NABR":2,"VOGS":2,"JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"AMPH":3,"HOGB":3,"LCYN":3,"BURR":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
-                "AKAK":6,"HILO":6,"HAVO":6,"COCR":6,"BOQU":9,"CHIS":9,"ROSS":9,"ELEN":9,
-                "WACA":8,"BONI":8,"WUPA":8,"GRCA":8,"REDW":1,"BALD":1,"MEND":1,"PSUR":1,"LEOC":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
-    }
     private var heading:String {
         if let route { return trips.catalog!.trips[route].name }
         return ["Road trips","Quick Race","Explore"][trips.section.rawValue]
-    }
-    private var field:String {
-        if let route { return "ROUTE "+String(format:"%02d",route+1)+"    /    "+RoadRegion.all[route].place.uppercased() }
-        return "PARKBOUND    /    UNITED STATES"
     }
     private var count:String {
         if route != nil { return "Four stops in order" }
@@ -427,121 +427,170 @@ struct RoadTripsView: View {
         case .explore: return current.detail+(current.race=="YELL" ? "   ·   Race available":"")
         }
     }
-    var body: some View {
-        GeometryReader { geo in
-            let factor=min(geo.size.width/1220,geo.size.height/786)
-            ZStack {
-                LinearGradient(colors:[rtInk,rtNight],startPoint:.topLeading,endPoint:.bottomTrailing)
-                if let survey=trips.survey {
-                    RoadSurveyView(survey:survey,state:state,tripName:trips.tripTitle ?? current.name,back:trips.back).id(ObjectIdentifier(survey))
-                } else if !pins.isEmpty {
-                    VStack(spacing:17) {
-                        header.frame(height:74)
-                        HStack(alignment:.top,spacing:20) {
-                            VStack(spacing:12) {
-                                RoadMap(trips:trips)
-                                selection
-                            }.frame(width:754)
-                            directory.frame(width:378,height:614)
+    var body:some View {
+        ZStack {
+            Sunset.panel
+            if let survey=trips.survey {
+                RoadSurveyView(survey:survey,state:state,tripName:trips.tripTitle ?? current.name,back:trips.back)
+                    .id(ObjectIdentifier(survey))
+            } else if !pins.isEmpty {
+                SunsetStage(width:1280,height:720) { height in
+                    VStack(spacing:0) {
+                        if route == nil { header }
+                        HStack(spacing:0) {
+                            directory.frame(width:490)
+                            Rectangle().fill(rtGold).frame(width:3)
+                            sheet(extra:height-720)
                         }
-                        foot.frame(height:30)
-                    }.frame(width:1152,height:752).scaleEffect(factor)
-                } else {
-                    Button("Return to desk") { trips.onAction(.close) }
+                    }
                 }
-                if trips.showingSources {
-                    Color.black.opacity(0.68).onTapGesture { trips.showingSources=false }
-                    mapSources.scaleEffect(factor)
-                }
-            }.frame(width:geo.size.width,height:geo.size.height)
+            } else {
+                Button("Return to desk") { trips.onAction(.close) }
+            }
+            if trips.showingSources {
+                Color.black.opacity(0.75).onTapGesture { trips.showingSources=false }
+                SunsetStage(width:1220,height:786) { _ in mapSources }
+            }
         }.foregroundStyle(rtCream).buttonStyle(.plain)
     }
+
     private var header:some View {
-        HStack(spacing:16) {
+        HStack(spacing:23) {
+            SunsetSign(width:216)
+            Rectangle().fill(rtMint.opacity(0.36)).frame(width:1,height:52)
             VStack(alignment:.leading,spacing:1) {
-                Text(field).font(rtFace(14)).tracking(1.45).foregroundStyle(rtGold).lineLimit(1).minimumScaleFactor(0.65)
-                Text(heading).font(rtTitle(45)).lineLimit(1).minimumScaleFactor(0.7)
+                SunsetLabel(text:"United States",size:14)
+                Text(heading).font(rtTitle(37))
             }
-            Spacer(minLength:5)
-            HStack(spacing:4) {
-                ForEach(RoadTrips.Section.allCases,id:\.rawValue) { page in
-                    let active=trips.section == page
-                    Button { trips.open(page) } label: {
-                        Text(page.title).font(rtFace(18)).frame(minWidth:105,minHeight:43).padding(.horizontal,11)
-                            .foregroundStyle(active ? rtNight:rtCream)
-                            .background(active ? rtGold:.clear,in:Capsule())
-                    }.disabled(trips.catalog == nil && page != .races)
-                }
-            }.padding(5).background(rtPine,in:Capsule())
-            Button { trips.back() } label: {
-                Image(systemName:route == nil ? "xmark":"arrow.uturn.backward")
-                    .font(.system(size:20,weight:.black)).frame(width:49,height:49).background(rtPine,in:Circle())
-            }.accessibilityLabel(route == nil ? "Close map":"National map")
-        }
+            Spacer()
+            ForEach(RoadTrips.Section.allCases,id:\.rawValue) { page in
+                let active=page==trips.section
+                Button { trips.open(page) } label: {
+                    HStack(spacing:8) {
+                        SunsetIcon(["Road trips","Race","Explore"][page.rawValue],30)
+                        Text(page.title).font(rtTitle(21))
+                    }.foregroundStyle(active ? rtGold:rtCream)
+                        .frame(height:56)
+                        .overlay(alignment:.bottom) {
+                            if active { Capsule().fill(rtGold).frame(height:3) }
+                        }
+                }.disabled(trips.catalog == nil && page != .races)
+            }
+            Button(action:trips.back) { SunsetIcon("xmark",27,plain:true).frame(width:43,height:50) }
+                .accessibilityLabel("Close map")
+        }.padding(.horizontal,24).frame(height:96).background(rtNight)
+            .overlay(alignment:.bottom) { Rectangle().fill(rtGold).frame(height:2) }
     }
-    private var directory: some View {
-        VStack(alignment:.leading,spacing:9) {
-            HStack {
-                Text(count).font(rtTitle(25)).lineLimit(1)
-                Spacer()
-                if route != nil {
-                    Button { trips.back() } label: { Label(trips.section == .explore ? "All areas":"All trips",systemImage:"map.fill").font(rtFace(14)).foregroundStyle(rtMint) }
-                } else {
-                    Text(String(format:"%02d / %02d",trips.index+1,pins.count)).font(rtFace(14)).monospacedDigit().foregroundStyle(rtMint)
-                }
-            }.padding(.bottom,2)
+
+    private var directory:some View {
+        VStack(alignment:.leading,spacing:0) {
             if let route {
-                Text(RoadRegion.all[route].note).font(rtFace(16)).lineSpacing(3).foregroundStyle(rtCream.opacity(0.9))
-                    .fixedSize(horizontal:false,vertical:true).padding(.bottom,5)
+                ZStack(alignment:.topLeading) {
+                    RoadPrint(region:route).frame(width:490,height:213)
+                    LinearGradient(colors:[.clear,rtInk],startPoint:.init(x:0.5,y:0.32),endPoint:.bottom)
+                    VStack(alignment:.leading,spacing:6) {
+                        SunsetBack(title:trips.section.title,size:18,action:trips.back)
+                        Spacer()
+                        SunsetLabel(text:String(format:"Route %02d",route+1),size:17)
+                        SunsetTitle(text:heading,size:50,lines:1)
+                    }.padding(.horizontal,24).padding(.vertical,18)
+                }.frame(height:217).clipped()
+            } else {
+                HStack {
+                    Text(count).font(rtTitle(28)).lineLimit(1).minimumScaleFactor(0.78)
+                    Spacer()
+                    Text(String(format:"%02d   /   %02d",trips.index+1,pins.count))
+                        .font(rtTitle(18)).monospacedDigit().foregroundStyle(rtMint)
+                }.padding(.horizontal,30).frame(height:66)
             }
-            let rows = pins
-            VStack(spacing:route != nil ? 8:trips.section == .races ? 2:trips.section == .explore ? 3:6) {
-                ForEach(trips.directoryRange,id:\.self) { i in
-                    row(rows[i],i)
-                }
+            let rows=pins
+            ForEach(trips.directoryRange,id:\.self) { i in
+                row(rows[i],i).padding(.horizontal,18)
             }
-            if route != nil || trips.section != .races { Spacer(minLength:0) }
-            if route != nil { regionalNote }
-            else if trips.section == .explore {
-                let area = trips.catalog?.areas.dropFirst(trips.index).first
-                Text(area.flatMap { RoadRegion.areas[$0.id]?.detail } ?? ExploreStop.all.first { $0.code == current.explore }?.note ?? current.detail).font(rtFace(16)).foregroundStyle(rtCream.opacity(0.91))
-                    .lineSpacing(3).lineLimit(3).minimumScaleFactor(0.84)
-            } else if trips.section == .trips {
-                HStack(spacing:7) {
-                    Image(systemName:"flag.checkered")
-                    Text("Includes a playable race").font(rtFace(15))
-                }.foregroundStyle(rtMint).padding(.leading,3)
-            }
-        }.padding(17).frame(width:378,height:614,alignment:.topLeading)
-            .background(rtPine.opacity(0.91),in:RoundedRectangle(cornerRadius:19))
+            Spacer(minLength:3)
+            if route != nil { regionalNote.padding(.horizontal,20).padding(.bottom,16) }
+        }.background(TrailLines())
     }
+
+    private func sheet(extra:CGFloat)->some View {
+        let national=route == nil && trips.section == .trips
+        let scale=787.0/RoadProjection.size.width
+        let height:CGFloat=(national ? 624:508)+extra
+        return VStack(spacing:0) {
+            if let route {
+                HStack(spacing:12) {
+                    SunsetIcon("Road trips",32)
+                    Text(RoadRegion.all[route].place).font(rtTitle(23)).lineLimit(1).minimumScaleFactor(0.74)
+                    Spacer()
+                    sources
+                }.padding(.horizontal,24).frame(height:74)
+            }
+            RoadMap(trips:trips,bleed:max(0,(height/scale-RoadProjection.size.height)/2))
+                .scaleEffect(scale).frame(width:787,height:height)
+                .overlay(alignment:.bottomTrailing) {
+                    if national {
+                        sources.padding(.horizontal,15).background(rtInk,in:RoundedRectangle(cornerRadius:12)).padding(16)
+                    }
+                }
+            if !national {
+                HStack(spacing:17) {
+                    if let code=current.race,let course=Course.all.first(where:{$0.code==code}) {
+                        thumbnail(course.photo).resizable().scaledToFill()
+                            .frame(width:136,height:82).clipShape(RoundedRectangle(cornerRadius:13))
+                    }
+                    VStack(alignment:.leading,spacing:3) {
+                        Text(current.name).font(rtTitle(26)).lineLimit(1).minimumScaleFactor(0.57)
+                        Text(subtitle).font(rtFace(18)).lineLimit(2).minimumScaleFactor(0.72).foregroundStyle(rtMint)
+                    }
+                    Spacer(minLength:0)
+                    if current.race != nil && trips.primary != "Quick Race" {
+                        shortcut("Quick Race","Race",.west)
+                    }
+                    if current.explore != nil && trips.primary != "Explore" {
+                        shortcut("Explore","Explore",.north)
+                    }
+                    if route == nil { sources }
+                }.padding(.horizontal,22).frame(maxWidth:.infinity,maxHeight:.infinity).background(rtNight)
+            }
+        }.frame(width:787)
+    }
+
+    private var sources:some View {
+        Button { trips.showingSources=true } label: {
+            HStack(spacing:9) {
+                SunsetIcon("Map sources",25)
+                if route != nil || trips.section == .trips { Text("Map sources").font(rtFace(18)) }
+            }.fixedSize().frame(minWidth:42,minHeight:44)
+        }.accessibilityLabel("Map sources")
+    }
+    private func shortcut(_ label:String,_ icon:String,_ key:PadKey) -> some View {
+        Button { trips.input(key) } label: {
+            HStack(spacing:9) {
+                SunsetIcon(icon,25)
+                Text(label).font(rtTitle(18))
+            }.fixedSize().padding(.horizontal,13).frame(height:47).sunsetRow(false)
+        }.buttonStyle(SunsetPress(travel:2))
+    }
+
     private func storedTime(_ trip:RoadCatalog.Trip,split:Bool) -> Double? {
         guard trip.isComplete,let t=state.trip.best[trip.recordKey(split:split)],
               t.isFinite,t>0,t<86400 else { return nil }
         return t
     }
-    @ViewBuilder private var regionalNote: some View {
+    @ViewBuilder private var regionalNote:some View {
         let journey=route.flatMap { trips.catalog?.trips[$0] }
         let solo=journey.flatMap { storedTime($0,split:false) }
         let split=journey.flatMap { storedTime($0,split:true) }
-        VStack(alignment:.leading,spacing:7) {
-            if solo != nil || split != nil {
-                Label("Full trip bests",systemImage:"stopwatch.fill")
-                    .font(rtTitle(21)).foregroundStyle(rtGold)
-                HStack(spacing:16) {
-                    if let solo { bestTime("Solo",solo) }
-                    if let split { bestTime("Split screen",split) }
-                }
-            } else {
-                let n=pins.filter(\.playable).count
-                Text(n==0 ? "Route preview":"\(n) of 4 stops playable").font(rtTitle(21)).foregroundStyle(rtGold)
-                Text(trips.study(at:1)?.ridge == true ? "Four local races. Travel between stops is untimed. Rotate each terrain map or choose Explore to start on a trail." :
-                     trips.study(at:1) != nil ? "Start at Hidden Valley. Choose Next at each finish to carry your time to Death Valley." :
-                    n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
-                    "Play an available stop on its own. The full four-race cup is still a proposal.")
-                    .font(rtFace(15)).foregroundStyle(rtCream.opacity(0.89)).fixedSize(horizontal:false,vertical:true)
-            }
-        }.padding(13).frame(maxWidth:.infinity,alignment:.leading).background(rtNight.opacity(0.62),in:RoundedRectangle(cornerRadius:13))
+        if solo != nil || split != nil {
+            HStack(spacing:18) {
+                if let solo { bestTime("Solo best",solo) }
+                if let split { bestTime("Split screen best",split) }
+            }.padding(.horizontal,10)
+        } else if let route {
+            Text(RoadRegion.all[route].note).font(rtFace(17)).lineSpacing(2)
+                .foregroundStyle(rtMint).lineLimit(3).minimumScaleFactor(0.81)
+                .padding(.horizontal,10).frame(height:65,alignment:.leading)
+        }
     }
     private func bestTime(_ label:String,_ time:Double) -> some View {
         VStack(alignment:.leading,spacing:2) {
@@ -549,84 +598,49 @@ struct RoadTripsView: View {
             Text(raceTime(time)).font(rtTitle(23)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.77)
         }.frame(maxWidth:.infinity,alignment:.leading)
     }
-    private func row(_ p:RoadTrips.Pin,_ i:Int)->some View {
-        let active=trips.index==i
-        let compact=route == nil && trips.section == .races
-        let area=route == nil && trips.section == .explore
-        let height:Double = route != nil ? 72:area ? 31:compact ? 26:44
-        let flag = route == nil && trips.section == .trips && trips.catalog?.trips[i].stops.contains(where:{$0.race != nil})==true
-        return Button { trips.select(i) } label: {
-            HStack(spacing:10) {
-                Text(String(format:"%02d",i+1)).font(rtFace(14)).monospacedDigit().frame(width:32,height:25)
-                    .foregroundStyle(active ? rtGold:rtMint).background(rtInk,in:Capsule())
-                VStack(alignment:.leading,spacing:3) {
-                    Text(p.name).font(rtFace(compact ? 16:17)).lineLimit(route != nil ? 2:1)
-                        .minimumScaleFactor(0.79).multilineTextAlignment(.leading)
-                    if route != nil {
-                        if let caption=p.caption, p.race != nil && p.explore != nil {
-                            ViewThatFits(in:.horizontal) {
-                                Text(caption.detail(for:p.name,short:false)).fixedSize()
-                                Text(caption.detail(for:p.name,short:true)).lineLimit(1).minimumScaleFactor(0.85)
-                            }.font(rtFace(13)).foregroundStyle(active ? rtInk:rtMint)
-                        } else {
-                            Text(p.playable ? (p.race == nil ? "Explore":p.explore == nil ? "Quick Race":"Quick Race   ·   Explore"):trips.study(at:i) != nil ? "Terrain preview":"Proposed")
-                                .font(rtFace(13)).foregroundStyle(active ? rtInk:p.playable ? rtMint:rtCream.opacity(0.74)).lineLimit(1)
-                        }
+    private func row(_ pin:RoadTrips.Pin,_ i:Int)->some View {
+        let selected=i==trips.index
+        let local=route != nil
+        let journey=trips.section == .trips && !local
+        let detail=pin.caption?.place ?? (pin.explore ?? pin.race).flatMap { trips.catalog?.place(for:$0) } ?? pin.detail
+        let h:CGFloat = local ? (selected ? 145:80):(selected ? 115:47)
+        let long = local && pin.name.count>23
+        return Button { trips.pick(i) } label: {
+            HStack(alignment:selected ? .top:.center,spacing:14) {
+                SunsetIndex(number:i+1,selected:selected).scaleEffect(0.69).frame(width:40,height:30)
+                VStack(alignment:.leading,spacing:selected ? 5:2) {
+                    Text(pin.name.uppercased()).font(Sunset.tile(long ? 21:local ? 28:24)).tracking(0.38)
+                        .lineLimit(long ? 2:1).minimumScaleFactor(long ? 0.81:0.51)
+                        .multilineTextAlignment(.leading).foregroundStyle(selected ? rtGold:rtCream)
+                    if selected || local {
+                        Text(detail).font(rtFace(local ? 17:16)).foregroundStyle(selected ? rtCream:rtMint)
+                            .lineLimit(1).minimumScaleFactor(0.72)
+                    }
+                    if selected {
+                        HStack(spacing:16) {
+                            SunsetCTA(title:trips.primary,height:local ? 40:35)
+                            if journey,let trip=trips.catalog?.trips[i] {
+                                Text("\(trip.stops.compactMap(\.race).count) races").font(rtFace(16))
+                            }
+                        }.padding(.top,local ? 5:1)
                     }
                 }
-                Spacer(minLength:1)
-                if area && p.explore == nil {
-                    Text(p.detail).font(rtFace(13)).lineLimit(1)
-                        .foregroundStyle(active ? rtInk:rtCream.opacity(0.78))
+                Spacer(minLength:0)
+                if journey && selected {
+                    RoadPrint(region:i).frame(width:91,height:68)
+                        .clipShape(RoundedRectangle(cornerRadius:9))
+                        .overlay(RoundedRectangle(cornerRadius:9).strokeBorder(rtMint,lineWidth:1.3))
+                } else if journey || pin.race != nil { SunsetIcon("Start race",21) }
+            }.padding(.horizontal,14).frame(height:h)
+                .background { if selected { RoundedRectangle(cornerRadius:14).fill(Sunset.focus) } }
+                .overlay {
+                    if selected { RoundedRectangle(cornerRadius:14).strokeBorder(rtGold,lineWidth:1.8) }
                 }
-                if flag || (route != nil && p.race != nil) {
-                    Image(systemName:"flag.checkered").font(.system(size:15,weight:.bold))
-                } else if (area || compact || route != nil) && p.explore != nil {
-                    Image(systemName:"figure.hiking").font(.system(size:16,weight:.bold))
-                } else if trips.study(at:i) != nil {
-                    Image(systemName:"mountain.2.fill").foregroundStyle(active ? rtInk:rtMint)
-                } else if active { Image(systemName:"chevron.right").font(.system(size:13,weight:.heavy)) }
-            }.padding(.horizontal,10).frame(height:height).frame(maxWidth:.infinity)
-                .foregroundStyle(active ? rtNight:rtCream)
-                .background(active ? rtGold:rtNight.opacity(0.49),in:RoundedRectangle(cornerRadius:10)).contentShape(Rectangle())
-        }.accessibilityLabel(p.name+(p.caption.map { ", "+$0.place } ?? "")+(p.playable ? ", playable":""))
-    }
-    private var selection: some View {
-        HStack(spacing:16) {
-            Group {
-                if let code=current.explore ?? current.race,DesertDistrict.find(code)?.usesSparseRelief==true {
-                    thumbnail(code+".webp").resizable().scaledToFill()
-                } else {
-                    RoadPrint(region:art)
-                }
-            }.frame(width:190,height:116).clipped()
-            VStack(alignment:.leading,spacing:6) {
-                Text(current.name).font(rtTitle(25)).lineLimit(2).minimumScaleFactor(0.78)
-                Text(subtitle).font(rtFace(15)).foregroundStyle(rtMint).lineLimit(2).minimumScaleFactor(0.78)
-            }.frame(maxWidth:.infinity,alignment:.leading)
-            VStack(spacing:6) {
-                Button { trips.activate() } label: {
-                    HStack(spacing:7) {
-                        Text(state.ok).font(rtFace(13))
-                        Text(trips.primary).font(rtFace(16))
-                    }.lineLimit(1).minimumScaleFactor(0.78).frame(width:170,height:39)
-                        .foregroundStyle(rtNight).background(rtGold,in:Capsule())
-                }
-                if trips.study(at:trips.index) != nil {
-                    Button { trips.input(.west) } label: {
-                        Text((state.pad ? state.padKind.west:"X")+"   Quick Race").font(rtFace(15)).frame(width:170,height:27)
-                            .background(rtPine,in:Capsule())
-                    }
-                }
-                if current.explore != nil && (trips.section != .explore || route != nil) {
-                    Button { trips.input(.north) } label: {
-                        Text((state.pad ? state.padKind.north:"Y")+"   Explore").font(rtFace(15)).frame(width:170,height:27)
-                            .background(rtPine,in:Capsule())
-                    }
-                }
-            }.padding(.trailing,15)
-        }.frame(width:754,height:116).background(rtInk).clipShape(RoundedRectangle(cornerRadius:16))
-            .overlay(RoundedRectangle(cornerRadius:16).strokeBorder(rtCream.opacity(0.11),lineWidth:1))
+                .overlay(alignment:.bottom) {
+                    if !selected { Rectangle().fill(rtMint.opacity(0.26)).frame(height:1).padding(.horizontal,10) }
+                }.contentShape(Rectangle())
+        }.buttonStyle(SunsetPress(travel:2)).accessibilityLabel(pin.name+", "+detail)
+            .help(journey && RoadRegion.all.indices.contains(i) ? RoadRegion.all[i].note:detail)
     }
     private var mapSources:some View {
         VStack(alignment:.leading,spacing:16) {
@@ -634,7 +648,7 @@ struct RoadTripsView: View {
                 Text("Map sources").font(rtTitle(34)).foregroundStyle(rtGold)
                 Spacer()
                 Button { trips.showingSources=false } label: {
-                    Text(state.back+"    Done").font(rtFace(17)).padding(.horizontal,18).padding(.vertical,10)
+                    Text("Done").font(rtFace(17)).padding(.horizontal,18).padding(.vertical,10)
                         .foregroundStyle(rtNight).background(rtGold,in:Capsule())
                 }
             }
@@ -642,7 +656,7 @@ struct RoadTripsView: View {
             Text("Local park maps  ·  USGS 3DEP and NHD, NPS, NOAA, USDA NAIP, FHWA, UGRC SGID (data modified, CC BY 4.0), Caltrans, California State Parks, State of Hawaiʻi and Parkbound field studies. Contains modified Copernicus Sentinel data (2025, 2026). Exaggerated relief for play only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
             Text("Regional relief  ·  Mapzen Terrain Tiles").font(rtFace(19)).foregroundStyle(rtMint)
             Text("United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration. Canada terrain data contains information licensed under the Open Government Licence – Canada. Mexico terrain data source: INEGI, Continental relief, 2016. Parkbound sampled and shaded the elevation data.")
-                .font(.system(size:16)).fixedSize(horizontal:false,vertical:true)
+                .font(Sunset.sans(16)).fixedSize(horizontal:false,vertical:true)
             Text("State boundaries  ·  U.S. Census Bureau, 2017  /  us-atlas 3.0.1").font(rtFace(19)).foregroundStyle(rtMint)
             Text("""
             Copyright 2013-2019 Michael Bostock
@@ -658,22 +672,7 @@ struct RoadTripsView: View {
             OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
             TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
             THIS SOFTWARE.
-            """).font(.system(size:14)).fixedSize(horizontal:false,vertical:true)
+            """).font(Sunset.sans(14)).fixedSize(horizontal:false,vertical:true)
         }.padding(32).frame(width:780,alignment:.leading).background(rtPine,in:RoundedRectangle(cornerRadius:19))
-    }
-    private var foot:some View {
-        HStack(spacing:27) {
-            Text("↑ ↓   Select")
-            Text("← →   "+(route == nil ? "Pages":"Trips"))
-            Text((state.pad ? state.padKind.leftShoulder+" / "+state.padKind.shoulder:"Q / E")+"   Pages")
-            if current.race != nil { Text((state.pad ? state.padKind.west:"X")+"   Quick Race") }
-            Spacer()
-            Button { trips.showingSources=true } label: {
-                Label("Map sources",systemImage:"info.circle").foregroundStyle(rtMint)
-            }
-            Button { trips.back() } label: {
-                Text(state.back+"   "+(route == nil ? "Back":"National map")).foregroundStyle(rtMint)
-            }
-        }.font(rtFace(16))
     }
 }

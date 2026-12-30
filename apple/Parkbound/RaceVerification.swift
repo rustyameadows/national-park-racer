@@ -49,14 +49,18 @@ enum RaceVerification {
             try fold(device,target,output)
             return
         }
-        if flags.contains("--stage-tour") {
-            guard width==3840, height==2160 else { throw ParkContentError.invalid("Stage review requires --4k") }
+        if flags.contains("--stage-tour") || flags.contains("--sunset") {
+            if flags.contains("--sunset") {
+                guard [1280,1920,3840].contains(width), width*9 == height*16 else {
+                    throw ParkContentError.invalid("Use --720p, --1080p or --4k with --sunset")
+                }
+            } else if width != 3840 || height != 2160 { throw ParkContentError.invalid("Stage review requires --4k") }
             _ = NSApplication.shared
             DeskArt.register()
             for code in courses {
                 try autoreleasepool { try tour(code,device:device,target:target,output:output) }
             }
-            print("PASS • every selected race section, pins, maps and finishes")
+            print(flags.contains("--sunset") ? "PASS • live lights, driving, pause and map HUD" : "PASS • every selected race section, pins, maps and finishes")
             return
         }
         if flags.contains("--stability") {
@@ -548,7 +552,8 @@ extension RaceVerification {
     /// Simulate the entire field at 60 Hz. Warm the real moving camera
     /// before two exposures per section, the grid and the finish.
     private static func tour(_ code:String,device:MTLDevice,target:MTLTexture,output:URL) throws {
-        let race=try RaceSession(code:code,driver:0,mode:.watch,backRow:true,itemSeed:126315,rules:.full)
+        let sunset=CommandLine.arguments.contains("--sunset")
+        let race=try RaceSession(code:code,driver:0,mode:sunset ? .race:.watch,backRow:!sunset || code=="YOSE" || CommandLine.arguments.contains("--back-row"),itemSeed:126315,rules:.full)
         let route=race.route
         guard let course=Course.all.firstIndex(where:{ $0.code==code }),
               race.karts.count==12, !race.pickups.isEmpty,
@@ -612,7 +617,10 @@ extension RaceVerification {
         queue.sort { $0.0 < $1.0 }
         queue.append((distance-36,code+"-Line"))
         var captures=Set<String>()
-        func draw(_ name:String?=nil,mode:Screen = .driving) throws {
+        let recording = sunset && CommandLine.arguments.contains("--motion")
+        let movie = recording ? try ReplayMovie(url:output.appendingPathComponent(code+"-Start.mp4"),
+            width:target.width,height:target.height,fps:30):nil
+        func draw(_ name:String?=nil,mode:Screen = .driving,record:Bool=false) throws {
             try autoreleasepool {
                 let kart=race.karts[0]
                 let pose=kart.pose
@@ -627,11 +635,11 @@ extension RaceVerification {
                 guard buffer.status == .completed, valid else {
                     throw ParkContentError.invalid("Missing terrain under driver on "+code)
                 }
-                guard let name else { return }
+                guard name != nil || record else { return }
                 let hud=race.hud
-                if mode == .driving { _ = try capture(target,output:output,name:name) }
-                if mode != .driving || name.hasSuffix("-Middle") || name.hasSuffix("-Grid") || name.hasSuffix("-Line") {
-                    panel.screen(mode)
+                if mode == .driving, !sunset, let name { _ = try capture(target,output:output,name:name) }
+                if sunset || mode != .driving || ["-Middle","-Grid","-Line"].contains(where:{ name?.hasSuffix($0) == true }) {
+                    if panel.mode != mode { panel.screen(mode) }
                     panel.race=hud
                     panel.speed=mph(hud.kph)
                     panel.racers=race.karts.map { SIMD2($0.position.x,$0.position.z) }
@@ -640,13 +648,48 @@ extension RaceVerification {
                     panel.charge=pose.charge
                     panel.heading=pose.heading
                     guard let overlay=dimensions.overlay(Overlay(state:panel)) else {
-                        throw ParkContentError.invalid("Missing stage HUD on "+name)
+                        throw ParkContentError.invalid("Missing stage HUD on "+(name ?? code))
                     }
-                    try VisitVerification.save(target,overlay:overlay,file:output.appendingPathComponent(name+"-HUD.png"))
+                    if record, let movie {
+                        try movie.append(target) { context in
+                            context.draw(overlay,in:CGRect(x:0,y:0,width:target.width,height:target.height))
+                        }
+                    }
+                    if let name {
+                        try VisitVerification.save(target,overlay:overlay,file:output.appendingPathComponent(name+"-HUD.png"))
+                    }
                 }
+                guard let name else { return }
                 captures.insert(name)
                 print(name,"•",hud.section ?? "lap \(hud.lap)","•",Int(hud.remainingMetres ?? max(0,distance-kart.station)/route.scale),"m remaining")
             }
+        }
+        if sunset {
+            let frames=[32:"3",88:"2",148:"1",196:"Go",342:"Drive",462:"Speed"]
+            var gas=PBInput()
+            gas.throttle=1
+            for tick in 1...462 {
+                let hud=race.step(1/60,gas)
+                camera.update(1/60,pose:race.karts[0].pose)
+                let record=recording && tick.isMultiple(of:2)
+                if let title=frames[tick] {
+                    if tick<180 && title != String(hud.countdown) || (tick==196 && !hud.go) {
+                        throw ParkContentError.invalid("Start lights out of sync")
+                    }
+                    try draw(code+"-"+title,record:record)
+                } else if record {
+                    try draw(record:true)
+                } else if !recording && frames.keys.contains(where:{ $0>tick && $0-tick<=8 }) {
+                    try draw()
+                }
+            }
+            try movie?.finish()
+            guard panel.speed>0 && !race.hud.watching && panel.racers.count==12 else {
+                throw ParkContentError.invalid("No manual drive in "+code)
+            }
+            try draw(code+"-Pause",mode:.paused)
+            try draw(code+"-Map",mode:.map)
+            return
         }
         let compare=["SEQU-Grove","SEQU-Meadow","SEQU-Approach","SEQU-Trunk","SEQU-Exit","SEQU-Cleared","KICA-Zumwalt","KICA-Sentinel","KICA-Fork",
                      "TIOG-Grass","TIOG-River","TIOG-Dana","DIAB-Dam","DIAB-Arm","DIAB-Overlook","DECP-Canoe","DECP-Long","DECP-Lake",

@@ -2,13 +2,13 @@ import AppKit
 import SwiftUI
 import simd
 
-private let pine = Color(red:0.024,green:0.147,blue:0.14)
-private let forest = Color(red:0.052,green:0.234,blue:0.206)
-private let cream = Color(red:1,green:0.975,blue:0.873)
-private let sun = Color(red:1,green:0.77,blue:0.191)
-private let celadon = Color(red:0.53,green:0.91,blue:0.75)
-private let clay = Color(red:0.76,green:0.21,blue:0.12)
-private func atlasFace(_ size:Double) -> Font { .custom("Lato-Black",fixedSize:size) }
+private let pine = Sunset.plum
+private let forest = Sunset.mulberry
+private let cream = Sunset.birch
+private let sun = Sunset.marigold
+private let celadon = Sunset.apricot
+private let clay = Sunset.ember
+private func atlasFace(_ size:Double) -> Font { Sunset.sans(size) }
 private func measure(_ d:Double)->String {
     d < 1000 ? "\(Int(d.rounded())) m":String(format:"%.1f km",d/1000)
 }
@@ -45,13 +45,12 @@ struct RegionIndex: View {
     var body:some View {
         VStack(alignment:.leading,spacing:10) {
             HStack {
-                Text(siteMode ? stop.name:"\(atlas.stops.count) "+(s.inUtah ? "scenic drives":"stops")).font(.custom("Lato-HeavyItalic",fixedSize:25))
+                Text(siteMode ? stop.name:"\(atlas.stops.count) "+(s.inUtah ? "scenic drives":"stops")).font(Sunset.action(25))
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer()
                 if !atlas.camps.isEmpty { Button { s.browseSites() } label: {
-                    let key = state.pad ? "":"L"
-                    Label(key+"   "+(siteMode ? "All stops":s.atlasSites.isEmpty ? "517 campsites":"\(s.atlasSites.count) sites"),
-                          systemImage:siteMode ? "arrow.uturn.left":"tent.fill")
+                    SunsetCaption((siteMode ? "All stops":s.atlasSites.isEmpty ? "517 campsites":"\(s.atlasSites.count) sites"),
+                          icon:siteMode ? "arrow.uturn.left":"tent.fill")
                         .font(atlasFace(15)).foregroundStyle(celadon).padding(.horizontal,12).padding(.vertical,8)
                         .background(forest,in:Capsule())
                 } }
@@ -63,7 +62,7 @@ struct RegionIndex: View {
             .background(pine).background { AtlasWheel(session:s).padding(2) }
             VStack(alignment:.leading,spacing:5) {
                 HStack {
-                    Text(s.cursor != nil ? "Map point":s.atlasName).font(.custom("Lato-HeavyItalic",fixedSize:23)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(s.cursor != nil ? "Map point":s.atlasName).font(Sunset.action(23)).lineLimit(1).minimumScaleFactor(0.7)
                     Spacer()
                     if let driveCard {
                         Text("\(driveCard.elevation) m elevation").font(atlasFace(15)).foregroundStyle(celadon)
@@ -74,40 +73,36 @@ struct RegionIndex: View {
                 Text(detail).font(atlasFace(15)).lineLimit(1).minimumScaleFactor(0.72).foregroundStyle(cream.opacity(0.86))
                 HStack(spacing:6) {
                     let action = s.cursor != nil ? "Select point":s.findingMe ? "Show":"Go here"
-                    button(state.ok+"   "+action,primary:true) { s.goAtlas() }
+                    button(action,primary:true) { s.goAtlas() }
                     if s.atlasCanGuide {
-                        button((state.pad ? state.padKind.north:"G")+"   Guide") { s.goAtlas(guided:true) }
+                        button("Guide") { s.goAtlas(guided:true) }
                     } else if !siteMode && s.atlasTarget == nil {
                         button("Zoom in") { s.focusStop(s.atlasStop,zoom:true) }
                     }
-                    button((state.pad ? state.padKind.west:"P")+"   Pin") { s.pinAtlas() }
+                    button("Pin") { s.pinAtlas() }
                 }.padding(.top,5)
             }.padding(13).background(forest,in:RoundedRectangle(cornerRadius:14))
             HStack {
                 if s.previous != nil {
                     Button { if s.undo() { s.dismissMap() } } label: {
-                        Label(state.pad ? "Undo travel":"U   Undo travel",systemImage:"arrow.uturn.backward")
+                        SunsetCaption("Undo travel",icon:"arrow.uturn.backward")
                     }
                 }
                 Spacer()
                 Button { s.stepAtlas(-7) } label: {
-                    Image(systemName:"chevron.up").frame(width:26,height:22)
+                    SunsetIcon("chevron.up",19,plain:true).frame(width:26,height:22)
                 }.accessibilityLabel("Previous seven")
                 Text("\(windowStart+1)–\(windowStart+visibleRows.count) / \(list.count)").monospacedDigit()
                 Button { s.stepAtlas(7) } label: {
-                    Image(systemName:"chevron.down").frame(width:26,height:22)
+                    SunsetIcon("chevron.down",19,plain:true).frame(width:26,height:22)
                 }.accessibilityLabel("Next seven")
                 Spacer()
-                Button { s.mapKey(.r3) } label: { Text((state.pad ? state.buttonLabel(.r3):"Home")+"   Whole park") }
+                Button { s.mapKey(.r3) } label: { Text("Whole park") }
             }.font(atlasFace(15)).foregroundStyle(celadon).padding(.horizontal,4)
         }.frame(width:465,height:495,alignment:.topLeading)
     }
     private func button(_ caption:String,primary:Bool=false,action:@escaping ()->Void)->some View {
-        Button(action:action) {
-            Text(caption).font(atlasFace(15)).lineLimit(1).minimumScaleFactor(0.72)
-                .frame(maxWidth:.infinity,minHeight:34).foregroundStyle(primary ? pine:cream)
-                .background(primary ? sun:pine,in:Capsule())
-        }
+        SunsetCommand(title:caption,primary:primary,size:15,expand:true,action:action)
     }
     private func entry(_ i:Int)->some View {
         let active = selection==i && s.atlasTarget == nil
@@ -126,9 +121,9 @@ struct RegionIndex: View {
                 if let camp {
                     Text(measure(simd_distance(camp.point,camp.label))+" to table").font(atlasFace(13)).foregroundStyle(celadon)
                 } else if !atlas.sites(atlas.stops[i].camp ?? "").isEmpty {
-                    Image(systemName:"tent.fill").foregroundStyle(celadon)
+                    SunsetIcon("tent.fill",18,plain:true).foregroundStyle(celadon)
                 } else if atlas.canGuide(i) {
-                    Image(systemName:"point.topleft.down.to.point.bottomright.curvepath.fill").foregroundStyle(celadon)
+                    SunsetIcon("point.topleft.down.to.point.bottomright.curvepath.fill",18,plain:true).foregroundStyle(celadon)
                 }
                 Text(measure(simd_distance(s.absolute,destination))).font(atlasFace(13)).monospacedDigit()
                     .foregroundStyle(cream.opacity(0.84)).frame(width:68,alignment:.trailing)
@@ -187,8 +182,7 @@ struct RegionChart: View {
                           !labels.contains(where:{ $0.intersects(box) }) else { continue }
                     labels.append(box)
                     let symbol = atlas.landmarkTypes[peak.name] ?? .peak
-                    let icon = Text(Image(systemName:symbol.symbol)).font(.system(size:15)).foregroundColor(pine)
-                    ctx.draw(icon,at:pt)
+                    DeskArt.drawIcon(symbol.symbol,at:pt,size:18,ink:pine,in:&ctx)
                     let label=CGRect(x:pt.x-65,y:pt.y-37,width:130,height:22)
                     ctx.fill(Path(roundedRect:label,cornerRadius:8),with:.color(pine.opacity(0.88)))
                     ctx.draw(Text(peak.name).font(atlasFace(12)).foregroundColor(cream),at:CGPoint(x:pt.x,y:label.midY))
@@ -210,9 +204,8 @@ struct RegionChart: View {
             if let point = s.atlasTarget { circle(&ctx,pixel(point),6,sun) }
             if let pin = s.pin, s.currentSite.map({ simd_distance(s.ground.toRegion(pin),$0.label)>0.5 }) ?? true {
                 let p = pixel(s.ground.toRegion(pin))
-                let icon = Text(Image(systemName:"mappin.circle.fill")).font(.system(size:23,weight:.black)).foregroundColor(clay)
                 circle(&ctx,p,10.5,cream)
-                ctx.draw(icon,at:p)
+                DeskArt.drawIcon("mappin.circle.fill",at:p,size:23,ink:clay,in:&ctx)
             }
             player(&ctx)
             if s.mapLevel < 1.4 {
