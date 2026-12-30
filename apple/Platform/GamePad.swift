@@ -5,59 +5,106 @@ import Synchronization
 import IOKit
 import CryptoKit
 
+/// Appearance and printed legends are separate from GameController's signals.
+/// A right-hand A does not imply that macOS reports it as B.
 enum PadKind: String, CaseIterable {
-    case xbox, ps4, ps5, nintendo = "switch", generic, compact, zero2
+    case xbox, ps4, ps5, nintendo = "switch", switch2, pro3, bitdo, generic, compact, zero2
+
     init(_ name: String) {
-        let n = name.lowercased()
-        let model = n.filter { $0.isLetter || $0.isNumber }
+        let model = name.lowercased().filter { $0.isLetter || $0.isNumber }
         if model.contains("8bitdozero2") || model.contains("8bitzero2") { self = .zero2 }
-        else if n.contains("dualsense") || n.contains("playstation 5") { self = .ps5 }
-        else if n.contains("dualshock") || n.contains("playstation") { self = .ps4 }
-        else if n.contains("switch") || n.contains("nintendo") || n.contains("joy-con") { self = .nintendo }
-        else if n.contains("xbox") { self = .xbox }
+        else if model.contains("8bitdopro3") { self = .pro3 }
+        else if model.contains("sn30pro") { self = .bitdo }
+        else if model.contains("dualsense") || model.contains("playstation5") { self = .ps5 }
+        else if model.contains("dualshock") || model.contains("playstation") { self = .ps4 }
+        else if model.contains("switch2") { self = .switch2 }
+        else if model.contains("switch") || model.contains("nintendo") || model.contains("joycon") || model == "procontroller" { self = .nintendo }
+        else if model.contains("xbox") { self = .xbox }
         else { self = .generic }
     }
+
+    var title: String {
+        switch self {
+        case .xbox: "Xbox Wireless"
+        case .ps4: "DualShock 4"
+        case .ps5: "DualSense"
+        case .nintendo: "Switch Pro"
+        case .switch2: "Switch 2 Pro"
+        case .pro3: "8BitDo Pro 3"
+        case .bitdo: "8BitDo SN30 Pro"
+        case .generic: "Other full-size"
+        case .compact: "D-pad · ABXY"
+        case .zero2: "8BitDo Zero 2"
+        }
+    }
+
     var isCompact: Bool { self == .zero2 || self == .compact }
-    var reversedFaces: Bool { self == .nintendo || self == .zero2 }
+    var isSwitch: Bool { self == .nintendo || self == .switch2 }
+    var isBitDo: Bool { self == .pro3 || self == .bitdo }
+    var eastA: Bool { isSwitch || isBitDo || self == .zero2 }
     var isPS: Bool { self == .ps4 || self == .ps5 }
-    var start: String { isCompact ? "Start" : isPS ? "Options" : self == .nintendo ? "+" : "Menu" }
-    var view: String { isCompact ? "Select" : isPS ? "Create" : self == .nintendo ? "−" : "View" }
-    var leftShoulder: String { isPS ? "L1" : self == .nintendo || isCompact ? "L" : "LB" }
-    var shoulder: String { isPS ? "R1" : self == .nintendo || isCompact ? "R" : "RB" }
-    var triggers: String { isCompact ? "Select + L / R" : isPS ? "L2 / R2" : self == .nintendo ? "ZL / ZR" : "LT / RT" }
+    var start: String { isCompact || isBitDo ? "Start" : isPS ? "Options" : isSwitch ? "+" : "Menu" }
+    var view: String { isCompact || isBitDo ? "Select" : self == .ps4 ? "Share" : self == .ps5 ? "Create" : isSwitch ? "−" : "View" }
+    var leftShoulder: String { isPS || isBitDo ? "L1" : isSwitch || isCompact ? "L" : "LB" }
+    var shoulder: String { isPS || isBitDo ? "R1" : isSwitch || isCompact ? "R" : "RB" }
+    var leftTrigger: String { isCompact ? "Select + L" : isPS || isBitDo ? "L2" : isSwitch ? "ZL" : "LT" }
+    var rightTrigger: String { isCompact ? "Select + R" : isPS || isBitDo ? "R2" : isSwitch ? "ZR" : "RT" }
+    var triggers: String { isCompact ? "Select + L / R" : leftTrigger+" / "+rightTrigger }
     var north: String { isPS ? "△" : "Y" }
     var west: String { isPS ? "□" : "X" }
     func confirm(swapped: Bool) -> String {
         isPS ? (swapped ? "○" : "×") : (swapped ? "B" : "A")
     }
     func cancel(swapped: Bool) -> String { confirm(swapped: !swapped) }
+
+    // The Pro 3 in Switch mode sends A B X Y for its printed A B X Y.
+    // The Zero 2 in Mac mode sends B A Y X through an emulated DS4.
+    func defaultButtons(reportedAs device: PadKind) -> FaceMap {
+        if self == .zero2 { return .swapped }
+        if (isBitDo || isSwitch) && (device == .xbox || device.isPS) { return .swapped }
+        return .direct
+    }
 }
 
-/// Mac mode on the Zero 2 presents as a DualShock 4, including its sticks and
-/// haptics. Never select it solely from a Sony product category. The two
-/// compact presets differ in the order of the printed face buttons.
 enum PadLayout: String, CaseIterable {
-    case automatic, zero2, dpad
-    var title: String {
+    // Order matches the two rows of illustrations. Preserve saved compact IDs.
+    case automatic, xbox, ps5, ps4, nintendo, switch2, pro3, bitdo, zero2, generic, dpad
+    static let columns = 5
+    var model: PadKind? {
         switch self {
-        case .automatic: "Automatic"
-        case .zero2: "8BitDo Zero 2"
-        case .dpad: "D-pad · ABXY"
-        }
-    }
-
-    func kind(for name:String) -> PadKind {
-        switch self {
-        case .automatic: PadKind(name)
+        case .automatic: nil
+        case .xbox: .xbox
+        case .ps5: .ps5
+        case .ps4: .ps4
+        case .nintendo: .nintendo
+        case .switch2: .switch2
+        case .pro3: .pro3
+        case .bitdo: .bitdo
         case .zero2: .zero2
+        case .generic: .generic
         case .dpad: .compact
         }
     }
 
+    var title: String { model?.title ?? "Automatic" }
+
+    func moved(_ key: PadKey) -> PadLayout {
+        let list = Self.allCases, columns = Self.columns
+        guard let i = list.firstIndex(of:self) else { return .automatic }
+        switch key {
+        case .left: return list[(i+list.count-1)%list.count]
+        case .right: return list[(i+1)%list.count]
+        case .up: return i == 0 ? list[1+columns] : i <= columns ? .automatic : list[i-columns]
+        case .down: return i == 0 ? list[1] : i <= columns ? list[i+columns] : .automatic
+        default: return self
+        }
+    }
+
+
     // Read the registry only on connection. GameController has no public
-    // unique ID. If several DS4 profiles are present we can't pair them
+    // unique ID. If several identical profiles are present we can't pair them
     // reliably with HID records, so keep ambiguous choices session-only.
-    private static func wirelessID() -> String? {
+    private static func wirelessID(vendor: Int, product: Int) -> String? {
         var devices: io_iterator_t = 0
         guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOHIDDevice"), &devices) == KERN_SUCCESS else { return nil }
         defer { IOObjectRelease(devices) }
@@ -70,7 +117,7 @@ enum PadLayout: String, CaseIterable {
                 IORegistryEntryCreateCFProperty(device,key as CFString,kCFAllocatorDefault,0)?.takeRetainedValue()
             }
             guard value("PrimaryUsagePage") as? Int == 1, value("PrimaryUsage") as? Int == 5,
-                  value("VendorID") as? Int == 0x054c, value("ProductID") as? Int == 0x05c4,
+                  value("VendorID") as? Int == vendor, value("ProductID") as? Int == product,
                   value("Transport") as? String == "Bluetooth",
                   let serial = value("SerialNumber") as? String, !serial.isEmpty else { continue }
             matches.append(serial)
@@ -84,10 +131,17 @@ enum PadLayout: String, CaseIterable {
         let vendor = controller.vendorName ?? ""
         let visible = GCController.controllers()
         let identity: String
-        if PadKind(category+" "+vendor) == .ps4 {
-            guard visible.filter({ PadKind($0.productCategory+" "+($0.vendorName ?? "")) == .ps4 }).count == 1,
-                  let unique = wirelessID() else { return nil }
-            identity = "DS4/" + unique
+        let detected = PadKind(category+" "+vendor)
+        if detected == .ps4 || detected == .nintendo {
+            // Many third-party pads share a Switch Pro or DS4 identity.
+            guard visible.filter({ PadKind($0.productCategory+" "+($0.vendorName ?? "")) == detected }).count == 1 else { return nil }
+            if detected == .ps4 {
+                guard let serial = wirelessID(vendor:0x054c,product:0x05c4) else { return nil }
+                identity = "DS4/" + serial
+            } else {
+                guard let serial = wirelessID(vendor:0x057e,product:0x2009) else { return nil }
+                identity = "Switch/" + serial
+            }
         } else {
             guard visible.filter({ $0.productCategory == category && ($0.vendorName ?? "") == vendor }).count == 1 else { return nil }
             identity = category + "/" + vendor
@@ -102,6 +156,81 @@ enum PadLayout: String, CaseIterable {
 enum PadKey: String, CaseIterable, Hashable {
     case up, down, left, right, accept, back, menu, map, west, north, lb, rb, lt, rt, l3, r3
 }
+/// Each value is an input as reported by macOS, after any system remap.
+enum FaceButton: String, CaseIterable {
+    case a = "A", b = "B", x = "X", y = "Y"
+    func button(on pad: GCExtendedGamepad) -> GCControllerButtonInput {
+        switch self {
+        case .a: pad.buttonA
+        case .b: pad.buttonB
+        case .x: pad.buttonX
+        case .y: pad.buttonY
+        }
+    }
+}
+
+/// Four unique inputs in printed A/B/X/Y (or cross/circle/square/triangle) order.
+struct FaceMap: Equatable {
+    let accept, back, west, north: FaceButton
+    static let direct = FaceMap(.a,.b,.x,.y)
+    static let swapped = FaceMap(.b,.a,.y,.x)
+    static let keys: [PadKey] = [.accept,.back,.west,.north]
+    var code: String { [accept,back,west,north].map(\.rawValue).joined() }
+    private init(_ a:FaceButton,_ b:FaceButton,_ x:FaceButton,_ y:FaceButton) {
+        (accept,back,west,north) = (a,b,x,y)
+    }
+    init?(_ code: String) {
+        let order = code.compactMap { FaceButton(rawValue:String($0)) }
+        guard code.count == 4, Set(order).count == 4 else { return nil }
+        self.init(order[0],order[1],order[2],order[3])
+    }
+    func signal(for key:PadKey) -> FaceButton? {
+        switch key {
+        case .accept: accept
+        case .back: back
+        case .west: west
+        case .north: north
+        default: nil
+        }
+    }
+}
+
+/// Use edges from the selected controller alone. Translate through its old
+/// mapping so repeating the calibration is idempotent. Commit only a full set.
+struct ButtonMatch: Equatable {
+    private(set) var inputs = [FaceButton]()
+    private(set) var warning = ""
+    mutating func take(_ keys:Set<PadKey>, using map:FaceMap) -> FaceMap? {
+        let down = keys.compactMap { map.signal(for:$0) }
+        guard !down.isEmpty else { return nil }
+        guard down.count == 1 else { warning = "Press one button at a time."; return nil }
+        guard !inputs.contains(down[0]) else { warning = "Already matched. Try another button."; return nil }
+        inputs.append(down[0])
+        warning = ""
+        return inputs.count == 4 ? FaceMap(inputs.map(\.rawValue).joined()) : nil
+    }
+}
+
+enum PadSetup: Equatable {
+    case test, choose(PadLayout), match(ButtonMatch)
+}
+
+
+struct PadPreference: Equatable {
+    var layout: PadLayout = .automatic
+    var match: FaceMap?
+
+    static func load(_ key:String, from defaults:UserDefaults = .standard) -> Self {
+        let layout = defaults.string(forKey:key).flatMap(PadLayout.init(rawValue:)) ?? .automatic
+        return Self(layout:layout, match:defaults.string(forKey:key+".buttons").flatMap(FaceMap.init))
+    }
+
+    func save(_ key:String, to defaults:UserDefaults = .standard) {
+        defaults.set(layout == .automatic ? nil : layout.rawValue,forKey:key)
+        defaults.set(match?.code,forKey:key+".buttons")
+    }
+}
+
 struct PadReading: Equatable {
     var keys = Set<PadKey>()
     var left = SIMD2<Float>.zero, right = SIMD2<Float>.zero
@@ -112,7 +241,7 @@ struct PadReading: Equatable {
         return (v < 0 ? -1 : 1) * min(1, (abs(v) - zone) / (1 - zone))
     }
     init() {}
-    init(_ pad: GCExtendedGamepad, swap: Bool, zone: Float, swapXY: Bool = false) {
+    init(_ pad: GCExtendedGamepad, swap: Bool, zone: Float, faces: FaceMap = .direct) {
         func stick(_ d: GCControllerDirectionPad) -> SIMD2<Float> {
             SIMD2(Self.axis(d.xAxis.value,zone:zone),Self.axis(d.yAxis.value,zone:zone))
         }
@@ -121,8 +250,10 @@ struct PadReading: Equatable {
         triggers = SIMD2(pad.leftTrigger.value,pad.rightTrigger.value)
         let buttons: [(PadKey, GCControllerButtonInput?)] = [
             (.up,pad.dpad.up), (.down,pad.dpad.down), (.left,pad.dpad.left), (.right,pad.dpad.right),
-            (.accept,swap ? pad.buttonB : pad.buttonA), (.back,swap ? pad.buttonA : pad.buttonB),
-            (.menu,pad.buttonMenu),(.map,pad.buttonOptions),(.west,swapXY ? pad.buttonY:pad.buttonX),(.north,swapXY ? pad.buttonX:pad.buttonY),
+            (.accept,(swap ? faces.back : faces.accept).button(on:pad)),
+            (.back,(swap ? faces.accept : faces.back).button(on:pad)),
+            (.menu,pad.buttonMenu),(.map,pad.buttonOptions),
+            (.west,faces.west.button(on:pad)),(.north,faces.north.button(on:pad)),
             (.lb,pad.leftShoulder),(.rb,pad.rightShoulder),(.l3,pad.leftThumbstickButton),(.r3,pad.rightThumbstickButton)
         ]
         for (key, button) in buttons where button?.isPressed == true { keys.insert(key) }
@@ -315,15 +446,18 @@ final class GamePad {
     private var presses = PadPressBuffer()
     private var polled = Set<PadKey>()
     private(set) var kind: PadKind = .generic
-    private(set) var layout: PadLayout = .automatic
+    private(set) var detected: PadKind = .generic
+    private(set) var preference = PadPreference()
+    var layout: PadLayout { preference.layout }
+    private(set) var faces = FaceMap.direct
     private var preferenceKey: String?
     var savesLayout: Bool { preferenceKey != nil }
     var edges = PadEdges()
     var compact = CompactInput()
+    var reportedName: String? { controller?.vendorName ?? controller?.productCategory }
     var name: String? {
-        guard let controller else { return nil }
-        if kind == .zero2 { return "8BitDo Zero 2" }
-        return controller.vendorName ?? controller.productCategory
+        guard let reportedName else { return nil }
+        return layout.model?.title ?? (kind == .zero2 ? kind.title : reportedName)
     }
     var canVibrate: Bool { !kind.isCompact && controller?.haptics != nil }
 
@@ -339,27 +473,23 @@ final class GamePad {
         controller = new
         new?.playerIndex = index == 0 ? .index1 : .index2
         preferenceKey = new.flatMap { PadLayout.preferenceKey(for:$0) }
-        let saved = preferenceKey.flatMap { UserDefaults.standard.string(forKey:$0) }
-        bind(saved.flatMap(PadLayout.init(rawValue:)) ?? .automatic)
+        bind(preferenceKey.map { PadPreference.load($0) } ?? PadPreference())
         return lost
     }
 
-    func choose(_ preset:PadLayout) {
-        guard controller != nil, preset != layout else { return }
+    func choose(_ preset:PadLayout, match:FaceMap? = nil) {
+        let new = PadPreference(layout:preset,match:match)
+        guard controller != nil, new != preference else { return }
         unbind()
-        bind(preset)
-        if let preferenceKey {
-            if preset == .automatic { UserDefaults.standard.removeObject(forKey:preferenceKey) }
-            else { UserDefaults.standard.set(preset.rawValue,forKey:preferenceKey) }
-        }
+        bind(new)
+        if let preferenceKey { preference.save(preferenceKey) }
     }
 
     private func unbind() {
         if let pad = controller?.extendedGamepad {
             pad.leftShoulder.pressedChangedHandler = nil
             pad.rightShoulder.pressedChangedHandler = nil
-            pad.buttonX.pressedChangedHandler = nil
-            pad.buttonY.pressedChangedHandler = nil
+            faces.north.button(on:pad).pressedChangedHandler = nil
         }
         presses = PadPressBuffer()
         polled.removeAll()
@@ -367,16 +497,20 @@ final class GamePad {
         engine = nil
     }
 
-    private func bind(_ preset:PadLayout) {
-        layout = preset
+    private func bind(_ preset:PadPreference) {
+        preference = preset
+        detected = .generic
         kind = .generic
+        faces = .direct
         compact = CompactInput()
         edges.release()
         guard let controller, let pad = controller.extendedGamepad else { return }
-        kind = preset.kind(for:controller.productCategory+" "+(controller.vendorName ?? ""))
+        detected = PadKind(controller.productCategory+" "+(controller.vendorName ?? ""))
+        kind = layout.model ?? detected
+        faces = preset.match ?? kind.defaultButtons(reportedAs:detected)
         presses.observe(pad.leftShoulder, as:.lb)
         presses.observe(pad.rightShoulder, as:.rb)
-        presses.observe(kind.reversedFaces ? pad.buttonX : pad.buttonY, as:.north)
+        presses.observe(faces.north.button(on:pad), as:.north)
     }
     func takeTaps(_ current: Set<PadKey>) -> Set<PadKey> {
         // A callback for a press already visible at either end of the frame
@@ -386,7 +520,7 @@ final class GamePad {
     }
     func read(swap: Bool, zone: Float) -> PadReading {
         guard let pad = controller?.extendedGamepad else { return PadReading() }
-        var reading = PadReading(pad,swap:kind.reversedFaces != swap,zone:zone,swapXY:kind.reversedFaces)
+        var reading = PadReading(pad,swap:swap,zone:zone,faces:faces)
         if kind.isCompact { reading.combineDirections() }
         return reading
     }
@@ -409,7 +543,7 @@ final class GamePad {
 /// Stable physical slots survive a reordered GCController.controllers() array.
 /// Never promote a connected player into the other player's missing slot.
 @MainActor final class ControllerPair {
-    let pads = [GamePad(),GamePad()]
+    private(set) var pads = [GamePad(),GamePad()]
     var names: [String] { pads.map { $0.name ?? "" } }
     func release() { for pad in pads { pad.edges.release() } }
     func refresh(_ controllers: [GCController], reversed: Bool, paired: Bool) -> Set<Int> {
@@ -421,7 +555,13 @@ final class GamePad {
                 lost.insert(reversed ? 1-i : i)
             }
         }
-        if !paired && pads[0].controller == nil { pads[1].attach(nil,index:1) }
+        // Outside split screen the remaining pad becomes the primary one.
+        // Keep its callbacks and session-only layout intact during the move.
+        if !paired && pads[0].controller == nil && pads[1].controller != nil {
+            pads.swapAt(0,1)
+            pads[0].controller?.playerIndex = .index1
+            pads[0].edges.release()
+        }
         for (i,pad) in pads.enumerated() where pad.controller == nil {
             if let new = available.first(where: { candidate in !pads.contains { $0.controller === candidate } }) {
                 pad.attach(new,index:reversed ? 1-i : i)

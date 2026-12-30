@@ -132,7 +132,7 @@ struct Trip: Codable, Equatable {
     }
 }
 enum GameAction: Equatable {
-    case layout(PadLayout)
+    case layout(PadPreference)
     case switchInputs, launchRace, explore, resume, replay, desk, toggleMap, center, changeView, takeover, quit, pulse, studio
 }
 enum Screen: Equatable {
@@ -384,11 +384,73 @@ enum Screen: Equatable {
     var padLayout = PadLayout.automatic
     var savesLayout = false
     var compactPad: Bool { pad && padKind.isCompact }
-    func nextLayout() {
+    var padSetup = PadSetup.test
+    var padDetected = PadKind.generic
+    var padReportedName: String?
+    var padMatch: FaceMap?
+
+    func showPad(_ pad:GamePad) {
+        padName = pad.name
+        padKind = pad.kind
+        padDetected = pad.detected
+        padReportedName = pad.reportedName
+        padLayout = pad.layout
+        padMatch = pad.preference.match
+        savesLayout = pad.savesLayout
+        vibrating = pad.canVibrate
+        wantsPad = padName != nil
+    }
+    func chooseController() {
+        guard mode == .tester else { return }
+        pointer = NSEvent.mouseLocation
+        padSetup = padSetup == .test ? .choose(padLayout) : .test
+    }
+    func hoverLayout(_ layout:PadLayout) {
+        let current = NSEvent.mouseLocation
+        guard case .choose = padSetup, current != pointer else { return }
+        pointer = current
+        wantsPad = false
+        padSetup = .choose(layout)
+    }
+    func applyLayout(_ layout:PadLayout) {
         guard mode == .tester, padName != nil else { return }
-        let choices = PadLayout.allCases
-        let index = choices.firstIndex(of:padLayout) ?? 0
-        command(.layout(choices[(index+1)%choices.count]))
+        // Re-selecting the current model keeps its match. Automatic resets both.
+        let match = layout == padLayout && layout != .automatic ? padMatch : nil
+        padSetup = .test
+        command(.layout(PadPreference(layout:layout,match:match)))
+    }
+    func matchButtons(_ events:Set<PadKey>, using faces:FaceMap) {
+        guard case .match(var progress) = padSetup else { return }
+        if events.contains(.menu) { padSetup = .test; return }
+        if events.contains(.map) { resetButtons(); return }
+        let pressed = events.intersection(FaceMap.keys)
+        guard !pressed.isEmpty else { return }
+        if let match = progress.take(pressed.union(reading.keys.intersection(FaceMap.keys)),using:faces) {
+            padSetup = .test
+            command(.layout(PadPreference(layout:padLayout,match:match)))
+        } else { padSetup = .match(progress) }
+    }
+    func resetButtons() {
+        guard case .match = padSetup else { return }
+        padSetup = .test
+        command(.layout(PadPreference(layout:padLayout)))
+    }
+    private func testerInput(_ key:PadKey) {
+        switch padSetup {
+        case .test:
+            if key == .menu { goBack() }
+            if key == .accept && vibrating { command(.pulse) }
+            if key == .map && padName != nil { padSetup = .match(ButtonMatch()) }
+        case .choose(let focus):
+            switch key {
+            case .back: padSetup = .test
+            case .menu,.accept: applyLayout(focus)
+            default: padSetup = .choose(focus.moved(key))
+            }
+        case .match:
+            // Only physical face buttons on the selected pad advance the match.
+            if key == .menu || key == .back { padSetup = .test }
+        }
     }
     var vibrating = false
     var reading = PadReading()
@@ -441,8 +503,8 @@ enum Screen: Equatable {
         case .lb: padKind.leftShoulder
         case .l3: padKind.isCompact ? "Select + A" : "L3"
         case .r3: padKind.isCompact ? "Select + B" : "R3"
-        case .lt: padKind.isCompact ? "Select + L" : padKind.isPS ? "L2" : padKind == .nintendo ? "ZL":"LT"
-        case .rt: padKind.isCompact ? "Select + R" : padKind.isPS ? "R2" : padKind == .nintendo ? "ZR":"RT"
+        case .lt: padKind.leftTrigger
+        case .rt: padKind.rightTrigger
         case .menu: padKind.start
         case .map: padKind.view
         default: key.rawValue.uppercased()
@@ -551,6 +613,7 @@ enum Screen: Equatable {
         self.trip.swap = false
     }
     func screen(_ new: Screen, _ index: Int = 0) {
+        if new == .tester || mode == .tester { padSetup = .test }
         if new == .desk { previousTrip=nil }
         if new != .finish { tripBestSeat=nil }
         pointer = NSEvent.mouseLocation; mode = new; focus = index
@@ -656,11 +719,7 @@ enum Screen: Equatable {
             else { explore?.mapKey(key) }
             return
         }
-        if mode == .tester {
-            if key == .menu { goBack() }
-            if key == .accept && vibrating { command(.pulse) }
-            return
-        }
+        if mode == .tester { testerInput(key); return }
         if case .failed = mode { if [.back,.accept,.menu].contains(key) { command(.desk) }; return }
         if key == .back {
             cue("tick")

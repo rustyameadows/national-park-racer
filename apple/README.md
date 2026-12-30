@@ -1,4 +1,4 @@
-# PARKBOUND for Mac · 0.17.0
+# PARKBOUND for Mac · 0.18.0
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
@@ -88,11 +88,19 @@ In setup, use ↑ / ↓ to choose a row and ← / → to change it. Return or A 
 
 Connect an extended controller over Bluetooth or USB. **Controls** has two pages. Switch with Tab or either shoulder. In **Test controller**, move the sticks, squeeze the triggers and press buttons to see the input. A tests vibration on supported hardware. Menu or Escape leaves the tester. **Settings** controls auto gas, sound, hints, rendering quality and vibration. Losing focus or disconnecting an active controller pauses play.
 
+### Choose a controller
+
+Open **Controls → Test controller**. Press a button on the pad you want to set up. Use **Choose controller**, both shoulders together or **Tab** to browse the pictures. Pick the one in your hands with the D-pad or arrow keys. Press **Start**, **A** or **Return** to use it. A click works too. Choose **Automatic** to clear the override and any custom button match.
+
+**8BitDo Pro 3.** In Switch mode the Mac can call it **Pro Controller**. Choose **8BitDo Pro 3** for the matching picture, Select and Start labels, both sticks and analog trigger indicators. With the standard caps A is on the right and B is at the bottom. Press the printed buttons and check which letters light up. You can keep the current Bluetooth pairing.
+
+**Match buttons.** If the letters disagree, press the controller’s Select or View button, use **M**, or click **Match buttons**. Press and release the four printed buttons in the order shown. Only a complete match takes effect. Start or Escape cancels. During matching, **R** on the keyboard restores the model’s default buttons.
+
+Each layout follows its controller when players swap seats. The tester shows **Layout saved on this Mac** for a recognized device and **Layout for this connection** when the Mac can’t reliably tell controllers apart. A different connection mode may appear as another device.
+
 ### 8BitDo Zero 2 and controllers without sticks
 
-Connect the Zero 2 in Mac mode (**A + Start**). On the desk, press **Start** to open **Controls** and choose **Test controller**. If macOS initially reports a PlayStation controller, use the lower face button (printed B) to enter the tester, or click it. Press **L + R** together, use **Tab**, or click **8BitDo Zero 2**. Check that each printed letter lights up on the diagram. Use **D-pad · ABXY** for a compact pad with A at the bottom, or **Automatic** to restore the original layout. Press Start or Esc to leave.
-
-Press a button on the controller you want to configure. The layout follows that controller when players swap seats. Parkbound remembers a single identifiable Bluetooth DS4 profile on this Mac, since the Zero 2 can advertise itself as a wireless DualShock 4. If macOS presents indistinguishable pads, the tester shows **Layout for this connection**. In that case, choose the layout on each pad for the current session.
+Connect the Zero 2 in Mac mode (**A + Start**). At the desk press **Start** to open **Controls** and choose **Test controller**. If macOS initially reports a PlayStation controller, use the lower face button (printed B) or click to enter the tester. Press **L + R** or **Tab**, choose **8BitDo Zero 2** and press **Start**. Verify that each printed letter lights up on the diagram. **D-pad · ABXY** is for a compact pad with A at the bottom. Press Start or Esc to leave the tester.
 
 | Compact controls | Action |
 | --- | --- |
@@ -368,6 +376,7 @@ For individual checks and recordings, use the built executable.
 
 ```sh
 game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound
+"$game" --menu-smoke /tmp/ParkboundControllers --4k --controllers
 "$game" --menu-smoke /tmp/ParkboundMenus --4k
 "$game" --freestyle-smoke /tmp/ParkboundFreestyle --film
 "$game" --freestyle-trailer /tmp/ParkboundCut --proof

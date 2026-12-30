@@ -278,6 +278,14 @@ This is the REAR ELEVATION ONLY, an orthographic view looking at the solid under
 BACK of the Nintendo Switch 2 Pro. Retain exactly the outline of the reference. White shell, left and right inlaid subtle rounded diamond-shaped rear buttons on the inside curves of the grips, just as shown. A hint of USB and four tiny dots of indicator lights along the upper edge. Blank smooth white bridge, replace all branding with plain white plastic. No text, labels, GL/GR legends, or logos. Two graphite trigger buttons at top corners.
 ```
 
+### 8BitDo Pro 3 · Front
+
+[pro3-front.png](masters/pro3-front.png) · Mac controller chooser and tester
+
+**Reference and correction notes**
+
+Use the [SN30 Pro](masters/bitdo-front.png) for the existing monochrome line weight, hatching and white ground. Match the [manufacturer’s front view](https://shop.8bitdo.com/cdn/shop/files/18_1c059893-dbd1-4158-937b-4725a6d2992a.jpg) for proportions. Show only the gamepad, looking straight down at the face. Keep the continuous rounded faceplate, both grips, upper-left D-pad, two low symmetrical sticks, horizontal Select and Start buttons, star, profile lights and heart. Put A on the right, B on the bottom, X on top and Y on the left. Leave out the dock and branding. Keep the live indicators separate.
+
 ### 8BitDo SN30 Pro · Front
 
 [bitdo-front.png](masters/bitdo-front.png)

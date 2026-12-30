@@ -75,6 +75,48 @@ private struct Choice<Content:View>: View {
     }
 }
 
+// Coordinates in each 1536 × 1024 front drawing. The marks stay on the
+// printed buttons even when the system reports a different button order.
+private extension PadKind {
+    var indicators: [(PadKey,CGFloat,CGFloat,CGFloat)] {
+        let points: [(CGFloat,CGFloat,CGFloat)]
+        switch self {
+        case .compact,.zero2: return []
+        case .pro3:
+            points = [(1166,390,53),(1279,290,53),(1050,290,53),(1166,190,53),
+                      (697,286,44),(837,286,44),(557,505,95),(973,505,95),
+                      (371,209,37),(371,373,37),(290,291,37),(450,291,37)]
+        case .bitdo:
+            points = [(1208,554,64),(1338,444,64),(1065,444,64),(1205,335,64),
+                      (660,436,46),(810,436,46),(548,662,100),(974,662,100),
+                      (331,361,37),(331,524,37),(247,442,37),(418,442,37)]
+        case .ps5:
+            points = [(1204,400,52),(1303,301,52),(1104,301,52),(1204,202,52),
+                      (441,154,35),(1093,154,35),(550,501,95),(982,501,95),
+                      (332,225,39),(332,375,39),(257,300,39),(407,300,39)]
+        case .ps4:
+            points = [(1215,398,51),(1314,300,51),(1116,300,51),(1215,201,51),
+                      (485,158,35),(1051,158,35),(544,507,94),(990,507,94),
+                      (325,226,39),(325,370,39),(253,298,39),(397,298,39)]
+        case .nintendo:
+            points = [(1124,394,54),(1216,299,54),(1031,298,54),(1123,205,54),
+                      (606,198,36),(929,198,36),(407,295,96),(943,507,96),
+                      (570,415,35),(570,560,35),(499,488,35),(642,488,35)]
+        case .switch2:
+            points = [(1146,401,57),(1247,305,57),(1044,305,57),(1146,209,57),
+                      (595,203,36),(938,203,36),(383,298,95),(938,506,95),
+                      (562,424,35),(562,576,35),(488,499,35),(637,499,35)]
+        case .xbox,.generic:
+            points = [(1126,396,54),(1220,300,54),(1032,298,54),(1125,203,53),
+                      (664,292,36),(871,292,36),(408,295,94),(943,510,94),
+                      (581,454,31),(581,603,31),(505,529,31),(654,529,31)]
+        }
+        var keys: [PadKey] = eastA ? [.back,.accept,.north,.west] : [.accept,.back,.west,.north]
+        keys += [.map,.menu,.l3,.r3,.up,.down,.left,.right]
+        return zip(keys,points).map { ($0,$1.0,$1.1,$1.2) }
+    }
+}
+
 struct Overlay: View {
     let state: Dashboard
     private var photo: String { state.course.photo }
@@ -638,8 +680,8 @@ extension Overlay {
             Text(title).font(deskFont(16))
         }
     }
-    private func padButton(_ key:PadKey, _ label:String, _ width:CGFloat = 49, _ height:CGFloat = 49) -> some View {
-        let active = state.reading.keys.contains(key)
+    private func padButton(_ live:Bool, _ key:PadKey, _ label:String, _ width:CGFloat = 49, _ height:CGFloat = 49) -> some View {
+        let active = live && state.reading.keys.contains(key)
         return Text(label).font(deskFont(height < 40 ? 14:21)).foregroundStyle(active ? ink:paper)
             .frame(width:width,height:height)
             .background(active ? sun:pine,in:RoundedRectangle(cornerRadius:width == height ? 25:10))
@@ -647,45 +689,48 @@ extension Overlay {
             .shadow(color:ink.opacity(0.3),radius:0,y:active ? 0:4)
             .accessibilityValue(active ? "Pressed":"Released")
     }
-    private var compactTest: some View {
-        let flipped = state.padKind.reversedFaces
-        return HStack(spacing:53) {
-            VStack(spacing:21) {
+    private func compactFace(_ model:PadKind, live:Bool) -> some View {
+        let flipped = model.eastA
+        return ZStack {
+            HStack {
+                padButton(live,.lb,"L",119,40)
+                Spacer()
+                padButton(live,.rb,"R",119,40)
+            }.padding(.horizontal,36).offset(y:-120)
+            RoundedRectangle(cornerRadius:85).fill(paper).frame(height:202)
+                .overlay(RoundedRectangle(cornerRadius:85).stroke(sand,lineWidth:5))
+            HStack(spacing:0) {
                 ZStack {
-                    HStack {
-                        padButton(.lb,"L",119,40)
-                        Spacer()
-                        padButton(.rb,"R",119,40)
-                    }.padding(.horizontal,36).offset(y:-120)
-                    RoundedRectangle(cornerRadius:85).fill(paper).frame(height:202)
-                        .overlay(RoundedRectangle(cornerRadius:85).stroke(sand,lineWidth:5))
-                    HStack(spacing:0) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius:9).fill(pine).frame(width:43,height:137)
-                            RoundedRectangle(cornerRadius:9).fill(pine).frame(width:137,height:43)
-                            ForEach([PadKey.up,.right,.down,.left],id:\.self) { key in
-                                let down = state.reading.keys.contains(key)
-                                Image(systemName:"arrowtriangle."+key.rawValue+".fill")
-                                    .font(.system(size:18,weight:.black)).foregroundStyle(down ? sun:paper)
-                                    .offset(x:key == .left ? -47:key == .right ? 47:0,
-                                            y:key == .up ? -47:key == .down ? 47:0)
-                            }
-                        }.frame(width:155)
-                        Spacer()
-                        HStack(spacing:8) {
-                            padButton(.map,"Select",65,30)
-                            padButton(.menu,"Start",61,30)
-                        }.offset(y:26)
-                        Spacer()
-                        ZStack {
-                            padButton(flipped ? .west:.north,flipped ? "X":"Y").offset(y:-48)
-                            padButton(flipped ? .accept:.back,flipped ? "A":"B").offset(x:48)
-                            padButton(flipped ? .back:.accept,flipped ? "B":"A").offset(y:48)
-                            padButton(flipped ? .north:.west,flipped ? "Y":"X").offset(x:-48)
-                        }.frame(width:155)
-                    }.padding(.horizontal,24)
-                }.frame(width:522,height:260)
-                Text(state.padName ?? "D-pad controller").font(fast(28))
+                    RoundedRectangle(cornerRadius:9).fill(pine).frame(width:43,height:137)
+                    RoundedRectangle(cornerRadius:9).fill(pine).frame(width:137,height:43)
+                    ForEach([PadKey.up,.right,.down,.left],id:\.self) { key in
+                        let down = live && state.reading.keys.contains(key)
+                        Image(systemName:"arrowtriangle."+key.rawValue+".fill")
+                            .font(.system(size:18,weight:.black)).foregroundStyle(down ? sun:paper)
+                            .offset(x:key == .left ? -47:key == .right ? 47:0,
+                                    y:key == .up ? -47:key == .down ? 47:0)
+                    }
+                }.frame(width:155)
+                Spacer()
+                HStack(spacing:8) {
+                    padButton(live,.map,"Select",65,30)
+                    padButton(live,.menu,"Start",61,30)
+                }.offset(y:26)
+                Spacer()
+                ZStack {
+                    padButton(live,flipped ? .west:.north,flipped ? "X":"Y").offset(y:-48)
+                    padButton(live,flipped ? .accept:.back,flipped ? "A":"B").offset(x:48)
+                    padButton(live,flipped ? .back:.accept,flipped ? "B":"A").offset(y:48)
+                    padButton(live,flipped ? .north:.west,flipped ? "Y":"X").offset(x:-48)
+                }.frame(width:155)
+            }.padding(.horizontal,24)
+        }.frame(width:522,height:260)
+    }
+    private var compactTest: some View {
+        HStack(spacing:53) {
+            VStack(spacing:21) {
+                compactFace(state.padKind,live:true)
+                Text(state.padKind.title).font(fast(28))
                 Text("Press a button to see it light up.").foregroundStyle(moss)
             }
             VStack(alignment:.leading,spacing:17) {
@@ -701,41 +746,214 @@ extension Overlay {
             }.frame(width:392,alignment:.leading)
         }.frame(maxWidth:.infinity)
     }
-    private var layoutPicker: some View {
-        HStack(spacing:12) {
-            label("Layout")
-            ForEach(PadLayout.allCases,id:\.self) { layout in
-                let chosen = state.padLayout == layout
-                Button { state.command(.layout(layout)) } label: {
-                    HStack(spacing:7) {
-                        if chosen { Image(systemName:"checkmark.circle.fill") }
-                        Text(layout.title).font(deskFont(17))
+    private func padFront(_ model:PadKind, width:CGFloat, live:Bool = false) -> some View {
+        let scale = width/1536
+        return ZStack {
+            if model.isCompact {
+                compactFace(model,live:live).scaleEffect(width/545)
+            } else {
+                artwork(model.rawValue+"-front.webp").resizable().scaledToFit()
+                if live {
+                    ForEach(model.indicators,id:\.0) { point in
+                        if state.reading.keys.contains(point.0) {
+                            let size = point.3*2*scale+4
+                            Circle().fill(sun).blendMode(.multiply)
+                                .overlay(Circle().stroke(sun,lineWidth:4))
+                                .overlay(Circle().stroke(ink,lineWidth:1.5).padding(-2))
+                                .frame(width:size,height:size)
+                                .position(x:point.1*scale,y:point.2*scale)
+                        }
                     }
-                    .foregroundStyle(chosen ? ink:paper).frame(width:177,height:44)
-                    .background(chosen ? sun:spruce,in:RoundedRectangle(cornerRadius:12))
-                }.focusable(false)
+                }
+            }
+        }.frame(width:width,height:width*2/3)
+    }
+
+    private var padCaption: String {
+        guard state.padName != nil else { return "Waiting for a controller" }
+        let count = state.devices.filter { !$0.isEmpty }.count
+        if state.padSetup == .test && count > 1 {
+            return "Pad \(state.testingSeat+1)  /  \(count)  ·  Tap the other D-pad to switch"
+        }
+        return "Pad \(state.testingSeat+1)  /  \(count) connected"
+    }
+    private var reportedName: String {
+        state.padReportedName ?? state.padName ?? "Connect via Bluetooth or USB"
+    }
+
+    private func layoutChoice(_ layout:PadLayout, focus:PadLayout) -> some View {
+        let selected = layout == focus, applied = state.padName != nil && state.padLayout == layout
+        let fill = selected ? sun : spruce
+        return Button { state.applyLayout(layout) } label: {
+            Group {
+                if let model = layout.model {
+                    VStack(spacing:0) {
+                        padFront(model,width:174)
+                            .frame(maxWidth:.infinity).frame(height:126)
+                            .background(Color.white,in:RoundedRectangle(cornerRadius:11))
+                        Text(layout.title).font(deskFont(18)).lineLimit(1).minimumScaleFactor(0.85).frame(height:41)
+                    }.padding(5).padding(.bottom,-3)
+                } else {
+                    HStack(spacing:18) {
+                        Text("Automatic").font(fast(25))
+                        if state.padName != nil {
+                            Text(state.padDetected.title).font(deskFont(18)).lineLimit(1)
+                            Text("macOS  ·  "+reportedName).font(deskFont(17)).lineLimit(1)
+                                .foregroundStyle(selected ? ink:moss)
+                        } else { Text(reportedName).font(deskFont(18)) }
+                        Spacer()
+                        if state.padMatch != nil { Text("Reset button match").font(deskFont(16)) }
+                    }.padding(.horizontal,21).padding(.trailing,30).frame(height:62)
+                }
+            }.foregroundStyle(selected ? ink:paper)
+                .background(fill,in:RoundedRectangle(cornerRadius:15))
+                .overlay(RoundedRectangle(cornerRadius:15).strokeBorder(selected ? paper:paper.opacity(0.2),lineWidth:selected ? 2.5:1))
+                .overlay(alignment:layout == .automatic ? .trailing:.topTrailing) {
+                    if applied {
+                        Image(systemName:"checkmark.circle.fill").font(.system(size:23,weight:.bold))
+                            .foregroundStyle(ink).background(sun,in:Circle()).padding(11)
+                    }
+                }
+        }.focusable(false)
+            .onHover { if $0 { state.hoverLayout(layout) } }
+            .accessibilityLabel(layout.title)
+            .accessibilityValue(applied ? "Selected":"")
+    }
+    private func layoutHint(_ layout:PadLayout) -> String {
+        guard let model = layout.model else { return "Use the layout detected by macOS" }
+        if model.isPS { return "× at the bottom  ·  ○ on the right" }
+        if model == .generic { return "Use Match buttons to set the printed order" }
+        let buttons = model.eastA ? "A on the right  ·  B at the bottom" : "A at the bottom  ·  B on the right"
+        return model.isCompact ? "D-pad only  ·  "+buttons : buttons
+    }
+    private func layoutPicker(_ focus:PadLayout) -> some View {
+        VStack(spacing:16) {
+            heading("Choose controller",padCaption,icon:"gamecontroller.fill")
+            layoutChoice(.automatic,focus:focus)
+            Grid(horizontalSpacing:14,verticalSpacing:15) {
+                ForEach(0..<2,id:\.self) { row in
+                    GridRow {
+                        ForEach(0..<PadLayout.columns,id:\.self) { column in
+                            let layout = PadLayout.allCases[1+row*PadLayout.columns+column]
+                            layoutChoice(layout,focus:focus)
+                        }
+                    }
+                }
+            }
+            Spacer(minLength:0)
+            HStack(spacing:22) {
+                Button { state.input(.back) } label: { key(state.back,"Cancel") }.focusable(false)
+                Spacer()
+                if state.padName != nil {
+                    Text(layoutHint(focus)).foregroundStyle(moss).font(deskFont(17))
+                    key(state.pad ? "D-pad":"← ↑ ↓ →","Move")
+                    Button { state.input(.accept) } label: {
+                        key(state.pad ? state.ok+" or "+state.padKind.start : "Enter","Use controller")
+                    }.focusable(false)
+                } else { Text("Connect a controller to choose its layout.").foregroundStyle(moss) }
+            }.frame(height:42)
+        }.padding(.horizontal,60).padding(.vertical,39)
+    }
+
+    private func matchPicker(_ progress:ButtonMatch) -> some View {
+        let step = min(progress.inputs.count,3)
+        let current = state.buttonLabel(FaceMap.keys[step])
+        return VStack(spacing:15) {
+            heading("Match buttons",padCaption,icon:"gamecontroller.fill")
+            Spacer()
+            HStack(spacing:56) {
+                VStack(spacing:18) {
+                    padFront(state.padKind,width:430)
+                        .frame(width:480,height:330)
+                        .background(Color.white,in:RoundedRectangle(cornerRadius:23))
+                    Text(state.padName ?? state.padKind.title).font(fast(26)).lineLimit(1)
+                }
+                VStack(alignment:.leading,spacing:23) {
+                    label("Button \(step+1) of 4")
+                    Text("Press "+current).font(fast(54))
+                    Text("Use the letters or symbols printed on your controller. Release each button before the next one.")
+                        .font(deskFont(21)).lineSpacing(4).fixedSize(horizontal:false,vertical:true)
+                    HStack(spacing:18) {
+                        ForEach(FaceMap.keys.indices,id:\.self) { i in
+                            let fill = i == step ? sun : i < step ? moss : spruce
+                            Text(state.buttonLabel(FaceMap.keys[i])).font(deskFont(31))
+                                .frame(width:66,height:66).foregroundStyle(i <= step ? ink:paper)
+                                .background(fill,in:Circle())
+                                .overlay(alignment:.bottomTrailing) {
+                                    if i < step {
+                                        Image(systemName:"checkmark.circle.fill").foregroundStyle(ink)
+                                            .background(paper,in:Circle())
+                                    }
+                                }
+                        }
+                    }
+                    Text(progress.warning.isEmpty ? "All four buttons apply together." : progress.warning)
+                        .font(deskFont(18)).foregroundStyle(progress.warning.isEmpty ? moss:sun)
+                }.frame(width:437,alignment:.leading)
             }
             Spacer()
-            key(state.padKind.leftShoulder+" + "+state.padKind.shoulder+"  /  Tab","Change layout")
+            HStack {
+                Button { state.input(.menu) } label: { key(state.padKind.start+"  /  Esc","Cancel") }.focusable(false)
+                Spacer()
+                Button { state.resetButtons() } label: {
+                    key(state.padKind.view+"  /  R","Restore default buttons")
+                }.focusable(false)
+            }.frame(height:42)
+        }.padding(.horizontal,60).padding(.vertical,39)
+    }
+    @ViewBuilder private var controllerTest: some View {
+        switch state.padSetup {
+        case .test: liveController
+        case .choose(let focus): layoutPicker(focus)
+        case .match(let progress): matchPicker(progress)
         }
     }
-    private var controllerTest: some View {
+
+    private var setupActions: some View {
+        let pad = state.padKind
+        return HStack(spacing:16) {
+            Button { state.chooseController() } label: {
+                HStack(spacing:15) {
+                    Text("Choose controller").font(fast(22))
+                    Text(state.padName == nil ? "Tab" : pad.leftShoulder+" + "+pad.shoulder+"  /  Tab")
+                        .font(deskFont(16)).padding(.horizontal,9).frame(height:27)
+                        .background(paper,in:RoundedRectangle(cornerRadius:7))
+                }.padding(.horizontal,18).frame(height:50)
+                    .foregroundStyle(ink).background(sun,in:RoundedRectangle(cornerRadius:12))
+            }.focusable(false)
+            if state.padName != nil {
+                Button { state.input(.map) } label: {
+                    HStack(spacing:13) {
+                        Text("Match buttons").font(fast(22))
+                        Text(pad.view+"  /  M").font(deskFont(16)).foregroundStyle(ink)
+                            .padding(.horizontal,9).frame(height:27).background(paper,in:RoundedRectangle(cornerRadius:7))
+                    }.padding(.horizontal,18).frame(height:50)
+                        .background(spruce,in:RoundedRectangle(cornerRadius:12))
+                }.focusable(false)
+                Spacer()
+                Text("macOS  ·  "+reportedName).font(deskFont(17)).lineLimit(1).foregroundStyle(moss)
+            } else { Spacer() }
+        }
+    }
+    private var liveController: some View {
         let r = state.reading
         let triggers = [r.triggers.x,r.triggers.y]
         return VStack(spacing:16) {
-            heading("Test controller",state.padName == nil ? "Waiting for a controller" : "Pad \(state.testingSeat+1)  /  \(state.devices.filter { !$0.isEmpty }.count) connected",icon:"gamecontroller.fill")
-            if state.padName != nil { layoutPicker }
+            heading("Test controller",padCaption,icon:"gamecontroller.fill")
+            setupActions
             Spacer(minLength:0)
             if state.padKind.isCompact {
                 compactTest
             } else {
                 HStack(spacing:50) {
                     VStack(spacing:13) {
-                        artwork((state.padName == nil ? "generic" : state.padKind.rawValue)+"-front.webp")
-                            .resizable().scaledToFit().padding(25).frame(width:490,height:320)
+                        padFront(state.padName == nil ? .generic:state.padKind,width:432,live:true)
+                            .frame(width:490,height:320)
                             .background(Color.white,in:RoundedRectangle(cornerRadius:23))
-                        Text(state.padName ?? "Connect via Bluetooth or USB").font(fast(26))
-                        Text(state.vibrating ? "Press confirm to test vibration" : "Move the sticks and press any button").foregroundStyle(moss)
+                        Text(state.padName == nil ? "Connect via Bluetooth or USB" :
+                             (state.padLayout == .automatic ? "Automatic  ·  ":"")+state.padKind.title).font(fast(26))
+                        Text(state.vibrating ? "Press "+state.buttonLabel(.accept)+" to test vibration" :
+                                "Move the sticks and press any button").foregroundStyle(moss)
                     }
                     VStack(spacing:26) {
                         HStack(spacing:60) {
@@ -744,7 +962,7 @@ extension Overlay {
                         }
                         ForEach(0..<2,id:\.self) { i in
                             HStack(spacing:14) {
-                                Text(i == 0 ? "Left trigger":"Right trigger").font(deskFont(16)).frame(width:115,alignment:.leading)
+                                Text(state.buttonLabel(i == 0 ? .lt:.rt)+" trigger").font(deskFont(16)).frame(width:115,alignment:.leading)
                                 GeometryReader { g in
                                     Capsule().fill(moss.opacity(0.32))
                                     Capsule().fill(sun).frame(width:g.size.width*CGFloat(triggers[i]))
@@ -765,6 +983,7 @@ extension Overlay {
             Spacer()
             HStack {
                 if state.padName != nil {
+                    if state.padMatch != nil { Label("Buttons matched",systemImage:"checkmark.circle.fill").foregroundStyle(sun) }
                     Text(state.savesLayout ? "Layout saved on this Mac" : "Layout for this connection").foregroundStyle(moss)
                     Spacer()
                 }

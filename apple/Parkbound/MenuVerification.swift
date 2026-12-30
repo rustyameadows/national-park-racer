@@ -56,6 +56,89 @@ import simd
         func capture(_ name:String,small:Bool=false) throws {
             try render(Overlay(state:state),name,small:small)
         }
+        func controllerViews() throws {
+            for kind in PadKind.allCases where !kind.isCompact {
+                let file = kind.rawValue+"-front.webp"
+                guard let image = NSImage(contentsOf:DeskArt.folder.appendingPathComponent(file)),
+                      let bitmap = image.representations.first, bitmap.pixelsWide * 2 == bitmap.pixelsHigh * 3 else {
+                    throw ParkContentError.invalid("Missing or misaligned controller drawing "+file)
+                }
+            }
+            try capture("Controller")
+            state.padName = "Xbox Wireless Controller"
+            state.padReportedName = state.padName
+            state.padKind = .xbox
+            state.padDetected = .xbox
+            state.devices = ["Xbox Wireless Controller",""]
+            state.wantsPad = true
+            state.reading.keys = [.accept,.rb]
+            try capture("Tester pad")
+            state.reading = PadReading()
+            state.padName = "Pro Controller"
+            state.padReportedName = "Pro Controller"
+            state.padKind = .nintendo
+            state.padDetected = .nintendo
+            state.devices = ["Pro Controller",""]
+            state.wantsPad = true
+            state.savesLayout = true
+            state.chooseController()
+            state.input(.down); state.input(.down)
+            try check(state.padSetup == .choose(.pro3),"Pro 3 in selector")
+            try capture("Choose controller")
+            state.input(.accept)
+            try check(request == .layout(PadPreference(layout:.pro3)),"choose Pro 3")
+            state.padName = "8BitDo Pro 3"
+            state.padKind = .pro3
+            state.padLayout = .pro3
+            state.reading.keys = [.accept,.rt]
+            state.reading.left = [0.48,-0.26]
+            state.reading.triggers = [0,0.72]
+            try capture("8BitDo Pro 3")
+            state.reading = PadReading()
+            state.input(.map)
+            state.matchButtons([.accept],using:.direct)
+            try capture("Match buttons")
+            state.matchButtons([.accept],using:.direct)
+            if case .match(let progress) = state.padSetup {
+                try check(!progress.warning.isEmpty && progress.inputs.count == 1,"duplicate in matching")
+            } else { throw ParkContentError.invalid("Incomplete match applied") }
+            state.input(.menu)
+            state.padReportedName = "DUALSHOCK 4 Wireless Controller"
+            state.padDetected = .ps4
+            state.padName = "8BitDo Zero 2"
+            state.padKind = .zero2
+            state.padLayout = .zero2
+            state.savesLayout = true
+            state.wantsPad = true
+            state.devices = ["8BitDo Zero 2",""]
+            state.reading.keys = [.right,.accept,.rb]
+            try capture("Zero 2")
+            state.screen(.controls)
+            try capture("Zero 2 controls")
+            state.controlsPage = 1
+            try capture("Zero 2 camera")
+            state.controlsPage = 0
+            state.screen(.desk,2)
+            try capture("Zero 2 desk")
+            state.screen(.tester)
+            state.padName = nil
+            state.padKind = .generic
+            state.padReportedName = nil
+            state.padDetected = .generic
+            state.padLayout = .automatic
+            state.savesLayout = false
+            state.wantsPad = false
+            state.devices = []
+            state.reading = PadReading()
+        }
+        if CommandLine.arguments.contains("--controllers") {
+            try GameView.verifyPair()
+            try GameView.verifyCompact()
+            state.screen(.tester)
+            try controllerViews()
+            print("PASS • controller art, picker, button matching and compact controls")
+            return
+        }
         func boarding(_ code:String) throws {
             state.passage=nil
             guard code=="EBEY", let resources=Bundle.main.resourceURL else { return }
@@ -694,30 +777,7 @@ import simd
         try capture("Controls")
         button(pad.buttonA)
         try check(state.mode == .tester,"tester")
-        try capture("Controller")
-        state.padName = "8BitDo Zero 2"
-        state.padKind = .zero2
-        state.padLayout = .zero2
-        state.savesLayout = true
-        state.wantsPad = true
-        state.devices = ["8BitDo Zero 2",""]
-        state.reading.keys = [.right,.accept,.rb]
-        try capture("Zero 2")
-        state.screen(.controls)
-        try capture("Zero 2 controls")
-        state.controlsPage = 1
-        try capture("Zero 2 camera")
-        state.controlsPage = 0
-        state.screen(.desk,2)
-        try capture("Zero 2 desk")
-        state.screen(.tester)
-        state.padName = nil
-        state.padKind = .generic
-        state.padLayout = .automatic
-        state.savesLayout = false
-        state.wantsPad = false
-        state.devices = []
-        state.reading = PadReading()
+        try controllerViews()
         button(pad.buttonMenu)
         move(1,0)
         button(pad.buttonA)

@@ -117,6 +117,89 @@ import GameController
         precondition(!pad.kind.isCompact && sample().left.x == 0.75 && sample().keys.isEmpty)
         pad.attach(nil,index:0)
         print("PASS • Zero 2 printed labels, all three direction reports, diagonals, alternate ABXY and reset. Options snapshot: \(gc.buttonOptions != nil).")
+        // The Pro 3 advertised as a Switch Pro reports its printed A, B,
+        // X, Y directly on macOS. East-A artwork must not swap the inputs.
+        precondition(PadKind("Pro Controller") == .nintendo)
+        precondition(PadKind("Switch Pro Controller Pro Controller") == .nintendo)
+        precondition(PadKind("Switch 2 Pro Controller") == .switch2)
+        precondition(PadKind("8BitDo Pro 3 Bluetooth Gamepad") == .pro3)
+        precondition(PadKind("8BitDo SN30 Pro") == .bitdo)
+        precondition(PadKind.pro3.eastA && PadKind.pro3.defaultButtons(reportedAs:.nintendo) == .direct)
+        precondition(PadKind.nintendo.defaultButtons(reportedAs:.nintendo) == .direct)
+        precondition(PadKind.pro3.leftTrigger == "L2" && PadKind.pro3.start == "Start")
+        precondition(PadKind.zero2.defaultButtons(reportedAs:.ps4) == .swapped)
+        precondition(Set(PadLayout.allCases.compactMap(\.model)) == Set(PadKind.allCases))
+        precondition(PadLayout.automatic.moved(.down).moved(.down) == .pro3)
+        for layout in PadLayout.allCases { precondition(layout.moved(.right).moved(.left) == layout) }
+        pad.attach(small,index:0)
+        pad.choose(.pro3)
+        precondition(pad.kind == .pro3 && !pad.kind.isCompact && pad.name == "8BitDo Pro 3")
+        gc.rightThumbstick.setValueForXAxis(-0.52,yAxis:0.49)
+        gc.rightTrigger.setValue(0.73)
+        precondition(sample().left.x == 0.75 && sample().right.x == -0.52 && sample().triggers.y == 0.73)
+        gc.leftThumbstick.setValueForXAxis(0,yAxis:0)
+        gc.rightThumbstick.setValueForXAxis(0,yAxis:0)
+        gc.rightTrigger.setValue(0)
+        for (key,signal) in zip(FaceMap.keys,FaceButton.allCases) {
+            let button = signal.button(on:gc)
+            button.setValue(1)
+            precondition(sample().keys == [key])
+            button.setValue(0)
+        }
+        var match = ButtonMatch()
+        precondition(match.take([.accept,.back],using:pad.faces) == nil && match.inputs.isEmpty)
+        precondition(match.take([.back],using:pad.faces) == nil && match.inputs == [.b])
+        precondition(match.take([.back],using:pad.faces) == nil && !match.warning.isEmpty)
+        precondition(match.take([.accept],using:pad.faces) == nil && match.warning.isEmpty)
+        precondition(match.take([.north],using:pad.faces) == nil && pad.faces == .direct)
+        let result = match.take([.west],using:pad.faces)
+        precondition(result == .swapped)
+        pad.choose(.pro3,match:result)
+        tap(gc.buttonX)
+        precondition(pad.takeTaps([]) == [.north] && gc.buttonY.pressedChangedHandler == nil)
+        var repeated = ButtonMatch()
+        var second:FaceMap?
+        for key in FaceMap.keys { second = repeated.take([key],using:pad.faces) }
+        precondition(second == result)
+        // Cover every possible rearrangement, including a new boost callback.
+        var count = 0
+        for a in FaceButton.allCases {
+            for b in FaceButton.allCases {
+                for x in FaceButton.allCases {
+                    for y in FaceButton.allCases {
+                        let order = [a,b,x,y]
+                        let map = FaceMap(order.map(\.rawValue).joined())
+                        if Set(order).count != 4 { precondition(map == nil); continue }
+                        pad.choose(.pro3,match:map)
+                        for (key,button) in zip(FaceMap.keys,order) {
+                            button.button(on:gc).setValue(1)
+                            precondition(sample().keys == [key])
+                            button.button(on:gc).setValue(0)
+                        }
+                        _ = pad.takeTaps([])
+                        tap(y.button(on:gc))
+                        precondition(pad.takeTaps([]) == [.north])
+                        count += 1
+                    }
+                }
+            }
+        }
+        precondition(count == 24 && FaceMap("ABXYA") == nil && FaceMap("AB?Y") == nil)
+        pad.choose(.automatic)
+        precondition(pad.faces == .direct && pad.preference.match == nil)
+        pad.attach(nil,index:0)
+        let suite = "Parkbound.pads.test."+UUID().uuidString
+        guard let defaults = UserDefaults(suiteName:suite) else { fatalError("Missing isolated preferences") }
+        defer { defaults.removePersistentDomain(forName:suite) }
+        let saved = PadPreference(layout:.pro3,match:.swapped)
+        saved.save("pad.one",to:defaults)
+        precondition(PadPreference.load("pad.one",from:defaults) == saved)
+        precondition(PadPreference.load("pad.two",from:defaults) == PadPreference())
+        defaults.set("BBAA",forKey:"pad.one.buttons")
+        precondition(PadPreference.load("pad.one",from:defaults) == PadPreference(layout:.pro3))
+        PadPreference().save("pad.one",to:defaults)
+        precondition(defaults.object(forKey:"pad.one") == nil && defaults.object(forKey:"pad.one.buttons") == nil)
+        print("PASS • Pro 3 full controls, all 24 face arrangements, rematched taps, isolated saved layouts and reset")
 
         var mapping = CompactInput()
         func press(_ keys:Set<PadKey>,_ mode:CompactInput.Context = .drive) -> PadReading {

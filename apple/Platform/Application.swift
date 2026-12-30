@@ -462,7 +462,8 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         case .layout(let layout):
             guard state.mode == .tester else { return }
             let pad = gamepad(state.testingSeat)
-            pad.choose(layout)
+            pad.choose(layout.layout,match:layout.match)
+            pad.edges.release()
             updatePadNames()
             state.reading = pad.read(swap:false,zone:0.14)
         case .switchInputs:
@@ -943,7 +944,9 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             }
         default:
             switch k {
-            case 53,51: state.input(state.mode == .tester ? .menu:.back)
+            case 53,51: state.input(state.mode == .tester && state.padSetup == .test ? .menu:.back)
+            case 46 where state.mode == .tester: state.input(.map)
+            case 15 where state.mode == .tester: state.resetButtons()
             case 36,76,49: state.input(.accept)
             case 123,0: state.input(.left)
             case 124,2: state.input(.right)
@@ -954,7 +957,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             case 8: if state.mode == .setup { state.open(.courses,state.trip.course) } else if state.mode == .courses { state.goBack() }
             case 122,44: if state.mode == .controls { state.goBack() }
             case 48,33,30:
-                if state.mode == .tester { state.nextLayout() }
+                if state.mode == .tester { state.chooseController() }
                 else if state.mode == .controls { state.controlsPage = 1-state.controlsPage }
             default: break
             }
@@ -1047,12 +1050,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         for i in 0..<2 {
             let pad = gamepad(i == 0 && state.mode == .tester ? state.testingSeat:i)
             guard let display = i == 0 ? state : state.secondary else { continue }
-            display.padName = pad.name
-            display.padKind = pad.kind
-            display.padLayout = pad.layout
-            display.savesLayout = pad.savesLayout
-            display.vibrating = pad.canVibrate
-            display.wantsPad = pad.name != nil
+            display.showPad(pad)
         }
     }
     private func poll(_ now: Double) {
@@ -1062,7 +1060,12 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     }
     private func discover(_ devices: [GCController]) {
         let paired = race?.isSplit == true || state.mode == .lobby || (state.mode == .loading && state.splitSetup)
+        let testing = state.mode == .tester ? gamepad(state.testingSeat).controller : nil
         let lost = controllers.refresh(devices,reversed:paired && state.reversed,paired:paired)
+        if let testing, gamepad(state.testingSeat).controller !== testing {
+            state.padSetup = .test
+            state.reading = PadReading()
+        }
         if controllers.names != state.devices || !lost.isEmpty {
             updatePadNames()
             if state.mode == .lobby { state.ready = [false,false] }
@@ -1168,19 +1171,23 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             if !guest { replayInput(reading,events,dt) }
             return PBInput()
         }
-        if mode == .tester && (seat == state.testingSeat || reading.active) &&
-            (state.reading != reading || seat != state.testingSeat || state.padKind != pad.kind) {
-            state.testingSeat = seat
-            state.vibrating = pad.canVibrate
-            state.reading = reading
-            state.padName = pad.name
-            state.padKind = pad.kind
-            state.padLayout = pad.layout
-            state.savesLayout = pad.savesLayout
-            if reading.active { state.wantsPad = true }
-        }
-        if mode == .tester && reading.keys.isSuperset(of:[.lb,.rb]) && !events.isDisjoint(with:[.lb,.rb]) {
-            state.nextLayout()
+        if mode == .tester {
+            // A press chooses the pad to test. While picking or matching, lock
+            // to that seat so the other player cannot change its preferences.
+            if seat != state.testingSeat {
+                guard state.padSetup == .test, !events.isEmpty else { return PBInput() }
+                state.testingSeat = seat
+                state.showPad(pad)
+            }
+            if state.reading != reading { state.reading = reading }
+            if !events.isEmpty { state.wantsPad = true }
+            if case .match = state.padSetup {
+                state.matchButtons(events,using:pad.faces)
+            } else if reading.keys.isSuperset(of:[.lb,.rb]) && !events.isDisjoint(with:[.lb,.rb]) {
+                state.chooseController()
+            } else if let key = [PadKey.menu,.back,.accept,.map,.left,.right,.up,.down].first(where:events.contains) {
+                state.input(key)
+            }
             return PBInput()
         }
         if mode != .driving {
@@ -1433,7 +1440,10 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         if initial == state.mode && (state.mode == .lobby || race?.isSplit == true || state.mode == .tester) {
             second = controls(dt,now:now,seat:1)
         }
-        if initial == .tester && state.mode != .tester { updatePadNames() }
+        if state.mode != .tester && state.testingSeat != 0 {
+            state.testingSeat = 0
+            updatePadNames()
+        }
         if initial == .crossing && state.mode == .finish { finishClock=0.001; neutral() }
         let ending = state.mode == .finish && finishClock > 0 && finishClock < 3.25
         guard state.mode.live || ending, let renderer, let ground else { return }
@@ -1620,9 +1630,50 @@ extension GameView {
         read()
         zero.leftShoulder.setValue(1); zero.rightShoulder.setValue(1)
         read(); read()
-        try check(model.padLayout == .zero2 && view.gamepad(0).kind == .zero2 && !view.gamepad(1).kind.isCompact,"tester layout crossed seats")
+        try check(model.padSetup == .choose(.automatic) && model.padLayout == .automatic,"chooser committed on open")
         zero.leftShoulder.setValue(0); zero.rightShoulder.setValue(0)
         read()
+        func move(_ x:Float,_ y:Float) {
+            zero.dpad.setValueForXAxis(x,yAxis:y); read()
+            zero.dpad.setValueForXAxis(0,yAxis:0); read()
+        }
+        move(0,-1); move(0,-1)
+        tap(full.buttonA)
+        try check(model.padSetup == .choose(.pro3) && model.testingSeat == 0,"other pad stole model picker")
+        tap(zero.buttonMenu)
+        try check(view.gamepad(0).kind == .pro3 && model.buttonLabel(.rt) == "R2","Pro 3 selection")
+        zero.buttonA.setValue(1)
+        zero.rightThumbstick.setValueForXAxis(-0.82,yAxis:0.44)
+        zero.rightTrigger.setValue(0.81)
+        read()
+        try check(model.reading.keys == [.accept,.rt] && model.reading.right.x < -0.6,"Pro 3 full input")
+        zero.buttonA.setValue(0)
+        zero.rightThumbstick.setValueForXAxis(0,yAxis:0)
+        zero.rightTrigger.setValue(0)
+        read()
+        tap(select); tap(zero.buttonB); tap(full.buttonX)
+        try check(model.testingSeat == 0 && model.padMatch == nil,"partial match committed")
+        tap(zero.buttonMenu)
+        try check(model.padSetup == .test && view.gamepad(0).faces == .direct,"match cancellation")
+        tap(select); tap(zero.buttonB); tap(zero.buttonA); tap(zero.buttonY); tap(zero.buttonX)
+        try check(model.padMatch == .swapped && view.gamepad(0).faces == .swapped,"four buttons applied")
+        try check(view.gamepad(1).faces == .direct,"button match crossed seats")
+        model.chooseController()
+        tap(zero.buttonA)
+        try check(model.padSetup == .test && model.padLayout == .pro3,"rematched B cancels chooser")
+        tap(select); tap(select)
+        try check(view.gamepad(0).faces == .direct && model.padMatch == nil && model.padLayout == .pro3,"reset kept model")
+        view.gamepad(1).choose(.ps5,match:.swapped)
+        tap(select); tap(zero.buttonB)
+        view.discover([b])
+        try check(view.gamepad(0).kind == .ps5 && view.gamepad(0).faces == .swapped,"lost remaining controller’s session match")
+        try check(model.padSetup == .test && model.padMatch == .swapped && model.padKind == .ps5,"discard incomplete match on disconnect")
+        view.discover([]); view.discover([a,b]); read()
+        model.chooseController()
+        move(0,1); move(1,0); move(1,0)
+        tap(zero.buttonA)
+        try check(model.padLayout == .zero2 && view.gamepad(0).kind == .zero2 && !view.gamepad(1).kind.isCompact,"tester layout crossed seats")
+        print("PASS • Choose controller, Pro 3 full inputs, face rematch, reset, second-pad isolation and disconnect")
         tap(zero.buttonMenu)
         try check(model.mode == .desk,"Start exits tester")
         for _ in 0..<2 {
@@ -1693,6 +1744,8 @@ extension GameView {
         model.screen(.lobby)
         let view = GameView(state:model)
         view.discover([a,b])
+        view.gamepad(1).choose(.pro3)
+        view.updatePadNames()
         var time = 0.0
         @discardableResult func read() -> (PBInput,PBInput) {
             time += 1.0/60
@@ -1744,6 +1797,14 @@ extension GameView {
         right.leftThumbstick.setValueForXAxis(0,yAxis:0)
         left.buttonA.setValue(0); right.buttonB.setValue(0)
         right.rightShoulder.setValue(0)
+        read()
+        right.buttonA.setValue(1); right.buttonX.setValue(1); right.buttonY.setValue(1)
+        let pro = read()
+        guard pro.0.throttle == 0, pro.1.throttle == 1, pro.1.brake == 0, pro.1.boostPressed == 1,
+              view.secondLook, !view.lookBack, view.gamepad(1).layout == .pro3 else {
+            throw ParkContentError.invalid("Pro 3 pedals, look back and boost after other player rejoined")
+        }
+        right.buttonA.setValue(0); right.buttonX.setValue(0); right.buttonY.setValue(0)
         read()
         right.leftShoulder.pressedChangedHandler?(right.leftShoulder,1,true)
         right.leftShoulder.pressedChangedHandler?(right.leftShoulder,0,false)
