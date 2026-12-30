@@ -13,7 +13,8 @@ node game-guide/serve.mjs
 Open [the Game Guide](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `game-guide/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Interface](http://127.0.0.1:4178/interface/) groups the Mac screens by activity. Open [the desk](http://127.0.0.1:4178/interface/screens/desk/) to compare keyboard, full-size controller and Zero 2 prompts. The tabs switch views of the same screen. Left and Right move between screens. Click the image to inspect a detail at 1:1, drag to pan and press Escape to fit.
-- Choose **Mark** to click a point or drag a box. With the keyboard, use the arrows, Shift for single pixels, then Enter. **Copy marked link** includes the coordinates on the 3840 × 2160 frame. Type a comment and choose **Copy note** to paste the screen name, comment and link into chat. The URL contains only the position or box. The site never stores or sends the comment. Clear removes the mark.
+- [Compare Parkbound 0.218](http://127.0.0.1:4178/interface/type-study/) on the desk, Race setup, Blue Ridge Run, the race HUD and a Lost & Found letter. Press **C** for Current, **A** for Trail signs or **B** for Travel print. The arrows and the screen title let you change screens while keeping the same treatment. Switch at 1:1 to hold the same position. Choose a close-up or mark any part of the image to compare matching crops.
+- Choose **Mark** to click a point or drag a box. With the keyboard, use the arrows, Shift for single pixels, then Enter. **Copy marked link** includes the coordinates on the 3840 × 2160 frame. Type a comment and choose **Copy note** to paste the screen name, comment and link into chat. The URL carries the view and the position or box. The site never stores or sends the comment. Clear removes the mark.
 - [Standalone courses](http://127.0.0.1:4178/world/courses/#standalone-courses) opens the six Quick Race laps. Try [Mount Rainier](http://127.0.0.1:4178/world/courses/mora/) for the film, the trail fit and the turn below the vista. The same [course controls](WORLD.md#reviewing-a-race) work throughout the atlas.
 - [Mojave Madness](http://127.0.0.1:4178/world/trips/mojave-madness/) begins with the four parks and their race lengths. Choose a stop, compare the game and aerial maps, then follow one of 25 guides from the 58 Explore starts. The [capture notes](WORLD.md#refresh-the-course-atlas) cover Mojave, Blue Ridge and the standalone laps.
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
@@ -45,7 +46,7 @@ node game-guide/verify.mjs --live
 
 Refresh the open tab after a rebuild. After staging, add `--sources` to check repository links against the Git index and pinned game revisions. Run `node game-guide/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
-For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the Mac interface](tools/check-screens.js), [all 46 course pages](tools/check-courses.js), [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For Washington, Utah, California or Arizona, open [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/), [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/), [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/), [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/), [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
+For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the Mac interface](tools/check-screens.js), [the type comparisons](tools/check-type-study.js), [all 46 course pages](tools/check-courses.js), [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For Washington, Utah, California or Arizona, open [High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/), [Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/), [Canyon Country](http://127.0.0.1:4178/world/trips/canyon-country/), [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/), [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
 
 The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the Game Guide source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
@@ -89,6 +90,28 @@ node game-guide/tools/screen-media.mjs --gameplay
 ```
 
 Rebuild and [verify the Guide](#edit-and-verify). Inspect the full-size views, including the selected row, button names, item status and first and last grid rows. Check a marked link after resizing. Keep the WebP originals and previews in Git. Discard the temporary capture directory and the generated PNGs in `game-guide/.work/studio/interface/` after review.
+
+## Refresh the Parkbound type comparisons
+
+The [type study](content/type-study.mjs) defines the faces, variable axes, size adjustments and native pixel rectangles for the five screens. Current follows the Mac game’s font calls. A and B are proposals. The study uses the same art, layout and game state for each set, including the 48 mph draft at Joshua Tree. The Guide’s own text stays in Allo and Junicode.
+
+The checked-in images are enough to read the Guide. To reproduce them, use the matching Mac build, Xcode, `cwebp` and the [Parkbound 0.218 variable fonts](https://github.com/rustyameadows/parks-font/tree/abd779946b80d508ad4a17e509a6a37d817dcef2/fonts/variable). The renderer looks in `../parks-font/fonts/variable` next to the game checkout. Set `PARKBOUND_FONTS` to use a different folder. [Core Text](tools/TypeStudy.swift) registers Trail, Sans, Postcard and both Serif faces for the capture process and checks their paths, versions and axes.
+
+From the game repository root, build the separate Guide target and render the three sets.
+
+```sh
+bash game-guide/tools/studio.sh --type-study
+node game-guide/tools/type-study.mjs
+```
+
+[The preparation script](tools/prepare-type-study.mjs) routes font calls in private copies of the Swift views. If a source call changed, check the affected role before adjusting the match. Review the 3840 × 2160 PNGs in `game-guide/.work/type-study/{current,a,b}/interface/`. Check the longest menu labels, both lines of each map stop, the digits and the letter. Export to the local Guide only after review.
+
+```sh
+node game-guide/tools/type-study.mjs --export
+node game-guide/verify.mjs --live --sources
+```
+
+Both Node commands for the study accept `current`, `a` or `b` to refresh one treatment. Keep the WebPs in `assets/type-study/`. The SVG close-ups read from the same 4K images. The scratch target, its resource link, raw captures and original fonts stay out of Git.
 
 ## Refresh the itineraries and full trip records
 

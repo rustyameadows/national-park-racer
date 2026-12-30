@@ -1,4 +1,10 @@
 /* Interface directory */
+.type-entry{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .9rem;margin-block-end:1.25rem;padding-block:.9rem;border-block:1px solid var(--rule);scroll-margin-top:5rem}
+.type-entry span{color:var(--secondary);font-size:.92rem}
+.type-entry strong{font-size:1rem;font-weight:575}
+.type-entry .icon{margin-inline-start:auto;width:1.15rem;height:1.15rem}
+.type-entry:hover strong,.type-entry:focus-visible strong{text-decoration:underline}
+@media(max-width:36rem){.type-entry span{flex-basis:100%}}
 .screen-index{container:directory / inline-size}
 .screen-filters,.screen-filters nav,.screen-filters label,.review-tabs,.review-tools,.image-tools,.review-nav,.all-screens,.review-nav div,.annotation,.note-entry{display:flex;align-items:center;flex-wrap:wrap}
 .screen-filters{position:sticky;inset-block-start:0;z-index:1;background:#fff;justify-content:space-between;border-block-end:1px solid var(--rule);font-size:.92rem;gap:.3rem 1.5rem}

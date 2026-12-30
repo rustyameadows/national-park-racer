@@ -9,6 +9,8 @@ import {openings,chapterGuide} from './content/chapters.mjs';
 import {registers} from './content/field-guide.mjs';
 import {atlasPages} from './content/places.mjs';
 import {stops} from './src/atlas.mjs';
+import {editions,samples,studyURL,studyImage} from './content/type-study.mjs';
+import {studyHTML} from './src/type-study.mjs';
 import {screenDirectory,screenHTML} from './src/screens.mjs';
 import {screens,views,screenURL} from './content/screens.mjs';
 
@@ -92,7 +94,7 @@ else console.warn('Using local Allo or the system fallback. Set ALLO_FONT to sup
 for(const name of ['Junicode2-Variable-Roman.woff2','Junicode2-Variable-Italic.woff2','OFL.txt']) asset('junicode-2/'+name,'fonts/'+name);
 write('book.css',(readFileSync('src/book.css','utf8')+'\n'+readFileSync('src/world.css','utf8')+'\n'+readFileSync('src/field.css','utf8')).replace('/* Local face */',hasAllo?'url("/fonts/AlloVariable.ttf") format("truetype"),':''));
 asset('measurements/stone.bin','stone.bin');
-for(const name of ['book.js','world.js','archive.js','field.js','stone.js','book.svg','screens.css','screens.js'])write(name,readFileSync('src/'+name));
+for(const name of ['book.js','world.js','archive.js','field.js','stone.js','book.svg','screens.css','screens.js','type-study.css','type-study.js'])write(name,readFileSync('src/'+name));
 write('registers.js','window.parkRegisters=JSON.parse('+JSON.stringify(JSON.stringify(registers))+');');
 // These are individual plates from the Interface chapter, outside the
 // numbered reading order. Direct links work even with scripts disabled.
@@ -104,6 +106,16 @@ for(const view of views){
   assert(existsSync(join(repo,'apple/Platform/'+view.source+'.swift')),view.source);
   asset('assets/'+view.image+'.webp','images/'+view.image+'.webp');
   write(join(screenURL(view.key),'index.html'),screenHTML(view,version,build,revision));
+}
+for(const sample of samples){
+  const path=studyURL(sample);
+  assert(!routes.has(path),path);
+  routes.add(path);
+  for(const edition of Object.keys(editions)){
+    const file=studyImage(sample,edition)+'.webp';
+    asset('assets/'+file,'images/'+file);
+  }
+  write(join(path,'index.html'),studyHTML(sample,version,build));
 }
 const search=[];
 for(const page of pages){

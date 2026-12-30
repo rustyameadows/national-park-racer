@@ -5,6 +5,7 @@ import {join,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import './build.mjs';
+import {editions,samples as typeSamples,studyURL,studyImage} from './content/type-study.mjs';
 import {groups as screenGroups,screens as macScreens,views as macViews,screenURL} from './content/screens.mjs';
 import {routes,areas,stops,courseKey,otherRaces} from './src/atlas.mjs';
 import {locationFor} from './src/locations.mjs';
@@ -1055,6 +1056,34 @@ for(const [i,screen] of macScreens.entries()){
   }
 }
 console.log(`Checked ${macScreens.length} Mac screens and ${macViews.length} full-resolution views.`);
+// Comparison sets are separate from the released UI and reuse its pixel space.
+assert(directory.includes('href="'+studyURL(typeSamples[0])+'"'));
+const studyPlates=new Set();
+for(const sample of typeSamples){
+  const path=studyURL(sample),html=from(path+'index.html');
+  assert(!pages.has(path)&&macViews.some(v=>v.key===sample.key),path);
+  assert(pages.get(screenURL(sample.key)).html.includes('href="'+path+'"'),path);
+  assert(html.includes('href="'+screenURL(sample.key)+'"'),path);
+  assert(html.includes('src="/type-study.js"')&&html.includes('src="/screens.js"'),path);
+  assert(!/<[^>]+\sstyle\s*=/i.test(html)&&!/\b(?:undefined|NaN|FIXME|TBD)\b/.test(html),path);
+  const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,path);
+  for(const k of Object.keys(editions)){
+    const image='/images/'+studyImage(sample,k)+'.webp';
+    assert(!studyPlates.has(image),image);
+    studyPlates.add(image);
+    assert(html.includes('src="'+image+'"')&&html.includes('<image href="'+image+'"'),image);
+    assert(html.includes('data-look="'+k+'"')&&html.includes('data-version="'+k+'"'),path);
+  }
+  assert.equal(sample.details.length,new Set(sample.details.map(d=>d.id)).size);
+  for(const {role,rect} of sample.details){
+    const [x,y,w,h]=rect;
+    assert(x>=0&&y>=0&&w>0&&h>0&&x+w<=3840&&y+h<=2160,path+' '+role);
+    assert(editions.a.cuts[role]&&editions.b.cuts[role]&&html.includes('data-rect="'+rect.join(' ')+'"'),role);
+  }
+  pages.set(path,{html,ids:new Set(ids)});
+}
+console.log(`Checked ${studyPlates.size} type comparisons across ${typeSamples.length} screens.`);
 for(const [path,{html,ids}] of pages){
   for(const [,attribute,uri] of html.matchAll(/\b(href|poster|src|data-carving)="([^"]+)"/g)){
     const u=new URL(uri,host+path);
