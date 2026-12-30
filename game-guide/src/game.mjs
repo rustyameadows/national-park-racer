@@ -105,7 +105,20 @@ export const courses = [...dashboard.matchAll(/Course\("(\w+)","([^"]+)","([^"]+
 assert.equal(courses.length, (dashboard.match(/^\s*Course\("/gm)||[]).length);
 assert(courses.length>0 && cues.length && trips.length && cast.every(d=>d.tempo>0));
 const source = read('apple/World/FreestyleChallenges.swift');
-const moves = Object.fromEntries([...source.matchAll(/case \.(\w+): "([^"]+)"/g)].map(([,k,v])=>[k,v]));
+const moveText=block=>Object.fromEntries([...block.matchAll(/case \.(\w+): "([^"]+)"/g)].map(([,k,v])=>[k,v]));
+const [arrivals,terrain]=source.split('struct TerrainGap: Sendable');
+const moves=moveText(arrivals), finishes=moveText(terrain);
+const approach=terrain.match(/Goal\(id,title,hint,"([^"]+)"\+finish\.instructions/)[1];
+const lines=terrain.split('static let terrainGaps:')[1].split('] as [TerrainGap]')[0];
+export const terrainGaps=new Map([...lines.matchAll(/\.init\("([A-Z]{4})","([^"]+)","([^"]+)",\[([-\d.]+),([-\d.]+)\],([-\d.]+),([.\d]+),([.\d]+),\.(\w+)\)/g)]
+  .map(([,code,title,hint,x,z,bearing,takeoff,landing,move])=>{
+    assert(finishes[move] && +landing>+takeoff,code);
+    return [code,{id:code.toLowerCase()+'-gap',title,hint,detail:approach+finishes[move],
+      point:[+x,+z],bearing:+bearing,move}];
+  }));
+assert.equal(terrainGaps.size,lines.match(/\.init\(/g).length);
+// The salute happens after the airborne frame used for the rotations.
+export const jumpFrame=code=>terrainGaps.get(code).move==='salute'?'salute':'air';
 function challenges(key){
   const section = source.match(new RegExp('static let '+key+':\\s*\\[Goal\\] = \\[([\\s\\S]+?)\\n    \\]'))[1]
     .replace(/^\s*(jumbo|cholla),/gm,(_,name)=>source.split('static let '+name+' = ')[1].split('\n    static')[0].trim()+',');
@@ -115,10 +128,18 @@ function challenges(key){
   assert(found.length && found.every(x=>x.detail) && new Set(found.map(x=>x.id)).size===found.length);
   return found;
 }
-export const passports = [['Joshua Tree','goals','JOTR'],['Southern Utah','utahGoals','VOGS'],['Amboy Crater','amboyGoals','AMBO'],
+export const passports = [['Joshua Tree','goals','JOTR'],['Hall of Mosses','olymGoals','OLYM'],
+  ['Cook’s Meadow','yoseGoals','YOSE'],['Southern Utah','utahGoals','VOGS'],['Amboy Crater','amboyGoals','AMBO'],
   ['Kelso Dunes','kelsoGoals','KELS'],['Artists Drive','artistsGoals','ARTD'],['Skyline Drive','skylineGoals','SHEN'],
   ['Peaks of Otter','otterGoals','ABBT'],['Linn Cove','linnGoals','LINN'],['Great Smoky Mountains','smokiesGoals','SMKY'],
-  ...Object.entries({...islands,...canyon,...texas,...california,...staircase,...passage,...mesa,...sierra}).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals',code])].map(([name,key,code])=>({name,code,goals:challenges(key)}));
+  ...Object.entries({...islands,...canyon,...texas,...california,...staircase,...passage,...mesa,...sierra}).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals',code])].map(([name,key,code])=>{
+    const goals=challenges(key);
+    if(code!=='JOTR'){
+      assert(terrainGaps.has(code),'Missing terrain jump for '+code);
+      goals.push(terrainGaps.get(code));
+    }
+    return {name,code,goals};
+  });
 export const stampCount=passports.reduce((n,p)=>n+p.goals.length,0);
 
 const visits = read('apple/Parkbound/ExploreSession.swift');
@@ -126,6 +147,8 @@ const visits = read('apple/Parkbound/ExploreSession.swift');
 const stopList=visits.split('struct ExploreStop: Sendable {')[1].split('\n}')[0];
 export const picker=[...stopList.matchAll(/\.init\(code:\s*"([A-Z0-9]{4})"/g)].map(m=>m[1]);
 assert(picker.length===new Set(picker).size && Object.keys(regions).every(c=>picker.includes(c)));
+assert.deepEqual(new Set(passports.map(p=>p.code)),new Set(picker.map(c=>['JUMB','SKUL'].includes(c)?'JOTR':c)));
+assert.equal(passports.length,terrainGaps.size+1);
 const stations = new Map([...visits.matchAll(/case ((?:"[A-Z]{4}",?)+): "([^"]+)"/g)]
   .flatMap(([,codes,place])=>JSON.parse('['+codes+']').map(code=>[code,place])));
 const lettersAt = [...visits.matchAll(/"([A-Z]{4})":\[\s+RangerCase\(/g)];

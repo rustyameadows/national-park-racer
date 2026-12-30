@@ -34,6 +34,20 @@ const roam=page('explore/free-roam','Free roam & scenic drives',
       ['On foot','Move relative to the camera. Hold Shift or a trigger to run. Stop on a flat patch with space around you and use the same step-out button to get back in.'],
       ['Guided visit','Follow the route automatically. Look around at a stop to pause the countdown. Take over with movement or resume the guide with G or a tap of D-pad down.']
     ])),
+  h('Off the road',
+    'Try Heeser Drive at Mendocino Headlands. Hold boost, turn left for about half a second and straighten out across the grass. Hold a bumper or Space until the jump meter fills, then release. Keep the boost on and look for a clear landing beyond the next rise.',
+    gallery([
+      ['roam/mend-arrival','Heeser Drive · The ordinary Free drive start.'],
+      ['roam/mend-jump-1','Across the shoulder · First landing in the grass.'],
+      ['roam/mend-jump-2','Second landing · A clean link adds 250 points.'],
+      ['roam/mend-jump-4','Fourth landing · The off-road bonus reaches 750.']
+    ]),
+    'The kart and driver can leave the road in every Explore area. Look for a low bank, a clearing or a break in the trees. Cliffs, deep water, solid objects and the edge of the survey still stop you. The map and free camera can place you on clear ground between roads.',
+    facts([
+      ['Back to road','Open Activities and press T or click the left stick. On foot and in trail areas the same shortcut reads Back to trail.'],
+      ['Undo travel','In Activities, press U or click the right stick to return to the spot you left. It works after a map jump, a camera landing or a trip back to the road.'],
+      ['8BitDo Zero 2','With Activities open, hold Select and tap A to rejoin or B to undo.']
+    ])),
   h('Finding a route',
     `Browse ${link('world/areas','Explore areas by park and state')}. In the game, M or View opens the map. A pin gives a straight bearing to the destination. The path around a boulder is up to the driver. On a local trail map, red traces the guided loop and teal traces the way you came.`,
     gallery([
@@ -155,14 +169,15 @@ const roam=page('explore/free-roam','Free roam & scenic drives',
     'In the park atlas, press ← or → on the keyboard or D-pad to see the route of each guide. Press G or the top face button to start. If you zoom in, the atlas keeps that scale until you return to the whole park with Home or R3.'),
   h('Off the route',
     `Open Activities with Y, or pause and press the top face button. From there, choose a ${link('explore/tricks','Freestyle')} line, replay the approach, look through postcards or pick up a ${link('explore/lost-and-found','ranger request')}. You can also start scoring by simply taking a jump.`),
-  [session,camera,'apple/Platform/RegionAtlas.swift','apple/README.md']);
+  [session,camera,outings,'apple/Platform/RegionAtlas.swift','apple/World/SkullRockGround.swift','apple/World/RidgeGround.swift','apple/Parkbound/RoamVerification.swift','apple/README.md']);
 
 const stunts=page('explore/tricks','Freestyle trick system',
   'Release a charged jump and tap again in the air. Steering and boost decide whether the driver salutes, rolls the kart or flips it backwards.',
   video('freestyle','freestyle/04-barrel-roll','Skull Rock Gap · First landing, rewind, camera orbit and a second run with a barrel roll. 4K at 60 fps'),
   h('The approach',
     'In Free drive, hold Space or either bumper to charge. Release to jump. The charge is full after 0.82 seconds. A natural drop also gives the driver a chance to perform.',
-    'At Skull Rock, drive straight from the start. After about 1.2 seconds, hold jump for 0.9 seconds and let go. The gap asks for eight metres of travel and a landing on the high granite. To try a trick on the way across, tap again early.'),
+    'At Skull Rock, drive straight from the start. After about 1.2 seconds, hold jump for 0.9 seconds and let go. The gap asks for eight metres of travel and a landing on the high granite. To try a trick on the way across, tap again early.',
+    `For a second approach, try ${link('world/courses/mend#free-roam','Headlands Hop')}. Open Activities → Freestyle and select the last stamp. Reveal the move, pin the run-up and confirm on the map. The kart arrives facing the jump. Boost straight ahead, charge and release.`),
   h('Salute',
     'Tap jump again with the wheels in the air. On an ordinary straight jump the driver salutes. A late tap also gives a salute when there is too little time to turn.',
     gallery([['tricks/salute-air','Salute · The kart stays upright.'],['tricks/salute-land','Salute · The landing card records the jump.']])),
@@ -196,9 +211,11 @@ const combos=page('explore/combos','Scoring & combos',
       ['Full turn','Add another 950 for completing a barrel roll or a backflip.'],
       ['Carve','Add 230 for changing heading by more than about 38° in the air.'],
       ['Precision','Add 240 for a soft, straight, clean landing after more than two metres.'],
+      ['Off-road links','Take off and land on open ground, clear at least six metres and land cleanly. The second consecutive jump adds 250 points, the third 500 and the fourth and later jumps 750 each.'],
       ['Scrape','More than 0.22 seconds of obstruction in the air strips the landing bonuses.']
     ]),
-    'The jump and all its bonuses count as one link. A bounce on the suspension gives no second landing.'),
+    'The jump and its bonuses count as one link before the multiplier. Only deliberate jumps earn the off-road bonus. A bounce on the suspension gives no second landing.',
+    media('roam/mend-jump-2','Heeser Drive · The off-road bonus, jump distance and multiplier at touchdown.')),
   h('Bank or break',
     'After 4.5 seconds of unobstructed ground time without a new link, the line banks automatically. K banks it immediately on the ground. On a controller, select Freestyle under Activities and press RB.',
     `A sustained obstruction can break the line when the kart slows below 1.2 m/s for a hit lasting over 0.32 seconds. The banked park best and earned ${link('progression/freestyle','passport stamps')} survive. A stamp records the score at discovery, so the best score for a stamp and the best banked line can differ.`),

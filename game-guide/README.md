@@ -14,6 +14,7 @@ node game-guide/serve.mjs
 
 Open [the Game Guide](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `game-guide/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
+- [Free roam](http://127.0.0.1:4178/explore/free-roam/#off-the-road) follows one drive off Heeser Drive. Each [playable Explore area](http://127.0.0.1:4178/world/areas/) links to a named jump, the landing requirement and the corresponding [passport](http://127.0.0.1:4178/progression/freestyle/).
 - [Interface](http://127.0.0.1:4178/interface/) groups the Mac screens by activity. Open [the desk](http://127.0.0.1:4178/interface/screens/desk/) to compare keyboard, full-size controller and Zero 2 prompts. The tabs switch views of the same screen. Left and Right move between screens. Click the image to inspect a detail at 1:1, drag to pan and press Escape to fit.
 - [Game icons](http://127.0.0.1:4178/interface/icons/) groups the Mac symbols, controller prompts and artwork by use. Search by label, code or activity. Open a tile to copy its link or follow its in-game example. Use **Designer CSV** to export the visible selection with names, identifiers, uses and sources. The CSV contains text only.
 - Choose **Mark** to click a point or drag a box. With the keyboard, use the arrows, Shift for single pixels, then Enter. **Copy marked link** includes the coordinates on the 3840 × 2160 frame. Type a comment and choose **Copy note** to paste the screen name, comment and link into chat. The URL carries the view and the position or box. The site never stores or sends the comment. Clear removes the mark.
@@ -75,6 +76,24 @@ Push new media to main first. [The exporter](tools/public.mjs) verifies the orig
 - The H.264 clips in `movies/` keep the native image size. High Sierra, Pacific Passage, Canyon Country, Rim sunrise, The Grand Staircase, Slickrock sunrise and California Dreamin’ carry stereo game sound. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music. [Grandview](http://127.0.0.1:4178/sound/music/#grandview) is a separate [in-game score](../apple/Tools/grandview/README.md). The 27-second listening example follows a 30 m/s approach to the South Rim finish. [Grandview in motion](http://127.0.0.1:4178/sound/music/#grandview-in-motion) uses the [actual remaining metres](measurements/grandview-approach.json) from Maple’s Watch run. Each sample controls 800 stereo frames at 48 kHz. The five jumps land on the first frame at 695, 515, 124, 32 and 0 metres or closer.
 - [The measurement table](measurements/races-4k.json) covers all 46 races through [Parkbound 0.17.0 build 31](https://github.com/rustyameadows/national-park-racer/commit/5ea5767012b20b75900e4250ca3e5a489d4efad3) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh Free roam
+
+The Mac captures use the actual kart, map, driver inputs, terrain and HUD. The passport run begins at each named pin. The Mendocino departure starts on the road without a pin. The two controller variations use the game's built-in prompt profiles. No saved player records are needed.
+
+```sh
+game="${PARKBOUND_APP:-$PWD/build/Parkbound.app}/Contents/MacOS/Parkbound"
+export PARKBOUND_CAPTURES="$(mktemp -d "$TMPDIR/parkbound-roam.XXXXXXXX")"
+"$game" --menu-smoke "$PARKBOUND_CAPTURES/menus" --4k --stamp-sheets
+"$game" --roam-smoke "$PARKBOUND_CAPTURES/depart" --4k --district MEND --depart --motion
+node --input-type=module -e "import {terrainGaps} from './game-guide/src/game.mjs'; console.log([...terrainGaps.keys()].join('\n'))" |
+  while read -r code; do
+    "$game" --roam-smoke "$PARKBOUND_CAPTURES/roam" --4k --district "$code" --passport || exit 1
+  done
+node game-guide/tools/screen-media.mjs --roam
+```
+
+Use [the Mac screens pass](#refresh-the-mac-screens) as well when the underlying interface changes.
 
 ## Refresh the Mac screens
 

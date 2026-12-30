@@ -8,9 +8,9 @@ import {staircaseTrip,staircaseIntro,staircaseMap,staircaseLead,staircaseVisits,
 import {californiaTrip,californiaIntro,californiaMap,californiaLead,californiaVisits,californiaStudy,californiaRefs} from '../src/california.mjs';
 import {canyonTrip,canyonIntro,canyonMap,canyonLead,canyonVisits,canyonStudy,canyonRefs} from '../src/canyon.mjs';
 import {texasTrip,texasIntro,texasMap,texasLead,texasVisits,texasStudy,texasRefs} from '../src/texas.mjs';
-import {courses,read,islands,regions,texas,canyon,california,staircase,sierra,passage,mesa} from '../src/game.mjs';
+import {courses,passports,terrainGaps,jumpFrame,read,islands,regions,texas,canyon,california,staircase,sierra,passage,mesa} from '../src/game.mjs';
 import {locationFor} from '../src/locations.mjs';
-import {page,section as h,media,gallery,link,esc,fold,tile,tiles,num,icon,parkLine,comparison} from '../src/blocks.mjs';
+import {page,section as h,media,gallery,link,esc,fold,slug,p,tile,tiles,num,icon,parkLine,comparison} from '../src/blocks.mjs';
 import {courseMap,mapRegister} from '../src/course-sheets.mjs';
 import {guideMap,atlasFor} from '../src/guide-maps.mjs';
 import {routeView,plateFolder} from '../src/profile.mjs';
@@ -145,6 +145,19 @@ const ridgeRaces={
   LINN:['ridge/stages-linn-04-entry','Linn Cove · Entering the viaduct above the trail.'],
   GRSM:['ridge/stages-grsm-01-middle-hud','Fighting Creek · The first row of pickups under the trees.']
 };
+const jumpSources=['apple/World/FreestyleChallenges.swift','apple/Parkbound/RoamVerification.swift'];
+const jumpFor=code=>code==='JOTR'?passports.find(p=>p.code===code).goals.find(g=>g.id==='gap'):terrainGaps.get(code);
+function freeRoam(code){
+  const {name}=passports.find(p=>p.code===code);
+  const jump=jumpFor(code);
+  const image=code==='JOTR'?'freestyle/02-skull-rock-gap':'roam/'+code.toLowerCase()+'-'+jumpFrame(code);
+  const target='progression/freestyle#'+slug(name)+'-'+jump.id;
+  const approach=code==='JOTR'?'Start a Free drive at Skull Rock.':'Choose the last stamp in Activities → Freestyle and pin the run-up. Confirm on the map to face the jump.';
+  return fold('Freestyle · '+jump.title,
+    media(image,jump.title+' · '+jump.hint)+p(approach+' '+esc(jump.detail))+
+    related(target,'Find '+jump.title+' in the passport'),false,'free-roam');
+}
+
 function racePage(c,s,t){
   const {code,region,trail,name,stage,miles}=c,short=code.toLowerCase();
   const location=locationFor(code);
@@ -187,6 +200,7 @@ function racePage(c,s,t){
     OLYM:'The Hall of Mosses walking loop and ranger station are open in the Hoh Rain Forest.'
   };
   const extra=high?sierraVisits[code]:wa?passageVisits[code]:county?mesaVisits[district]:stairs?staircaseVisits[district]:coast?californiaVisits[district]:az?canyonVisits[district]:bend?texasVisits[district]:island?islandVisits[district]:mountain?ridgeVisits[district]:stage?`The ${territory(code)} km² Explore area has ${arrivals[code].length} starting points. ${code==='ARTD'?'Select Artists Palette for the end of the parking spur.':code==='KELS'?'Start at High Crest to look back across the saddle.':'North Rim looks down on the two pale patches on the crater floor.'}`:exploreInfo[code];
+  if(extra)refs.push(...jumpSources);
   const body=page(courseKey(code),title,lead,
     s?contextual(t,s,s.name!==title):`<div class="place-path">${link('world/courses#standalone-courses','Standalone courses')} ${icon('next')} Quick Race</div>`,
     !s?raceFilm(c):gallery([ridgeRaces[code]??['races/'+short+'-motion',heading+' · '+title+' · '+region]],'race-hero',location,filmLink(t,code)),
@@ -205,7 +219,8 @@ function racePage(c,s,t){
         code==='OLYM'?media('flight/olym-ground','Hall of Mosses · The ranger station'):
         code==='AMBO'?gallery([['menus/amboy-crater-region','Amboy Crater · Explore terrain'],['menus/amboy-crater-stage','The Crater · The stage in the terrain viewer']]):
       '',
-      !mountain&&arrivals[code]?locationList(code):'',related(areasKey(district??code),'Open the Explore area')):'',
+      !mountain&&arrivals[code]?locationList(code):'',freeRoam(district??code),
+      related(areasKey(district??code),'Open the Explore area')):'',
     s&&t.id==='mojave-madness'?`<div class="world-links">${file('docs/road-trips/research/'+s.id+'/brief.md','Route decisions')}${related('world/field-guide','How we research a place')}</div>`:'',
     mountain?h('In the terrain viewer',gallery([
       ['menus/'+s.id+'-stage',s.name+' · Local route in the trip menu'],
@@ -266,6 +281,7 @@ const areaRows=items=>`<div class="area-rows">${items.map(({id,name,explore:code
     canyon[code]?[[stop.key,stop.course.trail],['world/trips/grand-canyon-country','Grand Canyon Country']]:
     texas[code]?[[stop.key,stop.name],['world/trips/far-west-texas','Far West Texas']]:
     stop?[[stop.key,stop.course.trail]]:id==='yellowstone'?[[courseKey('YELL'),'Mud Volcano Trail']]:[['world/trips/island-time','Island Time']];
+  if(code)links.push([(stop?.key??'world/areas')+'#free-roam',jumpFor(code).title]);
   return `<div class="area-row" id="${id}" data-search="${esc(name)}" data-location="${esc(location)}">
     ${code?`<a href="${atlasHref(links[0][0])}"><img loading="lazy" src="/images/${areaImages[code]}.webp" width="3840" height="2160" alt="${esc(name)} · Explore"></a>`:''}
     <div><small class="park-line">${esc(location)}</small><h3>${num(n)} &nbsp; ${esc(name)}</h3>
@@ -277,11 +293,12 @@ const areaList=page('world/areas','Explore areas',
   national('areas'),h('Playable areas',areaRows(areas.filter(a=>a.explore))),
   h('Cedar Mesa',`The Southern Utah atlas covers ${territory('VOGS')} km². Ten guided drives follow the valley loop, the Dugway and Muley Point Road. The four entrances on ${link('world/trips/canyon-country','Canyon Country')} have their own guides, photographs and stamps.`,
     gallery([['utah/00-atlas','Southern Utah · The roads and overlooks'],['utah/03-view','Castle Butte · The bend beneath the tower'],['utah/01-view','Valley of the Gods · The road on the valley floor'],['flight/vogs-air','Southern Utah · From the free camera'],['utah/00-hud','Moki Dugway · Starting a free drive'],['utah/08-view','Moki Ascent · Looking back over the bends']]),locationList('VOGS'),
+    freeRoam('VOGS'),
     related('world/real-places#moki-dugway','Compare Moki Dugway with the photograph'),
     `<a class="forward" href="/world/archive/?find=VOGS#lookup">Park research ${icon('next')}</a>`),
   h('On the map',areaRows(areas.filter(a=>!a.explore))),
   media('menus/explore-areas','Explore · The areas on the national map'),
-  related('explore/free-roam','Free roam & scenic drives'),credits,[...tripRefs,...atlasSources,'geography/fieldwork/cedar-mesa/README.md','web/gpu/bundles/VOGS-region.json']);
+  related('explore/free-roam','Free roam & scenic drives'),credits,[...tripRefs,...atlasSources,...jumpSources,'geography/fieldwork/cedar-mesa/README.md','web/gpu/bundles/VOGS-region.json']);
 export const atlasPages=[
   {...courseList,kind:'Index'},{...areaList,kind:'Index'},fieldGuide,archive,
   ...routes.flatMap(t=>[journey(t),...t.stops.map(s=>s.course?racePage(s.course,s,t):place(s,t))]),

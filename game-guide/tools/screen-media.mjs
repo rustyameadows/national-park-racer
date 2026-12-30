@@ -1,5 +1,6 @@
 // Rerender the Interface contact sheet from the committed native captures.
 // --captures refreshes menu and Studio frames. --gameplay uses the Mac game’s own exports.
+// --roam uses --roam-smoke and --stamp-sheets. See the capture recipe in README.md.
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {mkdirSync, readFileSync, readdirSync, renameSync} from 'node:fs';
@@ -55,14 +56,42 @@ if(process.argv.includes('--captures')){
   mkdirSync('assets/interface',{recursive:true});
   const shots=views.filter(v=>v.image.startsWith('interface/'));
   await writeAll([
-    ...shots.map(({image})=>['.work/studio/'+image+'.png',full(image)]),
+    ...shots.map(({image})=>[join(process.env.PARKBOUND_STUDIO||'.work/studio',image+'.png'),full(image)]),
     ...menus
   ]);
   console.log('Captured',shots.length+menuShots.length,'Mac views.');
 }
+if(process.argv.includes('--roam')){
+  const {terrainGaps,jumpFrame}=await import('../src/game.mjs');
+  const jobs=[];
+  const capture=(from,name,to)=>jobs.push([join(source,from,name+'.png'),full(to)]);
+  mkdirSync('assets/roam',{recursive:true});
+  for(const code of terrainGaps.keys()){
+    const name=code+'-'+jumpFrame(code);
+    capture('roam',name,'roam/'+name.toLowerCase());
+  }
+  for(const name of ['MEND-passport','OLYM-passport','YOSE-passport',
+      'MEND-activities','MEND-activities-pro3','MEND-activities-zero2']){
+    capture('roam',name,'roam/'+name.toLowerCase());
+  }
+  for(const key of ['arrival','jump-1','jump-2','jump-4']){
+    capture('depart','MEND-'+key,'roam/mend-'+key);
+  }
+  for(const [code,image] of Object.entries({
+      VOGS:'utah/cedar-passport',SEQU:'sierra/sequ-sequ-passport',DIAB:'passage/diab-diab-passport',
+      GOOS:'mesa/goos-goos-passport',AMPH:'staircase/amph-amph-passport'})){
+    capture('roam',code+'-passport',image);
+  }
+  for(const name of ['High Sierra','Pacific Passage','Canyon Country','Staircase']){
+    jobs.push([join(folder,name+' Stamps.png'),full('menus/'+name.toLowerCase().replaceAll(' ','-')+'-stamps')]);
+  }
+  const total=jobs.length;
+  await writeAll(jobs);
+  console.log('Captured',total,'Free roam views and stamp sheets.');
+}
 if(process.argv.includes('--gameplay')){
   const prefixes={mesa:'goos-',passage:'crossing-',canyon:'stages-'};
-  const shots=views.filter(({image})=>!/^(menus|interface)\//.test(image));
+  const shots=views.filter(({image})=>!/^(menus|interface|roam)\//.test(image));
   const jobs=shots.map(({image})=>{
     const [dir,slug]=image.split('/');
     const prefix=prefixes[dir]??'';

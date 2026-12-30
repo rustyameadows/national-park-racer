@@ -129,14 +129,14 @@ export function imageLocation(src){
     if(/^ctr-(byway|ridge|river|boulder|falls|calf|creek|hogback)/.test(sheet))return locationFor('HOGB');
   }
   if(src.startsWith('/bend/'))return bigBend.location;
-  if(src==='utah/02-view')return locationFor('muley-point');
+  if(src==='utah/02-view'||src==='utah/cedar-passport'||src.startsWith('roam/vogs-'))return locationFor('muley-point');
   if(src.startsWith('utah/')||src==='field/moki')return locationFor('VOGS');
   if(/^(?:study|tricks|freestyle)\/|^field\/(?:face|fork|jump-|sand-)|^(?:flight|places)\/(?:skul|jumb)-/.test(src))return locationFor('JOTR');
   const survey=src.match(/^\/surveys\/([^/]+)\/fieldmap\.webp$/);
   if(survey)return locationFor(surveyCodes[survey[1]]);
   const menu=src.match(/^menus\/(.+)-(?:region|stage)$/);
   if(menu)return stopLocation(menu[1]);
-  const code=src.match(/^(?:courses|races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|california|staircase|sierra|passage|mesa|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
+  const code=src.match(/^(?:courses|races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|california|staircase|sierra|passage|mesa|menus|parks|field|roam)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
   return sites[code]?.location;
 }
 

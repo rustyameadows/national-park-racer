@@ -9,8 +9,8 @@ import {icons,iconURL,faces,badges} from './src/icon-index.mjs';
 import {groups as screenGroups,screens as macScreens,views as macViews,screenURL} from './content/screens.mjs';
 import {routes,areas,stops,courseKey,otherRaces} from './src/atlas.mjs';
 import {locationFor} from './src/locations.mjs';
-import {esc,locationLine,parkLine} from './src/blocks.mjs';
-import {courses,route,read,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,sierra,passage,mesa,mesaDisplay} from './src/game.mjs';
+import {esc,locationLine,parkLine,slug} from './src/blocks.mjs';
+import {passports,jumpFrame,stampCount,courses,route,read,ridge,islands,texas,canyon,california,californiaDisplay,staircase,staircaseDisplay,sierra,passage,mesa,mesaDisplay} from './src/game.mjs';
 import {atlasFor} from './src/guide-maps.mjs';
 import {raceViews as sceneReadings} from './src/race-views.mjs';
 import {terrain,bendNames,bryceRelief,courseLayers} from './src/route-maps.mjs';
@@ -280,6 +280,23 @@ for(const a of areas){
   assert.equal(areaDirectory.subjects.find(s=>s.id===a.id).location,a.location,a.id);
   assert(bodyOf('world/areas').includes(parkLine(a.location)+'<h3>'),a.id);
 }
+// Check the path a player takes from the park directory through a run-up
+// to the very same stamp. A valid link to a different stamp is still wrong.
+const exploreDirectory=bodyOf('world/areas'),stamps=pages.get('/progression/freestyle/').ids;
+assert.deepEqual(new Set(areas.filter(a=>a.explore).map(a=>a.explore)),new Set(passports.map(p=>p.code)));
+for(const {code,name,goals} of passports){
+  const area=areas.find(a=>a.explore===code);
+  const key=stops.find(s=>s.explore===code)?.key??'world/areas';
+  const goal=code==='JOTR'?goals.find(g=>g.id==='gap'):goals.at(-1);
+  const row=exploreDirectory.split('class="area-row" id="'+area.id+'"')[1].split('class="area-row"')[0];
+  assert(row.includes('href="/'+key+'/#free-roam">'+esc(goal.title)+' '),code+' jump directory');
+  const card=bodyOf(key).split('id="free-roam"')[1].split('</details>')[0];
+  assert(card.includes(esc(goal.hint))&&card.includes(esc(goal.detail)),code+' approach');
+  if(code!=='JOTR')assert(card.includes('/images/roam/'+code.toLowerCase()+'-'+jumpFrame(code)+'.webp'),code+' game frame');
+  assert(card.includes('href="/progression/freestyle/#'+slug(name)+'-'+goal.id+'"'),code+' jump destination');
+  for(const {id} of goals)assert(stamps.has(slug(name)+'-'+id),code+' '+id);
+}
+console.log('Checked',passports.length,'Explore jump links and',stampCount,'Freestyle stamps.');
 const dugway=bodyOf('world/courses/moki');
 const muley=locationFor('muley-point');
 assert(dugway.includes('aria-haspopup="dialog">'+parkLine(muley)+'<strong>12 &nbsp; Muley Point'));

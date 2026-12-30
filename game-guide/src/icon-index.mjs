@@ -35,7 +35,7 @@ function register(id,file,source,needle){
 
 // Identify both direct Image/Label calls and the tables that drive them.
 // Native symbol names, character codes and the in-game art remain distinct.
-const files=['Dashboard','Overlay','Outings','ItemGuide','RaceOverlay','Flight','ExploreMap',
+const files=['Dashboard','Overlay','DeskArt','Outings','ItemGuide','RaceOverlay','Flight','ExploreMap',
   'FieldbookMap','FieldbookView','RegionAtlas','RoadTrips','RoadSurveyView'].map(n=>platform+n+'.swift');
 const desk=read(platform+'Overlay.swift');
 assert(desk.includes('if i == 3 {')&&desk.includes('artwork("face_\\(state.trip.driver).webp")'));
@@ -132,7 +132,7 @@ for(const [screen,pins] of Object.entries(examples)){
 }
 
 // These existing 4K contact sheets come from MenuVerification.verifyTrip.
-// A row contains seventeen stamps in the order of its real passport.
+// The Mac export centres each row of 94 pt stamps with a 10 pt gap.
 const proofs={
   'high-sierra':['SEQU','KICA','TIOG'],
   'pacific-passage':['DIAB','DECP','EBEY'],
@@ -146,8 +146,8 @@ for(const item of icons){
     const stamp=item.stamps.find(s=>rows.includes(s.code)&&!s.byDefault);
     if(!stamp)continue;
     const {column,code}=stamp;
-    assert.equal(passports.find(p=>p.code===code).goals.length,17,code);
-    const coords=[1920+(column-8)*208,1141+(rows.indexOf(code)-(rows.length-1)/2)*464];
+    const count=passports.find(p=>p.code===code).goals.length;
+    const coords=[1920+(column-(count-1)/2)*208,1141+(rows.indexOf(code)-(rows.length-1)/2)*464];
     item.example={view:{image:'menus/'+sheet+'-stamps'},stamp,coords};
     break;
   }

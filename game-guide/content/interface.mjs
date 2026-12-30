@@ -53,6 +53,8 @@ const explore=bind([
   ['Journal or sites','L','Hold D-pad down'],
   ['Map','M','View'],
   ['Activities','Y','Pause, then Y'],
+  ['Back to road or trail','T in Activities','L3 in Activities'],
+  ['Undo travel','U in Activities','R3 in Activities'],
   ['Fieldbook','J','Activities, Photographs'],
   ['Postcard','O','X in flight, on a tour or paused']
 ],'Travel and photography bindings');
@@ -65,7 +67,7 @@ export default [
       ['menus/drivers','Driver selection · Fern and the Field camera.'],
       ['menus/race-setup','Race setup · Conditions and rules before the start.'],
       ['menus/united-states','Road trips · Choose an itinerary on the national map.'],
-      ['menus/activities','Explore activities · Return to driving or pick an activity.']
+      ['roam/mend-activities-pro3','Mendocino Headlands · In Activities, L3 returns to the road and R3 undoes the last trip.']
     ]),
     h('From the desk',
       `Open the ${link('interface','screen index')} to compare the keyboard, full-size controller and 8BitDo Zero 2 versions of the desk.`,
@@ -126,6 +128,7 @@ export default [
         ['X + D-pad','Look on foot or in flight. Move the map cursor or pan the map.'],
         ['L / R in flight','Descend / rise. Hold both for speed. Select with X or Y zooms.'],
         ['X / Y in flight','Postcard / pin. A lands and B returns.'],
+        ['Select + A / B in Activities','Back to road or trail / undo travel.'],
         ['Select + A / B on the atlas','Find me / fit the whole park.'],
         ['Select + L / R on the trail map','Open the atlas / travel to the cursor.']
       ],'8BitDo Zero 2 and compact controls'),
