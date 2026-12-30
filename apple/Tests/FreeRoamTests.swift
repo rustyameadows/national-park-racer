@@ -239,6 +239,38 @@ enum DriverActing { static let cueNames = ["Idle"] }
         return total
     }
 
+    // Spread landings around the arrival, well beyond the shoulders and
+    // authored jumps. Only test clear, loaded ground. Rejoining can load
+    // another survey tile, so undo must also restore the starting tile.
+    static func recoveries(_ d:Drive) throws -> Int {
+        let s=d.explore, g=s.ground, origin=s.position
+        let streamed=g.regional && g.ridge==nil
+        if streamed { try require(s.prepareTravel(s.absolute),"Recovery start "+g.code) }
+        var count=0
+        let goldenAngle=Double.pi*(3-sqrt(5.0))
+        for distance in [100.0,300,750,1250,1700] {
+            var samples=0
+            for i in 0..<20 {
+                let a=Double(i)*goldenAngle+distance*0.0027
+                let p=origin+Point(cos(a),sin(a))*distance
+                guard g.ready(p,margin:9), g.safe(p,walking:false), g.safe(p,walking:true),
+                      g.surface(x:p.x+10320,z:p.y+1800)==0 else {continue}
+                let onFoot=i%2==1
+                s.walking=onFoot
+                try require(s.travel(to:p,heading:a),"\(g.code) open ground \(p) • \(s.mapError)")
+                let spot=s.position, before=d.pose, label=s.rejoinLabel
+                try require(s.returnToTrail(),"\(g.code) \(label) from \(p) • \(s.mapError)")
+                try require(s.undo() && s.walking==onFoot && simd_distance(s.position,spot)<0.02
+                            && abs(d.pose.floorY-before.floorY)<0.02 && cos(d.pose.heading-before.heading)>0.99999,
+                            "\(g.code) undo \(label) from \(spot) returned to \(s.position)")
+                count+=1; samples+=1
+                if samples>=(streamed ? 2:8) {break}
+            }
+        }
+        try require(count>0,"No clear recovery locations for "+g.code)
+        return count
+    }
+
     static func check(_ content:ParkContent, _ code:String) throws -> Int {
         let g=try SkullRockGround(content:content,code:code)
         let atlas=g.regional ? try ParkAtlas(content:content,code:g.regionCode):nil
@@ -293,6 +325,7 @@ enum DriverActing { static let cueNames = ["Idle"] }
             }
             print("From arrival",code,Int(span),"m off road with a clean jump")
         }
+        print("Remote returns",code,try recoveries(fresh()),"on foot or by kart")
         try crossing(fresh(),at:road)
         if g.ridge != nil {
             let count=try shoulders(content,fresh())

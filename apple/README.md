@@ -54,7 +54,7 @@
 
 The game runs offline on Apple silicon. The 46 races include 18 three-lap circuits and 28 point-to-point stages. Choose from 12 drivers, race in local split screen or open Model Studio.
 
-The Explore map has 42 entries. All three Joshua Tree entries share one continuous region. Olympic’s Hall of Mosses and Yosemite Valley’s Cook’s Meadow have local walks. Tioga Pass has its own regional map in Yosemite National Park. See [Park data coverage](PARK_DATA.md) for the exact scope.
+The national Explore map has 42 entries, including a Yellowstone map pin. The Explore picker offers 43 playable starts. Its three Joshua Tree starts share one continuous region. Olympic’s Hall of Mosses and Yosemite Valley’s Cook’s Meadow have local walks. Tioga Pass has its own regional map in Yosemite National Park. See [Park data coverage](PARK_DATA.md) for the exact scope.
 
 ## Road trips
 
@@ -379,7 +379,7 @@ apple/Tests/FreeRoam.sh
 apple/Tests/FieldbookTests.sh
 ```
 
-FreeRoam.sh takes the kart off the route at every normal arrival, then checks map travel, reverse, walking, camera landing, remount and recovery on both sides of a shoulder. It also samples clear crossings from the regional lane geometry and drives the named jumps using controller inputs at 30, 60 and 120 Hz. To focus on one district, pass the path to the staged bundles followed by its code, e.g. `apple/Tests/FreeRoam.sh build/Parkbound.app/Contents/Resources/bundles MEND`.
+FreeRoam.sh takes the kart off the route at every normal arrival, then checks map travel, reverse, walking, camera landing, remount and recovery on both sides of a shoulder. It samples clear crossings from the regional lane geometry and checks Back to road or trail from open land up to 1.7 km from the start, where the survey allows. Undo must restore position, elevation, heading and travel mode. The named jump tests use controller inputs at 30, 60 and 120 Hz. To focus on one district, pass the path to the staged bundles followed by its code, e.g. `apple/Tests/FreeRoam.sh build/Parkbound.app/Contents/Resources/bundles MEND`.
 
 For individual checks and recordings, use the built executable.
 
