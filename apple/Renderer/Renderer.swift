@@ -939,9 +939,10 @@ final class Renderer {
                     }
                 }
             }
-            if race == nil && ground.district != nil {
-                groundFrame.model=model
-                groundFrame.kart.w=camera.hideKart ? 0:1
+            if race == nil {
+                if ground.district != nil { groundFrame.model=model }
+                // 0 hides the kart, 1 keeps contact shadows, 2 also clears chase foliage.
+                groundFrame.kart.w=camera.hideKart ? 0:(camera.sight?.attached == true ? 2:1)
             }
             drawPark(pass,frame:groundFrame,eye:eye,shadow:false,visit:explore,seat:seat)
             if walkIndex == nil && (territory?.draws.active != true || studio) { horizon?.draw(pass) }

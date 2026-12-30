@@ -423,18 +423,8 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     bool mirror=ridgeMirror;
     float mirrorFloor=(texas || passage || sierra) ? f.bodyOffset.x+.012f:(ridgeStyle== -10.f ? .13f:-.49f);
     if (ridgeMirror && (k==7 || k==27 || k==28 || p.y<mirrorFloor || (texas && ridgeTerrain && a.color.b>.18h))) discard_fragment();
-    // A bush is soft cover, so wheel probes can pass through it. Give the
-    // attached chase view a short near plane for leaves between eye and kart.
-    // Preserve the full silhouettes in shadow maps, reflections and photos.
-    if (ridgeTrim && !ridgeTerrain && f.kart.w>0.f && d<5.f && (k==0 || k==12 || k==19 || ((california || staircase) && k==44))) {
-        float3 arm=f.kart.xyz+float3(0,.48,0)-f.eye.xyz;
-        float reach=length(arm);
-        if (reach>.8f && reach<6.f) {
-            float ratio=dot(-toEye,arm)/(reach*reach);
-            float off=length(toEye+arm*ratio);
-            if (ratio<1.17f && off<.94f+.29f*(1.f-ratio)) discard_fragment();
-        }
-    }
+    if (ridgeTrim && !ridgeTerrain && (k==0 || k==12 || k==19 || ((california || staircase) && k==44))
+            && betweenEyeAndKart(f,toEye)) discard_fragment();
     float3 tint=float3(a.color), base=tint*tint;
     float2 uv=a.uv;
     float2 q=p.xz+p.y*float2(.316,-.515);

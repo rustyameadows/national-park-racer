@@ -147,6 +147,7 @@ struct PBExplore {
     void *context;
     PBSurfaceQuery surfaceQuery = nullptr;
     PBHeadroomQuery headroomQuery = nullptr;
+    PBLandingQuery landingQuery = nullptr;
     double traction = 1;
     int32_t material = 0;
     double untilSurface = 0;
@@ -258,7 +259,12 @@ struct PBExplore {
                 else pose.charging = 1;
             }
             if (pose.charging) {
-                if (air.active && !air.canJump(time())) cancelJump();
+                // A held charge survives the short hop off a shoulder or
+                // a lava seam. Releasing in flight still uses the ordinary
+                // launch window. Never queue a jump for a future landing.
+                const bool ripple = (active & Jump) && (air.rolledOff || air.rebounding) &&
+                                    air.age < .26 && air.y-contact.center < .40;
+                if (air.active && !air.canJump(time()) && !ripple) cancelJump();
                 else if (active & Jump) {
                     chargeTime = std::min(.82,chargeTime+elapsed);
                     pose.charge = smooth(.16,.82,chargeTime);
@@ -385,6 +391,17 @@ struct PBExplore {
             else { delta = {}; next = contact; }
             velocity = delta*(1/dt);
         }
+        // A jump can clear the side of a solid and descend onto its top.
+        // Catch that crossing even on the tick a lateral probe is rejected.
+        // Keep the top as support until the chassis rolls off its edge.
+        if (landingQuery) {
+            const double top = landingQuery(context,origin.x+delta.x,origin.z+delta.z,limit);
+            if (top > next.center && top <= limit && ((air.active && air.vy <= 0) || top <= contact.center)) {
+                next.center = top;
+                next.fl = std::max(top,next.fl); next.fr = std::max(top,next.fr);
+                next.rl = std::max(top,next.rl); next.rr = std::max(top,next.rr);
+            }
+        }
         const double rise = next.center-contact.center;
         const double travel = delta.length();
         const double along = delta.dot(forward(pose.heading));
@@ -432,6 +449,7 @@ int32_t PBExploreRestore(PBExplore *session, const PBExplore *checkpoint) {
     if (!session || !checkpoint || !checkpoint->ready ||
         session->context != checkpoint->context || session->ground != checkpoint->ground ||
         session->headroomQuery != checkpoint->headroomQuery ||
+        session->landingQuery != checkpoint->landingQuery ||
         session->surfaceQuery != checkpoint->surfaceQuery) return 0;
     // Include contacts, held edges, partial fixed tick, air spring, launch
     // envelope and surface latch. Restoring a pose alone loses all of these.
@@ -441,6 +459,9 @@ int32_t PBExploreRestore(PBExplore *session, const PBExplore *checkpoint) {
 
 void PBExploreSetHeadroomQuery(PBExplore *s, PBHeadroomQuery query) {
     if (s) s->headroomQuery = query;
+}
+void PBExploreSetLandingQuery(PBExplore *s, PBLandingQuery query) {
+    if (s) s->landingQuery = query;
 }
 void PBExploreSetSurfaceQuery(PBExplore *s, PBSurfaceQuery query) {
     if (!s) return;
@@ -463,6 +484,7 @@ int32_t PBExploreResetBelow(PBExplore *s, double x, double z, double heading, do
     PBExplore fresh{s->ground,s->context};
     fresh.surfaceQuery = s->surfaceQuery;
     fresh.headroomQuery = s->headroomQuery;
+    fresh.landingQuery = s->landingQuery;
     fresh.traction = s->traction;
     fresh.pose.x = x;
     fresh.pose.z = z;

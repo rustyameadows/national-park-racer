@@ -117,6 +117,8 @@ final class RidgeGround: Sendable {
         let sheet: Sheet
         let pixels: [UInt32]
         let detail: Relief?
+        let routeEdges: Range<Int>
+        let hasRoad: Bool
         func gap(_ p: Point) -> Double {
             let v=SIMD4<Double>(sheet.limit)
             return min(min(p.x-v.x,v.z-p.x),min(p.y-v.y,v.w-p.y))
@@ -138,20 +140,20 @@ final class RidgeGround: Sendable {
         var h: Double
         var kind: UInt8
         var water: Double
+        var deep: Bool { water>0.75 }
         var structure: Int
         var clearance: Double
     }
     private struct Edge: Sendable {
         let p,d: Point
         let inverse,length,h,rise,bank,delta,width: Double
-        let kind: UInt8, structure: Int, main: Bool
+        let kind: UInt8, structure: Int, main: Bool, accessRoad: Bool
     }
     private struct Collider: Sendable {
         let p:Point
         let base,top,radius:Double
     }
     let manifest: Manifest
-    let roadAndTrail: Bool
     private let hasGravelRoads, passage: Bool
     let canyonCountry: Bool
     let areas: [Area]
@@ -171,6 +173,7 @@ final class RidgeGround: Sendable {
               catalog.areas.count==(code=="SMKY" ? 3:1),catalog.horizon.valid,
               let block=catalog.geometry["solids"],block.size%20==0 else { throw error }
         var pieces=[Area](),segments=[Edge](),lanes=[Int:[Int]](),solids=[Int:[Collider]]()
+        let gravel=district.isUtahPlateau || district.isSierra
         for sheet in catalog.areas {
             guard simd_abs(SIMD4<Double>(sheet.bounds)).max()<60000, (district.usesSparseRelief ? sheet.pitch==16:[1,2,4].contains(sheet.pitch)),
                   (2...8193).contains(sheet.width),(2...8193).contains(sheet.depth),
@@ -181,7 +184,7 @@ final class RidgeGround: Sendable {
                 guard let block=catalog.geometry["relief"] else {throw error}
                 detail=try Relief(content.load(block),sheet)
             } else { detail=nil }
-            pieces.append(Area(sheet:sheet,pixels:cells,detail:detail))
+            let first=segments.count
             try content.load(sheet.road).withUnsafeBytes { bytes in
                 let v=bytes.bindMemory(to:Float.self)
                 guard v.count>=16 && v.allSatisfy({abs($0)<60000}) && v.last==0 else { throw error }
@@ -193,9 +196,14 @@ final class RidgeGround: Sendable {
                     guard length<2.5,w>0,w<=(code=="LEOC" ? 9.5:8), [1,2,3,5,6].contains(v[j+5]), [0,1,2].contains(v[j+6]) else { throw error }
                     if length<0.0001 {continue}
                     let index=segments.count
+                    // Contact 3 includes the old Maverick Road and island
+                    // turnouts. A kart can rejoin these without promoting
+                    // them over a through lane in the junction solver.
+                    let kind=UInt8(v[j+5])
+                    let accessRoad=kind==3 || kind==5 || (gravel && kind==6)
                     segments.append(Edge(p:a,d:d,inverse:1/(length*length),length:length,
                         h:Double(v[j+1]),rise:Double(v[j+9]-v[j+1]),bank:Double(v[j+3]),delta:Double(v[j+11]-v[j+3]),
-                        width:w,kind:UInt8(v[j+5]),structure:Int(v[j+6]),main:v[j+7]==2))
+                        width:w,kind:kind,structure:Int(v[j+6]),main:v[j+7]==2,accessRoad:accessRoad))
                     let low=simd_min(a,b)-(w+1), high=simd_max(a,b)+(w+1)
                     for z in Int(floor(low.y/8))...Int(floor(high.y/8)) {
                         for x in Int(floor(low.x/8))...Int(floor(high.x/8)) {
@@ -204,6 +212,9 @@ final class RidgeGround: Sendable {
                     }
                 }
             }
+            let range=first..<segments.count
+            let hasRoad=segments[range].contains { $0.accessRoad }
+            pieces.append(Area(sheet:sheet,pixels:cells,detail:detail,routeEdges:range,hasRoad:hasRoad))
         }
         try content.load(block).withUnsafeBytes { bytes in
             let v=bytes.bindMemory(to:Float.self)
@@ -221,8 +232,7 @@ final class RidgeGround: Sendable {
         }
         banks=(code=="AKAK" || district.isCalifornia || district.usesHighHorizon || district.isUtahPlateau) ? try Banks(content,catalog,ground:pieces[0]):nil
         crust=code=="HAVO" || code=="COCR" ? try Crust(content,catalog):nil
-        roadAndTrail=district.hasWalkingStarts
-        hasGravelRoads=district.isUtahPlateau || district.isSierra
+        hasGravelRoads=gravel
         hasTent=district.isUtahPlateau && code != "AMPH"
         passage=district.isPassage
         canyonCountry=district.isCanyonCountry
@@ -319,7 +329,7 @@ final class RidgeGround: Sendable {
             if !vehicleRoad(top.kind) { depth = manifest.code=="BALD" ? 0.80:0.55 }
             else { depth = manifest.code=="ABBT" ? 0.93:landscapeDepth }
             let roof=top.h-depth-0.28
-            if roof>bed+1.42 { return (bed,roof,!passage || under.water==0) }
+            if roof>bed+1.42 { return (bed,roof,!under.deep && (!passage || under.water==0)) }
         }
         if top.structure==2 {
             // roads.py uses a 5.18 m half ellipse above a 2.76 m wall.
@@ -341,7 +351,17 @@ final class RidgeGround: Sendable {
             }
             return (base,.infinity,top.water==0 && (!banks.pacific || top.h>0.78))
         }
-        return (top.h,.infinity,!passage || top.water==0)
+        return (top.h,.infinity,!top.deep && (!passage || top.water==0))
+    }
+    // A wheel reaches about 0.39 m from the centre, with 0.085 m
+    // clearance. Keep the underside on the solid until all wheels clear.
+    func landingTop(_ p:Point,limit:Double) -> Double {
+        var top = -Double.infinity
+        for c in solids[Self.key(p)] ?? [] where c.top<=limit && c.top>top {
+            let radius=c.radius+0.48
+            if simd_distance_squared(c.p,p)<radius*radius { top=c.top }
+        }
+        return top
     }
     func obstacle(_ p:Point,eye:Double) -> Double? {
         var best:Double?
@@ -350,11 +370,42 @@ final class RidgeGround: Sendable {
         }
         return best
     }
-    /// In the monuments and along the rim the public corridors are the
-    /// ground network. Flight can still reach any point on the survey.
-    // The Fold road and selected Sierra campground loops use loose gravel (6).
-    // Keep its driving feel while reserving the trail surface (1) for foot travel.
+    // Classify the through road for junction priority and guided drives.
+    // Manual travel uses the whole ground sheet, including dirt and trails.
     private func vehicleRoad(_ kind:UInt8) -> Bool { kind==5 || (hasGravelRoads && kind==6) }
+
+    // The paper atlas simplifies curves and uses several different legends.
+    // Rejoin the physical lane on this same terrain sheet, including its
+    // height under bridges. A trail-only area (e.g. Sugarlands) stays local.
+    func nearestRoute(to p:Point,walking:Bool) -> (point:Point,heading:Double,level:Double)? {
+        let here=area(p)
+        let road=here.hasRoad && !walking
+        // At a junction (e.g. ʻAkaka Falls) the last metres of a spur
+        // may actually be covered by the trail. Only sample the candidates
+        // individually if the closest point is on the wrong surface.
+        func matches(_ q:Point,_ level:Double) -> Bool {
+            if !road { return true }
+            let kind=sample(q,cap:level+0.52).kind
+            return kind==3 || vehicleRoad(kind)
+        }
+        for check in [false,true] {
+            var best=Double.infinity
+            var hit:(point:Point,heading:Double,level:Double)?
+            for edge in segments[here.routeEdges] where !road || edge.accessRoad {
+                let t=min(1,max(0,simd_dot(p-edge.p,edge.d)*edge.inverse))
+                let q=edge.p+edge.d*t
+                let distance=simd_distance_squared(p,q)
+                guard distance<best, here.gap(q)>=2 else { continue }
+                let level=edge.h+edge.rise*t
+                if check && !matches(q,level) { continue }
+                best=distance
+                hit=(q,atan2(edge.d.x,-edge.d.y),level)
+            }
+            guard let hit else { return nil }
+            if check || matches(hit.point,hit.level) { return hit }
+        }
+        return nil
+    }
 
     // controls.CAMP in the same local east / south metres as the shared corridor.
     static let tent:Point = [378.5,-5132.7]
@@ -381,26 +432,6 @@ final class RidgeGround: Sendable {
         if simd_distance_squared(p,[1484,11160])<34*34 { return .westRim }
         if simd_distance_squared(p,[-4408,-36953])<49*49 { return .bridges }
         return nil
-    }
-    func permits(_ p:Point, walking:Bool, surface:UInt8?=nil) -> Bool {
-        if !roadAndTrail { return true }
-        let k=surface ?? sample(p).kind
-        if vehicleRoad(k) || (walking && k==1) { return true }
-        // The walk from the camp loop ends at the open side of the tent.
-        // The clearing is walkable beyond the end of the narrow ribbon.
-        if walking, hasTent, !canyonCountry, simd_distance_squared(p,Self.tent)<121 {return true}
-        if canyonCountry && walking {
-            // The road ribbon stops short of the picnic tables. Permit
-            // the public forecourts, tents and loop clearings on foot.
-            if (1192...1269).contains(p.x), (11143...11252).contains(p.y) { return true }
-            if (-3740 ... -3656).contains(p.x), (-36983 ... -36912).contains(p.y) { return true }
-            if simd_distance_squared(p,[-4408,-36953])<49*49 { return true }
-            if simd_distance_squared(p,[1486,11162])<17*17 ||
-               simd_distance_squared(p,[1616,11219])<17*17 { return true }
-        }
-        // There is a small surfaced shoulder between each ranger window
-        // and its turnout. It must be reachable from either direction.
-        return simd_distance_squared(p,manifest.outpost.post)<36
     }
     func push(_ p:Point,radius:Double,limit:Double) -> Point {
         var q=p

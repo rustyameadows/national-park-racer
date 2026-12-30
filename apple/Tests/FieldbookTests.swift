@@ -242,11 +242,18 @@ private final class FieldMemory: UserDefaults {
                 try check(camera.level<deck-1,"Camera crossed the girder "+code)
                 visit.returnFromFlight()
                 if code=="BALD" {
-                    try check(!g.safe(q,walking:false) && g.safe(q,walking:true),"Grove bridge access")
+                    try check(g.safe(q,walking:false) && g.safe(q,walking:true),"Grove bridge access")
                     visit.vehicle()
                     try check(s.walking,"Could not step out beneath the grove bridge")
+                    visit.vehicle()
+                    try check(!s.walking && abs(driver.pose.floorY-46-trail)<0.2,"Remount jumped to bridge")
+                    visit.vehicle()
                 }
                 try check(s.travel(to:q) && abs(driver.pose.floorY-46-deck)<0.2,"Lost upper crossing "+code)
+                if code=="BALD" {
+                    visit.vehicle()
+                    try check(!s.walking && abs(driver.pose.floorY-46-deck)<0.2,"Remount dropped beneath bridge")
+                }
             }
             if code=="SHEN",let guide=atlas.guide(0),let ridge=g.ridge {
                 let q=guide.point(1025)

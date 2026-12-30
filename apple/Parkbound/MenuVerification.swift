@@ -317,12 +317,12 @@ import simd
                 let board=Outings()
                 board.panel = .passport
                 board.cards=Freestyle(park:d.code,defaults:nil).cards
-                let width=d.stops>10 ? 6:5
-                try check(board.stampColumns==width && board.cards.count==d.stops,"Passport columns "+d.code)
+                let count=d.stops+1, width=count==19 ? 7:count>10 ? 6:5
+                try check(board.stampColumns==width && board.cards.count==count && board.cards.last?.id==Freestyle.terrainGaps[d.code]?.id,"Passport columns "+d.code)
                 for i in board.cards.indices {
                     board.stamp=i
                     board.input(.down)
-                    try check(board.stamp==(i+width<d.stops ? i+width:i%width),"Passport down "+d.code)
+                    try check(board.stamp==(i+width<count ? i+width:i%width),"Passport down "+d.code)
                     board.input(.up)
                     try check(board.stamp==i,"Passport up "+d.code)
                     if d.isUtahPlateau || d.usesHighHorizon {
@@ -350,6 +350,7 @@ import simd
                 let title=series.first?.isSierra==true ? "High Sierra":series.first?.isPassage==true ? "Pacific Passage":series.first?.isCanyonCountry==true ? "Canyon Country":"Staircase"
                 try render(art,title+" Stamps")
             }
+            if CommandLine.arguments.contains("--stamp-sheets") { return }
             for i in codes.indices {
                 let source=Course.all.firstIndex { $0.code==codes[i] }!
                 let next=i+1<codes.count
@@ -459,6 +460,12 @@ import simd
             state.screen(.desk)
         }
         let completeTrips=state.outings.trips.catalog?.trips.filter(\.isComplete) ?? []
+        if CommandLine.arguments.contains("--stamp-sheets") {
+            try check(uhd && !completeTrips.isEmpty,"Use --4k and a complete trip catalog for stamp sheets")
+            for trip in completeTrips { try verifyTrip(trip) }
+            print("PASS •",completeTrips.count,"trip passports and 4K stamp sheets")
+            return
+        }
         let tripID=CommandLine.arguments.contains("--mojave") ? "mojave-madness" : DesertDistrict.reviewTrip(CommandLine.arguments)?.id
         let itinerariesOnly=CommandLine.arguments.contains("--itineraries")
         if itinerariesOnly {
@@ -663,7 +670,7 @@ import simd
         try check(state.selectedRegionStop?.mode=="highways","Last guide")
         try capture("Cedar Mesa",small:true)
         let mesa=Freestyle(park:"VOGS",defaults:nil)
-        try check(mesa.enabled && mesa.cards.count==10,"Cedar Mesa passport")
+        try check(mesa.enabled && mesa.cards.count==11,"Cedar Mesa passport")
         state.outings.cards=mesa.cards
         state.outings.score=mesa.hud
         state.outings.panel = .passport

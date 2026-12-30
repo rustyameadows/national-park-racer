@@ -114,6 +114,32 @@ void jumpAndLanding() {
     PBPose p = a.run(1,{},.150);
     check(p.ticks==112 && p.airborne && p.lift>.9 && p.lift<1.01,"charged release over a stalled frame");
 }
+void crossShoulder() {
+    for (int hz : {30,60,120}) {
+        Session s;
+        s.t.step = -.19;
+        s.reset();
+        PBInput run{};
+        run.throttle = 1;
+        run.boost = run.jump = 1;
+        bool lifted=false;
+        for (int i=0;i<hz;++i) {
+            PBPose p=s.run(1,run,1./hz);
+            lifted |= p.rolledOff && p.airborne;
+            check(p.charging,"held charge across the lip");
+        }
+        run.jump=0;
+        auto p=s.run(1,run,1./hz);
+        check(lifted && p.airborne && !p.rolledOff && p.jumpPower>.99,"launch on open ground");
+        s.t.step = -3;
+        s.reset();
+        run.jump=1;
+        p=s.run(hz/2,run,1./hz);
+        check(p.airborne && !p.charging,"long fall still cancels charge");
+        run.jump=0;
+        check(!s.run(hz,run,1./hz).airborne,"no delayed jump from a drop");
+    }
+}
 void driving() {
     Session a;
     PBInput in{};
@@ -148,6 +174,33 @@ void driving() {
     a.reset(50000,50000);
     p = a.run(1,in);
     check(p.z < 50000 && !p.blocked,"first small displacement at 50 km");
+}
+void landOnSolid() {
+    Session a;
+    // Land on a raised solid and fall off the far edge. The query can
+    // offer a top only once the underside is high enough to clear it.
+    PBExploreSetLandingQuery(a.s,[](void *, double, double z, double cap) {
+        return std::abs(z) < .7 && cap >= 1.35 ? 1.35 : -std::numeric_limits<double>::infinity();
+    });
+    a.reset();
+    check(a.run(1).floorY==0,"ordinary start stays on terrain");
+    PBInput in{};
+    in.jump = 1;
+    a.run(120,in);
+    PBPose p = a.run(240);
+    check(near(p.y,1.35) && !p.airborne && near(p.floorY,p.wheelFL),"land above the solid");
+    PBExplore *checkpoint=PBExploreCopy(a.s);
+    in.jump=0; in.throttle=1;
+    bool left=false;
+    for (int i=0;i<220;++i) {
+        p=a.run(1,in);
+        left |= p.airborne && p.y>1 && p.floorY==0;
+    }
+    check(left && !p.airborne && near(p.y,0) && p.z<-2,"roll clear of the solid");
+    check(PBExploreRestore(a.s,checkpoint) && near(a.run(2).y,1.35),"rewind to solid");
+    PBExploreSetLandingQuery(a.s,nullptr);
+    check(!PBExploreRestore(a.s,checkpoint),"reject a different support provider");
+    PBExploreDestroy(checkpoint);
 }
 void support() {
     Session a;
@@ -193,7 +246,9 @@ int main() {
     check(!PBExploreCreate(nullptr,nullptr),"missing terrain is rejected");
     cadence();
     jumpAndLanding();
+    crossShoulder();
     driving();
+    landOnSolid();
     support();
     std::puts("PASS Explore: fixed ticks, timed replays, jump heights, braking, steering, input release, wheel support and ledges");
 }

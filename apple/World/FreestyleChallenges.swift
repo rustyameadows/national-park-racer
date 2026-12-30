@@ -7,9 +7,10 @@ extension Freestyle {
         let point: Point?
         let radius: Double
         let move:Move?
-        init(_ id:String,_ title:String,_ hint:String,_ detail:String,_ point:Point? = nil,_ radius:Double = 0,move:Move? = nil) {
+        let heading:Double?
+        init(_ id:String,_ title:String,_ hint:String,_ detail:String,_ point:Point? = nil,_ radius:Double = 0,move:Move? = nil,heading:Double? = nil) {
             self.id = id; self.title = title; self.hint = hint; self.detail = detail
-            self.point = point; self.radius = radius; self.move=move
+            self.point = point; self.radius = radius; self.move=move; self.heading=heading
         }
         func contains(_ p:Point) -> Bool { point.map { simd_distance_squared($0,p) <= radius*radius } ?? true }
     }
@@ -112,8 +113,8 @@ extension Freestyle {
     // One challenge per arrival, in the same order as the district atlas.
     // These points are in survey metres even when a race uses a scaled road.
     private static func stamp(_ id:String,_ title:String,_ hint:String,_ move:Move,
-                              _ point:Point,_ radius:Double=85) -> Goal {
-        Goal(id,title,hint,move.instructions,point,radius,move:move)
+                              _ point:Point,_ radius:Double=85,heading:Double?=nil) -> Goal {
+        Goal(id,title,hint,move.instructions,point,radius,move:move,heading:heading.map { $0 * .pi/180 })
     }
     static let amboyGoals:[Goal] = [
         stamp("north-rim","Crater Salute","Look over the bowl from the North Rim.",.salute,[-16,-358],60),
@@ -737,8 +738,126 @@ extension Freestyle {
         stamp("leoc-coast-sprint","Coast Sprint","Run west along the highway at the start of Along the Pacific.",.sprint,[1923.819,2406.619],99),
         stamp("leoc-return-run","Return Run","Take off at the top of the campground road.",.boostJump,[-596.162,977.701],71),
     ]
+
+    // The pin is the run-up, not the target. Measurements are unscaled
+    // east/south metres with a clockwise compass bearing, then the two
+    // distances along that line at takeoff and first wheel contact.
+    struct TerrainGap: Sendable {
+        enum Finish: Sendable {
+            case cross, long, roll, flip, salute
+            var instructions:String {
+                switch self {
+                case .cross: "Fly at least 12 m and land on the far side."
+                case .long: "Carry at least 18 m in the air and land straight."
+                case .roll: "Steer and tap jump again early to land a barrel roll."
+                case .flip: "Tap jump again early without steering and land a backflip."
+                case .salute: "Tap jump again on the way down to salute, then land."
+                }
+            }
+        }
+        let code, title, hint:String
+        let start:Point
+        let heading, takeoff, landing:Double
+        let finish:Finish
+        var id:String { code.lowercased()+"-gap" }
+        var axis:Point { [sin(heading),-cos(heading)] }
+        var goal:Goal {
+            Goal(id,title,hint,"From the pin, boost straight and release a full charge. "+finish.instructions,
+                 start,50,heading:heading)
+        }
+        init(_ code:String,_ title:String,_ hint:String,_ start:Point,_ degrees:Double,
+             _ takeoff:Double,_ landing:Double,_ finish:Finish) {
+            self.code=code; self.title=title; self.hint=hint; self.start=start
+            heading=degrees * .pi/180; self.takeoff=takeoff; self.landing=landing; self.finish=finish
+        }
+        // Both ends of one flight must be on the line. Leave enough room
+        // to pick a different run-up, carve in the air or release a bit late.
+        func crossed(_ flight:FreestyleRun.Flight,at end:Point) -> Bool {
+            guard flight.peak>=1, flight.blocked<0.10,
+                  simd_distance_squared(flight.start,start)<22*22 else { return false }
+            let along=axis, across=Point(-along.y,along.x)
+            let a=flight.start-start, b=end-start
+            guard abs(dot(a,along)-takeoff)<=7.5, abs(dot(a,across))<=7,
+                  abs(dot(b,along)-landing)<=10, abs(dot(b,across))<=10,
+                  dot(b-a,along)>=(finish == .long ? 18:12) else { return false }
+            switch finish {
+            case .cross,.long: return true
+            case .salute: return flight.salute
+            case .roll: return flight.completed && abs(flight.trick)==1
+            case .flip: return flight.completed && flight.trick==2
+            }
+        }
+    }
+    static let terrainGaps:[String:TerrainGap] = Dictionary(uniqueKeysWithValues: ([
+        .init("OLYM","Mossy Crossing","Find a window in the ferns where the Hall of Mosses loop begins.",[-64.701,162.706],-50.625,10.4,33.8,.cross),
+        .init("YOSE","Meadowlark","Look for a straight line through the long grass in Cook’s Meadow.",[-90.33,98.232],101.25,10.3,32.2,.long),
+        .init("VOGS","Muley Launch","Find the red bench above the San Juan at Muley Point.",[-4731.413,4800.213],-151.875,10.2,34.7,.salute),
+        .init("AMBO","Cinder Roll","Use the strip of pale sand beside Basalt Narrows.",[461.223,-870.708],180,10.4,34.7,.roll),
+        .init("KELS","Slip Face","Set up on the high side of the saddle between dunes.",[254,815],67.5,10.7,36.3,.long),
+        .init("ARTD","Watercolor Wash","Aim into the purple folds at Artists Palette.",[1797.518,-294.802],84.375,10.2,36.7,.cross),
+        .init("SHEN","Autumn Traverse","Cut across the grassy slope near Pinnacles.",[87.972,1781.956],-90,9.9,34.2,.long),
+        .init("ABBT","Lake Effect","Look downhill toward Abbott Lake from Sharp Top view.",[69.484,-212.928],-151.875,10.2,35.0,.salute),
+        .init("LINN","Laurel Gap","Find the short opening beside the path at Looking back.",[1034.806,-46.051],5.625,9.9,29.7,.cross),
+        .init("SMKY","Mill Run","Find the sunny strip between trees near Cable Mill.",[-27620.831,10432.673],-118.125,10.2,33.1,.flip),
+        .init("AKAK","Waterfall Wave","Aim toward ʻAkaka Falls through the opening beside the rail.",[-559.316,165.038],-129.375,10.4,33.0,.salute),
+        .init("HILO","Garden Hop","Cross the fork in the path at Liliʻuokalani Gardens.",[91.942,24.36],101.25,10.1,34.1,.cross),
+        .init("HAVO","Lava Spring","Line up with a crease on the Kīlauea Iki crater floor.",[-5350.562,-7246.796],-5.625,9.8,34.8,.flip),
+        .init("COCR","Pali Glider","Face the coast from the open slope near Kealakomo.",[3801.477,3663.99],-101.25,10.3,34.9,.long),
+        .init("BOQU","Bluffside Wave","Follow the high bank below the river overlook.",[33757.597,4671.071],-101.25,10.5,33.4,.salute),
+        .init("CHIS","Green Gulch Gap","Thread the shrubs at the mouth of Green Gulch.",[633.247,-7118.658],-56.25,10.4,32.7,.cross),
+        .init("ROSS","Sotol Drop","Leave the pavement facing south at Sotol Vista.",[-10233.673,3140.666],180,10.2,36.7,.roll),
+        .init("ELEN","River Arc","Follow the bend in the river at Terlingua Creek.",[-32973.783,8838.783],-123.75,10.2,32.3,.long),
+        .init("WACA","Pine Thread","Find the space between the pines by Patio view.",[-378.568,1761.445],-78.75,10.9,34.3,.cross),
+        .init("BONI","Cinder Flip","Use the black cinder slope beside the Cinder Hills road.",[-2525.745,11641.628],61.875,10.5,36.6,.flip),
+        .init("WUPA","Horizon Line","Cross the scrub facing the Painted Desert horizon.",[9238.533,-62.271],33.75,11.8,39.3,.long),
+        .init("GRCA","Grandview Salute","Look for an open landing on the rim at Grandview Point.",[-2008.775,2862.378],39.375,10.5,35.4,.salute),
+        .init("BALD","Fern Flight","Find the fern beds by the Lady Bird Johnson Grove walk.",[-247.153,-1014.936],-33.75,10.0,31.1,.cross),
+        .init("MEND","Headlands Hop","Cut southwest across the meadow beside the bluff path.",[-780.732,-464.251],-135,10.2,32.7,.cross),
+        .init("PSUR","Sandbar Roll","Aim across the sand spit where the Little Sur meets the sea.",[403.09,1698.259],-50.625,10.5,37.2,.roll),
+        .init("LEOC","South Beach Air","Look for a line along the water at South Beach.",[-106.119,2048.852],95.625,10.3,33.5,.salute),
+        .init("AMPH","Sunset Pines","Look between the trunks along the walk at Sunset Point.",[-90.54,-220.715],78.75,10.3,33.9,.cross),
+        .init("HOGB","Dome to Dome","Line up on the pale sandstone domes above the highway.",[-16450.79,5037.222],-78.75,10.6,37.3,.long),
+        .init("LCYN","Canyon Encore","Find the opening under the red wall at Singing Canyon.",[-6441.194,1165.485],-101.25,10.6,37.1,.flip),
+        .init("BURR","Fold Rider","Run the sandstone bench beside the Waterpocket Fold.",[17802.441,3136.313],-28.125,10.5,36.2,.long),
+        .init("GOOS","River Bend Roll","Find the broad, flat bench above Red ledges.",[1846.721,11570.062],73.125,10.3,33.0,.roll),
+        .init("VALL","Castle Air","Ride the open slope beneath Castle Butte.",[9488.612,-2786.271],-56.25,10.4,33.0,.flip),
+        .init("MOKI","Red Shelf","Follow the red shelf across the face of the Dugway.",[110.289,353.309],50.625,10.4,36.3,.cross),
+        .init("NABR","Kachina Crossing","Look for a sandstone lip off the Kachina Bridge trail.",[-8288.604,-35513.444],-174.375,10.4,36.4,.salute),
+        .init("DIAB","Turquoise Turn","Find the strip of grass between the trees and Thunder Arm.",[1068.36,1683.805],123.75,10.8,35.2,.cross),
+        .init("DECP","Driftwood Flight","Follow the tree line west along North Beach.",[-837.399,-291.401],-90,10.2,32.5,.long),
+        .init("EBEY","Prairie Roll","Turn off the road into the open fields of Ebey’s Prairie.",[321.117,842.866],90,10.2,32.2,.roll),
+        .init("SEQU","Granite Glide","Start on the open slope below Moro Rock.",[-227.645,1591.83],151.875,10.1,36.2,.salute),
+        .init("KICA","Riverbank Skip","Follow the river past the boulders at Zumwalt Meadow.",[3667.953,-278.857],-168.75,10.2,35.5,.cross),
+        .init("TIOG","High Country Flip","Look for a long stretch of open grass near Lembert Dome.",[-2693.109,722.04],-101.25,10.0,35.1,.flip)
+    ] as [TerrainGap]).map { ($0.code,$0) })
+
+    // The two trail surveys use local metres. Align each map jump with
+    // its tested approach, just like the regional passports.
+    static let olymGoals: [Goal] = [
+        stamp("olym-hello","Canopy Wave","Start among the ferns at the Hall of Mosses.",.salute,[-98.184,49.184],50,heading:-140.625),
+        stamp("olym-camp","Campground Flyer","Find the clearing at Hoh Campground.",.longJump,[-40.922,798.39],60,heading:84.375),
+        stamp("olym-river","Hoh Express","Head out from the Hoh River Trail.",.sprint,[308.923,38.672],52,heading:112.5),
+        stamp("olym-spruce","Spruce Flip","Look for a gap in the trees beside the Spruce Nature Trail.",.flip,[406.917,505.233],57,heading:-28.125),
+        stamp("olym-loop","Little Loop Lift","Take off west of the Hoh Mini-Loop.",.boostJump,[-184.727,288.395],60,heading:-95.625)
+    ]
+    static let yoseGoals: [Goal] = [
+        stamp("yose-sentinel","Sentinel Salute","Cross the grass southeast of Sentinel Bridge.",.salute,[206.539,295.151],60,heading:140.625),
+        stamp("yose-bank","Bank Shot","Launch along the river near Northside Drive.",.boostJump,[-364.516,-60.743],55,heading:78.75),
+        stamp("yose-south","Valley Roll","Use the open meadow off Southside Drive.",.roll,[630.098,336.593],68,heading:-5.625),
+        stamp("yose-falls","Free Fall","Face the valley near Lower Yosemite Fall Trail.",.air,[-278.053,-543.927],68,heading:174.375),
+        stamp("yose-gold","Golden Hour Flip","Look for the gold trees off the bike path.",.flip,[511.165,-188.447],66,heading:-118.125)
+    ]
     static func goals(for park:String) -> [Goal] {
+        let original=arrivalGoals(for:park)
+        guard let gap=terrainGaps[park] else {return original}
+        // Append only. Saved IDs, sticker positions and all arrival indexes
+        // keep their original meanings as new terrain challenges are added.
+        return original+[gap.goal]
+    }
+    private static func arrivalGoals(for park:String) -> [Goal] {
         switch park {
+        case "OLYM": olymGoals
+        case "YOSE": yoseGoals
         case "VOGS": utahGoals
         case "AMBO": amboyGoals
         case "KELS": kelsoGoals

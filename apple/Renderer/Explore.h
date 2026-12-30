@@ -58,6 +58,7 @@ fragment half4 visitFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]]
                             texture2d<float> trail [[texture(14)]], texture2d<float> regionRoad [[texture(15)]],
                             constant SurveySpace& region [[buffer(8)]]) {
     if (f.clock.w>.5 && (i.kind==0. || (i.kind==1. && surveyInside(i.p.xz,extent.xy,extent.zz)<-.10))) discard_fragment();
+    if ((i.kind==8.f || i.kind==10.f) && i.road>.2f && betweenEyeAndKart(f,f.eye.xyz-i.p)) discard_fragment();
     float3 v=normalize(f.eye.xyz-i.p), n=normalize(i.n+1e-8), sun=f.sun.xyz;
     if (dot(n,v)<0.) n=-n;
     float slope=1.-saturate(dot(n,sun));

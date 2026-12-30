@@ -2,7 +2,7 @@ import SwiftUI
 
 enum OutingAction: Equatable {
     case roads, activities, passport, album, cases, guide, roam, toggle, close, sunrise
-    case replay, retry, mark, bank, locate, clear
+    case replay, retry, mark, bank, locate, clear, rejoin, undo
 }
 
 @MainActor @Observable final class Outings {
@@ -11,7 +11,11 @@ enum OutingAction: Equatable {
     var panel: Panel?
     var score = FreestyleHUD()
     var replay = FreestyleReplay()
-    var cards: [FreestyleCard] = []
+    var cards: [FreestyleCard] = [] {
+        didSet {
+            if !cards.indices.contains(stamp) { stamp=0; revealed=false }
+        }
+    }
     var index = 0
     var atCamp:Bool { camp != nil }
     var camp:RidgeGround.Camp? {
@@ -19,7 +23,14 @@ enum OutingAction: Equatable {
     }
     var campSelected:Bool { atCamp && index==list.count }
     var stamp = 0
-    var stampColumns: Int { (11...18).contains(cards.count) ? 6:5 }
+    var stampColumns: Int {
+        switch cards.count {
+        case 6: 3
+        case 11...18: 6
+        case 19: 7
+        default: 5
+        }
+    }
     var fixed = false
     var revealed = false
     var tip = ""
@@ -54,6 +65,8 @@ enum OutingAction: Equatable {
             case .west: act(.mark)
             case .north: act(.retry)
             case .map: act(.roam)
+            case .l3: act(.rejoin)
+            case .r3: act(.undo)
             default: break
             }
         } else if panel == .passport {
@@ -106,6 +119,11 @@ struct OutingMenu: View {
                         Spacer()
                         if passport {
                             link(.toggle,state.pad ? state.buttonLabel(.north):"Y",outing.score.active ? "Scoring on":"Scoring off",primary:outing.score.active)
+                        } else if let s=state.explore, !s.touring && state.cameraInfo==nil {
+                            link(.rejoin,state.pad ? state.buttonLabel(.l3):"T",s.rejoinLabel)
+                            if s.previous != nil {
+                                link(.undo,state.pad ? state.buttonLabel(.r3):"U","Undo travel")
+                            }
                         }
                         link(.close,state.back,"Back")
                     }.frame(height:89)
@@ -191,27 +209,40 @@ struct OutingMenu: View {
             }
         }.frame(height:52)
     }
+    // A terrain jump is independent of the stop order. Use the landscape
+    // nearest the approach, and the actual park for a local trail survey.
+    private var stampLandscape: (image:String, title:String, region:String)? {
+        if let district=state.district, let atlas=state.parkAtlas, outing.cards.indices.contains(outing.stamp) {
+            let i=atlas.stops.indices.contains(outing.stamp) ? outing.stamp :
+                outing.cards[outing.stamp].point.map { atlas.nearestStop($0) } ?? 0
+            let stop=atlas.stops[i]
+            return ("\(district.code)-\(stop.i).webp",stop.name,district.name)
+        }
+        if state.exploreCode=="OLYM" || state.exploreCode=="YOSE" {
+            return (state.exploreArt,state.exploringStop.title,state.exploringStop.park)
+        }
+        return nil
+    }
     private var stamps: some View {
         HStack(spacing:23) {
             if !outing.cards.isEmpty {
-                let compact=outing.stampColumns==6 && outing.cards.count>12
+                let compact=outing.stampColumns>=6 && outing.cards.count>12
                 let banner:CGFloat=compact ? 132:173
                 VStack(alignment:.leading,spacing:7) {
                     HStack {
-                        Text(state.district?.park.uppercased() ?? "JOSHUA TREE").tracking(1.7)
+                        Text((state.district?.park ?? state.exploringStop.park).uppercased()).tracking(1.7)
                         Spacer()
                         Text("\(outing.score.discovered) / \(outing.cards.count)").monospacedDigit()
                     }.font(type(16)).lineLimit(1).minimumScaleFactor(0.73).padding(.horizontal,10).foregroundStyle(fern)
-                    if let district=state.district, let atlas=state.parkAtlas, atlas.stops.indices.contains(outing.stamp) {
-                        let stop=atlas.stops[outing.stamp]
+                    if let landscape=stampLandscape {
                         ZStack(alignment:.bottomLeading) {
-                            artwork("\(district.code)-\(stop.i).webp").resizable().scaledToFill()
+                            artwork(landscape.image).resizable().scaledToFill()
                                 .frame(width:527,height:banner).clipped()
                             LinearGradient(colors:[pine.opacity(0.06),pine.opacity(0.88)],startPoint:.center,endPoint:.bottom)
                             HStack(alignment:.lastTextBaseline) {
-                                Text(stop.name).font(outingItalic(29)).lineLimit(2).minimumScaleFactor(0.73)
+                                Text(landscape.title).font(outingItalic(29)).lineLimit(2).minimumScaleFactor(0.73)
                                 Spacer()
-                                Text(district.name.uppercased()).font(type(13)).tracking(1.4).foregroundStyle(wheat).lineLimit(2).multilineTextAlignment(.trailing)
+                                Text(landscape.region.uppercased()).font(type(13)).tracking(1.4).foregroundStyle(wheat).lineLimit(2).multilineTextAlignment(.trailing)
                             }.padding(16)
                         }.frame(width:527,height:banner).clipShape(RoundedRectangle(cornerRadius:14))
                     }
@@ -251,16 +282,16 @@ struct OutingMenu: View {
                     }
                     Text(visible ? card.detail:card.hint).font(type(19)).fixedSize(horizontal:false,vertical:true)
                     if visible && card.point != nil {
-                        link(.locate,state.ok,"Pin on park map",primary:true)
+                        link(.locate,state.ok,card.heading == nil ? "Pin on park map":"Pin the run-up",primary:true)
                     } else if !visible {
                         Button { outing.input(.accept) } label: { Text(state.ok+"   Reveal challenge").font(type(17)).foregroundStyle(wheat) }
                     }
                 } else {
                     Text("Free sessions").font(outingItalic(33))
-                    Text("Bank a personal best here. Try the local challenges at Redwood Creek or on the Mendocino bluffs.")
+                    Text("Link jumps and drifts to bank a personal best here.")
                 }
                 Spacer(minLength:0)
-                Text("Steer on the second tap to roll. Try a charged boost jump for a flip. Land clean and keep the line going.")
+                Text("Steer on the second tap to roll. Boost into a charged jump for a flip. Link clean jumps off-road for a bonus.")
                     .font(type(17)).foregroundStyle(mint).fixedSize(horizontal:false,vertical:true)
             }.padding(28).frame(maxWidth:.infinity).frame(height:468).background(fern,in:RoundedRectangle(cornerRadius:18))
         }
@@ -298,6 +329,56 @@ private struct StampDesign {
         let plum = Color(red:0.42,green:0.235,blue:0.33)
         let cedar = Color(red:0.38,green:0.30,blue:0.115)
         switch id {
+        case "olym-gap":              (symbol,family,ink) = ("leaf.fill",2,fern)
+        case "yose-gap":              (symbol,family,ink) = ("bird.fill",0,plum)
+        case "vogs-gap":              (symbol,family,ink) = ("sun.max.fill",3,cedar)
+        case "ambo-gap":              (symbol,family,ink) = ("moon.fill",1,rust)
+        case "kels-gap":              (symbol,family,ink) = ("wind",4,blue)
+        case "artd-gap":              (symbol,family,ink) = ("paintpalette.fill",2,fern)
+        case "shen-gap":              (symbol,family,ink) = ("leaf.fill",0,plum)
+        case "abbt-gap":              (symbol,family,ink) = ("water.waves",3,blue)
+        case "linn-gap":              (symbol,family,ink) = ("tree.fill",1,rust)
+        case "smky-gap":              (symbol,family,ink) = ("sun.max.fill",4,blue)
+        case "akak-gap":              (symbol,family,ink) = ("water.waves",2,blue)
+        case "hilo-gap":              (symbol,family,ink) = ("leaf.fill",0,plum)
+        case "havo-gap":              (symbol,family,ink) = ("mountain.2.fill",3,cedar)
+        case "cocr-gap":              (symbol,family,ink) = ("bird.fill",1,rust)
+        case "boqu-gap":              (symbol,family,ink) = ("water.waves",4,blue)
+        case "chis-gap":              (symbol,family,ink) = ("mountain.2.fill",2,fern)
+        case "ross-gap":              (symbol,family,ink) = ("sun.max.fill",0,plum)
+        case "elen-gap":              (symbol,family,ink) = ("water.waves",3,blue)
+        case "waca-gap":              (symbol,family,ink) = ("tree.fill",1,rust)
+        case "boni-gap":              (symbol,family,ink) = ("mountain.2.fill",4,blue)
+        case "wupa-gap":              (symbol,family,ink) = ("sun.horizon.fill",2,fern)
+        case "grca-gap":              (symbol,family,ink) = ("sun.max.fill",0,plum)
+        case "bald-gap":              (symbol,family,ink) = ("leaf.fill",3,cedar)
+        case "mend-gap":              (symbol,family,ink) = ("water.waves",1,blue)
+        case "psur-gap":              (symbol,family,ink) = ("wind",4,blue)
+        case "leoc-gap":              (symbol,family,ink) = ("sun.horizon.fill",2,fern)
+        case "amph-gap":              (symbol,family,ink) = ("tree.fill",0,plum)
+        case "hogb-gap":              (symbol,family,ink) = ("mountain.2.fill",3,cedar)
+        case "lcyn-gap":              (symbol,family,ink) = ("sun.max.fill",1,rust)
+        case "burr-gap":              (symbol,family,ink) = ("mountain.2.fill",4,blue)
+        case "goos-gap":              (symbol,family,ink) = ("water.waves",2,blue)
+        case "vall-gap":              (symbol,family,ink) = ("mountain.2.fill",0,plum)
+        case "moki-gap":              (symbol,family,ink) = ("bird.fill",3,cedar)
+        case "nabr-gap":              (symbol,family,ink) = ("sun.horizon.fill",1,rust)
+        case "diab-gap":              (symbol,family,ink) = ("water.waves",4,blue)
+        case "decp-gap":              (symbol,family,ink) = ("wind",2,fern)
+        case "ebey-gap":              (symbol,family,ink) = ("leaf.fill",0,plum)
+        case "sequ-gap":              (symbol,family,ink) = ("mountain.2.fill",3,cedar)
+        case "kica-gap":              (symbol,family,ink) = ("water.waves",1,blue)
+        case "tiog-gap":              (symbol,family,ink) = ("mountain.2.fill",4,blue)
+        case "olym-hello":            (symbol,family,ink) = ("hand.raised.fill",2,fern)
+        case "olym-camp":             (symbol,family,ink) = ("tent.fill",0,plum)
+        case "olym-river":            (symbol,family,ink) = ("water.waves",3,blue)
+        case "olym-spruce":           (symbol,family,ink) = ("tree.fill",1,rust)
+        case "olym-loop":             (symbol,family,ink) = ("arrow.up.right",4,blue)
+        case "yose-sentinel":         (symbol,family,ink) = ("hand.raised.fill",2,fern)
+        case "yose-bank":             (symbol,family,ink) = ("water.waves",0,blue)
+        case "yose-south":            (symbol,family,ink) = ("arrow.triangle.2.circlepath",3,cedar)
+        case "yose-falls":            (symbol,family,ink) = ("wind",1,rust)
+        case "yose-gold":             (symbol,family,ink) = ("leaf.fill",4,blue)
         case "sequ-grove-hello":          (symbol,family,ink) = ("hand.raised.fill",1,cedar)
         case "sequ-treetops":             (symbol,family,ink) = ("park.sherman",4,rust)
         case "sequ-understory":           (symbol,family,ink) = ("leaf.fill",2,blue)
@@ -900,8 +981,13 @@ struct FreestyleToast: View {
                     Text(label).font(outingItalic(25)).lineLimit(1).minimumScaleFactor(0.63)
                     if flying || (land && score.airTime>0) {
                         HStack(spacing:6) {
-                            if land { Text(clean ? "CLEAN":"LANDED").foregroundStyle(wheat) }
-                            Text(String(format:"%.1f m   ·   %.2f s",score.airDistance,score.airTime))
+                            if land && score.offRoadBonus>0 {
+                                Text("OFF-ROAD +\(score.offRoadBonus)").foregroundStyle(wheat)
+                                Text(String(format:"%.1f m",score.airDistance))
+                            } else {
+                                if land { Text(clean ? "CLEAN":"LANDED").foregroundStyle(wheat) }
+                                Text(String(format:"%.1f m   ·   %.2f s",score.airDistance,score.airTime))
+                            }
                         }.monospacedDigit().font(type(14)).foregroundStyle(mint)
                     } else {
                         Text(score.jumps>1 ? "\(score.jumps) jumps linked" : (state.pad ? "Combo":"K   Bank combo"))

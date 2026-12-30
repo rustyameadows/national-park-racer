@@ -31,7 +31,9 @@ extension RidgeGround {
             let passage=DesertDistrict.find(manifest.code)?.isPassage == true
             // Salt water in the Washington districts is 1.38 m in
             // their local datum. Each inland lake has its own level.
-            tide=passage && manifest.code != "DIAB" ? 1.38 : nil
+            // A narrow dry raster cell can sit below the actual ocean.
+            // Use the rendered Pacific plane even between shoreline samples.
+            tide=waters ? 0.78 : passage && manifest.code != "DIAB" ? 1.38 : nil
             hasOpenings=waters || plateau
             let permitted:Set<Int> = passage ? [7] : sierra ? [7,42] : plateau ? [7,18,33,42] : waters ? [18,42] : [7,30,32,33]
             let factor=passage ? 0.03125 : waters || plateau || sierra ? 0.25:1.0

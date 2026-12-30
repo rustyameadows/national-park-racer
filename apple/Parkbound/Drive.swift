@@ -80,8 +80,8 @@ struct DriveAssets: Sendable {
 final class LocalWorld {
     let ground: SkullRockGround
     init(_ ground: SkullRockGround) { self.ground = ground }
-    func floor(_ x: Double, _ z: Double, _ cap: Double) -> Double {
-        ground.wheelFloor(x:x,z:z,cap:cap)
+    func floor(_ x: Double, _ z: Double, _ previous: Double, _ cap: Double) -> Double {
+        ground.wheelFloor(x:x,z:z,cap:cap,previous:previous)
     }
 }
 
@@ -108,14 +108,20 @@ final class Drive {
         world = LocalWorld(ground)
         walker = Walker(ground:ground)
         let pointer = Unmanaged.passUnretained(world).toOpaque()
-        guard let active = PBExploreCreate({ context, x, z, _, cap in
+        guard let active = PBExploreCreate({ context, x, z, previous, cap in
             guard let context else { return .nan }
-            return Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().floor(x,z,cap)
+            return Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().floor(x,z,previous,cap)
         }, pointer) else { throw ParkContentError.invalid("Could not create the drive") }
         handle = active
         PBExploreSetSurfaceQuery(active) { context, x, z, h in
             guard let context else { return 0 }
             return Int32(Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().ground.surface(x:x,z:z,floorY:h))
+        }
+        if ground.ridge != nil {
+            PBExploreSetLandingQuery(active) { context,x,z,limit in
+                guard let context else {return -.infinity}
+                return Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().ground.landingTop(x:x,z:z,cap:limit)
+            }
         }
         if ground.code=="SEQU" {
             PBExploreSetHeadroomQuery(active) { _, x, z in
@@ -183,10 +189,13 @@ final class Drive {
         var previous = prior
         for i in 0..<Int(after.ticks-prior.ticks) {
             let current = scoringTicks[i]
-            if previous.airborne == 0 && current.airborne != 0 && current.rebounding == 0 {
+            let launching=previous.airborne == 0 && current.airborne != 0 && current.rebounding == 0
+            let landing=previous.airborne != 0 && current.airborne == 0 && previous.rebounding == 0
+            if launching {
                 tape.rememberApproach(before:previous.ticks)
             }
-            freestyle.step(1.0/120,from:sample(previous,atEnd:false),to:sample(current,atEnd:true))
+            freestyle.step(1.0/120,from:sample(previous,atEnd:false,checkSoil:launching),
+                           to:sample(current,atEnd:true,checkSoil:landing))
             previous = current
         }
         let shown = presented(after)
@@ -484,7 +493,7 @@ extension Drive {
         }
         return p
     }
-    private func sample(_ p:PBPose,atEnd:Bool) -> FreestyleSample {
+    private func sample(_ p:PBPose,atEnd:Bool,checkSoil:Bool) -> FreestyleSample {
         let ground = world.ground
         let point = ground.toRegion([p.x-10320,p.z-1800])
         let side = p.velocityX*cos(p.heading)+p.velocityZ*sin(p.heading)
@@ -504,7 +513,8 @@ extension Drive {
                      heading:p.heading,side:side,distance:p.distance,lift:p.lift,age:p.airAge,
                      vertical:p.verticalSpeed,power:p.jumpPower,landing:p.landing,gesture:p.gesture,
                      airborne:p.airborne != 0,rebounding:p.rebounding != 0,boosted:p.boosting != 0,
-                     blocked:p.blocked != 0,charging:p.charging != 0,rolledOff:p.rolledOff != 0,closePass:near)
+                     blocked:p.blocked != 0,charging:p.charging != 0,rolledOff:p.rolledOff != 0,closePass:near,
+                     onSoil:checkSoil && ground.surface(x:p.x,z:p.z,floorY:p.floorY)==0)
     }
     private func resetRecording() {
         preserveOnRearm = false

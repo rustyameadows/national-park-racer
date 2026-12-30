@@ -17,6 +17,20 @@ struct Frame {
     float4 bodyOffset;   // model origin relative to the exact eye
 };
 
+// Soft cover may grow across an off-road run. Clear only the cone
+// between the attached chase camera and the driver. Detached views
+// and the shadow passes keep the whole canopy.
+static inline bool betweenEyeAndKart(constant Frame& f,float3 toEye) {
+    if (f.kart.w<1.5f || dot(toEye,toEye)>=25.f) return false;
+    float3 arm=f.kart.xyz+float3(0,.48,0)-f.eye.xyz;
+    float reach2=dot(arm,arm);
+    if (reach2<=.64f || reach2>=36.f) return false;
+    float ratio=dot(-toEye,arm)/reach2;
+    float3 offset=toEye+arm*ratio;
+    float radius=.94f+.29f*(1.f-ratio);
+    return ratio<1.17f && dot(offset,offset)<radius*radius;
+}
+
 // Keep fine geometry out of the large translation column of the world
 // matrix. The first three columns include the jitter and any survey scale.
 static inline float4 relativeClip(constant Frame& f,float3 delta) {

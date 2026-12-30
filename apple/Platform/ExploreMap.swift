@@ -21,10 +21,19 @@ struct ExploreHUD: View {
             VStack(spacing:12) {
                 HStack(alignment:.top) {
                     VStack(alignment:.leading,spacing:3) {
-                        Text(s.stop.park.uppercased()+"   /   "+(s.touring ? "GUIDED VISIT":"EXPLORE"))
-                            .tracking(1.3).font(face(13)).foregroundStyle(amber)
+                        let park=s.stop.park.uppercased()
+                        ViewThatFits(in:.horizontal) {
+                            Text(park+"   /   "+(s.touring ? "GUIDED VISIT":"EXPLORE"))
+                                .tracking(1.3).fixedSize()
+                            Text(park).tracking(0.6)
+                        }.font(face(13)).foregroundStyle(amber)
                         Text(s.stop.title).font(trailItalic(28))
-                    }.padding(.horizontal,17).padding(.vertical,12).background(spruce.opacity(0.9),in:RoundedRectangle(cornerRadius:15))
+                    }
+                    // Keep the park name outside the central trick and stamp column.
+                    .lineLimit(1).minimumScaleFactor(0.65)
+                    .frame(maxWidth:s.touring ? 525:322,alignment:.leading)
+                    .fixedSize(horizontal:true,vertical:false)
+                    .padding(.horizontal,17).padding(.vertical,12).background(spruce.opacity(0.9),in:RoundedRectangle(cornerRadius:15))
                     Spacer()
                     if s.touring { tourStatus(s) }
                     else if state.cameraInfo == nil && (s.isWalk || (s.localFinds && (s.target != nil || s.book.bag>0))) { radio(s) }
@@ -243,11 +252,15 @@ private struct FieldBookPage: View {
             Spacer()
             Text(distance(s.routeLength)+" loop").font(face(16)).foregroundStyle(mint)
         }
-        Text("Click a name to pin it. Click the red line to join the loop, or right-click a spot to travel there.")
-            .font(face(16)).foregroundStyle(paper.opacity(0.87)).fixedSize(horizontal:false,vertical:true)
+        if s.localRunUp {
+            action(state.ok+"   "+s.pinTitle,primary:true) { s.mapKey(.accept) }
+        } else {
+            Text("Click a name to pin it. Click the red line to join the loop, or right-click a spot to travel there.")
+                .font(face(16)).foregroundStyle(paper.opacity(0.87)).fixedSize(horizontal:false,vertical:true)
+        }
         ForEach(s.lookouts.indices,id:\.self) { i in
             let item = s.lookouts[i]
-            row(s.menuIndex==i,"\(i+1)",item.title,s.visited.contains(i) ? "Visited":"",distance(simd_distance(s.position,s.viewpoint(i)))) {
+            row(!s.localRunUp && s.menuIndex==i,"\(i+1)",item.title,s.visited.contains(i) ? "Visited":"",distance(simd_distance(s.position,s.viewpoint(i)))) {
                 if s.lookout(i) { s.dismissMap() }
             }
         }

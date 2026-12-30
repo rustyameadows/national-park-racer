@@ -733,7 +733,7 @@ extension SkullRockGround {
     }
     func deep(_ p: SIMD2<Double>, below:Double = .infinity) -> Bool {
         guard edge(p)>=0 else { return false }
-        if let ridge { return ridge.sample(p,cap:below).water>0.75 }
+        if let ridge { return ridge.sample(p,cap:below).deep }
         if let area {
             let q = toRegion(p)
             if inHome(q) { return trailSurvey?.deep(q) ?? false }
@@ -770,11 +770,27 @@ extension SkullRockGround {
         }
         return walk?.walkingUp(p) ?? normal(p,span:0.43).y
     }
+    // Short lava shelves and overlapping trail ends can have a vertical
+    // lip even on level ground. Test the wider grade across the step so a
+    // bumpy patch can be traversed without making cliff faces climbable.
+    func lowStep(at p: SIMD2<Double>, rise: Double, below: Double) -> Bool {
+        guard let ridge, abs(rise) <= 0.65 else { return false }
+        let hit=ridge.sample(p,cap:below)
+        return hit.structure==0 && hit.water==0 && normal(p,span:1.05,below:below).y>0.81
+    }
     func safe(_ p: SIMD2<Double>, walking: Bool, below:Double = .infinity) -> Bool {
         let r = walking ? 0.27:0.42
         guard p.x.isFinite, p.y.isFinite, ready(p,margin:regional ? 1:r),
-              ridge?.permits(p,walking:walking,surface:ridge?.sample(p,cap:below).kind) != false, !deep(p,below:below), normal(p,below:below).y>0.79,
+              !deep(p,below:below), normal(p,below:below).y>0.79,
               normal(p,span:0.43,below:below).y>0.735 else { return false }
+        // The map and free camera choose a point before the final heading.
+        // Leave wheel room all around it, testing the requested bridge level.
+        if !walking, let ridge {
+            for i in 0..<8 {
+                let a=Double(i)*Double.pi/4
+                if ridge.sample(p+SIMD2(cos(a),sin(a))*r,cap:below).deep { return false }
+            }
+        }
         let x = p.x+10320, z = p.y+1800
         let h = (ridge?.sample(p,cap:below).h ?? elevation(p))+46
         guard h.isFinite else { return false }
@@ -1021,14 +1037,27 @@ extension SkullRockGround {
     }
     /// C++ checks each tire and the centre independently. Preserve the
     /// reach ceiling so a low passage can stay beneath the arch or a shelter.
-    func wheelFloor(x: Double, z: Double, cap: Double) -> Double {
+    func landingTop(x:Double,z:Double,cap:Double) -> Double {
+        guard let ridge else { return -.infinity }
+        return ridge.landingTop(regionPoint(x,z),limit:cap-yBias)+yBias
+    }
+    func wheelFloor(x: Double, z: Double, cap: Double, previous: Double = .infinity) -> Double {
         if let ridge {
             let p=regionPoint(x,z)
             guard x.isFinite,z.isFinite,ridge.gap(p)>0 else {return .nan}
             if cap.isFinite && simd_distance_squared(p,ridge.push(p,radius:0.085,limit:cap-yBias))>1e-10 {return .nan}
             let hit=ridge.sample(p,cap:cap-yBias)
-            guard ridge.permits(p,walking:false,surface:hit.kind) else {return .nan}
-            return hit.h+yBias
+            // All surveyed terrain carries the wheels, including the space
+            // between trails. A deck can carry a kart over deep water.
+            guard !hit.deep else { return .nan }
+            let h=hit.h+yBias
+            // Let the suspension take the step over successive 120 Hz
+            // ticks. Never apply this to placement, elevated decks or walls.
+            if h>cap, previous.isFinite, cap>previous,
+               lowStep(at:p,rise:h-previous,below:cap-yBias) {
+                return cap
+            }
+            return h
         }
         guard let area else { return localFloor(x:x,z:z) }
         let p = regionPoint(x,z)

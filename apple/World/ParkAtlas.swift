@@ -18,7 +18,7 @@ struct ParkAtlas: @unchecked Sendable {
         var point: Point { Point(x,z) }
 
         // A named overlook and its parking loop can be hundreds of
-        // metres apart. Keep the public footway out of the kart network.
+        // metres apart. Keep both arrivals independent of terrain access.
         struct Walk: Decodable, Sendable {
             let x, z, heading: Double
             var point: Point { Point(x,z) }
@@ -29,7 +29,7 @@ struct ParkAtlas: @unchecked Sendable {
         func bearing(walking: Bool) -> Double { walking ? (walk?.heading ?? heading):heading }
         func detail(walking: Bool) -> String {
             guard walk != nil else { return sub }
-            return walking ? sub : "Park at the turnout  ·  Choose Walk to start on the path"
+            return walking ? sub : "Start at the turnout  ·  Choose Walk to start on the path"
         }
         func squaredDistance(to p: Point) -> Double {
             min(simd_distance_squared(point,p),simd_distance_squared(subject,p))

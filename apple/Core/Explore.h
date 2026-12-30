@@ -21,6 +21,9 @@ typedef double (*PBGround)(void *context, double x, double z,
 // Optional per-tick clearance for the complete kart and rider. Return the
 // maximum lift above wheel support, or infinity when there is no ceiling.
 typedef double (*PBHeadroomQuery)(void *context, double x, double z);
+// Optional top of a solid under the kart footprint. Used only while moving.
+// The side of a solid still blocks wheels that approach below its top.
+typedef double (*PBLandingQuery)(void *context, double x, double z, double reachLimit);
 // Optional material query sampled at the current supporting height.
 typedef int32_t (*PBSurfaceQuery)(void *context, double x, double z, double floorY);
 
@@ -58,6 +61,7 @@ void PBExploreDestroy(PBExplore *session);
 PBExplore *PBExploreCopy(const PBExplore *session);
 int32_t PBExploreRestore(PBExplore *session, const PBExplore *checkpoint);
 void PBExploreSetHeadroomQuery(PBExplore *session, PBHeadroomQuery query);
+void PBExploreSetLandingQuery(PBExplore *session, PBLandingQuery query);
 void PBExploreSetSurfaceQuery(PBExplore *session, PBSurfaceQuery query);
 void PBExploreSetWeather(PBExplore *session, double damp, double frost, double grit);
 // Returns 0 if the destination is invalid. The previous session then survives.

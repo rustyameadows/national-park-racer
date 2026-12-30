@@ -50,7 +50,7 @@ import simd
         let kart = try Drive(ground:ground,defaults:nil)
         try checkCameraPrecision(atlas)
         try guideResumes(atlas)
-        try check(kart.freestyle.enabled && kart.freestyle.cards.count == atlas.stops.count,"Utah scoring default")
+        try check(kart.freestyle.enabled && kart.freestyle.cards.count == atlas.stops.count+1,"Utah scoring default")
         #endif
         var metres = 0.0, samples = 0
         var firstPage: RegionContact?, lastPage: RegionContact?

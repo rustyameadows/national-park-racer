@@ -7,7 +7,7 @@ struct FreestyleHUD: Equatable, Sendable {
     var score = 0, multiplier = 1, jumps = 0, banked = 0, best = 0, landed = 0, discovered = 0
     var label = "", notice = ""
     var noticeID: String?
-    var extraStamps = 0
+    var extraStamps = 0, offRoadBonus = 0
     var bankNotice = "", bankLeft = 0.0, newBest = false
     var timeLeft = 0.0, noticeLeft = 0.0, airTime = 0.0, airDistance = 0.0, landingLeft = 0.0
     var airborne = false, canBank = false, active = false
@@ -26,13 +26,14 @@ struct FreestyleCard: Equatable, Identifiable, Sendable {
     let best: Int
     var unlocked: Bool { best > 0 }
     let point: SIMD2<Double>?
+    let heading: Double?
 }
 
 struct FreestyleSample {
     let point: SIMD2<Double>
     let height, aboveBed, speed, steer, heading, side, distance, lift, age, vertical: Double
     let power, landing, gesture: Double
-    let airborne, rebounding, boosted, blocked, charging, rolledOff, closePass: Bool
+    let airborne, rebounding, boosted, blocked, charging, rolledOff, closePass, onSoil: Bool
 }
 
 /// A replay checkpoint contains only the current attempt. Park records live
@@ -41,7 +42,7 @@ struct FreestyleRun {
     struct Flight {
         let start: SIMD2<Double>
         let heading: Double
-        var boost = false, natural = false, salute = false
+        var boost = false, natural = false, salute = false, fromSoil = false
         var peak = 0.0, blocked = 0.0, time = 0.0
         var trick = 0, rotation = 0.0, duration = 0.0
         var distance = 0.0
@@ -54,7 +55,7 @@ struct FreestyleRun {
     }
     var flight: Flight?
     var chain = 0, links = 0, jumps = 0, boostedJumps = 0, style = 0
-    var landed = 0, banked = 0, localJumps = 0, boostLinks = 0
+    var landed = 0, banked = 0, localJumps = 0, boostLinks = 0, dirtJumps = 0
     var remaining = 0.0, crash = 0.0, noticeLeft = 0.0
     var label = "", notice = ""
     var noticeID: String?
@@ -66,6 +67,7 @@ struct FreestyleRun {
     var passCooldown = 0.0, near = false
     var weave = 0, turn = 0, weaveTime = 0.0, turnTime = 0.0
     var streakStart = SIMD2<Double>.zero
+    var offRoadBonus: Int { min(3,max(0,dirtJumps-1))*250 }
     var multiplier: Int { min(8,max(1,links)) }
     var points: Int { min(999_999_999,chain * multiplier) }
     var roll: Double { guard let f = flight, abs(f.trick)==1 else { return 0 }; return Double(f.trick)*f.angle }
@@ -82,6 +84,7 @@ final class Freestyle {
     static let stampDuration = 3.25, bankDuration = 2.25, landingDuration = 0.75
     let park: String
     private let catalogue: [Goal]
+    private let terrainGap: TerrainGap?
     private let defaults: UserDefaults?
     private let recordKey: String, enabledKey: String
     private var records = Records()
@@ -99,6 +102,7 @@ final class Freestyle {
         let name = ["SKUL","JUMB"].contains(code) ? "JOTR" : code
         park = name
         catalogue = Self.goals(for:name)
+        terrainGap = Self.terrainGaps[name]
         self.defaults = defaults
         recordKey = "Parkbound.Freestyle.1." + name
         enabledKey = "Parkbound.Freestyle.enabled." + name
@@ -118,6 +122,7 @@ final class Freestyle {
         .init(score:run.points,multiplier:run.multiplier,jumps:run.jumps,banked:run.banked,
               best:records.best,landed:run.landed,discovered:records.stamps.count,
               label:run.label,notice:run.notice,noticeID:run.noticeID,extraStamps:run.extraStamps,
+              offRoadBonus:run.landingLeft>0 ? run.offRoadBonus:0,
               bankNotice:run.bankNotice,bankLeft:run.bankLeft,newBest:run.newBest,
               timeLeft:run.remaining,noticeLeft:run.noticeLeft,
               airTime:run.flight?.time ?? run.lastAirTime,airDistance:run.flight?.distance ?? run.lastAirDistance,
@@ -128,7 +133,7 @@ final class Freestyle {
     var cards: [FreestyleCard] {
         catalogue.map { goal in
             FreestyleCard(id:goal.id,title:goal.title,hint:goal.hint,detail:goal.detail,
-                          best:records.stamps[goal.id] ?? 0,point:goal.point)
+                          best:records.stamps[goal.id] ?? 0,point:goal.point,heading:goal.heading)
         }
     }
     /// Keep a single headline while awards overlap. A named location leads
@@ -140,9 +145,10 @@ final class Freestyle {
         if let id = run.noticeID, let prior = catalogue.firstIndex(where: { $0.id == id }) {
             run.extraStamps += 1
             let previous = catalogue[prior]
+            if previous.id==terrainGap?.id { return }
             let currentRadius = previous.point == nil ? .infinity : previous.radius
             let candidateRadius = goal.point == nil ? .infinity : goal.radius
-            if currentRadius < candidateRadius || (currentRadius == candidateRadius && prior > index) { return }
+            if goal.id != terrainGap?.id && (currentRadius < candidateRadius || (currentRadius == candidateRadius && prior > index)) { return }
         }
         run.noticeID = goal.id
         run.notice = goal.title
@@ -155,7 +161,7 @@ final class Freestyle {
         run.label = title
     }
     private func clearChain() {
-        run.chain = 0; run.links = 0; run.jumps = 0; run.localJumps = 0
+        run.chain = 0; run.links = 0; run.jumps = 0; run.localJumps = 0; run.dirtJumps = 0
         run.style = 0; run.boostLinks = 0; run.boostedJumps = 0
         run.remaining = 0; run.label = ""; run.driftPoints = 0
     }
@@ -206,7 +212,7 @@ final class Freestyle {
             if run.flight == nil {
                 run.landingLeft = 0
                 run.flight = .init(start:a.point,heading:a.heading,boost:a.boosted || b.boosted,
-                                   natural:b.rolledOff)
+                                   natural:b.rolledOff,fromSoil:a.onSoil)
                 run.label = b.rolledOff ? "Off the lip" : "Airtime"
             }
             guard var f = run.flight else { return }
@@ -271,11 +277,19 @@ final class Freestyle {
         if f.salute { label = "Salute"; extra += 375; style |= 2 }
         if f.completed { label = f.trick == 2 ? "Backflip":"Barrel roll"; extra += 950; style |= f.trick == 2 ? 8:4 }
         if angle > 0.66 { extra += 230; label += " + carve" }
-        if precision { extra += 240; label += " · clean" }
+        if precision { extra += 240 }
+        // Link deliberate, clean jumps from open ground to open ground.
+        // No prompts for ordinary driving, bumps or suspension rebounds.
+        if clean && !f.natural && f.fromSoil && b.onSoil && distance>=6 {
+            run.dirtJumps += 1
+        } else { run.dirtJumps = 0 }
+        extra += run.offRoadBonus
+        if precision { label+=" · clean" }
         run.landed += 1; run.jumps += 1
         if f.boost { run.boostedJumps += 1 }
         if !clean && f.blocked>0.22 { extra = 0; label = "Scrape" }
         earn(label,max(80,points+extra),style:style)
+        if clean, let gap=terrainGap, gap.crossed(f,at:b.point) { award(gap.id,b.point) }
         if park == "VOGS" {
             if distance >= 10 { award("gods",b.point) }
             if f.salute { award("muley",b.point) }

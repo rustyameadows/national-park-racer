@@ -50,13 +50,13 @@ private extension SkullRockGround {
         let q = contact(x: query.x, z: query.y, radius: radius, limit: base+46, chip: 0)
         return TrailPoint(q.x, q.z)-parkOffset
     }
-    func slideOnShore(from: TrailPoint, to: TrailPoint) -> TrailPoint {
+    func slideOnShore(from: TrailPoint, to: TrailPoint, below: Double) -> TrailPoint {
         let x = TrailPoint(0.36, 0), z = TrailPoint(0, 0.36)
         let gradient = unit(TrailPoint(waterLevel(to+x)-waterLevel(to-x), waterLevel(to+z)-waterLevel(to-z)))
         guard gradient != .zero else { return from }
         let shift = slide(to-from, along: gradient)
         let candidate = from + shift - gradient * min(0.018, simd_length(shift)*0.11)
-        return deep(candidate) ? from : candidate
+        return deep(candidate,below:below) ? from : candidate
     }
 }
 
@@ -82,7 +82,7 @@ struct Walker {
         guard local.x.isFinite, local.y.isFinite, heading.isFinite else { return false }
         if ground.regional && !ground.ready(local,margin:1) { return false }
         let p = ground.constrained(local, 0.266)
-        guard ground.ridge?.permits(p,walking:true) != false else {return false}
+        guard !ground.deep(p,below:(level ?? .infinity)+0.52) else {return false}
         let h = ground.terrainY(p,below:(level ?? .infinity)+0.52)
         guard h.isFinite else { return false }
         position = p
@@ -192,6 +192,14 @@ struct Walker {
             let before = support(p)
             if before < 0.866 && support(p+heading*span) >= min(0.729, before-0.003) { dangerous = false }
         }
+        if dangerous, ground.ridge != nil, rise<=0.65+span*0.5 {
+            // A knee-high lip on a mild grade can rise further over the
+            // whole look-ahead. Check both halves and the actual step below.
+            let mid=ground.terrainY(p+heading*(span*0.5),below:bound)
+            let end=ground.terrainY(p+heading*span,below:bound)
+            let lip=max(abs(mid-height),abs(end-mid))
+            if ground.lowStep(at:p+heading*span,rise:lip,below:bound) { dangerous=false }
+        }
         if dangerous {
             let n = ground.normal(p+heading*(span*0.48), span: span*0.42,below:bound)
             let outward = unit(TrailPoint(n.x, n.z))
@@ -209,8 +217,8 @@ struct Walker {
             target = support(p+shift) >= min(0.59, support(p))-0.0002 ? p+shift : p
             obstacle("Steep ground")
         }
-        if ground.deep(target) {
-            target = ground.slideOnShore(from: p, to: target)
+        if ground.deep(target,below:bound) {
+            target = ground.slideOnShore(from: p, to: target, below:bound)
             obstacle("Water’s edge")
         }
         for _ in 0..<3 {
@@ -222,15 +230,15 @@ struct Walker {
         target = ground.constrained(p+limited(target-p, simd_length(step)), r+0.04)
         guard simd_distance_squared(target, p) > 1e-7 else { return }
         if ground.regional && !ground.ready(target,margin:1) { obstacle("Loading terrain"); return }
-        guard ground.ridge?.permits(target,walking:true) != false else { obstacle("Trail edge"); return }
         let nextY = ground.terrainY(target,below:bound)
-        guard nextY.isFinite, abs(nextY-height) <= 0.33 else { obstacle("Steep ground"); return }
+        guard nextY.isFinite, abs(nextY-height) <= 0.33 ||
+            ground.lowStep(at:target,rise:nextY-height,below:bound) else { obstacle("Steep ground"); return }
         let overlap = simd_distance_squared(ground.resolve(target, radius: r, base: nextY+0.144), target)
         if overlap > 0.0001 && overlap >= simd_distance_squared(ground.resolve(p, radius: r, base: height+0.144), p) {
             obstacle("Obstacle")
             return
         }
-        if !ground.deep(target) { position = target }
+        if !ground.deep(target,below:bound) { position = target }
     }
 }
 
@@ -250,7 +258,7 @@ struct Lookout {
     private(set) var arm = 0.0
     private var floorEye = 0.0, bankUp = 0.0, neutral = 0.0
     private var previousHeading = 0.0, rise = 0.0, tiltLimit = 0.24
-    private var airtime = 0.0, landingTilt = 0.0
+    private var airtime = 0.0, landingTilt = 0.0, chaseSpeed = 0.0
     private var settled = false
     enum Overlook {
         case none, cascade, plunge, rim, basin, lake, ocean, pit, bluff
@@ -398,7 +406,11 @@ struct Lookout {
             exactEye = TrailVector(p.x, floorEye+1.61, p.y)
             direction = V3(ray(angleH,angleV))
         } else {
-            let fast = ramp(1,14,abs(pose.speed))
+            // A tree can stop the kart in one physics tick. Ease the
+            // speed-dependent field of view and chase distance across it.
+            let targetSpeed = ramp(1,14,abs(pose.speed))
+            chaseSpeed = settled ? advanceTo(chaseSpeed,targetSpeed,dt*4) : targetSpeed
+            let fast = chaseSpeed
             lens = 57+6*fast+2.1*airtime+bounded((1-zoom)*11,-7,6)
             // Start high enough to see beyond the near lip of a drop.
             // Release once, on departure or a camera gesture. Never pull the
@@ -480,9 +492,10 @@ struct Lookout {
                 center.y = floorEye+0.93
                 look = ray(angleH,angleV)
                 angle = pitch
-                arm = 0
+                // Keep integrating the arm while the kart is out of view,
+                // so backing away can actually restore the chase view.
             }
-            var at = center-look*arm
+            var at = center-look*(showKart ? arm:0)
             at.y = max(at.y,floorAt(TrailPoint(at.x,at.z))+0.20)
             if ground.code=="SEQU" {
                 let adjusted=TunnelLog.chase(at,focus:center)

@@ -1,4 +1,4 @@
-# PARKBOUND for Mac · 0.18.0
+# PARKBOUND for Mac · 0.19.0
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
@@ -44,7 +44,7 @@
 
 **To explore Southern Utah**, press **E**, choose **Cedar Mesa** with ← / → and pick one of ten starts with **[** and **]** or LB / RB. Use ↑ / ↓ to choose Free drive, On foot or Guided visit. Try **Dugway Summit** for the descent, **Moki Ascent** for the climb, **Castle Butte** for the towers, or **Muley Point** for the overlook. The **Valley of the Gods** drive runs for 26.3 km. Press **M** for the atlas, **G** to follow the selected guide or **Tab** for the free camera. Steer or accelerate to take over a guide.
 
-**For Utah Freestyle**, drive freely and look for a stamp at each of the ten arrivals. Use **Y → Freestyle** to reveal a hint or pin a challenge. The Cedar Mesa passport and park record are saved separately from Joshua Tree.
+**For Utah Freestyle**, drive freely and look for a stamp at each of the ten arrivals. There’s also a jump over the red bench at Muley Point. Use **Y → Freestyle** to reveal a hint or pin a challenge. The Cedar Mesa passport and park record are saved separately from Joshua Tree.
 
 **For the Mojave**, choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Explore. All 33 starts allow free driving or walking. The Guided visit picker shows the 15 drivable routes. Try North Rim at Amboy, High Crest at Kelso or Artists Palette in Death Valley. The atlas, saved camera positions and photo assignments are specific to the selected area.
 
@@ -177,7 +177,11 @@ Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ 
 
 Press **Y** during Explore or pause and choose **Explore activities**. On a controller, pause and press the top face button. Keep exploring with Space or View. The six choices are Freestyle, Replay, Photographs, Lost & Found, Scenic drives and Road trips.
 
-Joshua Tree, Southern Utah, Amboy, Kelso, Artists Drive, Diablo Lake, Deception Pass, Ebey’s Landing, Sequoia, Kings Canyon, Tioga Pass, California Dreamin’, Canyon Country, The Grand Staircase, Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas score freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Scoring is opt-in for Olympic and Yosemite.
+**Free roam.** Drive or walk off the road at all 43 Explore entries. The same survey limits, steep faces, solid obstacles and deep water still apply. At a named stop, choosing Walk can start you on a path while Free drive starts you at a turnout. A point you pick yourself on the atlas snaps to a route only within two metres. Free camera can also land you on open ground.
+
+At Mendocino Headlands, start Free drive on **Heeser Drive**. Hold boost, turn left for about half a second, straighten out and charge a jump across the grass. To return, open Activities and choose **Back to road** with T or L3. On foot or on a local trail, use **Back to trail**. **Undo travel** with U or R3 takes you back to your previous spot. On an 8BitDo Zero 2 use Select + A to rejoin or Select + B to undo while in Activities.
+
+Scoring and replay start enabled in every Explore area, including Olympic and Yosemite. You can turn them off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Your saved choices still apply.
 
 | Move | Keyboard | Controller |
 |---|---|---|
@@ -190,7 +194,9 @@ Joshua Tree, Southern Utah, Amboy, Kelso, Artists Drive, Diablo Lake, Deception 
 | Rewind | Hold [ or choose Replay | Choose Replay, hold left or LT |
 | Retry your mark or last approach | ] | LB in replay or Y in Activities |
 
-A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. The passport gives hints for 578 discoveries. Joshua Tree has 20, Cedar Mesa has 10, Amboy has 12, Kelso has 11 and Artists Drive has 10. California Dreamin’ adds 66, Pacific Passage 51, High Sierra 51, Canyon Country 68, The Grand Staircase 68, Blue Ridge Run 38, Island Time 53, Grand Canyon Country 60 and Far West Texas 60. Press Return to reveal a challenge, then again to place a pin if it has a location.
+A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. For an off-road bonus, make consecutive clean jumps of at least six metres each from open ground to open ground. The second adds 250 points, the third 500 and each subsequent jump 750 before the multiplier. A bounce does not count.
+
+The 41 passports have 628 discoveries. Hidden Valley, Skull Rock and Jumbo Rocks share Joshua Tree’s 20. Each of the other 40 areas has a named jump with a pin that lines up the approach. Press Return or A to reveal the move, again to pin the run-up, then confirm on the map. The stamp requires the actual jump and landing. Olympic and Yosemite each have six challenges.
 
 **What you earn.** Landing a move triggers a driver reaction. Tap jump again in the air for a salute, or add steering for a roll if there is enough clearance. The live card shows airtime and distance, then briefly retains your landing measurements. New discoveries get a patch with the same design as their passport entry. A + count includes other stamps earned together. Banking shows the total and a trophy for a personal best even while a stamp is on screen. The saved rewards are passport stamps, each discovery’s best score and a park best. There is no currency, equipment shop or separate emote wheel.
 
@@ -369,8 +375,11 @@ apple/Tests/test-guide-handoff.sh
 apple/Tests/test-atlas.sh
 apple/Tests/RoadTripTests.sh
 apple/Tests/Freestyle.sh
+apple/Tests/FreeRoam.sh
 apple/Tests/FieldbookTests.sh
 ```
+
+FreeRoam.sh takes the kart off the route at every normal arrival, then checks map travel, reverse, walking, camera landing, remount and recovery on both sides of a shoulder. It also samples clear crossings from the regional lane geometry and drives the named jumps using controller inputs at 30, 60 and 120 Hz. To focus on one district, pass the path to the staged bundles followed by its code, e.g. `apple/Tests/FreeRoam.sh build/Parkbound.app/Contents/Resources/bundles MEND`.
 
 For individual checks and recordings, use the built executable.
 
@@ -378,6 +387,9 @@ For individual checks and recordings, use the built executable.
 game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound
 "$game" --menu-smoke /tmp/ParkboundControllers --4k --controllers
 "$game" --menu-smoke /tmp/ParkboundMenus --4k
+"$game" --menu-smoke /tmp/ParkboundStamps --4k --stamp-sheets
+"$game" --roam-smoke /tmp/ParkboundRoam --4k --district MEND --depart --motion
+"$game" --roam-smoke /tmp/ParkboundRoam --4k --district MEND --passport
 "$game" --freestyle-smoke /tmp/ParkboundFreestyle --film
 "$game" --freestyle-trailer /tmp/ParkboundCut --proof
 "$game" --race-smoke /tmp/ParkboundRaces --all-courses

@@ -587,7 +587,7 @@ private final class RidgeMemory: UserDefaults {
         let cols=Double(atlas.relief.width),rows=Double(atlas.relief.height)
         // Texas is 73.4 km east to west but only 32.4 km north to south.
         // Fit the entire sheet to the width, retaining both canyon rims.
-        let canyon=ground.ridge?.roadAndTrail==true
+        let canyon=ground.district?.hasWalkingStarts==true
         let inherited = atlas.code=="BONI"
         let mesa=ground.district?.isCanyonCountry == true
         let corridor=["HOGB","LCYN","BURR"].contains(atlas.code)
@@ -612,11 +612,32 @@ private final class RidgeMemory: UserDefaults {
             let p=s.atlasProject(stop.point)
             guard p.x>0,p.x<size.x,p.y>0,p.y<size.y,
                   simd_distance(s.atlasPixel(p),stop.point)<0.001,
-                  let road=atlas.nearest(stop.point,radius:12000,minimum:4),
-                  d.relocate(stop.point,heading:stop.heading), s.returnToTrail(),
-                  simd_distance(road.point,s.absolute)<2.5 else {
-                failures.append(atlas.code+" atlas or Return to trail at "+stop.name)
+                  let route=atlas.nearest(stop.point,radius:12000,minimum:4),
+                  let ridge=ground.ridge else {
+                failures.append(atlas.code+" atlas at "+stop.name)
                 continue
+            }
+            // Island Time and Big Bend draw footpaths in the road legend.
+            // Their original atlas destinations must still rejoin on foot.
+            if !canyon {
+                s.walking=true
+                if !d.relocate(stop.point,heading:stop.heading) || !s.returnToTrail() ||
+                    simd_distance(route.point,s.absolute)>=2.5 {
+                    failures.append(atlas.code+" Back to trail at "+stop.name)
+                }
+                s.walking=false
+            }
+            guard d.relocate(stop.point,heading:stop.heading), s.returnToTrail(),
+                  atlas.nearest(s.absolute,radius:2.5,minimum:4) != nil else {
+                failures.append(atlas.code+" Back to road at "+stop.name+" "+s.mapError)
+                continue
+            }
+            let kind=ridge.sample(s.absolute,cap:d.pose.floorY-46+0.52).kind
+            let atStop=ridge.sample(stop.point).kind
+            let roadKinds:[UInt8]=canyon ? [5,6]:[3,5]
+            if !roadKinds.contains(kind) ||
+                ((canyon || roadKinds.contains(atStop)) && simd_distance(route.point,s.absolute)>=2.5) {
+                failures.append("\(atlas.code) wrong road at \(stop.name), contact \(kind), from \(atStop)")
             }
         }
         if texas || canyon {
@@ -941,7 +962,7 @@ private final class RidgeMemory: UserDefaults {
         }
         if t.camp(at:[1613,11237]) != .rim || t.camp(at:[1484,11160]) != .westRim ||
             t.camp(at:woodland) != .bridges || t.camp(at:rim) != nil ||
-            t.camp(at:RidgeGround.tent) != nil || !t.permits(woodland,walking:true) {
+            t.camp(at:RidgeGround.tent) != nil || t.sample(woodland).water>0 {
             issues.append(atlas.code+" camp clearings")
         }
         let bridges:[(String,Point,Double,Double)]=[
@@ -989,7 +1010,7 @@ private final class RidgeMemory: UserDefaults {
             let together=t.roadAir(p,q)
             if room.echo<0.95 || roadside.echo>0.35 || camp.echo>0.001 ||
                 abs(together.echo-0.5*(room.echo+camp.echo))>0.0001 || room.wind>=roadside.wind ||
-                camp.flow>0.01 || !t.permits(RidgeGround.tent,walking:true) || t.permits(RidgeGround.tent,walking:false) {
+                camp.flow>0.01 || t.camp(at:RidgeGround.tent) != .slickrock || t.sample(RidgeGround.tent).water>0 {
                 issues.append("Singing Canyon reflections or Slickrock camp")
             }
             let cover=t.ambience(at:p,floor:.infinity,altitude:200)
@@ -998,7 +1019,7 @@ private final class RidgeMemory: UserDefaults {
             let p=atlas.stops[5].point
             let gravel=t.sample(p).kind
             let gains=RidgeGround.tires(kind:gravel,phenomenon:0,speed:8,airborne:false)
-            if gravel != 6 || gains.y<=0 || gains.x>0 || !t.permits(p,walking:false) || !t.permits(p,walking:true) {
+            if gravel != 6 || gains.y<=0 || gains.x>0 || t.sample(p).water>0 || t.sample(p).clearance<0 {
                 issues.append("Loose switchbacks, both modes")
             }
             let hike=atlas.stops[11].subject
@@ -1122,7 +1143,8 @@ private final class RidgeMemory: UserDefaults {
             let goals=Freestyle.goals(for:d.code)
             let driver=try Drive(ground:g,defaults:nil)
             driver.explore.installAtlas(atlas)
-            precondition(goals.count==atlas.stops.count && Set(goals.map(\.id)).count==goals.count)
+            precondition(goals.count==atlas.stops.count+1 && Set(goals.map(\.id)).count==goals.count &&
+                         goals.last?.id==Freestyle.terrainGaps[d.code]?.id)
             let briefs=PhotoAssignment.evaluate([],atlas:atlas)
             let assignments=d.code=="ABBT" || d.isIsland || d.usesSparseRelief ? 4:3
             if briefs.count != assignments+3 || Set(briefs.compactMap(\.stop)).count != assignments {issues.append(d.code+" photo assignments")}
@@ -1163,18 +1185,25 @@ private final class RidgeMemory: UserDefaults {
                         issues.append("First stamp "+goal.id+" showed "+(book.hud.noticeID ?? "none"))
                     }
                 }
+                // A line can reach a second challenge before its turn in
+                // the atlas. First-time notifications are never repeated.
+                let alreadyEarned=game.cards[stop.i].unlocked
+                let attempt=alreadyEarned ? try Drive(ground:g,defaults:nil):driver
+                if alreadyEarned && !attempt.relocate(stop.point,heading:heading) {
+                    issues.append("Repeat approach "+goal.id); continue
+                }
                 var earned=false
                 for i in 0..<405 {
-                    driver.step(1/60,StampVerification.input(move,frame:i))
-                    if game.hud.noticeID==goal.id {
-                        earned=game.cards[stop.i].best>0 && driver.bank() && driver.beginReplay()
-                        driver.scrub(to:0)
-                        driver.cancelReplay()
-                        earned=earned && game.cards[stop.i].unlocked
+                    attempt.step(1/60,StampVerification.input(move,frame:i))
+                    if attempt.freestyle.hud.noticeID==goal.id {
+                        earned=attempt.freestyle.cards[stop.i].best>0 && attempt.bank() && attempt.beginReplay()
+                        attempt.scrub(to:0)
+                        attempt.cancelReplay()
+                        earned=earned && attempt.freestyle.cards[stop.i].unlocked && game.cards[stop.i].unlocked
                         break
                     }
                 }
-                if !earned { issues.append("Stamp "+goal.id+" at "+String(describing:driver.explore.absolute)) }
+                if !earned { issues.append("Stamp "+goal.id+" at "+String(describing:attempt.explore.absolute)) }
             }
             for guide in atlas.guides {
                 issues+=traverse(driver,guide)
@@ -1229,21 +1258,12 @@ private final class RidgeMemory: UserDefaults {
                 for stop in atlas.stops where stop.walk != nil {
                     walks+=1
                     driver.explore.walking=true
-                    let shared=(d.code=="SEQU" && [5,10].contains(stop.i)) ||
-                        (d.code=="KICA" && [5,7,8,9,10,11].contains(stop.i)) ||
-                        (d.code=="TIOG" && [1,12].contains(stop.i)) ||
-                        (d.code=="DIAB" && stop.i==5) ||
-                        (d.code=="GOOS" && [6,7,8,9,10,11].contains(stop.i)) ||
-                        (d.code=="VALL") || (d.code=="MOKI" && stop.i != 11) ||
-                        (d.code=="NABR" && [1,3].contains(stop.i)) ||
-                        (d.code=="HOGB" && [0,8,9,10].contains(stop.i)) ||
-                        (d.code=="LCYN" && [0,2,4,5,6,7,12].contains(stop.i)) ||
-                        (d.code=="BURR" && [0,1,5,6,8].contains(stop.i)) ||
-                        (d.code=="PSUR" && [1,4,7].contains(stop.i)) || (d.code=="LEOC" && stop.i==5)
+                    // A walk marker names an arrival. It must still land on
+                    // the exact trail, and that terrain now supports wheels.
+                    let floor=g.wheelFloor(x:stop.subject.x+10320,z:stop.subject.y+1800,cap:.infinity)
                     if !driver.explore.visitStop(stop.i) || simd_distance(driver.explore.absolute,stop.subject)>0.05 ||
-                        g.safe(stop.subject,walking:false) != shared ||
                         !g.safe(stop.subject,walking:true) ||
-                        g.wheelFloor(x:stop.subject.x+10320,z:stop.subject.y+1800,cap:.infinity).isFinite != shared {
+                        !floor.isFinite || abs(floor-driver.pose.floorY)>0.01 {
                         issues.append(d.code+" path access "+stop.name+" "+driver.explore.mapError)
                     }
                     driver.explore.walking=false
@@ -1254,8 +1274,11 @@ private final class RidgeMemory: UserDefaults {
                              "AMPH":12,"HOGB":9,"LCYN":9,"BURR":9,
                              "GOOS":9,"VALL":11,"MOKI":10,"NABR":10,
                              "DIAB":4,"DECP":5,"EBEY":6,"SEQU":10,"KICA":10,"TIOG":10][d.code] { issues.append(d.code+" missing paired arrivals") }
-                let away=SIMD2<Double>(3045,342)
-                if g.safe(away,walking:false) || g.safe(away,walking:true) { issues.append(d.code+" off-network landing") }
+                let outside=SIMD2<Double>(g.bounds.x-2,g.bounds.y-2)
+                if g.safe(outside,walking:false) || g.safe(outside,walking:true) ||
+                    g.wheelFloor(x:outside.x+10320,z:outside.y+1800,cap:.infinity).isFinite {
+                    issues.append(d.code+" unsupported ground outside survey")
+                }
                 if d.code=="GRCA" {
                     let rim=terrain.ambience(at:atlas.stops[5].point,floor:.infinity)
                     let wood=terrain.ambience(at:atlas.stops[2].point,floor:.infinity)
@@ -1371,6 +1394,6 @@ private final class RidgeMemory: UserDefaults {
         if !issues.isEmpty {print(issues.joined(separator:"\n")); exit(1)}
         let total=visits.reduce(0) { $0+$1.stops }
         print("PASS •",sierra ? "High Sierra":passage ? "Pacific Passage":mesa ? "Canyon Country":staircase ? "The Grand Staircase":california ? "California Dreamin’":canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
-              "freestyle stamps,",sierra || passage ? 12:island || bend || canyon || california || staircase || mesa ? 16:13,"local photo briefs and repeat shots,",visits.count*5,"ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
+              "arrival stamps,",sierra || passage ? 12:island || bend || canyon || california || staircase || mesa ? 16:13,"local photo briefs and repeat shots,",visits.count*5,"ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
     }
 }

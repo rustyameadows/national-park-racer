@@ -10,6 +10,8 @@ struct Sight {
     /// First-person views hide the model but keep their own night light.
     var headlamps = false
     var eyeRemainder = V3.zero
+    /// Only the active chase view may hide soft foliage in front of the kart.
+    var attached = false
     var view: (V3, Matrix) { (eye,lookAlong(eye,direction)) }
 }
 

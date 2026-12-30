@@ -143,6 +143,8 @@ struct FieldJournal: Codable, Equatable {
     private(set) var regionalGuide: ParkAtlas.Guide?
     private(set) var regionalTitle = ""
     private(set) var pinTitle = ""
+    private var runUpHeading: Double?
+    var localRunUp: Bool { atlas == nil && pin != nil && runUpHeading != nil && cursor == nil && menuTab==0 }
     private var atlasHeading: Double?
     private var atlasFeature = ""
     private let walkTrail, skullTrail: [Point]
@@ -265,6 +267,7 @@ struct FieldJournal: Codable, Equatable {
     @ObservationIgnored private var nextTip = 11.0
     @ObservationIgnored private var showHome = true
     @ObservationIgnored private var priorAirborne = false
+    @ObservationIgnored private var lastGrounded: (point:Point,heading:Double,level:Double)?
     @ObservationIgnored weak var driver: Drive?
     @ObservationIgnored private var travel = 0.0
     @ObservationIgnored private var resting = [Int:Double]()
@@ -469,7 +472,7 @@ struct FieldJournal: Codable, Equatable {
     func choose(_ id: Int?) {
         if let id, id != Self.desk && (!sites.indices.contains(id) || book.turns[id]<0) { return }
         if id == Self.desk { showHome = true }
-        pin = nil; pinTitle = ""; guide = false; target = id
+        pin = nil; pinTitle = ""; runUpHeading = nil; guide = false; target = id
     }
     func mark(_ p: Point) {
         choose(nil); pin = p
@@ -493,6 +496,7 @@ struct FieldJournal: Codable, Equatable {
         regionalGuide = nil; lastDrive = nil; regionalTitle = ""
         tourPose = nil; lookoutIndex = -1; running = false; completed = false; introductory = false
         priorAirborne = false
+        lastGrounded = nil
         trailHistory = [p]
         position = p; relocation += 1; eventAge = 100; notice = ""
         choose(nil)
@@ -516,6 +520,7 @@ struct FieldJournal: Codable, Equatable {
         position = now
         clock += dt
         let airborne = pose.airborne != 0
+        if !airborne { lastGrounded=(now,pose.heading,pose.floorY-46) }
         let landed = !airborne && !priorAirborne
         priorAirborne = airborne
         if eventAge < 6 { eventAge += dt }
@@ -674,8 +679,16 @@ extension ExploreSession {
     private func snapshot() -> Bookmark? {
         guard !touring, let driver else { return nil }
         let pose = driver.pose
-        let p = pose.airborne != 0 ? (trailHistory.last ?? position):position
-        return Bookmark(point:p,bearing:pose.heading,walking:walking,path:trailHistory,
+        // A shoulder ripple can lift the tires for a moment. Remember
+        // the ground directly under it. For a real jump restore the last
+        // tire contact including its deck, not a sparse map breadcrumb.
+        let low=pose.lift<0.28 && (pose.rolledOff != 0 || pose.rebounding != 0)
+        if pose.airborne != 0,let prior=lastGrounded,
+           !low || !ground.safe(position,walking:walking,below:pose.floorY-46+0.52) {
+            return Bookmark(point:prior.point,bearing:prior.heading,walking:walking,path:trailHistory,
+                            level:ground.ridge == nil ? nil:prior.level)
+        }
+        return Bookmark(point:position,bearing:pose.heading,walking:walking,path:trailHistory,
                         level:ground.ridge == nil ? nil:pose.floorY-46)
     }
     private func move(_ p: Point, _ h: Double, remember: Bool, carrying guide: PBPose? = nil, level:Double? = nil) -> Bool {
@@ -708,9 +721,7 @@ extension ExploreSession {
         }
         guard let landing = ground.safeSpot(p,walking:walking,below:below) else {
             restoreGround()
-            if ground.ridge?.roadAndTrail==true && ground.ridge?.permits(p,walking:walking) == false {
-                mapError = walking ? "Choose a road or walking path. Fly to see the rest." : "Choose a road or turnout. Walk to reach a path."
-            } else { mapError = "Too steep or crowded. Pick a more open spot." }
+            mapError = "Too steep or crowded. Pick a more open spot."
             return false
         }
         let name = places.first { simd_distance_squared($0.point,p)<0.01 }
@@ -822,7 +833,21 @@ extension ExploreSession {
         mapError = "No safe footing on this part of the trail."
         return false
     }
+    var rejoinLabel:String {
+        let road=shouldShowAtlas && !walking && ground.ridge?.area(position).hasRoad != false
+        return road ? "Back to road":"Back to trail"
+    }
     @discardableResult func returnToTrail() -> Bool {
+        if let ridge=ground.ridge {
+            guard let route=ridge.nearestRoute(to:position,walking:walking) else {
+                mapError = "No nearby route. Choose a start on the park atlas."
+                return false
+            }
+            let road=ridge.area(position).hasRoad && !walking
+            guard travel(to:route.point,heading:route.heading,level:route.level) else {return false}
+            signal(road ? "Back on the road":"Back on the trail")
+            return true
+        }
         if shouldShowAtlas, let atlas {
             guard let road = atlas.nearest(absolute,radius:12000,minimum:walking ? 1:4) else {
                 mapError = "No nearby route. Choose a start on the park atlas."; return false
@@ -1172,7 +1197,7 @@ extension ExploreSession {
         mapCenter = simd_clamp(p,start+half,start+size-half)
     }
     func resetMap() {
-        mapLevel = 1; cursor = nil; findingMe = false
+        mapLevel = 1; cursor = nil; findingMe = false; runUpHeading = nil
         let b = chartBounds
         centerMap(Point(b.x+b.z/2,b.y+b.w/2))
         mapError = ""
@@ -1386,6 +1411,7 @@ extension ExploreSession {
         }
         if campsOpen && (key == .lb || key == .rb) { stepCamp(key == .lb ? -1:1); return }
         if key == .lb || key == .rb || (journalOpen && key == .left) {
+            runUpHeading=nil
             let n = mapOptions
             if n>0 { menuIndex = (menuIndex+n+(key == .rb ? 1:-1))%n }
             cursor = nil
@@ -1418,6 +1444,9 @@ extension ExploreSession {
         case .north: toggleTour(); dismissMap()
         case .accept,.rt:
             if let cursor { selectMap(cursor,travel:key == .rt) }
+            else if localRunUp, let pin {
+                if travel(to:pin,heading:runUpHeading) { dismissMap() }
+            }
             else if campsOpen, let i = selectedCamp { if visitCamp(i) { dismissMap() } }
             else if lookouts.indices.contains(menuIndex) {
                 if lookout(menuIndex) { dismissMap() }
@@ -1470,7 +1499,7 @@ extension ExploreSession {
         } else if stop.walk != nil && !walking {
             mark(ground.fromRegion(stop.subject))
             pinTitle=stop.name
-            signal(stop.name+"  ·  Continue on foot")
+            signal(stop.name+"  ·  Viewpoint pinned")
         } else { signal(stop.name) }
         return !guided || touring
     }
@@ -1531,7 +1560,7 @@ extension ExploreSession {
     }
     func atlasProject(_ global: Point) -> Point { project(ground.fromRegion(global)) }
     func atlasPixel(_ pixel: Point) -> Point { ground.toRegion(unproject(pixel)) }
-    func pinChallenge(_ point: Point, title: String) {
+    func pinChallenge(_ point: Point, title: String, heading: Double? = nil) {
         guard point.x.isFinite, point.y.isFinite else { return }
         let p = ground.fromRegion(point)
         mark(p)
@@ -1542,9 +1571,12 @@ extension ExploreSession {
             atlasStop = atlas.nearestStop(point)
             atlasTarget = point
             atlasFeature = title
-            atlasHeading = nil
+            atlasHeading = heading
             mapLevel = max(1,0.68*mapLevel/mapScale)
             previewTravel(point)
+        } else if let heading {
+            cursor=nil
+            runUpHeading=heading
         }
         centerMap(p)
     }
@@ -1796,7 +1828,9 @@ extension ExploreSession {
             mapError = "Choose a point inside "+(ground.district?.name ?? "Joshua Tree")+"."
             return
         }
-        let road = atlas.nearest(p,radius:min(55,max(2,3/mapScale)))
+        // Keep a click on open ground where the player put it. At
+        // region scale a three-pixel road snap could move it by 55 m.
+        let road = atlas.nearest(p,radius:2)
         let q = road.flatMap { atlas.contains($0.point) ? $0.point:nil } ?? p
         atlasTarget = q; atlasCamp = nil; atlasHeading = road?.heading
         atlasFeature = road?.name ?? ""

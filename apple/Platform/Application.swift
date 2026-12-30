@@ -1162,7 +1162,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         let repeatMenu = outings.panel != nil || (!mode.live && mode != .map && (mode != .paused || compact))
         let events = pad.edges.sample(reading,at:now,menu:repeatMenu)
         if outings.panel != nil {
-            if !guest, let key = [PadKey.back,.menu,.accept,.north,.west,.map,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt].first(where:events.contains) {
+            if !guest, let key = [PadKey.back,.menu,.accept,.north,.west,.map,.l3,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt].first(where:events.contains) {
                 panelInput(key)
             }
             return PBInput()
@@ -2093,7 +2093,7 @@ extension GameView {
                 try key(53)
                 try await waitFor(.driving)
                 try key(16); try key(36)
-                try check(outings.panel == .passport && outings.cards.count==d.stops,"Passport "+code)
+                try check(outings.panel == .passport && outings.cards.count==d.stops+1,"Passport "+code)
                 try key(53); try key(53)
                 try key(48)
                 let parked=s.position
@@ -2149,7 +2149,7 @@ extension GameView {
                 try key(13)
                 try check(!s.touring,"Take over "+code)
                 try key(16); try key(36)
-                try check(outings.panel == .passport && outings.cards.count==atlas.stops.count,"Passport "+code)
+                try check(outings.panel == .passport && outings.cards.count==atlas.stops.count+1,"Passport "+code)
                 try key(53); try key(53)
                 try key(48)
                 let parked=s.position
@@ -2218,7 +2218,7 @@ extension GameView {
             try key(13)
             try check(!s.touring,"Manual takeover")
             try key(16); try key(36)
-            try check(outings.panel == .passport && outings.cards.count == 10,"Utah Freestyle passport")
+            try check(outings.panel == .passport && outings.cards.count == 11,"Utah Freestyle passport")
             try key(53); try key(53)
             try check(state.mode == .driving,"Resume after passport")
             try key(48)
@@ -2750,13 +2750,21 @@ extension GameView {
             else { outings.panel = nil; state.fieldbook = nil; resume() }
         case .roam:
             outings.panel = nil; pauseMap = false; resume()
+        case .rejoin,.undo:
+            guard visit.flight==nil, !s.touring, !outings.replay.active else {
+                feedback("Return to Free Roam first."); return
+            }
+            let moved=action == .rejoin ? s.returnToTrail():s.undo()
+            guard moved else { feedback(s.mapError); return }
+            outings.panel=nil; pauseMap=false
+            resume()
         case .guide,.locate:
             let stamp = outings.cards.indices.contains(outings.stamp) ? outings.cards[outings.stamp]:nil
             if action == .locate && stamp?.point == nil { outings.tip = "This challenge works anywhere in the park."; return }
             outings.panel = nil; pauseMap = false
             if state.mode != .map { openMap() }
             if action == .guide { if s.atlas != nil { s.openAtlas(); s.cycleGuides(1) } }
-            else if let point = stamp?.point { s.pinChallenge(point, title:stamp?.title ?? "") }
+            else if let point = stamp?.point { s.pinChallenge(point, title:stamp?.title ?? "",heading:stamp?.heading) }
         case .passport:
             outings.revealed = false; outings.panel = .passport
         case .toggle:
@@ -2895,9 +2903,16 @@ extension GameView {
     }
     private func outingKey(_ k:UInt16) -> Bool {
         if outings.panel != nil {
-            if outings.panel == .activities && k == 49 { showActivity(.roam); return true }
+            if outings.panel == .activities {
+                if k == 49 { showActivity(.roam); return true }
+                if k == 17 || k == 32 { showActivity(k == 17 ? .rejoin:.undo); return true }
+            }
+            if k == 15 && (outings.panel == .roads || outings.panel == .book) {
+                panelInput(.r3)
+                return true
+            }
             if outings.panel == .passport && k == 40 { showActivity(.bank); return true }
-            let lookup:[UInt16:PadKey] = [53:.back,51:.back,123:.left,0:.left,124:.right,2:.right,125:.down,1:.down,126:.up,13:.up,36:.accept,76:.accept,49:.accept,7:.west,16:.north,12:.lb,14:.rb,33:.lb,30:.rb,46:.map,24:.rt,69:.rt,27:.lt,78:.lt,15:.r3]
+            let lookup:[UInt16:PadKey] = [53:.back,51:.back,123:.left,0:.left,124:.right,2:.right,125:.down,1:.down,126:.up,13:.up,36:.accept,76:.accept,49:.accept,7:.west,16:.north,12:.lb,14:.rb,33:.lb,30:.rb,46:.map,24:.rt,69:.rt,27:.lt,78:.lt]
             if let key = lookup[k] { panelInput(key) }
             return true
         }
