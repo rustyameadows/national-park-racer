@@ -66,7 +66,7 @@ export const openings = {
     lead:'Browse the Mac game in 4K. Open a screen to switch views or mark a detail.',
     topics:{
       menus:['racefilm/jotr','Read the desk, the race display and the messages that appear in Explore.'],
-      controls:['menus/zero-2','Find the bindings for a full-size pad, the 8BitDo Zero 2, a keyboard or a mouse.']
+      controls:['menus/choose-controller','Choose a controller, match its printed buttons and find the bindings for each way to play.']
     }
   },
   together: {

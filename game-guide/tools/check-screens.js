@@ -141,7 +141,7 @@ async page=>{
     seen.add(state.source);
   }
   await page.setViewportSize({width:3840,height:2160});
-  for(const key of ['desk','controls-compact','postcards','freestyle-land','split-race','itinerary','race','players-mixed','race-map','visit-pause']){
+  for(const key of ['desk','controls-compact','tester-choose','tester-pro-3','tester-match','postcards','freestyle-land','split-race','itinerary','race','players-mixed','race-map','visit-pause']){
     await go(review(key));
     await page.evaluate(()=>document.fonts.ready);
     const r=await frame.boundingBox();

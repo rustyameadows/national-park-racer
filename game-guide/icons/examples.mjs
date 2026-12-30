@@ -107,10 +107,10 @@ export const examples={
     'U+203A':[3461,226]
   },
   'tester-zero-2':{
-    'arrowtriangle.up.fill':[808,957],
-    'arrowtriangle.down.fill':[808,1232],
-    'arrowtriangle.left.fill':[672,1094],
-    'arrowtriangle.right.fill':[944,1094]
+    'arrowtriangle.up.fill':[798,963],
+    'arrowtriangle.down.fill':[798,1238],
+    'arrowtriangle.left.fill':[661,1100],
+    'arrowtriangle.right.fill':[936,1100]
   },
   'race-stage':{
     'mappin.and.ellipse':[3450,292],

@@ -82,6 +82,14 @@ Push new media to main first. [The exporter](tools/public.mjs) verifies the orig
 
 Use a matching [Mac build](../apple/README.md) and checkout for new captures. The game’s built-in checks export menu and gameplay frames. [Studio](tools/InterfaceCapture.swift) renders additional states offscreen with the game’s SwiftUI overlay and Metal renderer. Sample progress, postcards and simulated controllers make the examples repeatable. A controller picture shows the button prompts for that layout. It does not test a physical device.
 
+For the controller tester alone, use the game’s focused check to generate all six views from the same build.
+
+```sh
+pads="$(mktemp -d "$TMPDIR/parkbound-pads.XXXXXXXX")"
+"${PARKBOUND_APP:-$PWD/build/Parkbound.app}/Contents/MacOS/Parkbound" --menu-smoke "$pads" --4k --controllers
+PARKBOUND_MENUS="$pads" node game-guide/tools/screen-media.mjs --controllers
+```
+
 From the repository root, use a fresh scratch directory for the raw 4K files. Allow several GB for the intermediate PNGs and race movie. The export uses `cwebp`. Each section can be run independently after setting the two variables.
 
 ```sh

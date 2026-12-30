@@ -98,11 +98,21 @@ export default [
     h('Full-size controllers',
       `The ${link('interface#mac-controls','settings and controls screens')} show each input sheet, the controller tester and the extra auto gas option for split screen.`,
       'Connect over Bluetooth or USB. Open Controls from the desk with Menu, F1 or /. Use either bumper or Tab to change sheets. Test controller shows the sticks, triggers and buttons. Press A there to test vibration on supported hardware.',
-      'The tables use Xbox labels. Follow the symbols on screen for PlayStation and Nintendo. L3 and R3 mean clicking a stick. View can appear as Create or −, and Menu as Options or +.',
+      'The tables use Xbox labels. Follow the prompts for your controller. L3 and R3 mean clicking a stick. View can appear as Create, Share, Select or −. Menu can appear as Options, Start or +.',
       `<div class="folds">${fold('At the desk',desk)}${fold('In a race',race,true)}${fold('Explore and free camera',explore)}</div>`),
+    h('Choosing a controller',
+      `Open Controls → Test controller. Tap the D-pad on the controller you want to set up. Open ${link('interface/screens/tester-choose','Choose controller')} with both shoulders together, Tab or a click. Highlight the matching picture and press Start or Return. Automatic restores detection and clears the button match.`,
+      gallery([
+        ['menus/choose-controller','Choose controller · The checkmark shows the current layout. Yellow marks the choice under the cursor.'],
+        ['menus/8bitdo-pro-3','8BitDo Pro 3 · A lights up on the right. R2 shows the trigger reading.'],
+        ['menus/match-buttons','Match buttons · A has registered. B is next.']
+      ]),
+      `An ${link('interface/screens/tester-pro-3','8BitDo Pro 3')} can appear as “Pro Controller” in Switch mode. Select its picture to keep both sticks and use its printed labels. With the standard caps, A is on the right and B is at the bottom. Press each button to check the picture and the live grid.`,
+      `If the letters disagree, open ${link('interface/screens/tester-match','Match buttons')} with Select, View or M. Press and release the printed buttons in the order shown. All four take effect together. Start or Escape cancels. During matching, the R key restores the default order for that model.`,
+      `A layout follows the controller when ${link('playing-together/split-screen','players swap seats')}. “Layout saved on this Mac” means the choice can be restored on reconnect. When the Mac cannot tell pads apart, “Layout for this connection” means each pad keeps its choice for the current session.`),
     h('8BitDo Zero 2',
       'Start the Zero 2 in Mac mode with A + Start. At the desk, press Start and open Test controller. If the game first shows a PlayStation layout, the lower face button, printed B, can enter the tester. A click works too.',
-      'Press L and R together, use Tab or select 8BitDo Zero 2 in the tester. Check that the printed letters light up. Start or Escape leaves the tester. On a different compact controller with A at the bottom, use D-pad · ABXY. Automatic restores detection.',
+      'Press L and R together or use Tab. Select the 8BitDo Zero 2 picture and press Start. Check that the printed letters light up. Start or Escape leaves the tester. On a different compact controller with A at the bottom, use D-pad · ABXY. Automatic restores detection.',
       gallery([['menus/zero-2','8BitDo Zero 2 · R and A lit in the tester.'],['menus/zero-2-controls','Driving and racing · The shoulder for drift is R.'],['menus/zero-2-camera','Explore · Either shoulder jumps.']]),
       'The D-pad steers, walks and flies. Up and down also work as pedals. At the desk X opens Explore, Y starts Watch and Select opens Road trips. Hold Select before pressing the second button for a shortcut.',
       table(['Zero 2 input','During play'],[
@@ -119,8 +129,7 @@ export default [
         ['Select + A / B on the atlas','Find me / fit the whole park.'],
         ['Select + L / R on the trail map','Open the atlas / travel to the cursor.']
       ],'8BitDo Zero 2 and compact controls'),
-      columns(media('flight/jotr-compact-drive','Compact driving prompts · Hidden Valley.'),media('flight/jotr-compact-flight','Compact free camera · X and the D-pad look around.')),
-      `A layout follows the controller when ${link('playing-together/split-screen','players swap seats')}. If two devices identify themselves the same way, the tester shows “Layout for this connection”. Select a layout for each pad during that session.`),
+      columns(media('flight/jotr-compact-drive','Compact driving prompts · Hidden Valley.'),media('flight/jotr-compact-flight','Compact free camera · X and the D-pad look around.'))),
     h('Keyboard, mouse & assists',
       facts([
         ['Menus','Use arrows and Return. In a picker, Escape goes back. At the desk itself Escape quits the game. Hold Fn with F1–F3 if the keys control system functions.'],

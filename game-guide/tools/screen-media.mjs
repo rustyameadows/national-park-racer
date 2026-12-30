@@ -30,6 +30,18 @@ async function writeAll(jobs){
   }
   await Promise.all([worker(),worker()]);
 }
+const controllersOnly=process.argv.includes('--controllers');
+if(controllersOnly){
+  const tester=screens.find(s=>s.id==='tester');
+  const files=readdirSync(folder);
+  await writeAll(tester.views.map(({image})=>{
+    const key=image.split('/')[1];
+    const name=files.find(file=>file.toLowerCase().replaceAll(' ','-')===key+'.png');
+    assert(name,'Missing Mac controller view for '+image);
+    return [join(folder,name),full(image)];
+  }));
+  console.log('Captured',tester.views.length,'controller views.');
+}
 if(process.argv.includes('--captures')){
   const names=readdirSync(folder);
   // Refresh all menu shots. Small text changes like the course count
@@ -64,5 +76,6 @@ if(process.argv.includes('--gameplay')){
   console.log('Captured',shots.length,'gameplay views.');
 }
 mkdirSync('previews',{recursive:true});
-await writeAll(screens.map(({id,views})=>[full(views[0].image),'previews/'+id+'.webp',true]));
-console.log('Prepared',screens.length,'screen previews.');
+const previews=controllersOnly ? screens.filter(s=>s.id==='tester') : screens;
+await writeAll(previews.map(({id,views})=>[full(views[0].image),'previews/'+id+'.webp',true]));
+console.log('Prepared',previews.length,'screen previews.');
