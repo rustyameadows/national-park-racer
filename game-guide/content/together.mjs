@@ -69,7 +69,8 @@ export default [
         ['Change view','Z','J'],['Look back','Hold X','Hold L'],['Auto gas','T','I']
       ],'Bindings when sharing a single keyboard')),
     h('One race, two cameras',
-      'Each player controls their camera, items and boosts. D-pad down on a full-size controller hands only that player’s seat to the automatic driver. Either controller can pause the race or open the shared map.',
+      'Each player controls their camera, items and boosts. D-pad down on a full-size controller hands only that player’s seat to the automatic driver. Either player can open the shared map or pause both views.',
+      `Both controllers move the same highlight in the ${link('interface/screens/race-pause-pro-3','pause menu')}. Use the D-pad or left stick to choose a row, then A to select it. Either player can press B or Start to resume.`,
       'A disconnected controller pauses play. Reconnect it to the vacant seat or resume with the keyboard. Release held buttons before setting off again.',
       media('split/split-firstfinish','Mount Rainier · Player one has finished. Player two is still driving.')),
     h('At the finish',

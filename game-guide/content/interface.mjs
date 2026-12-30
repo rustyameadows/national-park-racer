@@ -31,12 +31,12 @@ const race=bind([
   ['Change view','Z','D-pad up'],
   ['Look back','Hold X','Hold X'],
   ['Auto driver','G','D-pad down'],
-  ['Auto gas','T','Pause, D-pad right'],
+  ['Auto gas','T','D-pad right on Resume'],
   ['Open map','M or click minimap','View'],
   ['Pause','P or Escape','Menu'],
   ['Restart','F2','Y in pause'],
   ['Toggle items','I in pause','X in pause'],
-  ['Back to desk','B in pause or results','B in pause or results']
+  ['Back to desk','B in pause or results','Select Return to desk in pause, or B at results']
 ],'Solo race bindings');
 const explore=bind([
   ['Charge and jump','Hold Space, release','Hold LB or RB, release'],
@@ -46,6 +46,7 @@ const explore=bind([
   ['Run or fly faster','Shift','Either trigger'],
   ['Free camera','Tab','Hold D-pad up'],
   ['Rise / descend','E / Q','RB / LB'],
+  ['Zoom out / in while paused','− / +','LB / RB'],
   ['Zoom in flight','Wheel or + / −','D-pad up / down'],
   ['Pin / land','Space / Return','Y / A'],
   ['Return from flight','Tab','B'],
@@ -102,6 +103,9 @@ export default [
       'Connect over Bluetooth or USB. Open Controls from the desk with Menu, F1 or /. Use either bumper or Tab to change sheets. Test controller shows the sticks, triggers and buttons. Press A there to test vibration on supported hardware.',
       'The tables use Xbox labels. Follow the prompts for your controller. L3 and R3 mean clicking a stick. View can appear as Create, Share, Select or −. Menu can appear as Options, Start or +.',
       `<div class="folds">${fold('At the desk',desk)}${fold('In a race',race,true)}${fold('Explore and free camera',explore)}</div>`),
+    h('Pause',
+      `Press Menu or Start. In a ${link('interface/screens/race-pause-pro-3','race')} or ${link('interface/screens/visit-pause-pro-3','Explore')}, the highlight starts on Resume. Move up or down with the D-pad or left stick. Press A to choose. B returns from a submenu. On the pause screen, B or Start resumes play. To leave, choose Return to desk.`,
+      `Move left or right on ${link('interface/screens/visit-pause-zero-2','Light or Weather')} to change the setting. In Explore, move up once from Resume to reach Explore activities. The left shoulder zooms out and the right shoulder zooms in. On the keyboard use P or Escape to pause, the arrows to move and Return to select.`),
     h('Choosing a controller',
       `Open Controls → Test controller. Tap the D-pad on the controller you want to set up. Open ${link('interface/screens/tester-choose','Choose controller')} with both shoulders together, Tab or a click. Highlight the matching picture and press Start or Return. Automatic restores detection and clears the button match.`,
       gallery([
@@ -122,6 +126,7 @@ export default [
         ['X / Y','Look back / boost while driving.'],
         ['L / R','Item / drift in a race. Either button charges and jumps in Explore.'],
         ['Start / Select','Pause / map.'],
+        ['In pause','Choose with the D-pad. A selects and B resumes. In Explore, L and R zoom out and in.'],
         ['Select + A / B','Get in or out / center the view.'],
         ['Select + X','Tap X for the view. Hold X for free camera.'],
         ['Select + Y','Tap Y for the guide or automatic driver. Hold Y for the journal or sites.'],

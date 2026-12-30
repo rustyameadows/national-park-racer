@@ -38,11 +38,11 @@ export const examples={
     'stopwatch.fill':[3354,148]
   },
   'race-pause':{
-    'play.fill':[1390,635],
-    'arrow.clockwise':[1390,820],
-    'sun.max.fill':[1390,1530],
-    'cloud.sun.fill':[1390,1715],
-    'house.fill':[1390,1895]
+    'play.fill':[1395,702],
+    'arrow.clockwise':[1395,870],
+    'sun.max.fill':[1395,1540],
+    'cloud.sun.fill':[1396,1706],
+    'house.fill':[1395,1874]
   },
   'activities':{
     'seal.fill':[464,1258],
@@ -144,7 +144,7 @@ export const examples={
     'trophy.fill':[2190,579]
   },
   'visit-pause':{
-    'figure.outdoor.cycle':[1395,553]
+    'figure.outdoor.cycle':[1398,617]
   },
   'national-explore':{
     'figure.hiking':[3417,507]

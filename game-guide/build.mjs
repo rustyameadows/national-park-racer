@@ -19,7 +19,7 @@ const exportAt=process.argv.indexOf('--public-out');
 const folder=exportAt>0?resolve(process.argv[exportAt+1]):null;
 process.chdir(here);
 const out=resolve('_site');
-const revision='4a8693ab';
+const revision='7c75ea6a';
 const version=read('apple/project.yml').match(/MARKETING_VERSION: (.*)/)[1].trim();
 const build=read('apple/project.yml').match(/CURRENT_PROJECT_VERSION: (.*)/)[1].trim();
 const layout=[

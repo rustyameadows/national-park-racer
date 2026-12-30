@@ -59,6 +59,11 @@ for(const file of files){
     }
   }
 }
+// Each pause action owns its icon, including the Explore-only first row.
+const dashboard=platform+'Dashboard.swift',model=read(dashboard);
+const pauseRows=model.split('enum PauseRow: CaseIterable {')[1].split('\n    }')[0];
+for(const [source,id] of pauseRows.matchAll(/case \.\w+: "([^"]+)"/g))register(id,dashboard,model,source);
+
 const atlasFile='apple/World/ParkAtlas.swift',atlas=read(atlasFile);
 const landmarks=atlas.split('var symbol:String {')[1].split('\n        }')[0];
 for(const [,id] of landmarks.matchAll(/case \.\w+: "([^"]+)"/g))register(id,atlasFile,atlas,'"'+id+'"');

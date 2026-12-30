@@ -55,6 +55,16 @@ import simd
         }
     }
 
+    private func pauseWithPad(_ name: String, _ state: Dashboard, _ kind: PadKind, _ moves: [PadKey]) throws {
+        let original = (state.padName, state.padKind, state.wantsPad, state.focus)
+        defer { (state.padName, state.padKind, state.wantsPad, state.focus) = original }
+        state.padName = kind == .pro3 ? "Pro Controller" : "8BitDo Zero 2"
+        state.padKind = kind
+        state.wantsPad = true
+        for move in moves { state.input(move) }
+        try capture(name, state)
+    }
+
     private func studio() throws {
         let assets = try DriveAssets.load(driver: 0, rivals: false)
         let renderer = try Renderer(device: target.device, assets: assets)
@@ -148,6 +158,7 @@ import simd
         try frame("race")
         state.screen(.paused)
         try capture("race-pause", state)
+        try pauseWithPad("race-pause-pro-3", state, .pro3, [.down, .down, .down])
         state.disconnected = true
         try capture("disconnect", state)
         state.disconnected = false
@@ -319,6 +330,8 @@ import simd
         try capture("explore", state)
         state.screen(.paused)
         try capture("visit-pause", state)
+        try pauseWithPad("visit-pause-pro-3", state, .pro3, [.up])
+        try pauseWithPad("visit-pause-zero-2", state, .zero2, [.down, .down, .down, .down, .down])
         state.outings.panel = .activities
         try capture("activities", state)
         state.outings.panel = nil
