@@ -37,8 +37,8 @@ async page=>{
   await page.waitForURL(/\/interface\/screens\/desk\/#pin=/);
   await media('.screen-image img');
   await page.setViewportSize({width:390,height:844});
-  await go('/interface/type-study/race-setup/');
-  await media('img[data-version]');
+  await go('/interface/screens/race-setup/');
+  await media('.screen-image img');
   await go('/world/trips/blue-ridge-run/');
   await go('/characters/dash/');
   await page.locator('video').first().evaluate(v=>{v.muted=true;v.preload='auto';v.load()});

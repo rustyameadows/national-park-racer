@@ -16,41 +16,13 @@ import simd
         _ = NSApplication.shared
         DeskArt.register()
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-        #if TYPE_STUDY
-        TypeStudy.register()
-        let state = dashboard()
-        try captureMenu("desk", state)
-        state.screen(.setup)
-        try captureMenu("race-setup", state)
-        state.screen(.desk)
-        let trips = state.outings.trips
-        guard let route = trips.catalog?.trips.firstIndex(where: { $0.name == "Blue Ridge Run" }) else {
-            throw ParkContentError.invalid("Missing Blue Ridge Run")
-        }
-        trips.openTrip(route)
-        state.outings.panel = .roads
-        try captureMenu("trip-06", state)
-        try autoreleasepool { try race(hudOnly: true) }
-        try await explore(letterOnly: true)
-        #else
         try autoreleasepool { try studio() }
         try autoreleasepool { try race() }
         try autoreleasepool { try race(trial: true) }
         try autoreleasepool { try split() }
         try autoreleasepool { try freestyle() }
         try await explore()
-        #endif
     }
-
-    #if TYPE_STUDY
-    private func captureMenu(_ name: String, _ state: Dashboard) throws {
-        guard let image = size.overlay(Overlay(state: state)),
-              let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
-            throw ParkContentError.invalid("Type study capture: " + name)
-        }
-        try data.write(to: output.appendingPathComponent(name + ".png"))
-    }
-    #endif
 
     private func dashboard(_ trip: Trip = Trip()) -> Dashboard {
         let state = Dashboard(trip: trip)
@@ -122,7 +94,7 @@ import simd
         try capture("tester-pad", state)
     }
 
-    private func race(trial: Bool = false, hudOnly: Bool = false) throws {
+    private func race(trial: Bool = false) throws {
         var trip = Trip()
         trip.format = trial ? 2 : 0
         let state = dashboard(trip)
@@ -150,7 +122,7 @@ import simd
                 state.screen(.finish)
                 state.victory = true
             }
-            if !hudOnly || name == "race" { try capture(name, state) }
+            try capture(name, state)
         }
         var gas = PBInput()
         gas.throttle = 1
@@ -174,7 +146,6 @@ import simd
         try frame("go")
         advance(215)
         try frame("race")
-        if hudOnly { return }
         state.screen(.paused)
         try capture("race-pause", state)
         state.disconnected = true
@@ -307,7 +278,7 @@ import simd
         try frame("playing")
     }
 
-    private func explore(letterOnly: Bool = false) async throws {
+    private func explore() async throws {
         let state = dashboard()
         let code = state.exploreCode
         let assets = try DriveAssets.load(driver: 0, rivals: false, exploreCode: code)
@@ -345,16 +316,6 @@ import simd
         }
         advance(45)
         try paint()
-        if letterOnly {
-            let book = Fieldbook(visit: visit, folder: output)
-            state.screen(.paused)
-            state.fieldbook = book
-            state.outings.panel = .book
-            await book.load()
-            guard !book.cases.isEmpty else { throw ParkContentError.invalid("Missing ranger letter") }
-            try await fieldbook(state, book, letterOnly: true)
-            return
-        }
         try capture("explore", state)
         state.screen(.paused)
         try capture("visit-pause", state)
@@ -413,7 +374,7 @@ import simd
 
     // Fieldbook loads its thumbnails asynchronously. Give the actual hosted
     // view a chance to load them without putting a window on the user's screen.
-    private func fieldbook(_ state: Dashboard, _ book: Fieldbook, empty: Bool = false, letterOnly: Bool = false) async throws {
+    private func fieldbook(_ state: Dashboard, _ book: Fieldbook, empty: Bool = false) async throws {
         let rect = NSRect(x: 0, y: 0, width: size.width / 2, height: size.height / 2)
         let host = NSHostingView(rootView: Overlay(state: state).environment(\.colorScheme, .dark))
         host.frame = rect
@@ -426,7 +387,7 @@ import simd
             (.album, "postcards"), (.album, "postmark"), (.map, "photo-map"),
             (.cases, "letters"), (.cases, "clue"), (.assignments, "assignments")
         ]
-        for (page, name) in pages where !letterOnly || name == "letters" {
+        for (page, name) in pages {
             book.show(page)
             if name == "postmark" || name == "clue" { book.input(.west) }
             window.displayIfNeeded()

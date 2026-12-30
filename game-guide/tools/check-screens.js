@@ -37,11 +37,14 @@ async page=>{
   await click('.review-tabs a[href$="/players-mixed/"]');
   check(page.url()===base+review('players-mixed'),'Mixed controllers');
   await click('.all-screens');
+  // Wait for the deferred keyboard handlers on each destination.
+  await page.waitForLoadState('load');
   check(await visible('.screen-card')===count,'All screens after filtered browsing');
   await page.keyboard.press('/');
   await page.fill('#finder input','Zero 2 driving');
   await click('#finder a[href$="/controls-compact/"]');
   check(page.url()===base+review('controls-compact'),'Search opens the right state');
+  await page.locator('#mark').waitFor({state:'visible'});
   await page.keyboard.press('ArrowRight');
   await page.waitForURL(base+review('tester'));
   await page.keyboard.press('ArrowLeft');

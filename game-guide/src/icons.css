@@ -5,7 +5,6 @@
 .inventory nav,.inventory header,.reference,.real-use>span{justify-content:space-between;gap:1rem}
 .inventory nav{border-block-end:1px solid var(--rule);font-size:.94rem;font-weight:535;min-height:3.6rem}
 .inventory nav a,#csv,#copy{gap:.5rem;min-height:2.6rem}
-.inventory nav a:last-child{color:var(--secondary)}
 .inventory nav a:hover,.ref-links a:hover,.real-use:hover>span,#copy:hover,#reset:hover{text-decoration:underline}
 .inventory header{padding-block:clamp(1.45rem,3.2vw,2.65rem) 1.35rem;flex-wrap:wrap}
 .inventory h1{font-size:clamp(2.4rem,5.5vw,4.45rem)}

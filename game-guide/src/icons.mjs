@@ -95,7 +95,6 @@ export function iconHTML(preview,version,build,revision){
 <svg width="0" height="0" aria-hidden="true" class="sheet"><defs>${images}</defs></svg>
 <main class="inventory">
   <nav aria-label="Interface"><a href="/interface/#game-icons">${icon('prev')} Interface</a>
-    <a href="/interface/type-study/">Type comparisons ${icon('next')}</a>
   </nav>
   <header><h1>Game icons</h1><button type="button" id="csv" title="Download the visible names, references and uses as a CSV">${download} Designer CSV</button></header>
   <div class="filters">

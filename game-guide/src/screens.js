@@ -104,9 +104,6 @@
     help.textContent=choosing?pinLabel:selection?'Marked at '+selection.slice(0,2).join(', ')+(selection.length===4?' · '+selection.slice(2).join(' × ')+' px':' px'):'';
     paint(selection);
   }
-  function notifyMark(){
-    document.dispatchEvent(new CustomEvent('screenmark',{detail:selection}));
-  }
   function commit(s){
     selection=s;
     choosing=false;
@@ -114,7 +111,6 @@
     url.hash=s?'pin='+s.join(','):'';
     history.replaceState(null,'',url);
     update();
-    notifyMark();
     if(s)one('.annotation').scrollIntoView({block:'nearest'});
   }
   function readPin(){
@@ -128,7 +124,6 @@
     selection=readPin();
     note.value='';
     update();
-    notifyMark();
     if(large)pan(center(selection));
   }
   restore();
@@ -173,7 +168,7 @@
   };
   plate.onlostpointercapture=()=>{drag=null;paint(selection)};
   document.addEventListener('keydown',e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.defaultPrevented||e.target.matches('input,textarea,select'))return;
+    if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===note)return;
     if(e.key==='Escape'){
       if(choosing)clear.click();
       else if(large)scale();
