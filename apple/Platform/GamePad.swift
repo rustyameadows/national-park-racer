@@ -263,6 +263,16 @@ struct PadReading: Equatable {
 }
 
 extension PadReading {
+    // Use the same stick threshold to block held directions on pause
+    // and to deliver new presses to a menu.
+    var menuKeys: Set<PadKey> {
+        var result = keys
+        if abs(left.x) > abs(left.y) {
+            if abs(left.x) > 0.53 { result.insert(left.x > 0 ? .right : .left) }
+        } else if abs(left.y) > 0.53 { result.insert(left.y > 0 ? .up : .down) }
+        return result
+    }
+
     // The same four switches can be reported as a hat or as either stick.
     // Collapse them before edge detection so a direction is only used once.
     mutating func combineDirections() {
@@ -398,19 +408,14 @@ struct PadEdges {
         previous = keys
         repeatAt = .infinity
     }
-    mutating func sample(_ state: PadReading, at time: Double, menu: Bool) -> Set<PadKey> {
+    mutating func sample(_ state: PadReading, at time: Double, menu: Bool, verticalRepeatOnly: Bool = false) -> Set<PadKey> {
         if waiting {
             waiting = state.active
             return []
         }
-        var keys = state.keys
-        if menu {
-            if abs(state.left.x) > abs(state.left.y) {
-                if abs(state.left.x) > 0.53 { keys.insert(state.left.x > 0 ? .right : .left) }
-            } else if abs(state.left.y) > 0.53 { keys.insert(state.left.y > 0 ? .up : .down) }
-        }
+        let keys = menu ? state.menuKeys : state.keys
         var events = keys.subtracting(previous)
-        let arrows: Set<PadKey> = [.up,.down,.left,.right]
+        let arrows: Set<PadKey> = verticalRepeatOnly ? [.up,.down] : [.up,.down,.left,.right]
         if !events.isDisjoint(with:arrows) { repeatAt = time + 0.36 }
         else if menu && time >= repeatAt {
             events.formUnion(keys.intersection(arrows))

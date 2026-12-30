@@ -1,4 +1,4 @@
-# PARKBOUND for Mac · 0.19.0
+# PARKBOUND for Mac · 0.19.1
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
@@ -120,6 +120,12 @@ Connect the Zero 2 in Mac mode (**A + Start**). At the desk press **Start** to o
 | Select + A / B on the atlas | Find me / whole park |
 | Select + L / R on the trail map | Open the park atlas / travel to the cursor |
 
+## Pause
+
+Press **Menu** (Start, Options or +) in a race or Explore. The highlight starts on **Resume**. Move up or down with the D-pad or left stick, including while holding the accelerator. **A** selects the highlighted row. **B** backs out of a submenu or resumes from pause. Menu also resumes. To leave, choose **Return to desk**. Either player can use the shared menu in split screen.
+
+On the keyboard, press **P** or **Escape**, navigate with the arrows and press **Return** to select. Use left and right on **Light** and **Weather**. In Explore, move up once from Resume to open **Explore activities** with A, or press Y directly. While paused, the left and right shoulders zoom out and in.
+
 ## Racing
 
 **Race** puts you in a field of 12. Choose Friendly, Rally or Expert rivals and a fifth- or twelfth-place start. **Time trial** runs solo with boosts. **Watch** starts with an automatic driver. Take control at any point and keep the kart’s position, speed and lap progress.
@@ -134,13 +140,13 @@ Connect the Zero 2 in Mac mode (**A + Start**). At the desk press **Start** to o
 | Change chase distance / look back | Z / hold X | D-pad up / hold X |
 | Hand off to the automatic driver or take over | G, or Return to take over | D-pad down |
 | Toggle first-lap scenic cameras in Watch | C | Looking around exits the scenic camera |
-| Toggle auto gas | T | Pause, then D-pad right |
+| Toggle auto gas | T | D-pad right on Resume with a full-size controller |
 | Open or close the course map | M, or click the solo minimap | View |
 | Pause / resume | P or Escape | Menu |
 | Restart | F2 or click Restart in pause | Y while paused |
 | Toggle items during a race | I while paused | X while paused |
 | Toggle sound / vibration / overlay | K / U / H | L3 while paused toggles vibration |
-| Return to desk | B while paused or at results | B while paused or at results |
+| Return to desk | B while paused or at results | Choose Return to desk in pause, or B at results |
 
 Release the accelerator and hold the brake at rest to reverse. Hold both pedals to stop without reversing. Auto gas accelerates when you release the brake. You still steer, drift and decide when to use items. Automatic driving also takes over steering and item decisions.
 
@@ -241,7 +247,7 @@ The 41 passports have 628 discoveries. Hidden Valley, Skull Rock and Jumbo Rocks
 | Boost the kart or run on foot | Shift | Either trigger or Y |
 | Look around / center | Drag or arrows / R or middle-click | Right stick / R3 |
 | Driver’s view or chase / look back | Z / hold X | Tap D-pad up in the kart / hold X |
-| Zoom | Wheel or + / − | Pause, then D-pad up / down |
+| Zoom out / in | − / + or the wheel during play | Pause, then left / right shoulder |
 | Open the map | M | View |
 | Lost & Found or Campsites | L, or click the field radio where shown | Hold D-pad down |
 | Guided visit | G | Tap D-pad down |
@@ -249,7 +255,7 @@ The 41 passports have 628 discoveries. Hidden Valley, Skull Rock and Jumbo Rocks
 | Return to the trail / previous spot | T / U | On the map, D-pad left / L3 |
 | Save a postcard / hide the overlay | O / H | X in flight, on a guided visit or paused from the live scene |
 | Pause / resume | P or Escape | Menu |
-| Return to desk | B on the ground or Backspace on the map | B from pause |
+| Return to desk | B on the ground or Backspace on the map | Choose Return to desk in pause |
 
 In a kart, Shift or a trigger accelerates and boosts even from rest. Hold the normal accelerator as you release boost to keep driving. Press **C** to look around without holding the mouse button. Escape releases the mouse first. Use **Restart** in the pause panel to return to the selected start. To change from walking to driving, find a flat spot with room for the kart.
 
@@ -327,7 +333,7 @@ The eight detail keys show the racer, face, tire, empty cockpit, nose, badge, ey
 
 ## Light, weather and rendering
 
-Race setup and the Explore picker offer Day, Golden hour and Night. **N** is a quick switch between Day and Night. **F** cycles Fair, Local, Rain and Snow. In Explore pause, D-pad left changes the light and right changes the weather. Local uses park-specific presets such as fog, steam, sun showers or gypsum drift. Wet, snowy and gritty surfaces change traction. No live weather service is used.
+Race setup and the Explore picker offer Day, Golden hour and Night. **N** is a quick switch between Day and Night. **F** cycles Fair, Local, Rain and Snow. On a full-size controller in Explore, highlight Resume and use D-pad left for light or right for weather. Local uses park-specific presets such as fog, steam, sun showers or gypsum drift. Wet, snowy and gritty surfaces change traction. No live weather service is used.
 
 The gauges show mph. The map and free camera use metres. **Settings → Rendering** sets the maximum scene width in pixels. SwiftUI draws at window resolution.
 

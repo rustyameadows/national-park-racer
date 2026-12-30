@@ -360,7 +360,11 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     }
     func suspend() {
         if outings.replay.active { driver?.cancelReplay(); outings.replay = .init(); fixedShot = nil }
-        if state.mode == .driving { state.screen(.paused) }
+        if state.mode == .driving {
+            state.race = race?.hud
+            state.pauseSeat = 0
+            state.screen(.paused)
+        }
         neutral()
     }
     private func resume() {
@@ -551,7 +555,9 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         if state.mode.live { tell(state.conditions.title) }
     }
     private func openMap(journal:Bool = false) {
-        if state.mode == .map { resume(); return }
+        // Reopening the map from its pause menu returns to the same view
+        // and consumes the pending return before the next driving pause.
+        if state.mode == .map || (state.mode == .paused && pauseMap) { resume(); return }
         if journal, state.explore?.ground.ridge != nil { state.outings.act(.cases); return }
         if let s = state.explore {
             visit?.returnFromFlight()
@@ -582,6 +588,10 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             _ = pad.takeTaps(buttons)
             if state.mode == .driving {
                 pad.edges.blockCurrent(buttons)
+            } else if state.mode == .paused {
+                // Block a held pedal or steering input, without requiring
+                // both players to let go of every control to use pause.
+                pad.edges.blockCurrent(pad.read(swap:false,zone:0.15).menuKeys)
             } else { pad.edges.release() }
         }
         upHeld = 0
@@ -630,7 +640,12 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             }
             return
         }
-        if k == 35 { pauseMap = true; neutral(); state.screen(.paused); return }
+        if k == 35 {
+            pauseMap = true
+            state.screen(.paused)
+            neutral()
+            return
+        }
         guard let s = state.explore else {
             if [46,53,11].contains(k) { resume() }
             return
@@ -828,26 +843,29 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         else if let k = shortcuts[key] { deskKey(k) }
         state.wantsPad = true
     }
-    private func pausedPad(_ key:PadKey,seat:Int) {
-        if key == .menu || key == .accept { resume(); return }
-        if key == .back { handle(.desk); return }
-        if race == nil {
-            switch key {
-            case .north: showActivity(.activities)
-            case .west: if !pauseMap { resume(); wantPostcard = true }
-            case .left: night()
-            case .right: weather()
-            case .up,.down: sight(0,0,key == .up ? 0.15:-0.15)
-            default: break
+    private func pausedPad(_ key:PadKey,seat:Int,dpad:Bool) {
+        state.pauseSeat = seat
+        switch key {
+        case .menu,.back,.accept,.north,.up,.down:
+            state.input(key)
+        case .left,.right:
+            if state.conditionIndex != nil {
+                state.input(key)
+            } else if state.pauseRow == .resume && dpad && !gamepad(seat).kind.isCompact {
+                // The existing shortcuts belong to the D-pad, never a
+                // sideways lean of the stick while choosing a row.
+                if race == nil {
+                    if key == .left { night() } else { weather() }
+                } else if key == .right { toggleGas(seat) }
             }
-        } else {
-            switch key {
-            case .north: reset()
-            case .west: race?.toggleItems(); state.race = race?.hud
-            case .l3: raceAction(32)
-            case .right: toggleGas(seat)
-            default: break
-            }
+        case .lb,.rb:
+            if race == nil { sight(0,0,key == .rb ? 0.15:-0.15) }
+        case .west:
+            if let race { race.toggleItems(); state.race = race.hud }
+            else if !pauseMap { resume(); wantPostcard = true }
+        case .l3:
+            if race != nil { raceAction(32) }
+        default: break
         }
     }
     private func studioPad(_ key:PadKey) {
@@ -881,6 +899,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     override func keyDown(with event:NSEvent) {
         guard !event.modifierFlags.contains(.command), state.mode != .loading else { return }
         state.wantsPad = false
+        state.pauseSeat = 0
         let k = event.keyCode
         if event.isARepeat && (state.mode.live || ![123,124,125,126,0,1,2,13].contains(k)) { return }
         if state.mode == .crossing && (k==53 || k==51) { state.input(.back); finishClock=0.001; neutral(); return }
@@ -919,7 +938,10 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             }
         case .paused:
             switch k {
-            case 53,35,36,76: resume()
+            case 53,35: resume()
+            case 36,76,49: state.input(.accept)
+            case 125,126: state.input(k == 125 ? .down:.up)
+            case 123,124: if state.conditionIndex != nil { state.input(k == 123 ? .left:.right) }
             case 11,51: handle(.desk)
             case 45: night()
             case 3: weather()
@@ -1159,8 +1181,9 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             else { reading.keys.insert(key) }
         }
         if mode == .crossing { reading.combineDirections() }
-        let repeatMenu = outings.panel != nil || (!mode.live && mode != .map && (mode != .paused || compact))
-        let events = pad.edges.sample(reading,at:now,menu:repeatMenu)
+        let onPause = mode == .paused && outings.panel == nil && !outings.replay.active
+        let repeatMenu = outings.panel != nil || (!mode.live && mode != .map)
+        let events = pad.edges.sample(reading,at:now,menu:repeatMenu,verticalRepeatOnly:onPause)
         if outings.panel != nil {
             if !guest, let key = [PadKey.back,.menu,.accept,.north,.west,.map,.l3,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt].first(where:events.contains) {
                 panelInput(key)
@@ -1190,6 +1213,12 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             }
             return PBInput()
         }
+        if onPause {
+            if let key = [PadKey.menu,.back,.accept,.north,.west,.l3,.up,.down,.left,.right,.lb,.rb].first(where:events.contains) {
+                pausedPad(key,seat:seat,dpad:raw.keys.contains(key))
+            }
+            return PBInput()
+        }
         if mode != .driving {
             if mode == .map, let s = state.explore, s.atlasOpen {
                 if !guest && !pad.edges.waiting { s.atlasPad(raw,events:events,now:now,dt:dt) }
@@ -1198,11 +1227,9 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             if mode == .map && !guest && !pad.edges.waiting { state.explore?.mapStick(reading.left,dt:dt) }
             for key:PadKey in [.menu,.back,.accept,.north,.west,.map,.l3,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt] where events.contains(key) {
                 if mode == .lobby { state.join(seat,key) }
-                else if mode == .paused && compact && key != .west && key != .north { state.input(key) }
-                else if mode == .paused { pausedPad(key,seat:seat) }
                 else if mode == .crossing { state.input(key); break }
                 else if mode == .studio { studioPad(key) }
-                else if mode == .map && key == .menu { mapAction(35) }
+                else if mode == .map && key == .menu { state.pauseSeat = seat; mapAction(35) }
                 else if mode == .finish {
                     switch key {
                     case .back: handle(.desk)
@@ -1234,7 +1261,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             return PBInput()
         }
         if guest && !split { return PBInput() }
-        if events.contains(.menu) { suspend(); return PBInput() }
+        if events.contains(.menu) { suspend(); state.pauseSeat = seat; return PBInput() }
         if race != nil || (visit?.flight == nil && (state.explore?.touring == false || state.explore?.isRegionalDrive == true)) {
             if taps.contains(.north) { mixes[seat].queue(.fast) }
             if race != nil {
@@ -1604,6 +1631,115 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
 // Feed native mutable controller snapshots through the same neutral gate,
 // seat assignment, input translation, and disconnection logic as the window.
 extension GameView {
+    static func verifyPause() throws {
+        let a = GCController.withExtendedGamepad()
+        guard let pad = a.extendedGamepad, let resources = Bundle.main.resourceURL else {
+            throw ParkContentError.invalid("Missing pause fixture")
+        }
+        let model = Dashboard(trip:Trip())
+        model.saveTrip = { _ in }
+        let view = GameView(state:model)
+        model.command = { [weak view] in view?.handle($0) }
+        model.outings.act = { [weak view] in view?.showActivity($0) }
+        view.discover([a])
+        view.gamepad(0).choose(.pro3)
+        view.updatePadNames()
+        var time = 0.0
+        @discardableResult func read(_ dt:Double = 1/60) -> PBInput {
+            time += dt
+            return view.controls(dt,now:time,seat:0)
+        }
+        func tap(_ button:GCControllerButtonInput) {
+            button.setValue(1); read()
+            button.setValue(0); read()
+        }
+        func move(_ stick:GCControllerDirectionPad,_ x:Float,_ y:Float) {
+            stick.setValueForXAxis(x,yAxis:y); read()
+            stick.setValueForXAxis(0,yAxis:0); read()
+        }
+        func check(_ ok:Bool,_ what:String) throws {
+            if !ok { throw ParkContentError.invalid("Pause • "+what) }
+        }
+        view.race = try RaceSession(code:"JOTR",driver:1)
+        model.screen(.driving)
+        view.neutral(); read()
+        pad.buttonA.setValue(1)
+        pad.leftThumbstick.setValueForXAxis(1,yAxis:0); read()
+        tap(pad.buttonMenu); read(0.5)
+        try check(model.pauseRow == .resume && !model.trip.autoGas,"held steering and gas on entry")
+        move(pad.dpad,0,-1)
+        try check(model.pauseRow == .restart,"D-pad while accelerating")
+        pad.buttonA.setValue(0)
+        pad.leftThumbstick.setValueForXAxis(0,yAxis:0); read()
+        pad.leftThumbstick.setValueForXAxis(0,yAxis:-1); read(); read(0.3)
+        try check(model.pauseRow == .map,"one step before repeat")
+        read(0.08)
+        pad.leftThumbstick.setValueForXAxis(0,yAxis:0); read()
+        try check(model.pauseRow == .settings,"left stick repeat")
+        tap(pad.buttonA)
+        try check(model.mode == .settings,"A selects Settings")
+        tap(pad.buttonB)
+        try check(model.pauseRow == .settings,"B restores focus")
+        move(pad.dpad,0,-1); move(pad.dpad,0,-1)
+        move(pad.dpad,1,0)
+        try check(model.pauseRow == .light && model.trip.time == 1 && !model.trip.autoGas,"adjust Light")
+        move(pad.leftThumbstick,0,-1); tap(pad.buttonA)
+        try check(model.pauseRow == .weather && model.trip.weather == 1,"adjust Weather")
+        pad.buttonB.setValue(1); read()
+        try check(model.mode == .driving && read().brake == 0,"B resumes without braking")
+        pad.buttonB.setValue(0); read()
+        tap(pad.buttonMenu)
+        move(pad.leftThumbstick,1,0)
+        try check(!model.trip.autoGas,"stick changed Auto gas")
+        move(pad.dpad,0,-1); move(pad.dpad,0,-1); tap(pad.buttonA)
+        try check(model.mode == .map,"A opens the course map")
+        pad.leftThumbstick.setValueForXAxis(1,yAxis:0); read()
+        tap(pad.buttonMenu); move(pad.dpad,0,-1); move(pad.dpad,0,-1)
+        try check(model.pauseRow == .map,"navigate pause from the map while holding the stick")
+        pad.leftThumbstick.setValueForXAxis(0,yAxis:0); read()
+        tap(pad.buttonA)
+        try check(model.mode == .map && !view.pauseMap,"return to the same map")
+        tap(pad.buttonB); tap(pad.buttonMenu)
+        pad.buttonA.setValue(1); read()
+        try check(model.mode == .driving && read().throttle == 0,"Resume after map without leaking gas")
+        pad.buttonA.setValue(0); read()
+        tap(pad.buttonMenu)
+        pad.dpad.setValueForXAxis(1,yAxis:0); read(); read(0.5)
+        try check(model.trip.autoGas,"held D-pad shortcut repeated")
+        pad.dpad.setValueForXAxis(0,yAxis:0); read()
+        move(pad.dpad,0,1)
+        try check(model.pauseRow == .desk,"wrap to Return to desk")
+        tap(pad.buttonA)
+        try check(model.mode == .desk && view.race == nil,"explicit return to desk")
+
+        let content = ParkContent(root:resources.appendingPathComponent("bundles"))
+        let ground = try SkullRockGround(content:content,code:"MEND")
+        let drive = try Drive(ground:ground,defaults:nil)
+        let camera = VisitCamera(drive,state:model)
+        view.ground = ground; view.driver = drive; view.visit = camera
+        model.explore = drive.explore; model.exploreCode = ground.code
+        view.gamepad(0).choose(.pro3,match:.swapped)
+        view.updatePadNames()
+        model.screen(.driving)
+        view.neutral(); read()
+        tap(pad.buttonMenu)
+        try check(model.pauseRow == .resume,"Explore default")
+        let scale = camera.rig.scale
+        move(pad.dpad,0,1)
+        try check(model.pauseRow == .activities && camera.rig.scale == scale,"Up reaches activities without zoom")
+        tap(pad.rightShoulder)
+        try check(model.pauseRow == .activities && camera.rig.scale > scale,"right shoulder zooms in")
+        tap(pad.buttonA)
+        try check(model.mode == .driving && camera.rig.scale > scale,"matched B resumes and keeps zoom")
+        tap(pad.buttonMenu); tap(pad.leftShoulder)
+        try check(abs(camera.rig.scale-scale) < 0.0001,"left shoulder zooms out")
+        move(pad.leftThumbstick,0,1); tap(pad.buttonB)
+        try check(model.outings.panel == .activities,"matched A opens Explore activities")
+        tap(pad.buttonA)
+        try check(model.mode == .driving && model.outings.panel == nil,"close activities")
+        print("PASS • Pro 3 race and Mendocino pause, repeat, shortcuts, settings, map return, mapped faces, activities and zoom")
+    }
+
     static func verifyCompact() throws {
         let a = GCController.withExtendedGamepad(), b = GCController.withExtendedGamepad()
         guard let zero = a.extendedGamepad, let full = b.extendedGamepad, let select = zero.buttonOptions else {
@@ -1727,7 +1863,10 @@ extension GameView {
         try check(model.mode == .paused,"pause")
         zero.leftThumbstick.setValueForXAxis(0,yAxis:-1); read()
         zero.leftThumbstick.setValueForXAxis(0,yAxis:0); read()
-        try check(model.focus == 1 && model.mode == .paused,"navigate pause with the D-pad")
+        try check(model.pauseRow == .restart,"navigate pause with the D-pad")
+        tap(zero.buttonA)
+        try check(model.mode == .driving,"printed B resumes")
+        tap(zero.buttonMenu)
         tap(zero.buttonMenu)
         try check(model.mode == .driving,"resume")
         print("PASS • Zero 2 in Test Controller, desk, Explore, mixed lobby and race, shortcuts and pause")
@@ -1812,6 +1951,17 @@ extension GameView {
         guard tap.0.itemPressed == 0, tap.1.itemPressed == 1, read().1.itemPressed == 0 else {
             throw ParkContentError.invalid("A sub-frame shoulder tap was lost, repeated or crossed seats")
         }
+        model.command = { [weak view] in view?.handle($0) }
+        right.buttonMenu.setValue(1); read()
+        right.buttonMenu.setValue(0); read()
+        right.dpad.setValueForXAxis(0,yAxis:-1); read()
+        right.dpad.setValueForXAxis(0,yAxis:0); read()
+        guard model.pauseRow == .restart, model.pauseSeat == 1 else {
+            throw ParkContentError.invalid("P2 could not navigate pause")
+        }
+        left.buttonB.setValue(1); read()
+        left.buttonB.setValue(0); read()
+        guard model.mode == .driving else { throw ParkContentError.invalid("P1 could not resume P2 pause") }
         view.discover([a])
         view.resume()
         read()

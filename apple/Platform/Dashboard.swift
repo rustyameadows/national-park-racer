@@ -518,7 +518,43 @@ enum Screen: Equatable {
     let levels = ["Friendly","Rally","Expert"]
     let menu = ["Race","Split screen","Explore","Driver","Settings","Controls"]
     let icons = ["flag.checkered.2.crossed","rectangle.split.2x1.fill","mountain.2.fill","person.crop.circle.fill","gearshape.fill","gamecontroller.fill"]
-    var pauseRows: [String] { [missing.isEmpty ? "Resume" : "Use keyboard & resume","Restart",race == nil ? "Map & Lost and Found" : "Course map","Settings","Controls","Light · "+Conditions.times[trip.time],"Weather · "+conditions.title,"Return to desk"] }
+    enum PauseRow: CaseIterable {
+        case activities, resume, restart, map, settings, controls, light, weather, desk
+
+        var icon: String {
+            switch self {
+            case .activities: "figure.outdoor.cycle"
+            case .resume: "play.fill"
+            case .restart: "arrow.clockwise"
+            case .map: "map.fill"
+            case .settings: "gearshape.fill"
+            case .controls: "gamecontroller.fill"
+            case .light: "sun.max.fill"
+            case .weather: "cloud.sun.fill"
+            case .desk: "house.fill"
+            }
+        }
+    }
+    var pauseSeat = 0
+    var pauseRows: [PauseRow] { PauseRow.allCases.filter { $0 != .activities || race == nil } }
+    var pauseRow: PauseRow? {
+        guard mode == .paused else { return nil }
+        let rows = pauseRows
+        return rows.indices.contains(focus) ? rows[focus] : nil
+    }
+    func pauseTitle(_ row: PauseRow) -> String {
+        switch row {
+        case .activities: "Explore activities"
+        case .resume: missing.isEmpty ? "Resume" : "Use keyboard & resume"
+        case .restart: "Restart"
+        case .map: race == nil ? "Map & Lost and Found" : "Course map"
+        case .settings: "Settings"
+        case .controls: "Controls"
+        case .light: "Light · "+Conditions.times[trip.time]
+        case .weather: "Weather · "+conditions.title
+        case .desk: "Return to desk"
+        }
+    }
     var rulesName: String { ["Full race","Boosts only","Driving only"][trip.rules] }
     var backingPixels: CGSize = .zero
     var renderingHint: String {
@@ -612,11 +648,13 @@ enum Screen: Equatable {
         // but use the Linux button labels for all stock controllers.
         self.trip.swap = false
     }
-    func screen(_ new: Screen, _ index: Int = 0) {
+    func screen(_ new: Screen, _ index: Int? = nil) {
         if new == .tester || mode == .tester { padSetup = .test }
         if new == .desk { previousTrip=nil }
         if new != .finish { tripBestSeat=nil }
-        pointer = NSEvent.mouseLocation; mode = new; focus = index
+        pointer = NSEvent.mouseLocation; mode = new
+        // Pause opens on Resume. Coming back from another page restores its row.
+        focus = index ?? (new == .paused ? pauseRows.firstIndex(of:.resume) ?? 0 : 0)
     }
     func open(_ new: Screen, _ index: Int = 0) {
         stack.append((mode,focus))
@@ -677,7 +715,12 @@ enum Screen: Equatable {
     var conditionIndex: Int? {
         switch mode {
         case .setup where focus >= count-2: focus-(count-2)
-        case .paused where (5...6).contains(focus): focus-5
+        case .paused:
+            switch pauseRow {
+            case .light: 0
+            case .weather: 1
+            default: nil
+            }
         default: nil
         }
     }
@@ -729,7 +772,10 @@ enum Screen: Equatable {
         }
         if mode == .paused {
             if key == .menu { command(.resume); return }
-            if key == .north { command(.replay); return }
+            if key == .north {
+                if race == nil { outings.act(.activities) } else { command(.replay) }
+                return
+            }
         }
         if mode == .setup && key == .menu { startRace(); return }
         if mode == .drivers && key == .north { trip.driver = focus; command(.studio); return }
@@ -779,13 +825,16 @@ enum Screen: Equatable {
             else { goBack() }
         case .guide: goBack()
         case .paused:
-            switch focus {
-            case 0: command(.resume)
-            case 1: command(.replay)
-            case 2: command(.toggleMap)
-            case 3: open(.settings)
-            case 4: open(.controls)
-            default: command(.desk)
+            guard let row = pauseRow else { return }
+            switch row {
+            case .activities: outings.act(.activities)
+            case .resume: command(.resume)
+            case .restart: command(.replay)
+            case .map: command(.toggleMap)
+            case .settings: open(.settings)
+            case .controls: open(.controls)
+            case .light,.weather: break // Handled by conditionIndex above.
+            case .desk: command(.desk)
             }
         case .finish:
             let actions=finishActions

@@ -511,31 +511,41 @@ struct Overlay: View {
         }
     }
     private var paused: some View {
-        VStack(alignment:.leading,spacing:11) {
+        let input = state.pauseSeat == 1 ? state.secondary ?? state : state
+        let rows = state.pauseRows
+        let editing = state.conditionIndex != nil
+        let hints = editing ? "← →   Adjust" : input.ok+"   Select"
+        let gas = state.pauseSeat == 1 ? state.trip.secondGas : state.trip.autoGas
+        return VStack(alignment:.leading,spacing:9) {
             label(state.disconnected ? (state.missing.isEmpty ? "Controller disconnected" : "Reconnect " + state.missing.sorted().map { "P\($0+1)" }.joined(separator:" + ")) : (state.race == nil ? state.exploringStop.title : state.course.title))
             Text(state.race == nil ? "Visit paused":"Race paused").font(fast(45))
-            if state.compactPad {
-                Text(state.race == nil ? "↑ ↓   Choose   ·   X   Postcard   ·   B   Resume" : "↑ ↓   Choose   ·   A   Select   ·   B   Resume")
-                    .font(deskFont(16)).foregroundStyle(moss)
-            } else if state.race == nil {
-                Text(state.pad ? state.buttonLabel(.west)+"   Postcard    ·    ↑ ↓   Zoom    ·    ← →   Sky":"O   Postcard    ·    ±   Zoom    ·    N / F   Sky").font(deskFont(16)).foregroundStyle(moss)
-            } else {
-                Text((state.race?.rules == .full ? "Items on":"Items off")+"    ·    Auto gas "+(state.trip.autoGas ? "on":"off")+"    ·    Rumble "+(state.trip.rumble ? "on":"off")).font(deskFont(16)).foregroundStyle(moss)
-            }
-            if state.race == nil {
-                Button { state.outings.act(.activities) } label: {
-                    HStack {
-                        Image(systemName:"figure.outdoor.cycle")
-                        Text("Explore activities").font(fast(23))
-                        Spacer()
-                        Text(state.pad ? state.buttonLabel(.north):"Y").font(deskFont(17))
-                    }.padding(.horizontal,20).frame(height:46).foregroundStyle(ink).background(moss,in:RoundedRectangle(cornerRadius:14))
+            VStack(alignment:.leading,spacing:4) {
+                Text("↑ ↓   Choose    ·    "+hints+"    ·    "+input.back+"   Resume")
+                    .foregroundStyle(paper)
+                if state.race == nil {
+                    Text(input.pad ? input.buttonLabel(.west)+"   Postcard    ·    "+input.buttonLabel(.lb)+" / "+input.buttonLabel(.rb)+"   Zoom − / +" : "O   Postcard    ·    ±   Zoom    ·    N / F   Sky")
+                } else {
+                    Text((state.race?.rules == .full ? "Items on":"Items off")+"    ·    Auto gas "+(gas ? "on":"off")+"    ·    Rumble "+(state.trip.rumble ? "on":"off"))
+                }
+            }.font(deskFont(16)).foregroundStyle(moss).lineLimit(1).minimumScaleFactor(0.85)
+            ForEach(rows.indices,id:\.self) { i in
+                let row = rows[i]
+                if row == .activities {
+                    Choice(state,i) {
+                        HStack {
+                            Image(systemName:row.icon)
+                            Text(state.pauseTitle(row)).font(fast(23))
+                            Spacer()
+                            Text(input.pad ? input.buttonLabel(.north):"Y").font(deskFont(17))
+                        }.padding(.horizontal,20).frame(height:46).foregroundStyle(ink)
+                            .background(focus == i ? sun:moss,in:RoundedRectangle(cornerRadius:14))
+                            .overlay(RoundedRectangle(cornerRadius:14).strokeBorder(paper.opacity(focus == i ? 0.9:0),lineWidth:2.4))
+                    }
+                } else {
+                    action(i,state.pauseTitle(row),icon:row.icon,height:48)
                 }
             }
-            ForEach(state.pauseRows.indices,id:\.self) { i in
-                action(i,state.pauseRows[i],icon:["play.fill","arrow.clockwise","map.fill","gearshape.fill","gamecontroller.fill","sun.max.fill","cloud.sun.fill","house.fill"][i],height:50)
-            }
-        }.frame(width:424).padding(32).background(pine.opacity(0.96),in:RoundedRectangle(cornerRadius:29))
+        }.frame(width:424).padding(30).background(pine.opacity(0.96),in:RoundedRectangle(cornerRadius:29))
     }
     private var studio: some View {
         let names = DriverActing.cueNames
@@ -589,7 +599,7 @@ extension Overlay {
             ["Look around / center","Drag or arrows / R",compact ? "X + D-pad on foot / Select + B":"Right stick / R3"],
             ["View / look back","Z / hold X",compact ? "Select + X / hold X":"D-pad ↑ / hold "+pad.west],
             ["Map / pause","M / P or Esc",pad.view+" / "+pad.start],
-            ["Night / weather","N / F",compact ? "Pause → Light or Weather":"Explore pause ← / →"],
+            ["Night / weather","N / F","Pause → Light or Weather"],
             ["Auto drive / guide","G",compact ? "Select + Y":"D-pad ↓"]
         ] : [
             ["Step out / get in","V",compact ? "Select + A":"L3"],

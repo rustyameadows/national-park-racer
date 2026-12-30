@@ -134,6 +134,7 @@ import simd
         if CommandLine.arguments.contains("--controllers") {
             try GameView.verifyPair()
             try GameView.verifyCompact()
+            try GameView.verifyPause()
             state.screen(.tester)
             try controllerViews()
             print("PASS • controller art, picker, button matching and compact controls")
@@ -625,6 +626,7 @@ import simd
         state.outings.panel = nil
         try GameView.verifyPair()
         try GameView.verifyCompact()
+        try GameView.verifyPause()
         try check(mph(160.9344) == 100 && mph(100) == 62 && mph(0) == 0,"mph conversion")
         let oldTrip = try JSONEncoder().encode(Trip())
         let migrated = try JSONDecoder().decode(Trip.self,from:oldTrip)
